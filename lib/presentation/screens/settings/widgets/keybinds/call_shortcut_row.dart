@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -92,7 +90,7 @@ class _CallShortcutRowState extends State<CallShortcutRow> {
     }
     if (!keys.isUsable) {
       setState(
-        () => _refusal = _mac
+        () => _refusal = HostPlatform.namesKeysLikeAMac
             ? 'That key is for typing. Add ⌃, ⌥ or ⌘, or pick a key '
                   'like F9.'
             : 'That key is for typing. Add Ctrl or Alt, or pick a key '
@@ -112,15 +110,13 @@ class _CallShortcutRowState extends State<CallShortcutRow> {
 
   String get _title => callShortcutTitle(widget.action);
 
-  static bool get _mac => !kIsWeb && Platform.isMacOS;
-
   /// Whether [keys] work with Rift in the background, as the section says
   /// they do: on Windows and macOS a key the hook can name, on Linux one the
   /// desktop holds (none where there is no portal, or it said no).
   bool _heardAnywhere(KeyShortcut keys) {
     if (kIsWeb || !HostPlatform.hearsShortcutsAnywhere) return true;
     if (HostPlatform.hooksKeys) return HookKeyState.hears(keys);
-    if (Platform.isLinux) return _desktopHolds;
+    if (HostPlatform.keysAskDesktop) return _desktopHolds;
     return true;
   }
 
@@ -153,7 +149,7 @@ class _CallShortcutRowState extends State<CallShortcutRow> {
                 if (_capturing)
                   Text(
                     _refusal ??
-                        (_mac
+                        (HostPlatform.namesKeysLikeAMac
                             ? 'Press the keys together, like ⌃⇧M.'
                             : 'Press the keys together, like Ctrl+Shift+M.'),
                     style: hint,

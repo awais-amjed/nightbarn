@@ -4,6 +4,10 @@ import 'package:flutter/foundation.dart';
 
 /// What the surrounding operating system does and does not give us.
 ///
+/// Over the helper budget and one job: every question a widget asks about
+/// the platform, answered by what it means rather than by its name, so a
+/// widget never needs `dart:io`. Most of the length is the why of each.
+///
 /// Kept apart from `LayoutMode`, which is only ever about how much room there
 /// is. The two answer different questions and are wrong as substitutes for
 /// each other: a phone-sized desktop window still has a title bar to draw and
@@ -141,6 +145,14 @@ class HostPlatform {
   static bool get selfUpdates =>
       !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
+  /// Whether a release arrives as an AppImage, so a copy that cannot update
+  /// itself is one run some other way than the AppImage from joinrift.app.
+  static bool get updatesAsAppImage => !kIsWeb && Platform.isLinux;
+
+  /// Whether updating needs `Rift.app` in Applications: one opened from
+  /// anywhere else (Downloads, the disk image) cannot replace itself.
+  static bool get updatesFromApplications => !kIsWeb && Platform.isMacOS;
+
   /// Whether the settings mic test reads the microphone itself rather than
   /// through WebRTC, which records nothing outside a call. Windows, Linux and
   /// macOS have the reader (see `mic_test_capture.dart`; CoreAudio on the
@@ -265,10 +277,20 @@ class HostPlatform {
   static bool get hasPushToTalk =>
       !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
-  /// Whether push-to-talk asks the desktop for the key, through the
-  /// GlobalShortcuts portal, rather than taking it with a hook — so there is a
-  /// one-time permission prompt to warn about.
-  static bool get pushToTalkAsksDesktop => !kIsWeb && Platform.isLinux;
+  /// Whether push-to-talk and the call shortcuts ask the desktop for their
+  /// keys, through the GlobalShortcuts portal, rather than taking them with a
+  /// hook — so there is a one-time permission prompt to warn about, and a key
+  /// works in the background only once the desktop holds it.
+  static bool get keysAskDesktop => !kIsWeb && Platform.isLinux;
+
+  /// Whether keys are written the Mac's way: ⌃ ⌥ ⌘, and its own names for
+  /// Return and Delete (`KeyShortcut.macKeyName`).
+  static bool get namesKeysLikeAMac => !kIsWeb && Platform.isMacOS;
+
+  /// Whether Rift starts itself again after the GPU its window draws with is
+  /// reset (`GpuReset`). Only the Windows runner watches for one
+  /// (`gpu_watch.cpp`).
+  static bool get restartsAfterGpuReset => !kIsWeb && Platform.isWindows;
 
   // ── Screen share ──────────────────────────────────────────
 

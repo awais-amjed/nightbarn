@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../data/classes/call_shortcuts.dart';
@@ -66,7 +63,7 @@ class CallShortcutsSection extends StatelessWidget {
             style: hint,
           ),
         // The desktop's dialog, the first time a key is given to it.
-        if (!kIsWeb && Platform.isLinux)
+        if (HostPlatform.keysAskDesktop)
           Text('Your computer may ask you to allow them.', style: hint),
         const SizedBox(height: 12),
         for (final action in shown) ...[

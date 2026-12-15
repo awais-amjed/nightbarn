@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +8,7 @@ import '../../../logic/cubits/app/app_cubit.dart';
 import '../../../logic/cubits/livekit/livekit_cubit.dart';
 import '../../../logic/helper_methods.dart';
 import '../../../logic/services/gpu_reset.dart';
+import '../../../logic/services/host_platform.dart';
 import '../../../logic/services/tray_service/tray_service.dart';
 
 /// Restarts Rift when the runner says the GPU its window draws with was lost,
@@ -38,7 +37,7 @@ class _GpuResetListenerState extends State<GpuResetListener> {
   @override
   void initState() {
     super.initState();
-    if (kIsWeb || !Platform.isWindows) return;
+    if (!HostPlatform.restartsAfterGpuReset) return;
     GpuReset.channel.setMethodCallHandler(_onCall);
     if (GpuReset.startedAfterReset) {
       WidgetsBinding.instance.addPostFrameCallback(
@@ -53,7 +52,7 @@ class _GpuResetListenerState extends State<GpuResetListener> {
 
   @override
   void dispose() {
-    if (!kIsWeb && Platform.isWindows) {
+    if (HostPlatform.restartsAfterGpuReset) {
       GpuReset.channel.setMethodCallHandler(null);
     }
     super.dispose();

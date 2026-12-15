@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../logic/cubits/app/app_cubit.dart';
 import '../../../../../logic/cubits/update/update_cubit.dart';
 import '../../../../../logic/services/byte_format.dart';
+import '../../../../../logic/services/host_platform.dart';
 import '../../../../common/app_button.dart';
 import '../../../../common/progress_track.dart';
 import '../../../../common/setting_row.dart';
@@ -31,10 +30,10 @@ class UpdatesSection extends StatelessWidget {
         if (!state.canUpdate)
           SettingRow(
             title: "This copy can't update itself",
-            description: Platform.isLinux
+            description: HostPlatform.updatesAsAppImage
                 ? 'The AppImage from joinrift.app updates itself as each new '
                       'version comes out.'
-                : Platform.isMacOS
+                : HostPlatform.updatesFromApplications
                 ? 'Move Rift into Applications and open it from there to get '
                       'each new version as it comes out.'
                 : 'Install Rift from joinrift.app to get each new version as '

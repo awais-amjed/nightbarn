@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -119,7 +116,7 @@ class _PushToTalkSectionState extends State<PushToTalkSection> {
 
   /// Something readable for any key, including ones with no printable label.
   String _labelForKey(LogicalKeyboardKey key) {
-    if (!kIsWeb && Platform.isMacOS) {
+    if (HostPlatform.namesKeysLikeAMac) {
       final mac = KeyShortcut.macKeyName(key);
       if (mac != null) return mac;
     }
@@ -249,7 +246,7 @@ class _PushToTalkSectionState extends State<PushToTalkSection> {
                 ],
               ),
             ),
-          if (HostPlatform.pushToTalkAsksDesktop && !_desktopOwnsKey) ...[
+          if (HostPlatform.keysAskDesktop && !_desktopOwnsKey) ...[
             const SizedBox(height: 8),
             Text(
               _boundToMouse
