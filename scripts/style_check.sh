@@ -30,14 +30,17 @@ grep -rn 'fontSize:' lib/presentation --include=*.dart | grep -v -e 'theme/app_t
 section "literal radii"
 grep -rnE 'BorderRadius\.circular\([0-9]' lib/presentation --include=*.dart || true
 section "CircularProgressIndicator (use LoadingDots)"
-grep -rln 'CircularProgressIndicator' lib --include=*.dart || true
+# A ring that shows how much is done (DownloadRing) is not a wait, and says so.
+grep -rl 'CircularProgressIndicator' lib --include=*.dart | xargs -r grep -L 'not a spinner' || true
 section "dart:io in widgets"
 grep -rln "import 'dart:io'" lib/presentation --include=*.dart || true
 section "ListView(children:) (use .builder)"
 grep -rn 'ListView($' lib --include=*.dart || true
 section "ThemeState as a constructor parameter"
 grep -rn 'final ThemeState ' lib/presentation --include=*.dart || true
-section "literal Duration in widgets (use AppMotion)"
-grep -rn 'Duration(milliseconds' lib/presentation --include=*.dart | grep -v 'theme/' || true
+section "literal animation duration in widgets (use AppMotion)"
+# Only what animates: a timer's wait or a poll is not motion, and stays a
+# named constant in its file.
+grep -rnE '(^|[^A-Za-z])(reverseD|d)uration: (const )?Duration\(' lib/presentation --include=*.dart | grep -v 'theme/' || true
 section "bare print"
 grep -rnE '^\s*print\(' lib --include=*.dart || true

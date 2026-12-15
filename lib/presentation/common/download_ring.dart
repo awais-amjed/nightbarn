@@ -6,6 +6,9 @@ import 'progress_track.dart';
 /// The share of a download that is down, as a ring the size of the icon it
 /// stands for.
 ///
+/// Material's ring is drawn here because it shows how much is done: it is
+/// not a spinner, and a wait with no fraction is still `LoadingDots`.
+///
 /// Each report jumps rather than slides, for the reason [ProgressTrack]'s
 /// do: a slide kept an animation running for the whole download, a frame on
 /// every vsync, and the reports come several times a second anyway.

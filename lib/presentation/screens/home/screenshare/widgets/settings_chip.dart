@@ -26,8 +26,7 @@ class SettingsChip extends StatelessWidget {
 
   /// What the chip's words are drawn in, unselected, which the bitrate's box
   /// beside them uses too.
-  static const TextStyle restingStyle = TextStyle(
-    fontSize: 12,
+  static final TextStyle restingStyle = AppText.secondary.copyWith(
     fontWeight: FontWeight.w500,
   );
 
