@@ -10,6 +10,9 @@ part of 'channel_chat_cubit.dart';
 /// They carry ids, never text: the row is what's true, and the receiver always
 /// goes and reads it. `chat:<id>` carries only typing, which clients send;
 /// `channel:<id>` carries only what the database says.
+///
+/// Over the cubit part budget and one job: the open channel's topics, the
+/// doorbells on them and the typing they carry.
 mixin _ChannelChatRealtimeMixin
     on
         Cubit<ChannelChatState>,

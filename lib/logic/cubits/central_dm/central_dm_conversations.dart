@@ -16,6 +16,9 @@ part of 'central_dm_cubit.dart';
 ///
 /// `dm_conversations(p_limit, p_before)` answers all of
 /// it, which is what the self-hosted tier already did.
+///
+/// Over the cubit part budget and one job: the conversation list's pages and
+/// the rows each one reads.
 mixin _CentralDmConversationsMixin on Cubit<CentralDmState> {
   CentralDmRepository get _repo;
   String? get _myUserId;

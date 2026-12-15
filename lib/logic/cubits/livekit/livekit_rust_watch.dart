@@ -20,6 +20,9 @@ part of 'livekit_cubit.dart';
 /// ([RustWatch.playsSound]), at what this room would play it at
 /// ([_syncRustSound]); this room's copy is held meanwhile
 /// ([_AudioReceptionMixin]).
+///
+/// Over the cubit part budget and one job: the one watch connection, from its
+/// opening to its falling back, which every step shares.
 mixin _RustWatchMixin
     on Cubit<LiveKitState>, _E2EEMixin, _ScreenshareMixin, _RoomEventsMixin {
   Future<APIResponse> shareToken({

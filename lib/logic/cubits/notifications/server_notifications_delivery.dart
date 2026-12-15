@@ -2,6 +2,9 @@ part of 'server_notifications_cubit.dart';
 
 /// What a message arriving on any server does here: a badge, and a chime or
 /// an OS notification when nobody else will raise one.
+///
+/// Over the cubit part budget and one job: what one arriving message does here,
+/// for channels and DMs alike.
 mixin _DeliveryMixin
     on
         Cubit<NotificationsState>,

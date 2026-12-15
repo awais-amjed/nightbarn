@@ -67,6 +67,7 @@ part 'central_dm_decrypt.dart';
 part 'central_dm_edit.dart';
 part 'central_dm_friends.dart';
 part 'central_dm_history.dart';
+part 'central_dm_live.dart';
 part 'central_dm_pins.dart';
 part 'central_dm_ready.dart';
 part 'central_dm_send.dart';
@@ -93,7 +94,8 @@ class CentralDmCubit extends Cubit<CentralDmState>
         // Last, because it is `on` the unread mixin: readiness is the thing
         // that puts all the others to work, so everything it calls has to be
         // in place before it is applied.
-        _CentralDmReadyMixin {
+        _CentralDmReadyMixin,
+        _CentralDmLiveMixin {
   @override
   final CentralDmRepository _repo;
 
@@ -118,6 +120,7 @@ class CentralDmCubit extends Cubit<CentralDmState>
 
   /// The last surface seen, so an [AppState] change that isn't a navigation
   /// doesn't re-run the read sweep.
+  @override
   HomeSurface _lastSurface;
 
   @override
@@ -223,89 +226,13 @@ class CentralDmCubit extends Cubit<CentralDmState>
   /// the safety code, which is computed over both accounts' keys and ids.
   String? get myUserId => _myUserId;
 
-  /// A friendship or a block changed — on this device or another one.
-  ///
-  /// Both lists are re-read, because most changes here move a row between
-  /// them and two of them (declining, and the peer deleting their request)
-  /// remove messages. A ring naming this device's own session is the echo of
-  /// a change made here, which re-read when it was answered (`_change`).
-  @override
-  void _onGraphChanged(String? session) {
-    if (isClosed) return;
-    if (session != null && session == _repo.currentSessionId) return;
-    unawaited(_graphReread());
-  }
-
-  /// A DM arrived from [senderId]. Only their conversation can have moved, so
-  /// only their row is re-read; the open chat fetches what is newer than it
-  /// has, and only when it is theirs.
-  @override
-  void _onIncoming(String senderId) {
-    if (isClosed) return;
-    unawaited(refreshConversation(senderId));
-    if (state.openPeerId == senderId) _catchUpOpen();
-    final isOpen =
-        state.chatStatus == DmChatStatus.ready && state.openPeerId == senderId;
-
-    // The chime for a focused window, when the conversation is not the one
-    // on screen. Unfocused, the notification carries it — see
-    // [NotificationService.showMessage].
-    final onScreen = isOpen && _lastSurface == HomeSurface.centralDms;
-    final muted =
-        (state.levelsByPeer[senderId] ?? NotificationLevel.dmDefault).isMuted;
-    if (WindowFocusService.instance.isFocused && !onScreen && !muted) {
-      unawaited(SoundService.instance.play(AppSound.message));
-      // And who it is from, so the chime is not a hunt through the badges.
-      final name = state.conversations
-          .where((c) => c.peerId == senderId)
-          .firstOrNull
-          ?.peerName;
-      NotificationService.instance.showInApp(
-        senderId: senderId,
-        sender: name ?? 'Somebody',
-        what: 'sent you a message',
-        target: ConversationNotificationPayload.centralDm(senderId),
-      );
-    }
-    if (!muted) _refreshSavedCopy(senderId);
-  }
-
-  /// The peer edited or deleted a message. `_fetchAfterLatest` can't see
-  /// either — neither is newer than anything — so the row is re-read by id,
-  /// and comes back missing when it was a delete.
-  @override
-  void _onMessageUpdated(String messageId, String senderId) {
-    if (isClosed) return;
-    unawaited(refreshConversation(senderId));
-    if (state.chatStatus == DmChatStatus.ready &&
-        state.openPeerId == senderId) {
-      unawaited(refreshMessage(messageId));
-    }
-  }
-
   @override
   void _forgetOpenCopy() => _saved.discard();
-
-  /// The inbox has been joined since this account was set up, so the next
-  /// join is a rejoin — after a dropped connection, with rings missed.
-  bool _incomingJoinedBefore = false;
-
-  /// Reads again what a dropped connection kept from being heard: the lists,
-  /// and the open conversation, which catches up — or, if it never loaded,
-  /// opens again. Before, a laptop that slept came back with the read cursor
-  /// moved to the newest message while the open chat did not show it.
-  @override
-  void _onIncomingStatus(RealtimeSubscribeStatus status) {
-    if (status != RealtimeSubscribeStatus.subscribed || isClosed) return;
-    final rejoin = _incomingJoinedBefore;
-    _incomingJoinedBefore = true;
-    if (!rejoin) return;
-    unawaited(_afterRejoinPause().then((_) => _readMissed()));
-  }
 
   /// A Realtime or gateway restart drops every client at once, and each
   /// rejoins within the same second. Without a pause the reads below all
   /// landed on central together, three to five a client.
+  @override
   Future<void> _afterRejoinPause() => _rejoinSpread == Duration.zero
       ? Future.value()
       : Future.delayed(
@@ -318,18 +245,6 @@ class CentralDmCubit extends Cubit<CentralDmState>
   /// to nothing.
   final Duration _rejoinSpread;
   static final _rejoinJitter = Random();
-
-  void _readMissed() {
-    if (isClosed || state.status != CentralDmStatus.ready) return;
-    unawaited(_graphReread());
-    if (state.openPeerId == null) return;
-    if (state.chatStatus == DmChatStatus.error &&
-        (state.showingSaved || state.loadFailed)) {
-      unawaited(retryOpen());
-    } else {
-      _rereadOpen();
-    }
-  }
 
   @override
   Future<void> _teardown() async {
@@ -389,6 +304,7 @@ class CentralDmCubit extends Cubit<CentralDmState>
   /// Bring [peerId]'s saved copy up to its newest message — one that just
   /// rang — so that opening the conversation draws it at once (see
   /// [SavedCopyRefresh]). Not the open one, whose copy is fed as it changes.
+  @override
   void _refreshSavedCopy(String peerId) {
     if (state.openPeerId == peerId) return;
     _savedRefresh.refresh(_seed, MessageCacheSlot.centralDm(peerId: peerId), (

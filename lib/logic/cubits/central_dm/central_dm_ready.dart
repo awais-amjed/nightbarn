@@ -12,6 +12,9 @@ part of 'central_dm_cubit.dart';
 /// [claimHandle] lives here rather than beside the directory calls because a
 /// handle is not a profile field on this tier: it is the last of the four, and
 /// claiming one is what turns `needsHandle` into `ready`.
+///
+/// Over the cubit part budget and one job: every step to a usable account,
+/// which arrive in any order and share one pass.
 mixin _CentralDmReadyMixin
     on Cubit<CentralDmState>, _CentralDmUnreadMixin, _CentralDmPinsMixin {
   @override

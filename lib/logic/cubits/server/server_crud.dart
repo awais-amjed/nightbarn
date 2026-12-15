@@ -1,5 +1,7 @@
 part of 'server_cubit.dart';
 
+/// Over the cubit part budget and one job: adding, ordering, leaving and
+/// removing servers on the rail.
 mixin _ServerCrudMixin on Cubit<ServerState> {
   void Function()? get _onServersChanged;
   SecureStorageRepository get _storage;

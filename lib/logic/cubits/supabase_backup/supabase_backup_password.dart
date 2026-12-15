@@ -17,6 +17,9 @@ part of 'supabase_backup_cubit.dart';
 /// Doing it the other way round would leave the failure case as an account
 /// whose password no longer opens its own backup, which is indistinguishable
 /// from data loss and is not something the person could fix.
+///
+/// Over the cubit part budget and one job: the steps of one change of password,
+/// which must not end up disagreeing.
 mixin _SupabaseBackupPasswordMixin on Cubit<SupabaseBackupState> {
   SupabaseBackupRepository get _repo;
   CryptoRepository get _crypto;

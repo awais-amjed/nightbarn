@@ -4,6 +4,9 @@ part of 'dm_call_cubit.dart';
 /// the row: ringing and ringback, the caller giving up after thirty seconds,
 /// the heartbeat, rings that outlived their doorbell, and the other person
 /// dropping out of the room without hanging up.
+///
+/// Over the cubit part budget and one job: the clock and the room around one DM
+/// call, which share its timers.
 mixin _DmCallWatchMixin on Cubit<DmCallState>, _DmCallActionsMixin {
   ServerNotificationsCubit? get _notifications;
 

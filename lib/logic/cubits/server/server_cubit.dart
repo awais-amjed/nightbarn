@@ -36,6 +36,7 @@ part 'server_cubit.g.dart';
 part 'server_details.dart';
 part 'server_selection.dart';
 part 'server_state.dart';
+part 'server_vault_merge.dart';
 
 /// Over the cubit-hub budget and one job: the servers this identity has
 /// joined — the list, the selection, and keeping each row current. The parts
@@ -45,7 +46,11 @@ part 'server_state.dart';
 ///
 /// The calls a feature makes to a server are its own class in `data/apis/`.
 class ServerCubit extends HydratedCubit<ServerState>
-    with _ServerCrudMixin, _ServerSelectionMixin, _ServerDetailsMixin {
+    with
+        _ServerCrudMixin,
+        _ServerSelectionMixin,
+        _ServerDetailsMixin,
+        _ServerVaultMergeMixin {
   @override
   PushApi _pushOn(String serverId) => PushApi(_session.on(serverId));
   @override

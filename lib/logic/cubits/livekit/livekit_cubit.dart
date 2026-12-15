@@ -103,11 +103,13 @@ part 'livekit_picture_pause.dart';
 part 'livekit_room_events.dart';
 part 'livekit_rust_watch.dart';
 part 'livekit_screenshare.dart';
+part 'livekit_sdk_share.dart';
 part 'livekit_share_started.dart';
 part 'livekit_state.dart';
 part 'livekit_voice_activity.dart';
 part 'livekit_silent_voices.dart';
 part 'livekit_voice_check.dart';
+part 'livekit_voice_privacy.dart';
 part 'livekit_watch_request.dart';
 
 /// Over the cubit-hub budget and one job: one call. What is left here after
@@ -125,7 +127,9 @@ class LiveKitCubit extends Cubit<LiveKitState>
         _MediaControlsMixin,
         _DeadPlayersMixin,
         _ParticipantMixin,
+        _VoicePrivacyMixin,
         _ScreenshareMixin,
+        _SdkShareMixin,
         _AudioReceptionMixin,
         _PicturePauseMixin,
         _ShareStartedMixin,

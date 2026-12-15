@@ -39,6 +39,9 @@ typedef CallSeen = ({String? channelId, Set<String> userIds});
 /// message has its channel and the call asked again, and a change to a held
 /// panel re-reads that panel. Who is in the call only filters what is held,
 /// so somebody joining asks nothing.
+///
+/// Over the hub budget and one job: reading the call's players and hearing when
+/// to read them again share every field.
 class CallPanelsCubit extends Cubit<CallPanelsState> {
   final SessionRepository _session;
   final CryptoRepository _crypto;

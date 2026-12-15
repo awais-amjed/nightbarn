@@ -44,6 +44,9 @@ part 'supabase_backup_transfer.dart';
 ///
 /// A device that arrives signed in with a vault of its own first re-wraps its
 /// seed under the account password, if it was made under another one.
+///
+/// Over the hub budget and one job: the account and its backup kept in step
+/// with this vault; each flow is a part, and what they share is here.
 class SupabaseBackupCubit extends Cubit<SupabaseBackupState>
     with
         _SupabaseBackupAuthMixin,

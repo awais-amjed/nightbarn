@@ -2,6 +2,9 @@ part of 'dm_cubit.dart';
 
 /// The server's DMs, live: the doorbells on our own topic that say a DM
 /// arrived, changed or was answered, and who is typing to us.
+///
+/// Over the cubit part budget and one job: the server DMs' topics, the
+/// doorbells on them and the typing they carry.
 mixin _DmRealtimeMixin
     on
         Cubit<DmState>,

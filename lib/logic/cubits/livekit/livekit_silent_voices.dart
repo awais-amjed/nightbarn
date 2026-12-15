@@ -19,6 +19,9 @@ part of 'livekit_cubit.dart';
 /// coming back: the server's word that someone is speaking is then stale,
 /// and their silence is the network's. LiveKit's reconnect deals with that.
 /// The reads cost a stats call per voice speaking, and none while nobody is.
+///
+/// Over the cubit part budget and one job: noticing a voice this device cannot
+/// hear, checking it, and acting on it.
 mixin _SilentVoicesMixin on Cubit<LiveKitState> {
   Future<void> retryConnection();
   Future<void> logVoiceReception();

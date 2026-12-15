@@ -1,5 +1,7 @@
 part of 'vault_cubit.dart';
 
+/// Over the cubit part budget and one job: the identities a server is joined
+/// with, and joining it.
 mixin _VaultIdentityMixin on Cubit<VaultState> {
   CryptoRepository get _crypto;
   ServerRepository get _serverRepo;
