@@ -3428,6 +3428,21 @@ an encrypted call. Other people's indicators come from that. Your own is decided
 on the device from the microphone's raw level, because the server reports only
 the loudest few speakers on an interval and ordinary speech often never lit it.
 
+Who is speaking flips several times a second per talker, and only the ring
+round the speaker shows it, so it is kept apart from the rest of the call's
+state. A speaking-only change emits no `LiveKitState`
+(`_syncParticipants(speakingOnly:)`); it reaches the UI in
+`AppState.participants`, which each ring selects for itself, and whatever
+draws the rest of a person compares with `sameApartFromSpeaking`.
+`SpeakingRing` sits between repaint boundaries, so its fade repaints only
+itself, and it holds still while someone talks: a ring that breathed redrew
+the whole window sixty times a second for as long as anyone spoke, minimised
+or behind a game too. Its fade is three steps on a timer, not an animation:
+each frame still costs the whole window, and a 140 ms animation was 23 frames
+at every pause in speech on a 165 Hz screen (`test/speaking_ring_test.dart`).
+A call's length ticks the same way, in whole minutes in its own `CallClock`:
+one a second redrew the window every second of every call.
+
 ## Rift beside a game — [Implemented October 2026]
 
 People play while in a call, so on Windows what matters is not only how much
@@ -3648,6 +3663,36 @@ rest of the process. The fork takes LiveKit's fix from 0.11.0 (its `RIFT.md`),
 and `live_watch_leaves_nothing_running_after_the_call` checks the threads end
 (verified Nov 18 2026 against livekit-server; it failed before the fix). Run
 it on its own: the live tests before it drop rooms without closing them.
+
+## Rift's window on Windows — [Implemented November 2026]
+
+Dart runs on the window's thread, so the window is driven directly over FFI
+(`AppWindow`, window_manager's native API), and each call answers at once: a
+resize, move, show or full screen re-enters Dart with the new size and a whole
+frame of its own. Made from inside a frame (build, layout, `initState`,
+`didChangeDependencies`, `dispose`), one left full screen black and froze a
+debug build, so such a call waits one event first, as `WindowFullscreen.set`
+does. From Oct to Nov 2026 Dart had a thread of its own (*Rift beside a game*).
+
+The tray icon is the runner's (`tray_icon.cpp`, `WindowsTray`). It came in when
+tray_manager's, made from Dart's own thread, stopped answering clicks from
+beta.5 to beta.10; one the runner owns works whichever thread Dart is on.
+
+Flutter never recovers from a GPU reset: a game that crashes the driver takes
+Flutter's device with it, and the engine keeps drawing on the dead one, so the
+window stays white while the call goes on. The runner watches a device of its
+own on Flutter's adapter (`gpu_watch.cpp`), and Dart restarts Rift into the call
+(`GpuResetListener`, `relaunch.cpp`). Verified Nov 18 2026 in the Windows 11 VM
+with a faked device loss.
+
+The runner sets the noise filter up in `FlutterWindow::OnCreate`, and Dart may
+ask before it is there. `NoiseFilter` waits for it (`ready`) and settings say so
+(`NoiseFilterWork`): reading its absence as for good once left Windows with no
+models and no mic volume.
+
+Dart does not hear the window minimised or hidden there: the app lifecycle
+reports only the focus, so whether anybody can see Rift comes from the runner
+(`rift/window_seen`, *Watching while Rift cannot be seen*).
 
 ## The number format on Linux — [Fixed December 2026]
 
