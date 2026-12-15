@@ -12,6 +12,9 @@ import '../enums/directory_sort.dart';
 /// GoTrue session: browsing is a policy-checked read, publishing is the
 /// `publish_server` RPC, and withdrawing is an own-row delete. Nothing here is
 /// encrypted — a listing is meant to be read by strangers.
+///
+/// Over the repository budget and one job: the directory's reads and writes,
+/// and its refusals put into words.
 class PublicServerRepository {
   static const _table = 'public_servers';
   static const _likes = 'server_likes';

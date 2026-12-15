@@ -24,10 +24,12 @@ import 'server_user_row.dart';
 part 'server_repository_auth.dart';
 part 'server_repository_bots.dart';
 part 'server_repository_channel_keys.dart';
+part 'server_repository_channel_members.dart';
 part 'server_repository_channels.dart';
 part 'server_repository_chat.dart';
 part 'server_repository_chat_reads.dart';
 part 'server_repository_dm_calls.dart';
+part 'server_repository_dm_reads.dart';
 part 'server_repository_dm_requests.dart';
 part 'server_repository_invites.dart';
 part 'server_repository_members.dart';
@@ -38,6 +40,7 @@ part 'server_repository_polls.dart';
 part 'server_repository_push.dart';
 part 'server_repository_reactions.dart';
 part 'server_repository_roles.dart';
+part 'server_repository_row_reads.dart';
 part 'server_repository_search.dart';
 part 'server_repository_server.dart';
 part 'server_repository_soundboard.dart';
@@ -69,14 +72,20 @@ part 'server_repository_webhooks.dart';
 /// Everything else was an endpoint that existed only because clients weren't
 /// trusted with the database — which was never a decision, just a consequence
 /// of tables without policies.
+///
+/// Over the repository budget and one job, the hub every part rests on: both
+/// transports, and the envelope each answer comes back in.
 class ServerRepository
     with
         _AuthApiMixin,
         _BotApiMixin,
         _ChannelApiMixin,
+        _ChannelMembersApiMixin,
         _ChatApiMixin,
         _ChannelKeysApiMixin,
         _ChatReadApiMixin,
+        _DmReadApiMixin,
+        _RowReadApiMixin,
         _SearchChangesApiMixin,
         _DmCallsApiMixin,
         _DmRequestsApiMixin,
