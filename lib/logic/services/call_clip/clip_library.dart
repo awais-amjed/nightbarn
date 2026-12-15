@@ -24,6 +24,9 @@ import '../storage_namespace.dart';
 ///
 /// One thing at a time, in the order asked, so a delete never meets a write
 /// half done; each file is written beside and moved over.
+///
+/// Over the helper budget and one job: the clips this device keeps, sealed, and
+/// their list.
 class ClipLibrary {
   /// How many are kept. The eleventh takes the oldest's place.
   static const int keep = 10;

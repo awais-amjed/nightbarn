@@ -15,6 +15,9 @@ import 'texture_frame.dart';
 /// The player asks for the
 /// file a block at a time, on its own thread (`ClipRead`), and is answered
 /// from the clip's [BlobReader].
+///
+/// Over the helper budget and one job: Rust's player for one clip, and the
+/// blocks it asks for.
 class RustChatClip implements ChatClip {
   /// What Flutter's `Texture` draws.
   final int textureId;

@@ -26,6 +26,9 @@ import 'wake_marks.dart';
 /// background with the old one in memory, signed out at its next refresh. The
 /// price of staying inert is that a token older than an hour cannot be used,
 /// and central falls back to the doorbell it would have rung anyway.
+///
+/// Over the helper budget and one job: reading central DMs from the push
+/// isolate, on the session saved there.
 class WakeCentralReader {
   final CryptoRepository _crypto;
   final WakeDmScan _dms;

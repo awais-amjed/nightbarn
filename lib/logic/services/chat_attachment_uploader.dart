@@ -28,6 +28,9 @@ typedef PosterMaker = Future<Uint8List?> Function(PendingAttachment video);
 /// chat pipelines (channels, server DMs, central DMs). The only thing that
 /// differs between them is *how* a single blob is uploaded, so that's passed in
 /// as [uploadOne] (self-hosted Storage REST vs. the central Supabase SDK).
+///
+/// Over the helper budget and one job: staged files to attachment metadata, for
+/// all three chat pipelines.
 class ChatAttachmentUploader {
   static final _rng = Random.secure();
 

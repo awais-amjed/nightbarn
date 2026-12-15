@@ -5,6 +5,9 @@ import '../../data/classes/chat_message.dart';
 /// only their transport differences and this logic is unit-testable.
 ///
 /// Reactions have their own file — see `ReactionOps`.
+///
+/// Over the helper budget and one job: the list transforms the three chat
+/// surfaces share.
 class ChatMessageOps {
   const ChatMessageOps._();
 

@@ -27,6 +27,9 @@ import 'web_clip_stream.dart';
 /// The element is made here, not by the view, so it loads and plays the
 /// same whether or not the card is drawing it; [picture] puts it on the
 /// page. It takes no pointer: the card's own controls sit over it.
+///
+/// Over the helper budget and one job: the browser's player for one clip, and
+/// the URL it reads from.
 class WebChatClip implements ChatClip {
   WebChatClip._(this._id, this._video, this._url, this._file, this._events) {
     _watching = [

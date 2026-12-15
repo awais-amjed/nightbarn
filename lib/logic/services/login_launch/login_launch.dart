@@ -32,6 +32,9 @@ import 'run_key.dart';
 /// the person took out there stays out: at a start the runner leaves one it
 /// registered before and finds gone, and Rift's setting follows ([apply]'s
 /// answer); driven on a Mac Dec 5 2026, though not a real start at login.
+///
+/// Over the helper budget and one job: starting at sign-in, on each desktop's
+/// own terms.
 class LoginLaunch {
   const LoginLaunch._();
 

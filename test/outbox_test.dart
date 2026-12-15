@@ -10,6 +10,7 @@ import 'package:rift/data/enums/error_code.dart';
 import 'package:rift/data/repositories/server_db.dart';
 import 'package:rift/logic/services/chat_message_ops.dart';
 import 'package:rift/logic/services/outbox.dart';
+import 'package:rift/logic/services/outbox_entry.dart';
 import 'package:supabase/supabase.dart' show PostgrestException;
 
 /// A send that fails used to take the typed text with it: the optimistic row

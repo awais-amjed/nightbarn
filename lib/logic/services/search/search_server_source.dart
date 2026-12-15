@@ -1,5 +1,6 @@
 part of 'search_sources.dart';
 
+/// Over the helper budget and one job: one server's side of the index's reads.
 class _ServerSource implements CatchUpSource, BackfillSource {
   final Server _server;
   final SessionRepository _session;

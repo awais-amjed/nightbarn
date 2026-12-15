@@ -6,6 +6,9 @@ part of 'notification_service.dart';
 /// Its own part because a call is posted, replaced and taken down again,
 /// where a message is posted and left; on Windows it is not even the same
 /// toast (`api/toast.rs`).
+///
+/// Over the helper budget and one job: a DM call's notifications, posted,
+/// replaced and taken down.
 mixin _CallNotificationsMixin {
   FlutterLocalNotificationsPlugin get _plugin;
   bool get _ready;

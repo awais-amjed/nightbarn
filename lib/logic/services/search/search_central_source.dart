@@ -1,5 +1,6 @@
 part of 'search_sources.dart';
 
+/// Over the helper budget and one job: central's side of the index's reads.
 class _CentralSource implements CatchUpSource, BackfillSource {
   final String _me;
   final String _myHandle;

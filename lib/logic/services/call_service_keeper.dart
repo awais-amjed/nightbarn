@@ -38,6 +38,9 @@ abstract interface class CallServiceBackend {
 /// Every step runs in turn ([_inTurn]). Each waits on the plugin several
 /// times, and a call ended while its start was still waiting used to find no
 /// service to stop, and the start then went up for a call that was over.
+///
+/// Over the helper budget and one job: the rules for when the call's service
+/// may start, and keeping to them.
 class CallServiceKeeper {
   final CallServiceBackend backend;
 

@@ -56,6 +56,9 @@ enum AttachmentKind {
 /// tag, so it carries a SHA-256 of its bytes instead ([sha256B64]), inside the
 /// same sealed body — the server can read the file but cannot change it, and a
 /// download that does not match is not shown.
+///
+/// Over the model budget and one job: one attachment's fields, their JSON and
+/// what they mean.
 class Attachment extends Equatable {
   /// Stable id within the message, used as a widget key. Chosen by the
   /// sender, so never a cache key: see [contentKey].

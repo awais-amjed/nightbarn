@@ -14,6 +14,9 @@ import 'texture_frame.dart';
 /// Flutter texture (`ChatClips.kt` in the Android app). The player asks for
 /// the file a block at a time over the channel, and is answered from the
 /// clip's [BlobReader], as Rust's player is on the desktop.
+///
+/// Over the helper budget and one job: ExoPlayer's side of one clip, and the
+/// blocks it asks for.
 class AndroidChatClip implements ChatClip {
   static const MethodChannel _channel = MethodChannel('rift/chat_clip');
 

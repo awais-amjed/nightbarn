@@ -35,6 +35,9 @@ import 'soundboard_play.dart';
 /// when that fails — the same split as [SoundService]'s cues. A clip in Ogg
 /// goes that way on Windows and the Mac with no device chosen too: there the
 /// player cannot read it.
+///
+/// Over the helper budget and one job: the pool of players clips are played
+/// from.
 class SoundboardPlayer {
   SoundboardPlayer._();
   static final SoundboardPlayer instance = SoundboardPlayer._();
@@ -180,7 +183,8 @@ class SoundboardPlayer {
         // player cannot read the clip, Rust's default is the only way left
         // to play it.
         final playerCannot =
-            everything || (HostPlatform.playsOggOnlyThroughRust && _isOgg(bytes));
+            everything ||
+            (HostPlatform.playsOggOnlyThroughRust && _isOgg(bytes));
         if (!playerCannot) rethrow;
         HelperMethods.printDebug(
           'SoundboardPlayer: on $output failed – $e; playing on the default',

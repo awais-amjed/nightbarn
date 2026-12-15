@@ -39,6 +39,9 @@ import 'share_about_offers.dart';
 /// call's server, a soundboard that followed the call, pinned copies for the
 /// Manage page. Now the call holds its server's context like anything else,
 /// and whatever is about that server reads the same one (`ServerScope`).
+///
+/// Over the helper budget and one job: the cubits kept live for one server,
+/// made and closed together.
 class ServerContext {
   final String serverId;
   final ServerMembersCubit members;

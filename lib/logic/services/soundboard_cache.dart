@@ -29,6 +29,9 @@ import 'storage_namespace.dart';
 /// choice: built into a file name, a `..\` in it reached out of the folder on
 /// Windows, so a server could have a listener's client delete or write a file
 /// of its choosing, and one server could pre-seed another's clip.
+///
+/// Over the helper budget and one job: the clips kept on disk, and what may be
+/// dropped.
 class SoundboardCache {
   SoundboardCache._();
   static final SoundboardCache instance = SoundboardCache._();

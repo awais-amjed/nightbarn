@@ -15,6 +15,9 @@ import '../helper_methods.dart';
 /// returns a usable result or an empty one, so the UI never has to reason
 /// about platform failures. [pickCaptureSource] is pure and is the only part
 /// with a rule worth testing.
+///
+/// Over the helper budget and one job: what a share can capture, each list
+/// answered usable or empty.
 class ScreenShareSources {
   const ScreenShareSources._();
 

@@ -49,6 +49,7 @@ import '../../services/new_message_notifier.dart';
 import '../../services/notification_ids.dart';
 import '../../services/notification_service.dart';
 import '../../services/outbox.dart';
+import '../../services/outbox_entry.dart';
 import '../../services/pin_ops.dart';
 import '../../services/push_service.dart';
 import '../../services/quote_lookup.dart';

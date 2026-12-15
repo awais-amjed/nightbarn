@@ -64,6 +64,9 @@ abstract class CatchUpSources {
 /// It is also what says a server can be searched at all: a server too old to
 /// report its deletes is marked unsupported and nothing of it is kept, since
 /// a message deleted there could otherwise stay findable here.
+///
+/// Over the helper budget and one job: bringing the index up to date with what
+/// changed while the app was closed.
 class SearchCatchUp {
   final CatchUpSources _sources;
   final SearchIndex _index;

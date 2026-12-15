@@ -27,6 +27,9 @@ import 'server_realtime.dart';
 /// ([RealtimeLease.onReopen]). Without that, a member list read while its
 /// server could not be reached stayed empty after the server came back, until
 /// Rift was restarted (a server that hung for two hours, Oct 26 2026).
+///
+/// Over the helper budget and one job: the bookkeeping of one watched topic,
+/// the same wherever it is wanted.
 class ServerTopicWatcher {
   /// One logical change often writes several rows; refresh once for the burst.
   static const _coalesce = Duration(milliseconds: 250);

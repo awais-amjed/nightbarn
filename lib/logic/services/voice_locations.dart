@@ -37,6 +37,9 @@ typedef HereDelta = ({
 ///
 /// Pure, so the merge rules can be tested without a socket. [VoiceBroadcast]
 /// holds the socket and obeys them.
+///
+/// Over the helper budget and one job: who is in which voice channel, and the
+/// wire format that tells it.
 class VoiceLocations {
   VoiceLocations._();
 

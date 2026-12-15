@@ -29,6 +29,9 @@ import 'image_safety_worker.dart';
 /// it is on the device every verdict is null, so pictures are shown as they
 /// were before the classifier existed; the first start fetches it before
 /// anything else, while the person is still signing in.
+///
+/// Over the helper budget and one job: loading the model and running it on one
+/// picture.
 class ImageSafetyClassifier {
   ImageSafetyClassifier._();
 

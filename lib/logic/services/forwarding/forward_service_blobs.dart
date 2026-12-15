@@ -10,6 +10,9 @@ part of 'forward_service.dart';
 /// a shared object would be deleted the moment the original's channel
 /// trimmed past it — leaving a forward that rendered correctly for a week
 /// and then quietly lost its picture.
+///
+/// Over the helper budget and one job: copying a forwarded message's files into
+/// where it goes.
 mixin _ForwardBlobsMixin {
   AttachmentsApi blobsOn(String serverId);
   CentralDmRepository get central;

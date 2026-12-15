@@ -36,6 +36,9 @@ import 'windows_tray.dart';
 /// system's (Cmd+Q, the Dock's Quit, logging out), and the runner asks first,
 /// so it goes through the same work ([HostPlatform.keepsRunningWithWindowClosed];
 /// driven on a Mac Dec 1 2026).
+///
+/// Over the helper budget and one job: the tray icon, its menu and what each
+/// item does.
 class TrayService {
   TrayService._();
 

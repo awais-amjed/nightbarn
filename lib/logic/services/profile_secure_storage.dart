@@ -43,6 +43,9 @@ class UnsealedCodec implements SecretCodec {
 /// ([legacyKeys]) out of the roaming file and deletes that file once nobody's
 /// keys are left in it. A copy of its own that already exists is newer, so
 /// whatever is still in the roaming file under its keys is dropped.
+///
+/// Over the helper budget and one job: one profile's secrets, sealed in one
+/// file.
 class ProfileSecureStorage extends FlutterSecureStoragePlatform {
   final File _file;
   final SecretCodec _codec;

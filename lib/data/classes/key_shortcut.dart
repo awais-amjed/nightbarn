@@ -11,6 +11,9 @@ typedef HeldModifiers = ({bool ctrl, bool alt, bool shift, bool meta});
 ///
 /// The modifiers must match exactly, so Ctrl+M and Ctrl+Shift+M can be two
 /// different shortcuts.
+///
+/// Over the model budget and one job: a shortcut's keys, how they match, and
+/// how they are named.
 class KeyShortcut {
   /// The [LogicalKeyboardKey.keyId] of the key that is not a modifier.
   final int keyId;
