@@ -76,7 +76,7 @@ over `testsrc2`. That gave 598 frames, Constrained Baseline, signalled BT.601 li
   (*Found*, 1). It has been black since the fix in *Found*, 1.
 
 `tear_check.py` was never committed from the laptop, so it was rebuilt from the plan's
-description (`STEP2_NVIDIA_PLAN.md`, task 5), untracked in `scripts/perf/`. It now finds the
+description, untracked in `scripts/perf/`. It now finds the
 picture in each frame, so letterbox and pillarbox bars are left out. On made-up dumps it
 reported 0/0 on the clean one, 18 torn on a torn one, and 179 stale on a reversed one.
 

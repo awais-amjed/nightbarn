@@ -1,9 +1,9 @@
 # GPU encoding and decoding — plan
 
-Oct 29 2026. Proposed, not yet agreed step by step; each step is designed with
-the owner before it is built. The owner's ruling: all four get built, on the
-`gpu-codecs` branch. Why each step is shaped as it is: `RESEARCH.md`. What each
-step can take from our own code and from open source projects: `REUSE.md`.
+Oct 29 2026. The plan as it was made; each step was designed with the owner and
+then built, on the `gpu-codecs` branch. The step records beside this file hold
+what each step measured; how a share works now is in `CALLS.md`. Why each step is
+shaped as it is: `RESEARCH.md`.
 
 ## Steps
 
@@ -148,8 +148,8 @@ step can take from our own code and from open source projects: `REUSE.md`.
      the NVIDIA card. NVENC stays for a screen the NVIDIA card draws.
 1. **Zero-copy sharing on Windows.** Owner's route, Nov 1: Rift's own Windows Graphics
    Capture in Rust, no fork change (`STEP1_WINDOWS.md`). A whole screen on Windows 10
-   keeps today's path for now. First milestone passed (owner, Nov 1); the rest is in
-   `STEP1_WINDOWS_PLAN.md`.
+   keeps today's path for now. First milestone passed (owner, Nov 1); the rest was
+   built after it (`STEP1_WINDOWS.md`).
    - **Hybrid laptops on Windows: NVENC stays first.** Quick Sync on the new path cost
      CS2 0.73 ms a frame at 60 fps and 1.76 ms at 120 against NVENC's 0.22 and 0.26,
      measured Nov 1 (`STEP1_WINDOWS.md`, *Which GPU encodes on a hybrid*).
@@ -165,10 +165,10 @@ step can take from our own code and from open source projects: `REUSE.md`.
    - Rift draws the cursor itself from PipeWire's metadata.
    - X11 stays on the CPU.
    - Sunshine's PipeWire capture (`portalgrab.cpp`, `pipewire.cpp`, GPL-3.0) is
-     nearly this shape; OBS fills the gaps (`REUSE.md`).
+     nearly this shape; OBS fills the gaps.
 3. **GPU decode and draw for desktop watchers.** This is what makes High, H265 and
    AV1 worth having. **Route (b) chosen (owner, Nov 2)**, with the share's sound on
-   the same Rust connection; designed in `STEP3_PLAN.md`, not yet agreed.
+   the same Rust connection; designed in `STEP3_PLAN.md`.
    - The drawing half comes first and is needed by every route below: a Flutter
      GPU texture fed by a shader. It can be built and measured before any decoder,
      on the planes today's software decoder already gives (`RTCVideoFrame::DataY/U/V`),
@@ -180,7 +180,7 @@ step can take from our own code and from open source projects: `REUSE.md`.
      - LiveKit's pass-through decoder (rust-sdks #1515, open) hands Rust the
        encoded frames; Rust decodes them with FFmpeg hwaccel (d3d11va / vaapi /
        nvdec), falling back to software. Moonlight's renderers show the decode and
-       draw, media_kit the Flutter texture (`REUSE.md`).
+       draw, media_kit the Flutter texture.
      - Frames come out as native GPU buffers.
      - A Flutter GPU texture: a DXGI shared handle on Flutter's adapter on Windows,
        FlTextureGL from a DMA-BUF or CUDA-GL on Linux.

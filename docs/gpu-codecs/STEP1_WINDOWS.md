@@ -290,7 +290,7 @@ meets the game's presenting.
   seconds, most followed by a second arrival under 3 ms later, as with G-Sync on (96–97). A guess, untested: in
   Discrete the desktop compositor waits behind the game on the same GPU; in Hybrid it composes on Intel and gets 60.
 
-**Not built yet, the rest** (`STEP1_WINDOWS_PLAN.md`):
+**The rest, built after the first milestone:**
 
 - The settings switch is now shown on Windows (`HostPlatform.capturesShareOnGpu`, Nov 1); driven in the app Nov 1.
 - Quick Sync takes the picture on the GPU (Nov 1, `test_windows.sh`, and one bench share of a moving test picture with a

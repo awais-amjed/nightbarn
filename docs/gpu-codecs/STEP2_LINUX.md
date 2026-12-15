@@ -1,6 +1,7 @@
 # Step 2: zero-copy sharing on Linux Wayland — design
 
-Oct 29 2026. Designed with the owner; not yet built. Step 2 of `PLAN.md`. What is
+Oct 29 2026. Designed with the owner, then built (`capture_pw.rs`); the design as it stood,
+and `CALLS.md` has the share as it is now. Step 2 of `PLAN.md`. What is
 the owner's is marked so; the rest is the builder's call, and says so where it is
 a judgement.
 

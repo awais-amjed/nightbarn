@@ -1,6 +1,7 @@
 # Step 3: GPU decode and draw for desktop watchers — design
 
-Nov 2 2026. Proposed to the owner; not yet agreed or built. Step 3 of `PLAN.md`. What is
+Nov 2 2026. Agreed with the owner, then built and driven in the app Nov 4 (`CALLS.md`);
+the design as it stood. Step 3 of `PLAN.md`. What is
 the owner's is marked so; the rest is the builder's call, and says so where it is a
 judgement.
 
