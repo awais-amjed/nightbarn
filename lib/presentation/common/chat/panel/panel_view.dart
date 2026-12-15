@@ -6,7 +6,7 @@ import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 import '../attachments/attachment_image_thumb.dart';
 import '../attachments/attachment_loader.dart';
-import '../link_preview_card.dart';
+import '../link_preview/link_preview_card.dart';
 import 'panel_actions.dart';
 import 'panel_fields.dart';
 

@@ -9,7 +9,7 @@ import 'package:rift/logic/cubits/running_game/running_game_cubit.dart';
 import 'package:rift/logic/cubits/screenshare/screenshare_cubit.dart';
 import 'package:rift/logic/cubits/server/server_cubit.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
-import 'package:rift/presentation/screens/home/profile/user_dock/widgets/dock_game_card.dart';
+import 'package:rift/presentation/screens/home/profile/user_dock/widgets/dock_game_card/dock_game_card.dart';
 
 import 'support/memory_storage.dart';
 

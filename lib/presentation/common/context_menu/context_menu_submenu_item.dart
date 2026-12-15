@@ -21,6 +21,9 @@ import 'context_menu_sheet.dart';
 /// clicks before the dismiss barrier does. It only hit-tests where the panel
 /// actually is — the rest of the screen still reaches the menu underneath, so
 /// you can slide straight onto another row.
+///
+/// Over the widget budget and one job: the row, its panel's overlay and the
+/// grace between them.
 class ContextMenuSubmenuItem extends StatefulWidget {
   final IconData icon;
   final String label;

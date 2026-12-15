@@ -16,6 +16,9 @@ import 'package:material_ui/material_ui.dart';
 /// each corner pixel kept by how much of it lies inside the curve
 /// ([coverage]). Only the first frame of an animated picture is kept.
 /// Cached per picture, size and radius like any other image.
+///
+/// Over the widget budget and one job: decoding, cutting the corners and
+/// caching one picture.
 @immutable
 class RoundedSquareImage extends ImageProvider<RoundedSquareKey> {
   final ImageProvider inner;

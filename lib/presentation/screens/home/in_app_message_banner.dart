@@ -14,6 +14,9 @@ import '../../theme/theme_context.dart';
 /// Not a toast. A toast in the corner reports on something the person did; this
 /// is somebody reaching them, so it carries the sender's face where a toast has
 /// a status icon, and sits where the eye already is.
+///
+/// Over the widget budget and one job, one card: the face, the words and the
+/// hover.
 class InAppMessageBanner extends StatefulWidget {
   /// The widest it gets, which is the column toasts are laid out in.
   static const double maxWidth = 360;

@@ -29,6 +29,9 @@ import 'widgets/live_polls_list.dart';
 /// top row or presses Escape that nothing else wants ([LiveBarEscape]) —
 /// never by itself, so picking in a multiple-choice poll does not shut it.
 /// Draws nothing while nothing is live.
+///
+/// Over the widget budget and one job: its lines, which one is open, and the
+/// Escape and timer that fold it.
 class LiveBar extends StatefulWidget {
   /// `ChannelChatState.live`: candidates, of which this draws the open polls.
   final List<ChatMessage> live;

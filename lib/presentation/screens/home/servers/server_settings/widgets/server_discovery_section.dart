@@ -12,6 +12,7 @@ import '../../../../../theme/theme_context.dart';
 import '../../../../settings/widgets/section_title.dart';
 import '../../../directory_reports/listing_hidden_notice.dart';
 import '../listing_draft.dart';
+import 'listing_join_link.dart';
 
 /// The discovery third of the server settings dialog: whether this server is
 /// in the central browser, and how it reads there.
@@ -19,6 +20,9 @@ import '../listing_draft.dart';
 /// Everything below the toggle is hidden while it is off. A server that is not
 /// listed has no description to write and no join link to show, and the column
 /// would otherwise be mostly controls for a thing that isn't happening.
+///
+/// Over the widget budget and one job: the toggle and the listing it shows edit
+/// one draft.
 class ServerDiscoverySection extends StatelessWidget {
   final ListingDraft draft;
   final bool signedIn;
@@ -180,7 +184,7 @@ class ServerDiscoverySection extends StatelessWidget {
           ],
           if (draft.listing != null) ...[
             const SizedBox(height: 14),
-            _JoinLink(draft: draft),
+            ListingJoinLink(draft: draft),
             const SizedBox(height: 12),
             Row(
               spacing: 8,
@@ -209,47 +213,6 @@ class ServerDiscoverySection extends StatelessWidget {
             ),
           ],
         ],
-      ],
-    );
-  }
-}
-
-/// The listing's current join link, or a note that Save will replace it.
-class _JoinLink extends StatelessWidget {
-  final ListingDraft draft;
-  const _JoinLink({required this.draft});
-
-  @override
-  Widget build(BuildContext context) {
-    final themeState = context.theme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          'JOIN LINK',
-          style: AppText.sectionLabel.copyWith(color: themeState.textTertiary),
-        ),
-        const SizedBox(height: 7),
-        Text(
-          draft.resetLink
-              ? 'A new link is created when you save.'
-              : draft.listing!.inviteLink,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: AppText.meta.copyWith(
-            color: draft.resetLink
-                ? themeState.textTertiary
-                : themeState.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'An ordinary unlimited invite on this server, carrying no '
-          'permissions. Resetting it locks out anyone holding the old one; '
-          'revoking it under Invite people quietly kills the listing.',
-          style: AppText.secondary.copyWith(color: themeState.textTertiary),
-        ),
       ],
     );
   }

@@ -21,6 +21,9 @@ import '../../../../theme/theme_context.dart';
 /// Picking listens for the next key pressed with whatever modifiers are held.
 /// Esc on its own cancels, and so does clicking anywhere else, which takes
 /// the focus the listening needs.
+///
+/// Over the widget budget and one job: the keys, picking them, and whether they
+/// work in the background.
 class CallShortcutRow extends StatefulWidget {
   final CallShortcut action;
   final KeyShortcut? keys;

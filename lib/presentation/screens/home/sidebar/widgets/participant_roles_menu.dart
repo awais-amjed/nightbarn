@@ -32,6 +32,9 @@ import '../../../../theme/theme_context.dart';
 /// the owner's for everybody ([RoleLadder.assignable], [RoleLadder.mayTake]) — is
 /// listed and inert rather than hidden. Leaving it out would suggest it does
 /// not exist; showing it greyed says the rule that is actually being applied.
+///
+/// Over the widget budget and one job: the rows and the rule that greys each
+/// one.
 class ParticipantRolesMenu extends StatefulWidget {
   final String userId;
 

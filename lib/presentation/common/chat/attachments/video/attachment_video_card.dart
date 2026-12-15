@@ -30,6 +30,9 @@ import 'widgets/video_middle.dart';
 /// build has no player the card is a file to save, and
 /// where the system cannot decode what the file holds it says so and still
 /// offers it.
+///
+/// Over the widget budget and one job: poster, download, playing, no player and
+/// an undecodable file are states of the one box.
 class AttachmentVideoCard extends StatefulWidget {
   final Attachment attachment;
   final AttachmentLoader loader;

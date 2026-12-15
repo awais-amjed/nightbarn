@@ -28,6 +28,9 @@ import 'widgets/soundboard_search_field.dart';
 /// button, which is the right object there. On a phone it is the body of a
 /// bottom sheet: a hand-rolled overlay pinned to a control at the bottom of
 /// the screen is a card under the thumb that opened it.
+///
+/// Over the widget budget and one job: two shells round one list, which share
+/// its search and its state.
 class SoundboardPopover extends StatefulWidget {
   /// The most the whole card may take — on a short window, what there is
   /// between the button and the top of the screen. The clip list gives up

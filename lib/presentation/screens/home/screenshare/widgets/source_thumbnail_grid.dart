@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../logic/services/screen_share_sources.dart';
 import '../../../../../src/rust/api/screenshare/types.dart';
 import '../../../../common/scroll_lane.dart';
-import 'source_tile.dart';
+import 'source_tile/source_tile.dart';
 
 /// The windows or screens to pick from, as tiles: with their pictures on
 /// Windows, the only capturer that makes them, and elsewhere with an icon and

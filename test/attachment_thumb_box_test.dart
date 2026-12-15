@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rift/presentation/common/chat/attachments/attachment_image_thumb.dart';
-import 'package:rift/presentation/common/chat/link_preview_card.dart';
+import 'package:rift/presentation/common/chat/link_preview/link_preview_card.dart';
 
 /// The box a thumbnail reserves before its bytes arrive. Getting this wrong
 /// is what made the message list jump: the placeholder and the decoded image

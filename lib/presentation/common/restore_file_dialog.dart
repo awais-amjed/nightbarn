@@ -28,6 +28,9 @@ import 'message_banner.dart';
 /// seed wrapped under the password derived for that account, so the account's
 /// email is asked for beside it, and filled in when this device is signed in:
 /// without it such a file opened only with the recovery key.
+///
+/// Over the widget budget and one job, one form: the file, the password or the
+/// key, and the restore.
 class RestoreFileDialog extends StatefulWidget {
   const RestoreFileDialog({super.key});
 

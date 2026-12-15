@@ -32,6 +32,9 @@ import 'widgets/bot_access_list.dart';
 /// with separate consequences, and a single merged list would suggest one
 /// switch turns both off. It does not: a channel key cannot be taken back, and
 /// a call can.
+///
+/// Over the widget budget and one job: the bot's grants, read and changed in
+/// one place.
 class BotAccessDialog extends StatefulWidget {
   final ServerMember bot;
 

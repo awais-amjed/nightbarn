@@ -26,6 +26,9 @@ import 'summoned_bot_row.dart';
 /// anyone, everyone can drag themselves, which is a longer way of clicking the
 /// channel you want to be in. Names always come from the roster rather than
 /// either source's own copy, so a rename shows up mid-call.
+///
+/// Over the widget budget and one job: the two sources merged into rows, each
+/// one draggable.
 class ChannelRoster extends StatelessWidget {
   final String channelId;
 

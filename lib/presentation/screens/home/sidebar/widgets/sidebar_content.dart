@@ -5,7 +5,7 @@ import '../../../../../data/enums/home_surface.dart';
 import '../../../../../logic/cubits/app/app_cubit.dart';
 import '../../dms/widgets/central_dm_list_panel.dart';
 import '../../profile/user_dock/user_dock.dart';
-import '../../profile/user_dock/widgets/dock_game_card.dart';
+import '../../profile/user_dock/widgets/dock_game_card/dock_game_card.dart';
 import '../../servers/server_rail/server_rail.dart';
 import 'server_nav_column.dart';
 

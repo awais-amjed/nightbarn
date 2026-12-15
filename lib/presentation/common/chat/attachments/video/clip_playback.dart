@@ -19,6 +19,9 @@ import 'clip_safety.dart';
 /// open, so the video goes on where it was when it is made bigger or
 /// smaller. Only one of the two draws the picture at a time ([fullscreen]):
 /// on the web a clip is one `<video>`, which can sit in one place only.
+///
+/// Over the widget budget and one job: the clip's state and every call into it,
+/// which the card and the viewer page share.
 class ClipPlayback extends ChangeNotifier {
   final Attachment attachment;
   final AttachmentLoader loader;

@@ -24,7 +24,7 @@ import '../../message_markup_text.dart';
 import '../attachments/attachment_download.dart';
 import '../attachments/attachment_loader.dart';
 import '../attachments/message_attachments.dart';
-import '../link_preview_card.dart';
+import '../link_preview/link_preview_card.dart';
 import '../panel/panel_view.dart';
 import '../polls/confirm_end_poll.dart';
 import '../polls/message_poll_card.dart';

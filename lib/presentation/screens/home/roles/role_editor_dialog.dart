@@ -19,6 +19,9 @@ import 'widgets/role_colour_picker.dart';
 /// rank is the whole of the delegation rule, and a number field next to a name
 /// field reads like a display preference. A new role goes in at the bottom of
 /// the ladder, and the Roles page moves it from there.
+///
+/// Over the widget budget and one job, one form: name, colour and permissions,
+/// saved together.
 class RoleEditorDialog extends StatefulWidget {
   /// Null to create one.
   final Role? role;

@@ -34,7 +34,7 @@ import 'widgets/video_middle.dart';
 /// while it plays and the pointer is still, and comes back when it moves
 /// (or, on a touch screen, with a tap). Its keys are [VideoKeys].
 ///
-/// Over budget for a widget and one job: the two shapes share every
+/// Over the widget budget and one job: the two shapes share every
 /// control, key and timer, and the picture moves between them.
 class VideoViewerPage extends StatefulWidget {
   final ClipPlayback playback;

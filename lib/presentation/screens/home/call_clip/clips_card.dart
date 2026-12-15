@@ -29,6 +29,9 @@ import 'widgets/clip_history_list.dart';
 /// clipping off, the top is the setting's own switch rather than a button
 /// that only says no, with the line the settings carry: the call is told.
 /// Turning it on keeps nothing from before, by design.
+///
+/// Over the widget budget and one job: the card's top in both states, and its
+/// list.
 class ClipsCard extends StatelessWidget {
   /// Clip the call, as the shortcut does. The button closes the card first,
   /// so the trim view opens over the call.

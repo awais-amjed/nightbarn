@@ -29,6 +29,9 @@ import 'widgets/dock_icon_button.dart';
 /// mid-air. On a phone, with
 /// [docked], it is the screen's foot instead: a card floating in a gutter
 /// there read as a box inside a box.
+///
+/// Over the widget budget and one job: who you are and the controls beside it,
+/// on one pill.
 class UserDock extends StatelessWidget {
   /// Adds a gear for settings. On a phone the dock is at the foot of the
   /// switcher and the rail that carried the gear on a desktop isn't built, so

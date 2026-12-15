@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/constants.dart';
 import '../../../../logic/cubits/livekit/livekit_cubit.dart';
 import '../../../../logic/cubits/server/server_cubit.dart';
 import '../../../../logic/cubits/supabase_backup/supabase_backup_cubit.dart';
@@ -16,6 +15,7 @@ import '../../home/profile/edit/profile_edit_modal.dart';
 import 'mobile_settings/settings_link_row.dart';
 import 'mobile_settings/settings_media_toggle.dart';
 import 'mobile_settings/settings_profile_card.dart';
+import 'mobile_settings_group.dart';
 import 'settings_tab.dart';
 
 /// Settings on a phone: who you are, your mic and sound, then the sections.
@@ -25,6 +25,8 @@ import 'settings_tab.dart';
 /// row says what is behind it, and the two controls a person comes here
 /// looking for mid-call — mic and sound — are right at the top, labelled,
 /// rather than only as icons at the foot of the switcher.
+///
+/// Over the widget budget and one job: the page's rows, which are all it is.
 class MobileSettingsList extends StatelessWidget {
   final ValueChanged<SettingsTab> onTabSelected;
   final VoidCallback onBack;
@@ -122,7 +124,7 @@ class MobileSettingsList extends StatelessWidget {
                     ),
                   ],
                 ),
-                _Group(
+                MobileSettingsGroup(
                   label: 'PREFERENCES',
                   rows: [
                     SettingsLinkRow(
@@ -183,7 +185,7 @@ class MobileSettingsList extends StatelessWidget {
                     ),
                   ],
                 ),
-                _Group(
+                MobileSettingsGroup(
                   label: 'SUPPORT',
                   rows: [
                     SettingsLinkRow(
@@ -202,47 +204,6 @@ class MobileSettingsList extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// A labelled card of rows, a line between each.
-class _Group extends StatelessWidget {
-  final String label;
-  final List<Widget> rows;
-
-  const _Group({required this.label, required this.rows});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 22, 8, 8),
-          child: Text(
-            label,
-            style: AppText.sectionLabel.copyWith(color: theme.textTertiary),
-          ),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            color: theme.bgHover,
-            borderRadius: BorderRadius.circular(K.radiusCard),
-            border: Border.all(color: theme.borderElevated),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (final (i, row) in rows.indexed) ...[
-                if (i > 0) Divider(height: 1, color: theme.borderPrimary),
-                row,
-              ],
-            ],
           ),
         ),
       ],

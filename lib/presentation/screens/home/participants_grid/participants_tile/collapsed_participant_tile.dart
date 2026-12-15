@@ -23,6 +23,9 @@ import 'watch_stream_button.dart';
 
 /// A participant as they appear in the grid: video or avatar in a rounded
 /// card, name badge always visible, and a speaking ring that lights up.
+///
+/// Over the widget budget and one job: the picture, the name badge and the ring
+/// are one tile.
 class CollapsedParticipantTile extends StatelessWidget {
   final VideoTrack? videoTrack;
 

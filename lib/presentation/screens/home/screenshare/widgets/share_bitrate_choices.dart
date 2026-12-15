@@ -21,6 +21,8 @@ import 'settings_chip.dart';
 /// [maxMbps] is what this server allows. A chip over it is greyed, and a
 /// number typed over it is held to it, as [BitrateSection.effectiveFor] holds
 /// any choice.
+///
+/// Over the widget budget and one job: the chips and the box are one choice.
 class ShareBitrateChoices extends StatefulWidget {
   /// The bitrate picked by hand, or null for Auto.
   final int? chosen;

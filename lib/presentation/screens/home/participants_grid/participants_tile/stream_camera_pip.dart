@@ -20,6 +20,9 @@ import 'pip_resize_grip.dart';
 /// the stream. It stays up while the stream's other overlays fade — it is a
 /// picture, not a control — and is put away with the camera button beside
 /// the stream's others. Goes inside the stage's [Stack].
+///
+/// Over the widget budget and one job: dragging, settling and resizing all move
+/// the one box.
 class StreamCameraPip extends StatefulWidget {
   final VideoTrack track;
   final StreamPipCorner corner;

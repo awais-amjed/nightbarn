@@ -2,13 +2,15 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../data/constants.dart';
-import '../../../../common/hover_builder.dart';
-import '../../../../theme/app_motion.dart';
-import '../../../../theme/app_text.dart';
-import '../../../../theme/media_colors.dart';
-import '../../../../theme/theme_context.dart';
-import 'minimised_preview.dart';
+import '../../../../../../data/constants.dart';
+import '../../../../../common/hover_builder.dart';
+import '../../../../../theme/app_motion.dart';
+import '../../../../../theme/app_text.dart';
+import '../../../../../theme/theme_context.dart';
+import '../minimised_preview.dart';
+import 'sharing_now_mark.dart';
+import 'source_placeholder.dart';
+import 'source_tile_check.dart';
 
 /// One window or screen in the share dialog's list: its picture, and its name
 /// on a strip below.
@@ -48,9 +50,15 @@ class SourceTile extends StatelessWidget {
   });
 
   static const _borderWidth = 2.0;
-  static const _placeholderIconSize = 28.0;
-  static const _badgeSize = 24.0;
-  static const _badgeInset = 8.0;
+
+  /// The icon of a tile with no picture ([SourcePlaceholder]).
+  static const placeholderIconSize = 28.0;
+
+  /// The tick's circle ([SourceTileCheck]).
+  static const badgeSize = 24.0;
+
+  /// How far the tick and the Sharing now mark sit from the tile's corners.
+  static const badgeInset = 8.0;
 
   @override
   Widget build(BuildContext context) {
@@ -96,9 +104,9 @@ class SourceTile extends StatelessWidget {
                         else if (minimised)
                           const MinimisedPreview()
                         else
-                          _Placeholder(screen: screen, app: app),
-                        if (sharedNow) const _SharingNow(),
-                        if (selected) const _Badge(),
+                          SourcePlaceholder(screen: screen, app: app),
+                        if (sharedNow) const SharingNowMark(),
+                        if (selected) const SourceTileCheck(),
                       ],
                     ),
                   ),
@@ -128,106 +136,6 @@ class SourceTile extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Positioned(
-      top: SourceTile._badgeInset,
-      right: SourceTile._badgeInset,
-      child: Container(
-        width: SourceTile._badgeSize,
-        height: SourceTile._badgeSize,
-        decoration: BoxDecoration(color: theme.primary, shape: BoxShape.circle),
-        child: Icon(Icons.check, size: K.iconRow, color: theme.onPrimary),
-      ),
-    );
-  }
-}
-
-/// Over the picture of what is shared now. Drawn on [MediaColors]: on
-/// Windows 10 the shared screen may have no picture, and the mark is then
-/// what tells it.
-class _SharingNow extends StatelessWidget {
-  const _SharingNow();
-
-  static const _padding = EdgeInsets.symmetric(horizontal: 8, vertical: 3);
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned(
-      top: SourceTile._badgeInset,
-      left: SourceTile._badgeInset,
-      child: Container(
-        padding: _padding,
-        decoration: BoxDecoration(
-          color: MediaColors.panel,
-          borderRadius: BorderRadius.circular(K.radiusPill),
-        ),
-        child: Text(
-          'Sharing now',
-          style: AppText.chip.copyWith(color: MediaColors.onMedia),
-        ),
-      ),
-    );
-  }
-}
-
-/// What a tile shows with no picture: one still on its way on Windows, and
-/// every tile where the capturer makes none. The app's name, where known, is
-/// what tells two windows of one title apart.
-class _Placeholder extends StatelessWidget {
-  final bool screen;
-  final String app;
-
-  const _Placeholder({required this.screen, required this.app});
-
-  static const _gap = 6.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final name = app.trim();
-    final style = AppText.meta.copyWith(color: theme.textTertiary);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // The smallest tiles leave about 40 px for the picture (see
-        // MinimisedPreview): there the icon alone.
-        final nameHeight = MediaQuery.textScalerOf(
-          context,
-        ).scale(style.fontSize! * (style.height ?? 1.4));
-        final showName =
-            name.isNotEmpty &&
-            SourceTile._placeholderIconSize + _gap + nameHeight <=
-                constraints.maxHeight;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: _gap,
-            children: [
-              Icon(
-                screen ? Icons.desktop_windows_outlined : Icons.web_asset,
-                size: SourceTile._placeholderIconSize,
-                color: theme.textQuaternary,
-              ),
-              if (showName)
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: style,
-                ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

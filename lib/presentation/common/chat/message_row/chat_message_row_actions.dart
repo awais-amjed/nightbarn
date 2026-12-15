@@ -6,6 +6,9 @@ part of 'chat_message_row.dart';
 ///
 /// Split out because none of it draws the row. It decides what the menus
 /// offer and answers what was picked; the row only says where the pointer is.
+///
+/// Over the widget budget and one job: what each action may do and what it
+/// does, for both menus.
 mixin _MessageRowActionsMixin on State<ChatMessageRow> {
   /// Implemented by the State class.
   ChatMessage get message;

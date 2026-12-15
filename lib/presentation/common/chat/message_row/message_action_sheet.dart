@@ -18,6 +18,9 @@ import 'message_sheet_quick_reactions.dart';
 
 /// What was picked from the phone's message sheet: a quick reaction, or one
 /// of the menu's actions.
+///
+/// Over the widget budget and one job: the phone's message sheet, its choices,
+/// and the emoji sheet it opens.
 sealed class MessageSheetChoice {
   const MessageSheetChoice();
 }

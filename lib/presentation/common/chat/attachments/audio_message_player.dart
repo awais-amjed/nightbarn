@@ -23,6 +23,9 @@ import 'video/attachment_video_card.dart';
 /// Bytes are fetched + decrypted lazily on first play via [loader], and played
 /// from memory by a [ChatSoundPlayer]. A file that turns out to hold a video
 /// ([isoMediaHasVideo]) is not played as sound: the card becomes a video card.
+///
+/// Over the widget budget and one job: fetching, playing and drawing one sound
+/// share its state.
 class AudioMessagePlayer extends StatefulWidget {
   final Attachment attachment;
   final AttachmentLoader loader;

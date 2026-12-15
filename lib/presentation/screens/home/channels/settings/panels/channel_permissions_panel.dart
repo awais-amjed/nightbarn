@@ -29,6 +29,9 @@ import 'permissions/override_list.dart';
 ///
 /// Admin roles are left out: an administrator holds every bit in every
 /// channel, so nothing set on one would change anything.
+///
+/// Over the widget budget and one job: the switch and each role's rows edit one
+/// draft, saved together.
 class ChannelPermissionsPanel extends StatefulWidget {
   final Channel channel;
 

@@ -34,6 +34,9 @@ import 'stream_glass.dart';
 /// volume does, but with the mute at its foot: the speaker opens and closes
 /// it, and so does a tap anywhere else. Opened sideways by the first tap, it
 /// had no way to close.
+///
+/// Over the widget budget and one job: the desktop's rising track and the
+/// phone's are one speaker and one setting.
 class StreamVolumeButton extends StatefulWidget {
   final String settingsKey;
 

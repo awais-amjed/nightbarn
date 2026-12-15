@@ -24,6 +24,9 @@ import 'widgets/call_pip_card.dart';
 /// is next looked at, without stopping the stream.
 ///
 /// Fills the pane it is put over and takes no pointer outside the card.
+///
+/// Over the widget budget and one job: dragging, settling and resizing all move
+/// the one card.
 class CallStreamPip extends StatefulWidget {
   const CallStreamPip({super.key});
 

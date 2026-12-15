@@ -19,6 +19,9 @@ import 'title_bar/app_title_bar.dart';
 /// can resolve [Overlay.of(context)] without error. Both [child] (the
 /// Navigator) and [AppTitleBar] live inside the same [OverlayEntry] Stack, so
 /// the title bar is painted last — above everything the Navigator renders.
+///
+/// Over the widget budget and one job: the overlay, and when and how the bar
+/// shows over it.
 class TitleBarOverlay extends StatefulWidget {
   final Widget child;
 

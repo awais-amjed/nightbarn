@@ -22,6 +22,8 @@ import 'member_card_layout.dart';
 /// a phone, where there is nothing beside it — kept inside the window
 /// ([MemberCardLayout]). A click anywhere else, the row again, Escape or a
 /// scroll of the sidebar closes it.
+///
+/// Over the widget budget and one job: opening, placing and closing the card.
 class MemberCardAnchor extends StatefulWidget {
   /// Whether the row's person is sharing a screen, which puts a Watch button
   /// on the card. Null to have the card work it out, as for [channelId].

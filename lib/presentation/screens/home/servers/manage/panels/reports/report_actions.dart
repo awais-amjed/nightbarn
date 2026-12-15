@@ -22,6 +22,9 @@ import '../../../../reports/time_out_picker.dart';
 ///
 /// Each action is done, then recorded (`ReportsCubit`); the server checks the
 /// record against what happened, so a refusal on the way is said plainly.
+///
+/// Over the widget budget and one job: each action's check, doing and record,
+/// for one report.
 class ReportActions extends StatefulWidget {
   final ReportEntry entry;
 

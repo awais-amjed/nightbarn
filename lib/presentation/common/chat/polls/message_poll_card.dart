@@ -5,7 +5,7 @@ import '../../../../data/constants.dart';
 import '../../../../logic/services/poll_ops.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
-import '../link_preview_card.dart';
+import '../link_preview/link_preview_card.dart';
 import 'poll_option_row.dart';
 
 /// A poll inside a message: the question, its options, and how it stands.
