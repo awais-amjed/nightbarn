@@ -1,25 +1,35 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../../data/constants.dart';
-import '../../../../../theme/app_motion.dart';
-import '../../../../../theme/media_colors.dart';
+import '../../../../data/constants.dart';
+import '../../../theme/app_motion.dart';
+import '../../../theme/media_colors.dart';
 
-/// A bar on a video you press or drag along: how far it has played, or how
-/// loud it is. [onChanged] hears every move, [onChangeEnd] the place it was
-/// let go; both as a fraction of the bar.
+/// A bar you press or drag along: how far a video or a sound has played, or
+/// how loud a video is. [onChanged] hears every move, [onChangeEnd] the place
+/// it was let go; both as a fraction of the bar. [onChangeCancel] hears that
+/// a press came to nothing, as when a finger on the bar went on to scroll the
+/// chat. A null [onChanged] leaves it a bar to look at.
 ///
 /// Grows a little and shows its knob while the pointer is over it, so a thin
 /// line that stays out of the picture is still something to aim at.
 class MediaTrack extends StatefulWidget {
   final double value;
-  final ValueChanged<double> onChanged;
+  final ValueChanged<double>? onChanged;
   final ValueChanged<double>? onChangeEnd;
+  final VoidCallback? onChangeCancel;
+
+  /// What has played, and what has not: over a picture unless said.
+  final Color color;
+  final Color backgroundColor;
 
   const MediaTrack({
     super.key,
     required this.value,
     required this.onChanged,
     this.onChangeEnd,
+    this.onChangeCancel,
+    this.color = MediaColors.onMedia,
+    this.backgroundColor = MediaColors.onMediaQuaternary,
   });
 
   @override
@@ -38,30 +48,43 @@ class _MediaTrackState extends State<MediaTrack> {
 
   @override
   Widget build(BuildContext context) {
-    final lit = _hovered || _dragging;
+    final onChanged = widget.onChanged;
+    final lit = onChanged != null && (_hovered || _dragging);
     final done = widget.value.clamp(0.0, 1.0);
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         return MouseRegion(
-          cursor: SystemMouseCursors.click,
+          cursor: onChanged == null
+              ? MouseCursor.defer
+              : SystemMouseCursors.click,
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTapDown: (d) => widget.onChanged(_at(d.localPosition.dx, width)),
-            onTapUp: (d) =>
-                widget.onChangeEnd?.call(_at(d.localPosition.dx, width)),
-            onHorizontalDragStart: (d) {
-              setState(() => _dragging = true);
-              widget.onChanged(_at(d.localPosition.dx, width));
-            },
-            onHorizontalDragUpdate: (d) =>
-                widget.onChanged(_at(d.localPosition.dx, width)),
-            onHorizontalDragEnd: (_) {
-              setState(() => _dragging = false);
-              widget.onChangeEnd?.call(_last);
-            },
+            onTapDown: onChanged == null
+                ? null
+                : (d) => onChanged(_at(d.localPosition.dx, width)),
+            onTapUp: onChanged == null
+                ? null
+                : (d) =>
+                      widget.onChangeEnd?.call(_at(d.localPosition.dx, width)),
+            onTapCancel: onChanged == null ? null : widget.onChangeCancel,
+            onHorizontalDragStart: onChanged == null
+                ? null
+                : (d) {
+                    setState(() => _dragging = true);
+                    onChanged(_at(d.localPosition.dx, width));
+                  },
+            onHorizontalDragUpdate: onChanged == null
+                ? null
+                : (d) => onChanged(_at(d.localPosition.dx, width)),
+            onHorizontalDragEnd: onChanged == null
+                ? null
+                : (_) {
+                    setState(() => _dragging = false);
+                    widget.onChangeEnd?.call(_last);
+                  },
             // A taller target than the bar it draws.
             child: SizedBox(
               height: 20,
@@ -73,7 +96,7 @@ class _MediaTrackState extends State<MediaTrack> {
                     duration: AppMotion.react,
                     height: lit ? 6 : 4,
                     decoration: BoxDecoration(
-                      color: MediaColors.onMediaQuaternary,
+                      color: widget.backgroundColor,
                       borderRadius: BorderRadius.circular(K.radiusPill),
                     ),
                   ),
@@ -86,7 +109,7 @@ class _MediaTrackState extends State<MediaTrack> {
                       duration: AppMotion.react,
                       height: lit ? 6 : 4,
                       decoration: BoxDecoration(
-                        color: MediaColors.onMedia,
+                        color: widget.color,
                         borderRadius: BorderRadius.circular(K.radiusPill),
                       ),
                     ),
@@ -99,8 +122,8 @@ class _MediaTrackState extends State<MediaTrack> {
                       child: Container(
                         width: 12,
                         height: 12,
-                        decoration: const BoxDecoration(
-                          color: MediaColors.onMedia,
+                        decoration: BoxDecoration(
+                          color: widget.color,
                           shape: BoxShape.circle,
                         ),
                       ),

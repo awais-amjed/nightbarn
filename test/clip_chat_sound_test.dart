@@ -128,6 +128,62 @@ void main() {
     });
   });
 
+  group('moved to another place', () {
+    setUp(() => sound.start(Uint8List(10), 'audio/mp4'));
+    tearDown(() => sound.dispose());
+
+    test('playing, it plays on from there', () async {
+      await sound.seek(const Duration(milliseconds: 2500));
+      expect(clip.calls, ['play', 'seek 2500']);
+    });
+
+    test('ended, playing again starts there and not from the top', () async {
+      clip.say(ClipEventKind.ended);
+      await pumpEventQueue();
+      await sound.seek(const Duration(milliseconds: 2500));
+      await sound.resume();
+      expect(clip.calls, ['play', 'pause', 'seek 2500', 'play']);
+    });
+
+    // The player can still say the old place, or none, just after a seek.
+    test('paused, another output starts there', () async {
+      final first = clip..position = const Duration(milliseconds: 400);
+      await sound.pause();
+      await sound.seek(const Duration(milliseconds: 2500));
+      clip = _FakeClip();
+      await sound.resume(output: 'Speakers');
+      expect(first.closed, isTrue);
+      expect(clip.calls, ['seek 2500', 'play']);
+    });
+
+    test('played on since, another output starts where it got to', () async {
+      await sound.seek(const Duration(milliseconds: 2500));
+      await sound.pause();
+      await sound.resume();
+      clip.position = const Duration(milliseconds: 3100);
+      await sound.pause();
+      clip = _FakeClip();
+      await sound.resume(output: 'Speakers');
+      expect(clip.calls, ['seek 3100', 'play']);
+    });
+  });
+
+  test('starts from the place it is given', () async {
+    await sound.start(
+      Uint8List(10),
+      'audio/mp4',
+      from: const Duration(milliseconds: 1500),
+    );
+    expect(clip.calls, ['seek 1500', 'play']);
+    await sound.dispose();
+  });
+
+  test('moving one not started yet does nothing', () async {
+    await sound.seek(const Duration(seconds: 1));
+    expect(clip.calls, isEmpty);
+    await sound.dispose();
+  });
+
   for (final kind in [ClipEventKind.cannotDecode, ClipEventKind.failed]) {
     test('one that fails as it starts ($kind) is not left playing', () async {
       final playing = <bool>[];

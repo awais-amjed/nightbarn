@@ -47,6 +47,10 @@ class ClipChatSound implements ChatSoundPlayer {
   StreamSubscription<ClipEvent>? _events;
   Timer? _ticker;
   bool _ended = false;
+
+  /// Where [seek] last moved it, until it plays on from there. Asked just
+  /// after a seek, a paused player can still say the old place, or none.
+  Duration? _sought;
   bool _disposed = false;
 
   /// Whether a [start] is under way. A second one while the first decodes
@@ -79,7 +83,12 @@ class ClipChatSound implements ChatSoundPlayer {
   bool get loaded => _clip != null;
 
   @override
-  Future<bool> start(Uint8List bytes, String mime, {String? output}) async {
+  Future<bool> start(
+    Uint8List bytes,
+    String mime, {
+    String? output,
+    Duration from = Duration.zero,
+  }) async {
     if (_starting) return false;
     _starting = true;
     try {
@@ -87,7 +96,7 @@ class ClipChatSound implements ChatSoundPlayer {
       await _drop();
       final playable = await PlayableChatSound.of(bytes, mime);
       if (playable == null) return false;
-      return await _playOn(output, playable) ?? false;
+      return await _playOn(output, playable, from: from) ?? false;
     } finally {
       _starting = false;
     }
@@ -130,6 +139,7 @@ class ClipChatSound implements ChatSoundPlayer {
     _clip = null;
     _sound = null;
     _ended = false;
+    _sought = null;
     final cancelled = _events?.cancel();
     _events = null;
     await cancelled;
@@ -152,7 +162,7 @@ class ClipChatSound implements ChatSoundPlayer {
     if (output != _output) {
       _starting = true;
       try {
-        final from = _ended ? null : clip.time().position;
+        final from = _ended ? null : _sought ?? clip.time().position;
         await _drop();
         final played = await _playOn(
           output,
@@ -174,11 +184,22 @@ class ClipChatSound implements ChatSoundPlayer {
     await _play(clip);
   }
 
+  @override
+  Future<void> seek(Duration to) async {
+    final clip = _clip;
+    if (clip == null) return;
+    // Playing again after the end goes on from here, not from the top.
+    _ended = false;
+    _sought = to;
+    await clip.seek(to);
+  }
+
   Future<bool> _play(ChatClip clip) async {
     final played = await clip.play();
     // It can fail, or a very short one end, before it says it started. Taken
     // for playing after that, the card showed a pause button that did nothing.
     if (!identical(clip, _clip)) return false;
+    _sought = null;
     if (_ended) return played;
     _setPlaying(played);
     return played;

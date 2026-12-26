@@ -8,7 +8,7 @@ import '../../../../../theme/app_text.dart';
 import '../../../../../theme/media_colors.dart';
 import '../../../../rising_panel.dart';
 import '../../../../volume_readout.dart';
-import 'media_track.dart';
+import '../../media_track.dart';
 import 'video_icon_button.dart';
 
 /// The speaker on a video's strip: pressed, it mutes and unmutes; with a

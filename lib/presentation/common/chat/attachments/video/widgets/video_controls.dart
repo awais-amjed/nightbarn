@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../theme/app_text.dart';
 import '../../../../../theme/media_colors.dart';
+import '../../media_track.dart';
 import '../clip_playback.dart';
-import 'media_track.dart';
 import 'video_icon_button.dart';
 import 'video_volume.dart';
 
@@ -146,6 +146,7 @@ class _VideoControlsState extends State<VideoControls> {
   Widget _track(double done) => MediaTrack(
     value: done,
     onChanged: (f) => setState(() => _dragged = f),
+    onChangeCancel: () => setState(() => _dragged = null),
     onChangeEnd: (f) {
       setState(() => _dragged = null);
       widget.playback.seek(widget.playback.length * f);

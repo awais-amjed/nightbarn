@@ -39,13 +39,23 @@ abstract class ChatSoundPlayer {
   /// Plays [bytes], a sound of type [mime], from the start, on [output] (the
   /// device id the app's output setting holds; null for the default) where
   /// one can be chosen. False when it would not play.
-  Future<bool> start(Uint8List bytes, String mime, {String? output});
+  ///
+  /// From [from] rather than the start where its bar was moved first.
+  Future<bool> start(
+    Uint8List bytes,
+    String mime, {
+    String? output,
+    Duration from = Duration.zero,
+  });
 
   Future<void> pause();
 
   /// Plays on from where it paused, or from the top once it ended, on
   /// [output] as [start] does: another may have been chosen since.
   Future<void> resume({String? output});
+
+  /// Moves to [to], playing on from there if it plays. Nothing until [loaded].
+  Future<void> seek(Duration to);
 
   /// Stops it and lets the sound go.
   Future<void> dispose();

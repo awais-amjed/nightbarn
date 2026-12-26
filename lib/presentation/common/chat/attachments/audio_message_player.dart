@@ -18,6 +18,7 @@ import '../../../theme/theme_context.dart';
 import '../../loading_dots.dart';
 import 'attachment_loader.dart';
 import 'attachment_saving.dart';
+import 'media_track.dart';
 import 'video/attachment_video_card.dart';
 
 /// Inline player for an audio attachment (voice note or attached audio file).
@@ -30,10 +31,15 @@ import 'video/attachment_video_card.dart';
 class AudioMessagePlayer extends StatefulWidget {
   final Attachment attachment;
   final AttachmentLoader loader;
+
+  /// Makes the player: [ChatSoundPlayer.new] but in tests.
+  final ChatSoundPlayer Function() player;
+
   const AudioMessagePlayer({
     super.key,
     required this.attachment,
     required this.loader,
+    this.player = ChatSoundPlayer.new,
   });
 
   @override
@@ -42,7 +48,7 @@ class AudioMessagePlayer extends StatefulWidget {
 
 class _AudioMessagePlayerState extends State<AudioMessagePlayer>
     with AttachmentSaving {
-  final ChatSoundPlayer _sound = ChatSoundPlayer();
+  late final ChatSoundPlayer _sound = widget.player();
 
   /// The bytes last checked for a video, and what they held. The answer is
   /// read from what [MediaCubit] holds on every build rather than kept here,
@@ -67,6 +73,10 @@ class _AudioMessagePlayerState extends State<AudioMessagePlayer>
   bool _problemShown = false;
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
+
+  /// Where a press or drag along the bar has got, as a fraction of it: drawn
+  /// there, and the sound moved only when it is let go.
+  double? _dragged;
 
   @override
   void initState() {
@@ -96,7 +106,9 @@ class _AudioMessagePlayerState extends State<AudioMessagePlayer>
     });
     _sound.problems.listen((why) {
       _problemShown = true;
-      if (mounted) HelperMethods.showError(error: why);
+      if (!mounted) return;
+      setState(() => _position = Duration.zero);
+      HelperMethods.showError(error: why);
     });
   }
 
@@ -132,12 +144,24 @@ class _AudioMessagePlayerState extends State<AudioMessagePlayer>
       data,
       widget.attachment.mime,
       output: context.read<AppCubit>().state.outputDeviceId,
+      from: _position,
     );
     if (mounted) setState(() => _loading = false);
     // A player that said why already needs no second toast saying it failed.
     if (!played && mounted && !_problemShown) {
       HelperMethods.showError(error: 'This sound could not be played.');
     }
+  }
+
+  /// Lets go of the bar at [fraction]. One not played yet has no player to
+  /// move: its first play starts there.
+  void _moveTo(double fraction) {
+    final to = _duration * fraction;
+    setState(() {
+      _dragged = null;
+      _position = to;
+    });
+    unawaited(_sound.seek(to));
   }
 
   String _fmt(Duration d) {
@@ -161,7 +185,10 @@ class _AudioMessagePlayerState extends State<AudioMessagePlayer>
     }
     final theme = context.theme;
     final total = _duration.inMilliseconds == 0 ? 1 : _duration.inMilliseconds;
-    final progress = (_position.inMilliseconds / total).clamp(0.0, 1.0);
+    final progress =
+        _dragged ?? (_position.inMilliseconds / total).clamp(0.0, 1.0);
+    final shown = _dragged == null ? _position : _duration * progress;
+    final movable = _duration > Duration.zero;
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 300),
@@ -180,20 +207,20 @@ class _AudioMessagePlayerState extends State<AudioMessagePlayer>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(K.radiusPill),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 4,
-                    backgroundColor: theme.bgActive,
-                    color: theme.primary,
-                  ),
+                MediaTrack(
+                  value: progress,
+                  color: theme.primary,
+                  backgroundColor: theme.bgActive,
+                  onChanged: movable
+                      ? (f) => setState(() => _dragged = f)
+                      : null,
+                  onChangeEnd: _moveTo,
+                  onChangeCancel: () => setState(() => _dragged = null),
                 ),
-                const SizedBox(height: 5),
                 Text(
                   _duration == Duration.zero
                       ? widget.attachment.name
-                      : '${_fmt(_position)} / ${_fmt(_duration)}',
+                      : '${_fmt(shown)} / ${_fmt(_duration)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   // Ticks while playing, so it must not change width.

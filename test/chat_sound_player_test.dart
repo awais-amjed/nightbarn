@@ -41,11 +41,14 @@ void main() {
               ? _events!.error(code: 'AndroidAudioError')
               : _events!.success({'event': 'audio.onPrepared', 'value': true});
         }
-        calls.add(
-          call.method == 'setReleaseMode'
-              ? 'setReleaseMode ${args['releaseMode']}'
-              : call.method,
-        );
+        if (call.method == 'seek') {
+          _events!.success({'event': 'audio.onSeekComplete'});
+        }
+        calls.add(switch (call.method) {
+          'setReleaseMode' => 'setReleaseMode ${args['releaseMode']}',
+          'seek' => 'seek ${args['position']}',
+          final method => method,
+        });
         return null;
       },
     );
@@ -59,6 +62,22 @@ void main() {
       calls.indexOf('setReleaseMode ReleaseMode.stop'),
       lessThan(calls.indexOf('resume')),
     );
+    await sound.dispose();
+  });
+
+  test('the audio player starts where asked, and moves', () async {
+    final sound = AudioplayersChatSound();
+    await sound.seek(const Duration(seconds: 1));
+    expect(calls, isNot(contains('seek 1000')));
+    await sound.start(
+      Uint8List(10),
+      'audio/mp4',
+      from: const Duration(milliseconds: 1500),
+    );
+    expect(calls.indexOf('seek 1500'), isNonNegative);
+    expect(calls.indexOf('seek 1500'), lessThan(calls.indexOf('resume')));
+    await sound.seek(const Duration(milliseconds: 2500));
+    expect(calls, contains('seek 2500'));
     await sound.dispose();
   });
 

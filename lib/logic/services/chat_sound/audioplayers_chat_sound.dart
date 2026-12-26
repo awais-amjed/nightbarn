@@ -34,7 +34,12 @@ class AudioplayersChatSound implements ChatSoundPlayer {
   bool get loaded => _loaded;
 
   @override
-  Future<bool> start(Uint8List bytes, String mime, {String? output}) async {
+  Future<bool> start(
+    Uint8List bytes,
+    String mime, {
+    String? output,
+    Duration from = Duration.zero,
+  }) async {
     final playable = await PlayableChatSound.of(bytes, mime);
     if (playable == null || _disposed) return false;
     // Kept once it ends, stopped at its start. The player's own way is to let
@@ -42,7 +47,10 @@ class AudioplayersChatSound implements ChatSoundPlayer {
     await _player.setReleaseMode(ReleaseMode.stop);
     if (_disposed) return false;
     try {
-      await _player.play(BytesSource(playable.bytes, mimeType: playable.mime));
+      await _player.play(
+        BytesSource(playable.bytes, mimeType: playable.mime),
+        position: from > Duration.zero ? from : null,
+      );
     } catch (e) {
       // It throws for a file it cannot read.
       HelperMethods.printDebug('[Chat] sound refused: $e');
@@ -57,6 +65,17 @@ class AudioplayersChatSound implements ChatSoundPlayer {
 
   @override
   Future<void> resume({String? output}) => _player.resume();
+
+  @override
+  Future<void> seek(Duration to) async {
+    if (!_loaded || _disposed) return;
+    try {
+      await _player.seek(to);
+    } catch (e) {
+      // It throws when the player never says it got there.
+      HelperMethods.printDebug('[Chat] sound not moved: $e');
+    }
+  }
 
   @override
   Future<void> dispose() async {
