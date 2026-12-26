@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/classes/attachment.dart';
 import '../../../../data/constants.dart';
+import '../../../../logic/cubits/app/app_cubit.dart';
 import '../../../../logic/cubits/media/media_cubit.dart';
 import '../../../../logic/cubits/theme/theme_cubit.dart';
 import '../../../../logic/helper_methods.dart';
@@ -125,7 +126,11 @@ class _AudioMessagePlayerState extends State<AudioMessagePlayer>
       setState(() => _loading = false);
       return;
     }
-    final played = await _sound.start(data, widget.attachment.mime);
+    final played = await _sound.start(
+      data,
+      widget.attachment.mime,
+      output: context.read<AppCubit>().state.outputDeviceId,
+    );
     if (mounted) setState(() => _loading = false);
     // A player that said why already needs no second toast saying it failed.
     if (!played && mounted && !_problemShown) {

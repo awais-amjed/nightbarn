@@ -569,7 +569,7 @@ quality limitation reported.
 
 On Android, Rift's sounds play over whatever else is playing and take no audio
 focus. That covers the cues, the message chime, the rings, the soundboard and
-voice notes: everything played through `audioplayers`.
+voice notes: everything a phone plays through `audioplayers`.
 
 The player's default is the whole focus, and an app that loses it is meant to
 stop and stay stopped. So the cue for a started share or a new watcher paused a
@@ -600,6 +600,12 @@ that gives three kinds of sound a device each (`SoundKind`, `SoundOutputs`):
   watches instead plays with the call: libwebrtc has one playout device per
   process, so a track of the call cannot be sent elsewhere.
 - **Sounds:** Rift's cues, through the cue player (`dingOutputId`).
+
+A chat video and a chat sound play on the main output (`outputDeviceId`), both
+through the chat video player (`ChatClip`, `ChatSoundPlayer`). Until Dec 26 2026
+a chat sound went through `audioplayers`, so on a desktop it played on the
+system's default whatever was chosen, and only once: that player lets a sound
+go as it ends, and pressing play again resumed nothing.
 
 Each starts on "Same as output device", so the fold changes nothing until a
 choice is made in it; "System default" there is a choice of its own. Only a

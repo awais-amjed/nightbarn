@@ -691,12 +691,10 @@ under its server and what opens it — path, key and nonce
 (`Attachment.contentKey`, `MediaStore.attachmentKey`) — never its id or its
 path alone, both of which its sender chooses: a second message reusing an id
 was drawn with the first one's "safe" verdict (Nov 22 review). Attachments never go to disk: they are decrypted
-message content. The one copy outside memory is a chat sound playing on Linux,
-where the system player takes only a file: it is written under
-`$XDG_RUNTIME_DIR` (memory-backed, the user's alone) and deleted when the card
-lets go (`ChatAudioSource`). On the Mac that player would write it to the
-temporary folder, so a chat sound plays through the chat video player instead,
-from memory (`ChatSoundPlayer`; driven on a Mac Dec 1, 4 and 5 2026, `TESTING.md`). A chat video never leaves memory: the system's own player
+message content. On a desktop a chat sound plays through the chat video player
+(`ChatSoundPlayer`), since the audio player takes only a file on Linux and the
+Mac; on Android and the web the audio player plays the bytes from memory. A
+chat video never leaves memory: the system's own player
 (GStreamer on Linux, the Media Engine on Windows, AVFoundation on the Mac, with whatever
 decoders the system has: Rift ships none) asks Rust for it a block at a time, Rust asks the
 app, which fetches it as it plays (above, *Played as it downloads*), and Rust

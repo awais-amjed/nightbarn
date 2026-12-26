@@ -133,9 +133,9 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   writes the store. Never hold fetched bytes in a widget (`BEST_PRACTICES.md` §2). Avatars and
   icons are keyed by the host they came from as well as the path (`MediaStore.keyOf`), in memory
   and on disk (`MediaDiskCache`), so whatever loads, puts or draws one passes its `origin`.
-  **Decrypted content never goes to disk:** attachments are never cached there; a chat sound on
-  Linux plays from a memory-backed copy deleted after (`ChatAudioSource`), on the Mac through
-  the chat video player (`ChatSoundPlayer`), and a chat video from memory (`ChatClip`).
+  **Decrypted content never goes to disk:** attachments are never cached there; a chat video
+  plays from memory (`ChatClip`), and so does a chat sound (`ChatSoundPlayer`: through the video
+  player on a desktop).
 - **A conversation's saved copy is fed by the code that fetches its rows** (`ARCHITECTURE.md`
   §4, *Saved on the device*). Each chat cubit holds a `SavedConversation`: a path that brings
   rows in at the live end calls `merge`, one that learns a row changed or went away calls

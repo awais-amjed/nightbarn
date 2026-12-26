@@ -7,12 +7,12 @@ import 'clip_chat_sound.dart';
 /// A chat sound playing: a voice note or an attached sound file, for its
 /// card ([AudioMessagePlayer]), which holds one and draws what it says.
 ///
-/// Attachments never go to disk: they are decrypted message content. The
-/// audio player plays the bytes from memory on Android, Windows and the web,
-/// and from a memory-backed copy of the user's own on Linux
-/// ([ChatAudioSource]). On the Mac it would write them to the temporary
-/// folder, so there the chat video player plays them instead, from memory
-/// ([ClipChatSound]; [HostPlatform.playsChatSoundAsClip]).
+/// Attachments never go to disk: they are decrypted message content. On a
+/// desktop the chat video player plays them, from memory and on the output
+/// chosen in settings ([ClipChatSound]; [HostPlatform.playsChatSoundAsClip]).
+/// The audio player can do neither there: it knows only the system's default
+/// output, and on Linux and the Mac takes only a file. Android and the web
+/// keep it, where it plays the bytes from memory.
 abstract class ChatSoundPlayer {
   factory ChatSoundPlayer() => HostPlatform.playsChatSoundAsClip
       ? ClipChatSound()
@@ -36,9 +36,10 @@ abstract class ChatSoundPlayer {
   /// Whether [start] has given it a sound: playing again is then [resume].
   bool get loaded;
 
-  /// Plays [bytes], a sound of type [mime], from the start. False when it
-  /// would not play.
-  Future<bool> start(Uint8List bytes, String mime);
+  /// Plays [bytes], a sound of type [mime], from the start, on [output] (the
+  /// device id the app's output setting holds; null for the default) where
+  /// one can be chosen. False when it would not play.
+  Future<bool> start(Uint8List bytes, String mime, {String? output});
 
   Future<void> pause();
 

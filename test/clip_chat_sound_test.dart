@@ -60,18 +60,27 @@ class _FakeClip implements ChatClip {
 void main() {
   late _FakeClip clip;
   late List<String> opened;
+  late List<String?> outputs;
   late ClipChatSound sound;
 
   setUp(() {
     clip = _FakeClip();
     opened = [];
+    outputs = [];
     sound = ClipChatSound(
-      open: (file, type) async {
+      open: (file, type, output) async {
         opened.add('${file.length} bytes of $type');
+        outputs.add(output);
         return (clip: clip, error: null);
       },
       every: const Duration(milliseconds: 5),
     );
+  });
+
+  test('plays on the output it is given', () async {
+    await sound.start(Uint8List(10), 'audio/mp4', output: 'Headset');
+    expect(outputs, ['Headset']);
+    await sound.dispose();
   });
 
   test('starts the sound from memory and plays it', () async {
@@ -118,7 +127,7 @@ void main() {
     await sound.dispose();
   });
 
-  test('a format the Mac cannot read is said, and it stops', () async {
+  test('a format the computer cannot read is said, and it stops', () async {
     final problems = <String>[];
     final playing = <bool>[];
     sound.problems.listen(problems.add);
@@ -133,7 +142,7 @@ void main() {
 
   test('a clip that would not open plays nothing', () async {
     final refused = ClipChatSound(
-      open: (file, type) async => (clip: null, error: 'no'),
+      open: (_, _, _) async => (clip: null, error: 'no'),
     );
     expect(await refused.start(Uint8List(10), 'audio/mp4'), isFalse);
     expect(refused.loaded, isFalse);
@@ -142,7 +151,7 @@ void main() {
 
   test('a clip that opens after the card went is closed at once', () async {
     final opening = Completer<({ChatClip? clip, String? error})>();
-    final late = ClipChatSound(open: (file, type) => opening.future);
+    final late = ClipChatSound(open: (_, _, _) => opening.future);
     final started = late.start(Uint8List(10), 'audio/mp4');
     await late.dispose();
     opening.complete((clip: clip, error: null));
@@ -172,7 +181,7 @@ void main() {
     final opening = Completer<({ChatClip? clip, String? error})>();
     var opens = 0;
     final slow = ClipChatSound(
-      open: (file, type) {
+      open: (_, _, _) {
         opens++;
         return opening.future;
       },
@@ -187,19 +196,21 @@ void main() {
     expect(clip.closed, isTrue);
   });
 
-  test('after a failure the clip is closed, and a press opens it again',
-      () async {
-    final problems = <String>[];
-    sound.problems.listen(problems.add);
-    await sound.start(Uint8List(10), 'audio/mp4');
-    clip.say(ClipEventKind.failed, 'gone');
-    await pumpEventQueue();
-    expect(problems, ['This sound could not be played.']);
-    expect(clip.closed, isTrue);
-    expect(sound.loaded, isFalse);
-    clip = _FakeClip();
-    expect(await sound.start(Uint8List(10), 'audio/mp4'), isTrue);
-    expect(opened, hasLength(2));
-    await sound.dispose();
-  });
+  test(
+    'after a failure the clip is closed, and a press opens it again',
+    () async {
+      final problems = <String>[];
+      sound.problems.listen(problems.add);
+      await sound.start(Uint8List(10), 'audio/mp4');
+      clip.say(ClipEventKind.failed, 'gone');
+      await pumpEventQueue();
+      expect(problems, ['This sound could not be played.']);
+      expect(clip.closed, isTrue);
+      expect(sound.loaded, isFalse);
+      clip = _FakeClip();
+      expect(await sound.start(Uint8List(10), 'audio/mp4'), isTrue);
+      expect(opened, hasLength(2));
+      await sound.dispose();
+    },
+  );
 }

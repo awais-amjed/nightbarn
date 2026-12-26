@@ -12,11 +12,11 @@ typedef ChatSoundOpener =
     Future<({ChatClip? clip, String? error})> Function(
       BlobReader file,
       String type,
+      String? output,
     );
 
-/// A chat sound played by the chat video player ([ChatClip], AVFoundation on
-/// the Mac), which reads it from memory: the audio player would write it to
-/// the temporary folder there. The clip has no picture, and no clock of its
+/// A chat sound played by the chat video player ([ChatClip]), which reads it
+/// from memory and plays it on the chosen output. The clip has no picture, and no clock of its
 /// own to send, so where it is is read while it plays, as the video card does.
 class ClipChatSound implements ChatSoundPlayer {
   ClipChatSound({
@@ -49,7 +49,8 @@ class ClipChatSound implements ChatSoundPlayer {
   static Future<({ChatClip? clip, String? error})> _openClip(
     BlobReader file,
     String type,
-  ) => ChatClip.open(file, type: type);
+    String? output,
+  ) => ChatClip.open(file, type: type, output: output);
 
   @override
   Stream<bool> get playingChanges => _playing.stream;
@@ -70,7 +71,7 @@ class ClipChatSound implements ChatSoundPlayer {
   bool get loaded => _clip != null;
 
   @override
-  Future<bool> start(Uint8List bytes, String mime) async {
+  Future<bool> start(Uint8List bytes, String mime, {String? output}) async {
     if (_starting) return false;
     _starting = true;
     try {
@@ -81,6 +82,7 @@ class ClipChatSound implements ChatSoundPlayer {
       final opened = await _open(
         MemoryBlobReader(playable.bytes),
         playable.mime,
+        output,
       );
       final clip = opened.clip;
       if (clip == null) return false;
