@@ -30,7 +30,16 @@ const PIECE: usize = 256 * 1024;
 pub(crate) struct Clip {
     playbin: gst::Element,
     bus: gst::Bus,
+    opening: Arc<Mutex<Opening>>,
     watcher: Option<JoinHandle<()>>,
+}
+
+/// GStreamer refuses to seek until a file is open, which it does in the
+/// background: a place asked for before then waits here for it.
+#[derive(Default)]
+struct Opening {
+    done: bool,
+    seek: Option<u64>,
 }
 
 pub(super) fn init() -> Result<(), String> {
@@ -64,16 +73,18 @@ impl Clip {
         let bus = playbin
             .bus()
             .ok_or_else(|| "GStreamer gave no bus".to_string())?;
+        let opening = Arc::new(Mutex::new(Opening::default()));
         let watcher = {
-            let bus = bus.clone();
+            let (bus, playbin, opening) = (bus.clone(), playbin.clone(), opening.clone());
             thread::Builder::new()
                 .name("rift-clip-bus".into())
-                .spawn(move || watch(&bus, texture))
+                .spawn(move || watch(&bus, texture, &playbin, &opening))
                 .map_err(|e| format!("No thread for the video: {e}"))?
         };
         let clip = Clip {
             playbin,
             bus,
+            opening,
             watcher: Some(watcher),
         };
         // Paused: the first picture is drawn, and nothing plays until asked.
@@ -98,12 +109,12 @@ impl Clip {
     }
 
     pub(crate) fn seek(&self, position_ms: u64) -> Result<(), String> {
-        self.playbin
-            .seek_simple(
-                gst::SeekFlags::FLUSH | gst::SeekFlags::ACCURATE,
-                gst::ClockTime::from_mseconds(position_ms),
-            )
-            .map_err(|_| "The video would not seek".to_string())
+        let mut opening = self.opening.lock().unwrap_or_else(|e| e.into_inner());
+        if !opening.done {
+            opening.seek = Some(position_ms);
+            return Ok(());
+        }
+        seek(&self.playbin, position_ms)
     }
 
     pub(crate) fn set_volume(&self, volume: f64) {
@@ -368,14 +379,33 @@ fn sound(output: Option<String>) -> Result<gst::Element, String> {
         .map_err(|_| "GStreamer has no sound output".to_string())
 }
 
-/// Reads the clip's bus until it closes: the end, and failures.
-fn watch(bus: &gst::Bus, texture: u64) {
+fn seek(playbin: &gst::Element, position_ms: u64) -> Result<(), String> {
+    playbin
+        .seek_simple(
+            gst::SeekFlags::FLUSH | gst::SeekFlags::ACCURATE,
+            gst::ClockTime::from_mseconds(position_ms),
+        )
+        .map_err(|_| "The video would not seek".to_string())
+}
+
+/// Reads the clip's bus until it closes: that it is open, the end, and
+/// failures.
+fn watch(bus: &gst::Bus, texture: u64, playbin: &gst::Element, opening: &Mutex<Opening>) {
     while let Some(message) = bus.timed_pop(gst::ClockTime::NONE) {
         match message.view() {
             gst::MessageView::Application(a)
                 if a.structure().is_some_and(|s| s.name() == CLOSING) =>
             {
                 return;
+            }
+            gst::MessageView::AsyncDone(_) => {
+                let mut opening = opening.lock().unwrap_or_else(|e| e.into_inner());
+                opening.done = true;
+                if let Some(position_ms) = opening.seek.take() {
+                    if let Err(e) = seek(playbin, position_ms) {
+                        log::warn!("Chat video: {e}");
+                    }
+                }
             }
             gst::MessageView::Eos(_) => {
                 emit(texture, ClipEventKind::Ended, 0, 0, String::new());
@@ -458,6 +488,27 @@ mod tests {
             after,
             "nothing marked once closed"
         );
+    }
+
+    /// Plays a real sound from its middle as soon as it opens, as a chat
+    /// sound paused and played on on another output is. Run as
+    /// [live_sound_plays_twice], with a sound over 4 s long.
+    #[test]
+    #[ignore = "needs a sound file and a test output; see above"]
+    fn live_sound_plays_from_its_middle() {
+        let bytes = std::fs::read(std::env::var("RIFT_SOUND_TEST").unwrap()).unwrap();
+        let output = std::env::var("RIFT_CLIP_TEST_OUTPUT").ok();
+        let texture = 9005;
+        super::super::open(super::Source::memory(bytes), texture, mark, output).unwrap();
+        super::super::with(texture, |c| c.seek(3000))
+            .unwrap()
+            .unwrap();
+        super::super::with(texture, |c| c.play()).unwrap().unwrap();
+        std::thread::sleep(Duration::from_millis(600));
+        let (position, _) = super::super::with(texture, |c| c.time()).unwrap();
+        println!("0.6 s after playing from 3 s: {position:?}");
+        assert!((3100..4000).contains(&position.unwrap()));
+        super::super::close(texture);
     }
 
     /// Plays a real sound with no picture to its end, then again from the
