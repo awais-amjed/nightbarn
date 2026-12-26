@@ -36,6 +36,10 @@ class ManagePanel extends StatelessWidget {
   /// A page that scrolls as a whole. Exactly one of this and [body].
   final Widget? child;
 
+  /// A sliver after [child], in the same scroll: a list too long to build
+  /// whole on a page whose top scrolls away with it.
+  final Widget? rows;
+
   /// A page that owns its own scrolling — a list that pages as it goes.
   final Widget? body;
 
@@ -59,11 +63,13 @@ class ManagePanel extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.child,
+    this.rows,
     this.body,
     this.footer = const [],
     this.error,
     this.fill = false,
-  }) : assert((child == null) != (body == null));
+  }) : assert((child == null) != (body == null)),
+       assert(rows == null || child != null);
 
   /// The page's own title, which travels with whichever half needs it.
   ///
@@ -195,13 +201,21 @@ class ManagePanel extends StatelessWidget {
                             24,
                             headingAbove && error == null ? 14 : 0,
                             24,
-                            18,
+                            rows == null ? 18 : 0,
                           ),
                           child: content,
                         ),
                       ),
                     ),
                   ),
+                  if (rows case final rows?)
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
+                      sliver: SliverIgnorePointer(
+                        ignoring: readOnly,
+                        sliver: rows,
+                      ),
+                    ),
                 ],
               ),
             ),

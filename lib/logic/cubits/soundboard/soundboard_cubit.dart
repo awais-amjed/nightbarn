@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/apis/soundboard_api.dart';
 import '../../../data/classes/equality_props.dart';
+import '../../../data/classes/server_limits.dart';
+import '../../../data/classes/sound_page.dart';
 import '../../../data/classes/soundboard_sound.dart';
 import '../../../data/classes/user_permissions.dart';
 import '../../../data/enums/server_permission.dart';
@@ -21,6 +24,7 @@ import '../../services/soundboard_player.dart';
 import '../app/app_cubit.dart';
 import '../livekit/livekit_cubit.dart';
 
+part 'soundboard_edits.dart';
 part 'soundboard_library.dart';
 part 'soundboard_state.dart';
 
@@ -34,18 +38,15 @@ part 'soundboard_state.dart';
 /// shape rather than a published track. So this cubit does two unrelated
 /// jobs that only look related: it keeps the *library* (an ordinary table,
 /// refreshed on a realtime doorbell), and it is the ear on the data channel.
-/// The library is `soundboard_library.dart`; the ear is here.
+/// The library is `soundboard_library.dart` and `soundboard_edits.dart`; the
+/// ear is here.
 class SoundboardCubit extends Cubit<SoundboardState>
-    with _SoundboardLibraryMixin {
+    with _SoundboardLibraryMixin, _SoundboardEditsMixin {
   final SessionRepository _session;
   @override
   SoundboardApi _apiOn(String serverId) => SoundboardApi(_session.on(serverId));
   final AppCubit _appCubit;
   LiveKitCubit? _livekitCubit;
-
-  /// What a server will hold, mirrored from `app.soundboard_max()` so the
-  /// page can count down to it rather than finding out on a refusal.
-  static const int maxSounds = 48;
 
   /// Per-sender rate limiting, applied on the way *in*. A cooldown the sender
   /// honours is one a modified client deletes.
@@ -78,10 +79,11 @@ class SoundboardCubit extends Cubit<SoundboardState>
       watchedServerId: serverId,
       topicOf: (server) => ServerTopics.server(server.id),
       event: ServerEvent.soundboard,
-      onChanged: () => unawaited(refresh()),
+      onChanged: _boardChanged,
       onServerChanged: (server) {
         _gate.clear();
         _clearHeard();
+        _forgetBoard();
         if (server == null) {
           emit(const SoundboardState());
           return;
@@ -180,31 +182,73 @@ class SoundboardCubit extends Cubit<SoundboardState>
     final volume = _volumeFor(userId);
     if (volume <= 0) return;
 
-    // A clip this client has never heard of — added while we were away, or a
-    // press from a newer client. Re-reading the library is the right answer
-    // and is cheap; the clip that prompted it is simply missed.
-    final sound = state.sounds.where((s) => s.id == soundId).firstOrNull;
+    final sound = _known[soundId];
     if (sound == null) {
-      unawaited(refresh());
+      unawaited(_hearNew(userId: userId, soundId: soundId));
       return;
     }
+    _playHeard(sound, userId: userId, volume: volume);
+    // Told of before the board last changed: it plays as it is, and its name
+    // is asked for once more.
+    if (_unsure.contains(soundId)) unawaited(_renew(soundId));
+  }
 
-    // Announced only for a clip that is about to be audible. A press this
-    // device silenced must not put a line on screen, or the mute has stopped
-    // being a mute and become a notification.
-    _announce(userId: userId, soundId: soundId);
+  /// A press of a clip this device has not been told of: most of a big board,
+  /// until somebody opens it. The one clip is asked for, then played.
+  Future<void> _hearNew({
+    required String userId,
+    required String soundId,
+  }) async {
+    // Read before the wait, as [_playLocally] does for the bytes: a call left
+    // or a deafen meanwhile keeps the clip from starting.
+    final since = SoundboardPlayer.instance.generation;
+    final sound = await _lookUp(soundId);
+    if (sound == null || isClosed) return;
+    if (since != SoundboardPlayer.instance.generation) return;
+    // Asked again: the person may have been muted while it came.
+    final volume = _volumeFor(userId);
+    if (volume <= 0) return;
+    _playHeard(sound, userId: userId, volume: volume);
+  }
+
+  /// Announced only for a clip that is about to be audible. A press this
+  /// device silenced must not put a line on screen, or the mute has stopped
+  /// being a mute and become a notification.
+  void _playHeard(
+    SoundboardSound sound, {
+    required String userId,
+    required double volume,
+  }) {
+    _announce(userId: userId, sound: sound);
     unawaited(_playLocally(sound, volume: volume));
+  }
+
+  Future<void> _renew(String soundId) async {
+    final sound = await _lookUp(soundId);
+    if (sound == null || isClosed) return;
+    emit(
+      state.copyWith(
+        sounds: [
+          for (final s in state.sounds)
+            if (s.id == soundId) sound else s,
+        ],
+        recent: [
+          for (final heard in state.recent)
+            if (heard.sound.id == soundId) heard.withSound(sound) else heard,
+        ],
+      ),
+    );
   }
 
   // ── Who pressed it ──────────────────────────────────────
 
-  void _announce({required String userId, required String soundId}) {
+  void _announce({required String userId, required SoundboardSound sound}) {
     if (isClosed) return;
     final now = DateTime.now();
     final id = '$userId:${now.microsecondsSinceEpoch}';
     final next = [
       ...state.recent,
-      SoundboardHeard(id: id, userId: userId, soundId: soundId, at: now),
+      SoundboardHeard(id: id, userId: userId, sound: sound, at: now),
     ];
     while (next.length > maxRecent) {
       _heardTimers.remove(next.removeAt(0).id)?.cancel();

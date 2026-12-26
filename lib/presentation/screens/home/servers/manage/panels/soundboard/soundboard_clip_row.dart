@@ -55,11 +55,17 @@ class SoundboardClipRow extends StatefulWidget {
   State<SoundboardClipRow> createState() => _SoundboardClipRowState();
 }
 
-class _SoundboardClipRowState extends State<SoundboardClipRow> {
+class _SoundboardClipRowState extends State<SoundboardClipRow>
+    with AutomaticKeepAliveClientMixin {
   final _nameCtrl = TextEditingController();
   String? _emoji;
 
   bool _editing = false;
+
+  /// A name being typed outlives its row being scrolled out of sight.
+  @override
+  bool get wantKeepAlive => _editing;
+
   bool _saving = false;
   String? _error;
 
@@ -76,6 +82,12 @@ class _SoundboardClipRowState extends State<SoundboardClipRow> {
       _editing = true;
       _error = null;
     });
+    updateKeepAlive();
+  }
+
+  void _stopEditing() {
+    setState(() => _editing = false);
+    updateKeepAlive();
   }
 
   Future<void> _save() async {
@@ -104,10 +116,12 @@ class _SoundboardClipRowState extends State<SoundboardClipRow> {
       _error = error;
       if (error == null) _editing = false;
     });
+    updateKeepAlive();
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final theme = context.theme;
 
     return Padding(
@@ -239,7 +253,7 @@ class _SoundboardClipRowState extends State<SoundboardClipRow> {
         AppButton(
           label: 'Cancel',
           variant: AppButtonVariant.secondary,
-          onPressed: _saving ? null : () => setState(() => _editing = false),
+          onPressed: _saving ? null : _stopEditing,
         ),
       ],
     );

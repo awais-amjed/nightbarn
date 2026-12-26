@@ -63,6 +63,8 @@ class _StubSoundboardCubit extends Cubit<SoundboardState>
         const SoundboardState(
           status: SoundboardStatus.ready,
           serverId: 'server',
+          listed: true,
+          total: 1,
           sounds: [
             SoundboardSound(
               id: 'chirp',
@@ -74,6 +76,12 @@ class _StubSoundboardCubit extends Cubit<SoundboardState>
           ],
         ),
       );
+
+  @override
+  void show() {}
+
+  @override
+  void hide() {}
 
   @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

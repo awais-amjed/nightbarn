@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_motion.dart';
@@ -65,7 +66,13 @@ class _MoreBelowFadeState extends State<MoreBelowFade> {
       },
       child: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
-          _update(notification.metrics);
+          // A page that grows shorter than it guessed (rows built as they
+          // come into view) is moved back into place inside layout, where
+          // nothing may ask for a rebuild. The metrics above follow it.
+          if (SchedulerBinding.instance.schedulerPhase !=
+              SchedulerPhase.persistentCallbacks) {
+            _update(notification.metrics);
+          }
           return false;
         },
         child: Stack(

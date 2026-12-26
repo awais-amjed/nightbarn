@@ -73,6 +73,15 @@ class SoundboardRepository {
         );
       }
 
+      // Storage passes on the database's code for a full board and drops its
+      // words (`app.enforce_storage_cap`, disk_full).
+      if (resp.statusCode >= 500 && resp.body.contains('53100')) {
+        return APIResponse.error(
+          'This server\'s soundboard has no storage left — remove a clip '
+          'first.',
+        );
+      }
+
       final refused = StorageRest.refusal(resp, failed: 'Upload failed');
       if (refused != null) return refused;
       return APIResponse.success(path);

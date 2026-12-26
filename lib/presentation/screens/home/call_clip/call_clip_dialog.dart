@@ -6,6 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/classes/call_clip_audio.dart';
+import '../../../../data/classes/server.dart';
+import '../../../../data/classes/server_limits.dart';
 import '../../../../data/constants.dart';
 import '../../../../data/enums/server_permission.dart';
 import '../../../../logic/cubits/app/app_cubit.dart';
@@ -240,8 +242,14 @@ class _CallClipDialogState extends State<CallClipDialog> {
               ?.can(ServerPermission.manageSoundboard) ??
           false,
     );
+    final server = context.select<ServerCubit, Server?>(
+      (cubit) => cubit.state.serverOn(serverId),
+    );
     final full = context.select<SoundboardCubit, bool>(
-      (cubit) => cubit.state.sounds.length >= SoundboardCubit.maxSounds,
+      (cubit) => cubit.state.isFullUnder(
+        server?.limits ?? ServerLimits.defaults,
+        usedBefore: server?.soundboardUsed,
+      ),
     );
     final forBoard = _forBoard;
     if (forBoard != null) return _boardForm(forBoard, full: full);

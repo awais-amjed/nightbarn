@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../data/classes/soundboard_sound.dart';
-import '../../../../common/lane_scroll_view.dart';
+import '../../../../common/scroll_lane.dart';
 import 'sound_clip_button.dart';
 
-/// The clips, one to a row, with the scrollbar in a lane of its own
-/// ([LaneScrollView]) rather than over the clips' names.
+/// The clips, one to a row and built as they are scrolled to, with the
+/// scrollbar in a lane of its own ([ScrollLane]) rather than over their names.
 class SoundboardClipList extends StatelessWidget {
   final List<SoundboardSound> sounds;
 
@@ -21,6 +21,9 @@ class SoundboardClipList extends StatelessWidget {
 
   final bool compact;
 
+  /// After the last clip: what brings the next page. Null at the end.
+  final Widget? footer;
+
   const SoundboardClipList({
     super.key,
     required this.sounds,
@@ -28,26 +31,32 @@ class SoundboardClipList extends StatelessWidget {
     required this.onPress,
     this.padding = EdgeInsets.zero,
     this.compact = false,
+    this.footer,
   });
 
   @override
   Widget build(BuildContext context) {
     final onPress = this.onPress;
-    return LaneScrollView(
-      padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: compact ? 6 : 2,
-        children: [
-          for (final sound in sounds)
-            SoundClipButton(
-              key: ValueKey(sound.id),
-              sound: sound,
-              compact: compact,
-              justPressed: pressed.contains(sound.id),
-              onTap: onPress == null ? null : () => onPress(sound),
-            ),
-        ],
+    final footer = this.footer;
+    return ScrollLane(
+      builder: (_, scroll, lane) => ListView.separated(
+        controller: scroll,
+        // As tall as its clips until it reaches the card's limit.
+        shrinkWrap: true,
+        padding: ScrollLane.pad(padding, lane),
+        itemCount: sounds.length + (footer == null ? 0 : 1),
+        separatorBuilder: (_, _) => SizedBox(height: compact ? 6 : 2),
+        itemBuilder: (context, index) {
+          if (index == sounds.length) return footer;
+          final sound = sounds[index];
+          return SoundClipButton(
+            key: ValueKey(sound.id),
+            sound: sound,
+            compact: compact,
+            justPressed: pressed.contains(sound.id),
+            onTap: onPress == null ? null : () => onPress(sound),
+          );
+        },
       ),
     );
   }

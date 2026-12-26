@@ -1,7 +1,7 @@
 part of 'soundboard_cubit.dart';
 
-/// The server's clips: reading them, adding, renaming and removing one, and
-/// deleting the local copy of any that vanished.
+/// Reading the server's clips, as much of them as is wanted, and deleting the
+/// local copy of any that vanished. Changing them is `soundboard_edits.dart`.
 ///
 /// Nothing here plays a sound or knows a call exists — the other half of the
 /// cubit is the one listening on the data channel.
@@ -28,22 +28,91 @@ mixin _SoundboardLibraryMixin on Cubit<SoundboardState> {
   Timer? _retryTimer;
   static const Duration _retryAfter = Duration(seconds: 30);
 
-  /// [first] is the library's first read on its server, which may share one
-  /// `server_start` with the server's other features opening.
+  /// How many surfaces are showing the board. Nothing but the number of clips
+  /// is read while none is, and a change then only marks it [_stale].
+  int _shown = 0;
+
+  /// Whether the board changed since [SoundboardState.sounds] was read.
+  bool _stale = false;
+
+  /// A board of this many or fewer is read again on every change, shown or
+  /// not: the call's button is hidden over an empty board, and only a small
+  /// one is emptied or begun by one change.
+  static const int _few = 10;
+
+  bool _loadingMore = false;
+
+  /// Every clip this device has been told of, by id: the pages read, what
+  /// searches found and what somebody pressed.
+  final Map<String, SoundboardSound> _known = {};
+
+  /// The ones in [_known] told of before the board last changed. A clip's
+  /// file never changes, so one of these still plays; its name may be old.
+  final Set<String> _unsure = {};
+
+  /// One lookup per clip at a time.
+  final Map<String, Future<SoundboardSound?>> _lookups = {};
+
+  /// The board is on screen: read it if it has not been, or has changed
+  /// since. Each call is answered by one [hide].
+  void show() {
+    _shown++;
+    if (_stale || !state.listed) unawaited(refresh());
+  }
+
+  void hide() => _shown--;
+
+  /// The server said its board changed.
+  void _boardChanged() {
+    _unsure.addAll(_known.keys);
+    if (_shown > 0 || state.total <= _few) {
+      unawaited(refresh());
+    } else {
+      _stale = true;
+    }
+  }
+
+  /// The board belongs to another server now, or to none.
+  void _forgetBoard() {
+    _retryTimer?.cancel();
+    _reads++;
+    _stale = false;
+    _loadingMore = false;
+    _known.clear();
+    _unsure.clear();
+    _lookups.clear();
+  }
+
+  void _learn(Iterable<SoundboardSound> sounds) {
+    for (final sound in sounds) {
+      _known[sound.id] = sound;
+      _unsure.remove(sound.id);
+    }
+  }
+
+  /// Read the board again, as far as it has been read. [first] is the
+  /// library's first read on its server, which may share one `server_start`
+  /// with the server's other features opening, and then brings only how many
+  /// clips there are.
   Future<void> refresh({bool first = false}) async {
     final serverId = _libraryServerId;
     if (serverId == null) return;
     _retryTimer?.cancel();
     final read = ++_reads;
+    _stale = false;
 
     final api = _apiOn(serverId);
-    final result = await api.listSounds(first: first);
+    final result = await api.page(
+      first: first,
+      limit: state.sounds.length.clamp(SoundPage.pageSize, SoundPage.largest),
+    );
     // The rail moved while this was in flight; the answer is another
     // server's and drawing it under this one's name would be a lie.
     if (isClosed || _libraryServerId != serverId) return;
     if (read != _reads) return;
 
-    if (result.error != null) {
+    final page = result.page;
+    if (page == null) {
       // The clips already shown stay: a failed read is not an empty board,
       // and drawing it as one hid the button and said "Nothing here yet".
       emit(
@@ -59,147 +128,143 @@ mixin _SoundboardLibraryMixin on Cubit<SoundboardState> {
       return;
     }
 
-    _forgetVanished(
-      serverId: serverId,
-      origin: api.origin,
-      sounds: result.sounds,
-    );
+    final sounds = page.sounds;
+    if (sounds != null) {
+      _forgetVanished(serverId: serverId, origin: api.origin, page: page);
+      _learn(sounds);
+    }
 
     emit(
       state.copyWith(
         status: SoundboardStatus.ready,
         serverId: serverId,
-        sounds: result.sounds,
+        sounds: sounds,
+        listed: sounds != null ? true : null,
+        next: page.next,
+        clearNext: page.next == null,
+        total: page.total,
+        used: page.used,
+        moreFailed: false,
+        revision: state.revision + 1,
         clearError: true,
+      ),
+    );
+    // Opened while the count was on its way.
+    if (sounds == null && _shown > 0) unawaited(refresh());
+  }
+
+  /// The next page, as the list's end comes into view. Safe to ask on every
+  /// frame: a call while one is out, or after the end, does nothing. A page
+  /// that failed is asked for again only on [retry].
+  Future<void> loadMore({bool retry = false}) async {
+    final serverId = _libraryServerId;
+    final from = state.next;
+    if (serverId == null ||
+        from == null ||
+        _loadingMore ||
+        (state.moreFailed && !retry)) {
+      return;
+    }
+    final read = _reads;
+    _loadingMore = true;
+    if (state.moreFailed) emit(state.copyWith(moreFailed: false));
+    final result = await _apiOn(serverId).page(before: from);
+    _loadingMore = false;
+    if (isClosed || _libraryServerId != serverId) return;
+    // The list this continues was read again meanwhile.
+    if (read != _reads) return;
+
+    final page = result.page;
+    final sounds = page?.sounds;
+    if (page == null || sounds == null) {
+      emit(state.copyWith(moreFailed: true));
+      return;
+    }
+    _learn(sounds);
+    emit(
+      state.copyWith(
+        sounds: [...state.sounds, ...sounds],
+        next: page.next,
+        clearNext: page.next == null,
+        total: page.total,
+        used: page.used,
       ),
     );
   }
 
-  /// Delete the files of clips that are no longer in the library.
+  /// The clips whose name holds [search], from [before], asked of the server.
+  Future<({SoundPage? page, String? error})> find(
+    String search, {
+    Map<String, dynamic>? before,
+  }) async {
+    final library = _library;
+    if (library == null) return (page: null, error: ServerSession.gone);
+    final result = await library.page(search: search, before: before);
+    if (!isClosed && result.page != null) _learn(result.page!.sounds!);
+    return result;
+  }
+
+  /// The clip called [id], asked of the server when this device has not been
+  /// told of it. Null when the board has none, or could not be asked.
+  Future<SoundboardSound?> _lookUp(String id) =>
+      _lookups[id] ??= _askFor(id).whenComplete(() {
+        // A block: handed back, the removed future is waited for, by itself.
+        _lookups.remove(id);
+      });
+
+  Future<SoundboardSound?> _askFor(String id) async {
+    final serverId = _libraryServerId;
+    if (serverId == null) return null;
+    final api = _apiOn(serverId);
+    final result = await api.soundById(id);
+    if (isClosed || _libraryServerId != serverId) return null;
+    if (result.error != null) return null;
+    final sound = result.sound;
+    if (sound == null) {
+      final gone = _known.remove(id);
+      _unsure.remove(id);
+      if (gone != null && api.origin != null) {
+        unawaited(
+          SoundboardCache.instance.forget(api.origin!, gone.objectPath),
+        );
+      }
+      return null;
+    }
+    _learn([sound]);
+    return sound;
+  }
+
+  /// Delete the files of clips the board no longer holds.
   ///
-  /// This is the only moment a client that did not do the deleting learns
-  /// that a clip is gone: the row vanishes from the list it just read.
-  /// Without this the picker was right everywhere and the disk was right
-  /// only on the device that pressed Remove, leaving everybody else holding
-  /// bytes nothing could name until the 30-day sweep — up to
-  /// `SoundboardRepository.maxBytes` each, which stopped being negligible
-  /// when a clip could be 5 MB.
+  /// The only moment a client that did not do the deleting learns that a clip
+  /// is gone is when it is missing from where it was. [page] says so only for
+  /// the stretch it covers: a clip pushed past its end by newer ones is still
+  /// on the board. One removed further down, or while this device was closed,
+  /// is left to the cache's 30-day sweep.
   ///
-  /// Two things it must not do, both of which would delete a whole server's
-  /// clips at once:
-  ///
-  /// - act on a **failed** read. A refresh that could not reach the server
-  ///   comes back with an empty list and an error, which is indistinguishable
-  ///   from a library somebody emptied unless the error is checked —
-  ///   [refresh] only calls this with a read that worked.
-  /// - act across a **server switch**. `onServerChanged` resets the state
-  ///   before the new server's first refresh, so the list being compared has
-  ///   to be one that belonged to this same server.
-  ///
-  /// Which leaves one case it cannot reach, and should not try to: a device
-  /// that was closed, or on another server, when the clip was deleted has no
-  /// list to diff against and never learns. There is nothing to compare, so
-  /// the 30-day sweep in [SoundboardCache] stays the backstop rather than
-  /// this being made cleverer.
+  /// Only a read that worked may come here, and only one of the board the
+  /// list is from: a failed read, or another server's, looks like a board
+  /// somebody emptied, and would delete every clip at once.
   void _forgetVanished({
     required String serverId,
     required String? origin,
-    required List<SoundboardSound> sounds,
+    required SoundPage page,
   }) {
-    if (origin == null || state.serverId != serverId) return;
-    if (state.sounds.isEmpty) return;
+    final sounds = page.sounds;
+    if (sounds == null || origin == null || state.serverId != serverId) return;
 
-    final kept = {for (final sound in sounds) sound.objectPath};
+    final kept = {for (final sound in sounds) sound.id};
+    final end = page.next == null ? null : sounds.lastOrNull?.createdAt;
     for (final sound in state.sounds) {
-      if (kept.contains(sound.objectPath)) continue;
+      if (kept.contains(sound.id)) continue;
+      final at = sound.createdAt;
+      if (page.next != null &&
+          (end == null || at == null || !at.isAfter(end))) {
+        continue;
+      }
+      _known.remove(sound.id);
+      _unsure.remove(sound.id);
       unawaited(SoundboardCache.instance.forget(origin, sound.objectPath));
     }
-  }
-
-  /// Add a clip. Returns the reason it did not work, or null.
-  Future<String?> add({
-    required String name,
-    String? emoji,
-    required Uint8List bytes,
-    required String contentType,
-    required Duration duration,
-  }) async {
-    final library = _library;
-    if (library == null) return ServerSession.gone;
-    final result = await library.addSound(
-      name: name,
-      emoji: emoji,
-      bytes: bytes,
-      contentType: contentType,
-      duration: duration,
-    );
-    if (result.error != null) return result.error;
-    // A read already in flight began before this clip existed.
-    _reads++;
-    // Shown at once rather than waited for: the realtime doorbell will bring
-    // the same row along in a moment, and a picker that stays empty until it
-    // does reads as a failed upload.
-    if (!isClosed && result.sound != null) {
-      // At the top, where the next read will put it too.
-      emit(state.copyWith(sounds: [result.sound!, ...state.sounds]));
-    }
-    return null;
-  }
-
-  Future<String?> rename({
-    required SoundboardSound sound,
-    required String name,
-    String? emoji,
-  }) async {
-    final library = _library;
-    if (library == null) return ServerSession.gone;
-    final result = await library.renameSound(
-      soundId: sound.id,
-      name: name,
-      emoji: emoji,
-    );
-    if (!result.success) return result.error;
-    _reads++;
-    if (!isClosed) {
-      emit(
-        state.copyWith(
-          sounds: [
-            for (final s in state.sounds)
-              if (s.id == sound.id)
-                s.copyWith(name: name, emoji: emoji, clearEmoji: emoji == null)
-              else
-                s,
-          ],
-        ),
-      );
-    }
-    return null;
-  }
-
-  Future<String?> remove(SoundboardSound sound) async {
-    final library = _library;
-    if (library == null) return ServerSession.gone;
-    final result = await library.deleteSound(
-      soundId: sound.id,
-      objectPath: sound.objectPath,
-    );
-    if (!result.success) {
-      // Refused, or somebody else removed it first: either way the list is
-      // read again rather than left showing a clip that may be gone.
-      unawaited(refresh());
-      return result.error;
-    }
-    _reads++;
-    if (!isClosed) {
-      emit(
-        state.copyWith(
-          sounds: [
-            for (final s in state.sounds)
-              if (s.id != sound.id) s,
-          ],
-        ),
-      );
-    }
-    return null;
   }
 }

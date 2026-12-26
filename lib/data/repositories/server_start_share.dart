@@ -35,6 +35,11 @@ class ServerStartShare {
   /// Servers, by URL, that have no `server_start`.
   final Set<String> _noStart = {};
 
+  /// Servers, by URL, whose `server_start` cannot leave the soundboard's
+  /// clips out (self-host before 093): asked with `p_sounds` they know no
+  /// such function, so they are asked again without it.
+  final Set<String> _soundsAlways = {};
+
   /// Servers, by URL, whose console sweeps attachments itself
   /// (`sweeps_itself`), so an app need not ask `sweep_attachments`.
   final Set<String> _sweepsItself = {};
@@ -109,10 +114,25 @@ class ServerStartShare {
     String anonKey,
     String? bearerToken,
   ) async {
-    final response = await ServerDb.run(() async {
-      final db = _db.client(supabaseUrl, anonKey, bearerToken);
-      return db.rpc('server_start', params: {'p_member_limit': memberLimit});
-    });
+    Future<APIResponse> ask({required bool withoutSounds}) =>
+        ServerDb.run(() async {
+          final db = _db.client(supabaseUrl, anonKey, bearerToken);
+          return db.rpc(
+            'server_start',
+            params: {
+              'p_member_limit': memberLimit,
+              if (withoutSounds) 'p_sounds': false,
+            },
+          );
+        });
+    final withoutSounds = !_soundsAlways.contains(supabaseUrl);
+    var response = await ask(withoutSounds: withoutSounds);
+    // By what this call asked, not by the set: two servers at one URL ask at
+    // once, and the second to be refused found the first's note there.
+    if (response.errorCode == 'PGRST202' && withoutSounds) {
+      _soundsAlways.add(supabaseUrl);
+      response = await ask(withoutSounds: false);
+    }
     if (response.errorCode == 'PGRST202') _noStart.add(supabaseUrl);
     final data = response.data;
     if (response.success &&

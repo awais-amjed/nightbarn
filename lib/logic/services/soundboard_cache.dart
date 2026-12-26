@@ -16,13 +16,11 @@ import 'storage_namespace.dart';
 /// the column that holds it, so bytes under a path can never change. A clip
 /// that is deleted simply stops being asked for.
 ///
-/// Swept by age rather than bounded by count. A server can hold at most
-/// `app.soundboard_max()` clips of `SoundboardRepository.maxBytes`, so the
-/// ceiling is 240 MB per server — the thing worth cleaning up is not a full
-/// board but the boards of servers this device has not opened in a long
-/// time. That worst case is ten times what it was when a clip was capped at
-/// 512 KB, which is what turns the 30-day sweep from tidiness into the
-/// thing keeping a phone's disk honest.
+/// Swept by age rather than bounded by count. Only clips somebody played are
+/// here, and a server's admin says how much its board may hold
+/// (`servers.max_soundboard_bytes`), so the thing worth cleaning up is not a
+/// full board but the boards of servers this device has not opened in a long
+/// time: the 30-day sweep is what keeps a phone's disk honest.
 ///
 /// Held under the server's host as well as the path, and on disk under a
 /// hash of both ([MediaDiskCache.fileNameFor]). The path is the server's

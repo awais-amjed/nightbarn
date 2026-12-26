@@ -13,6 +13,7 @@ import '../classes/member_page.dart';
 import '../classes/resolved_invite.dart' show needsAccountIn;
 import '../classes/sealed_keys.dart';
 import '../classes/server_limits.dart';
+import '../classes/sound_page.dart';
 import '../device_id.dart';
 import '../enums/error_code.dart';
 import 'channel_update_patch.dart';

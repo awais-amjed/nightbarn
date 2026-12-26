@@ -14,41 +14,75 @@ mixin _SoundboardApiMixin {
   ServerDb get _db;
   ServerStartShare get _start;
 
-  /// Every clip on the caller's server, in the order they were added. The
-  /// picker shows them the other way round ([SoundboardSound.newestFirst]).
+  /// The columns a clip is read by.
+  static const _columns =
+      'id, name, emoji, object_path, duration_ms, bytes, '
+      'created_by, created_at';
+
+  /// Servers, by URL, that have no `soundboard_page` (self-host before 093)
+  /// and answer with every clip.
+  final Set<String> _wholeBoards = {};
+
+  /// Part of the caller's server's board, as `soundboard_page` answers it:
+  /// `{sounds, next, total, used}`, newest first, those whose name holds
+  /// [search] when it is given, from [before], the last page's `next`.
   ///
   /// [first] is the library's first load, which may take its part of
-  /// `server_start` ([ServerStartShare]).
-  Future<APIResponse> listSounds(
+  /// `server_start` ([ServerStartShare]) and then hears only how many clips
+  /// there are, as `{sound_count}`. A server that cannot page answers
+  /// `{sounds}`, all of them, whatever was asked.
+  Future<APIResponse> soundPage(
     String supabaseUrl, {
     required String anonKey,
     String? bearerToken,
+    String? search,
+    Map<String, dynamic>? before,
+    int limit = SoundPage.pageSize,
     bool first = false,
   }) async {
     if (first) {
-      final part = await _start.part(
-        supabaseUrl,
-        anonKey,
-        bearerToken,
-        'sounds',
-      );
-      if (part is APIResponse) return part;
-      if (part is List) {
-        return APIResponse.success({
-          'sounds': part.cast<Map<String, dynamic>>(),
-        });
+      for (final name in const ['sound_count', 'sounds']) {
+        final part = await _start.part(supabaseUrl, anonKey, bearerToken, name);
+        if (part is APIResponse) return part;
+        if (part != null) return APIResponse.success({name: part});
       }
+    }
+    if (!_wholeBoards.contains(supabaseUrl)) {
+      final page = await ServerDb.run(() async {
+        final db = _db.client(supabaseUrl, anonKey, bearerToken);
+        return db.rpc(
+          'soundboard_page',
+          params: {'p_search': ?search, 'p_before': ?before, 'p_limit': limit},
+        );
+      });
+      if (page.errorCode != 'PGRST202') return page;
+      _wholeBoards.add(supabaseUrl);
     }
     return ServerDb.run(() async {
       final db = _db.client(supabaseUrl, anonKey, bearerToken);
       final rows = await db
           .from('soundboard_sounds')
-          .select(
-            'id, name, emoji, object_path, duration_ms, bytes, '
-            'created_by, created_at',
-          )
+          .select(_columns)
           .order('created_at');
       return {'sounds': (rows as List).cast<Map<String, dynamic>>()};
+    });
+  }
+
+  /// One clip by its id, as `{sound}`, null when the board has none.
+  Future<APIResponse> soundById(
+    String supabaseUrl, {
+    required String anonKey,
+    String? bearerToken,
+    required String soundId,
+  }) {
+    return ServerDb.run(() async {
+      final db = _db.client(supabaseUrl, anonKey, bearerToken);
+      final row = await db
+          .from('soundboard_sounds')
+          .select(_columns)
+          .eq('id', soundId)
+          .maybeSingle();
+      return {'sound': row};
     });
   }
 
@@ -78,10 +112,7 @@ mixin _SoundboardApiMixin {
             'duration_ms': durationMs,
             'bytes': bytes,
           })
-          .select(
-            'id, name, emoji, object_path, duration_ms, bytes, '
-            'created_by, created_at',
-          );
+          .select(_columns);
       return (rows as List).first as Map<String, dynamic>;
     });
   }

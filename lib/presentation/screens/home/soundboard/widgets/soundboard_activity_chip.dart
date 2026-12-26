@@ -116,12 +116,7 @@ class _SoundboardActivityChipState extends State<SoundboardActivityChip> {
     // the sound it is explaining.
     final name = member?.displayName ?? 'Someone';
     final avatarPath = member?.avatarPath;
-    final sound = context
-        .watch<SoundboardCubit>()
-        .state
-        .sounds
-        .where((s) => s.id == widget.heard.soundId)
-        .firstOrNull;
+    final sound = widget.heard.sound;
 
     return MouseRegion(
       onEnter: (_) => _hover(true),
@@ -145,8 +140,8 @@ class _SoundboardActivityChipState extends State<SoundboardActivityChip> {
                     context,
                     name,
                     avatarPath,
-                    sound?.emoji,
-                    sound?.name,
+                    sound.emoji,
+                    sound.name,
                   ),
           ),
         ),

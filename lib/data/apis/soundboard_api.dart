@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import '../../logic/services/soundboard_cache.dart';
+import '../classes/sound_page.dart';
 import '../classes/soundboard_sound.dart';
 import '../repositories/server_repository.dart';
 import '../repositories/server_session.dart';
@@ -43,45 +44,93 @@ class SoundboardApi {
         !name.contains('..');
   }
 
-  /// Every clip on the server, newest first ([SoundboardSound.newestFirst]).
+  /// Part of the server's board ([SoundPage]): the newest clips, or the next
+  /// ones from [before], of those whose name holds [search] when it is given.
   ///
   /// [first] is a first load on the server, which may share one
-  /// `server_start` with the other features opening it (`ServerStartShare`).
-  Future<({List<SoundboardSound> sounds, String? error})> listSounds({
+  /// `server_start` with the other features opening it (`ServerStartShare`)
+  /// and then answers with only the number of clips. A server that cannot
+  /// page answers with every clip, [search] or not.
+  Future<({SoundPage? page, String? error})> page({
+    String? search,
+    Map<String, dynamic>? before,
+    int limit = SoundPage.pageSize,
     bool first = false,
   }) async {
     final server = _target.server;
-    if (server == null) {
-      return (sounds: const <SoundboardSound>[], error: 'No server');
-    }
+    if (server == null) return (page: null, error: ServerSession.gone);
 
     final response = await _session.callFor(
       server,
-      (token) => _repository.listSounds(
+      (token) => _repository.soundPage(
         server.supabaseUrl,
         anonKey: server.supabaseKey ?? '',
         bearerToken: token,
+        search: search,
+        before: before,
+        limit: limit,
         first: first,
       ),
     );
     if (!response.success) {
       return (
-        sounds: <SoundboardSound>[],
+        page: null,
         error: response.error ?? 'Could not load the soundboard',
       );
     }
 
-    final rows =
-        (response.data as Map<String, dynamic>)['sounds'] as List? ?? const [];
+    final data = response.data as Map<String, dynamic>;
+    if (data['sound_count'] case final num count) {
+      return (page: SoundPage.count(count.toInt()), error: null);
+    }
+    final sounds = [
+      for (final row in data['sounds'] as List? ?? const [])
+        ?_ownSound(server.id, row),
+    ];
+    final total = data['total'];
     return (
-      sounds: SoundboardSound.newestFirst([
-        for (final r in rows.cast<Map<String, dynamic>>())
-          if (SoundboardSound.fromJson(r) case final sound
-              when ownsPath(server.id, sound.objectPath))
-            sound,
-      ]),
+      page: total is num
+          ? SoundPage(
+              sounds: sounds,
+              total: total.toInt(),
+              next: (data['next'] as Map?)?.cast<String, dynamic>(),
+              used: (data['used'] as num?)?.toInt(),
+            )
+          : SoundPage.whole(SoundboardSound.newestFirst(sounds)),
       error: null,
     );
+  }
+
+  /// One clip by its id. Both null when the board has no such clip.
+  Future<({SoundboardSound? sound, String? error})> soundById(
+    String soundId,
+  ) async {
+    final server = _target.server;
+    if (server == null) return (sound: null, error: ServerSession.gone);
+
+    final response = await _session.callFor(
+      server,
+      (token) => _repository.soundById(
+        server.supabaseUrl,
+        anonKey: server.supabaseKey ?? '',
+        bearerToken: token,
+        soundId: soundId,
+      ),
+    );
+    if (!response.success) {
+      return (sound: null, error: response.error ?? 'Could not load the clip');
+    }
+    final row = (response.data as Map<String, dynamic>)['sound'];
+    return (sound: row == null ? null : _ownSound(server.id, row), error: null);
+  }
+
+  /// The clip in [row], unless it names a file that is not this server's
+  /// ([ownsPath]).
+  static SoundboardSound? _ownSound(String serverId, Object? row) {
+    final sound = SoundboardSound.fromJson(
+      (row! as Map).cast<String, dynamic>(),
+    );
+    return ownsPath(serverId, sound.objectPath) ? sound : null;
   }
 
   /// Upload [bytes] and add the clip that names them.

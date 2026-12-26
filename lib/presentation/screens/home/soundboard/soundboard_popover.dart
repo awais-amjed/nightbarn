@@ -11,7 +11,9 @@ import '../../../common/count_pill.dart';
 import '../../../common/popover_surface.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
+import 'soundboard_browser.dart';
 import 'widgets/soundboard_clip_list.dart';
+import 'widgets/soundboard_list_end.dart';
 import 'widgets/soundboard_listener_controls.dart';
 import 'widgets/soundboard_search_field.dart';
 
@@ -31,7 +33,7 @@ import 'widgets/soundboard_search_field.dart';
 ///
 /// Over the widget budget and one job: two shells round one list, which share
 /// its search and its state.
-class SoundboardPopover extends StatefulWidget {
+class SoundboardPopover extends StatelessWidget {
   /// The most the whole card may take — on a short window, what there is
   /// between the button and the top of the screen. The clip list gives up
   /// the space, so a cramped window shortens the list instead of pushing
@@ -54,17 +56,6 @@ class SoundboardPopover extends StatefulWidget {
   /// The card's side inset. The list's scrollbar takes a lane inside it
   /// while the list scrolls (`LaneScrollView`).
   static const double _inset = 14;
-
-  @override
-  State<SoundboardPopover> createState() => _SoundboardPopoverState();
-}
-
-class _SoundboardPopoverState extends State<SoundboardPopover> {
-  /// What the find field holds: which clips the list shows. The card's own
-  /// business, gone when it closes.
-  String _query = '';
-
-  bool get compact => widget.compact;
 
   @override
   Widget build(BuildContext context) {
@@ -97,11 +88,9 @@ class _SoundboardPopoverState extends State<SoundboardPopover> {
     }
 
     return SizedBox(
-      width: SoundboardPopover.width,
+      width: width,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: widget.maxHeight ?? double.infinity,
-        ),
+        constraints: BoxConstraints(maxHeight: maxHeight ?? double.infinity),
         child: PopoverSurface(child: _body(context)),
       ),
     );
@@ -142,21 +131,16 @@ class _SoundboardPopoverState extends State<SoundboardPopover> {
         !canPlay && permissions != null && SoundboardCubit.mayPlay(permissions);
 
     // The phone's sheet pads its body already; the card insets each part.
-    final inset = compact ? 0.0 : SoundboardPopover._inset;
+    final inset = compact ? 0.0 : _inset;
 
-    return BlocBuilder<SoundboardCubit, SoundboardState>(
-      builder: (context, state) {
-        final ready =
-            state.status != SoundboardStatus.loading &&
-            state.status != SoundboardStatus.error &&
-            !state.isEmpty;
-        final query = _query.trim().toLowerCase();
-        final shown = query.isEmpty
-            ? state.sounds
-            : [
-                for (final sound in state.sounds)
-                  if (sound.name.toLowerCase().contains(query)) sound,
-              ];
+    return SoundboardBrowser(
+      builder: (context, state, listing, browser) {
+        final waiting =
+            state.status == SoundboardStatus.loading || state.isUnread;
+        final failed = state.status == SoundboardStatus.error;
+        final ready = !waiting && !failed && !state.isEmpty;
+        final typed = browser.query.trim();
+        final shown = listing.sounds;
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -173,14 +157,14 @@ class _SoundboardPopoverState extends State<SoundboardPopover> {
                       color: theme.textTertiary,
                     ),
                   ),
-                  if (ready) CountPill(state.sounds.length),
+                  if (ready) CountPill(state.total),
                 ],
               ),
             ),
-            if (state.status == SoundboardStatus.loading)
-              _note(context, 'Loading…', inset)
-            else if (state.status == SoundboardStatus.error)
+            if (failed)
               _note(context, state.error ?? 'Could not load the clips.', inset)
+            else if (waiting)
+              _note(context, 'Loading…', inset)
             else if (state.isEmpty)
               // The button is only shown on an empty board to somebody
               // who can fill it, so telling *them* that somebody who can
@@ -200,7 +184,7 @@ class _SoundboardPopoverState extends State<SoundboardPopover> {
                 padding: EdgeInsets.fromLTRB(inset, 0, inset, 10),
                 child: SoundboardSearchField(
                   compact: compact,
-                  onChanged: (value) => setState(() => _query = value),
+                  onChanged: browser.search,
                 ),
               ),
               if (!canPlay)
@@ -211,14 +195,20 @@ class _SoundboardPopoverState extends State<SoundboardPopover> {
                   inset,
                 ),
               if (shown.isEmpty)
-                _note(context, 'No clip called “${_query.trim()}”.', inset)
+                _note(
+                  context,
+                  listing.failed
+                      ? 'Could not search the clips just now.'
+                      : listing.loading
+                      ? 'Searching…'
+                      : 'No clip called “$typed”.',
+                  inset,
+                )
               else
                 Flexible(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxHeight: compact
-                          ? double.infinity
-                          : SoundboardPopover._listHeight,
+                      maxHeight: compact ? double.infinity : _listHeight,
                     ),
                     child: SoundboardClipList(
                       sounds: shown,
@@ -227,10 +217,16 @@ class _SoundboardPopoverState extends State<SoundboardPopover> {
                       // A row's own inset (its glyph sits 5 in) makes up
                       // the rest of the card's.
                       padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 0 : SoundboardPopover._inset - 5,
+                        horizontal: compact ? 0 : _inset - 5,
                       ),
                       onPress: canPlay
                           ? context.read<SoundboardCubit>().press
+                          : null,
+                      footer: listing.hasMore
+                          ? SoundboardListEnd(
+                              listing: listing,
+                              browser: browser,
+                            )
                           : null,
                     ),
                   ),

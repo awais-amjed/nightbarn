@@ -9,6 +9,8 @@ import 'package:rift/data/repositories/server_repository.dart';
 /// Self-host 064: a server's first loads share one `server_start`, its DM
 /// lists are one `dm_lists`, and its console sweeps attachments itself. A
 /// server older than that answers `PGRST202` once and is asked the old way.
+/// Since 093 it is asked to leave the soundboard's clips out and say how many
+/// there are; one from between the two knows no such question.
 void main() {
   const url = 'https://srv.example';
   final start = {
@@ -38,7 +40,10 @@ void main() {
         request: request,
       );
 
-  ({ServerRepository repo, List<String> asked}) server({required bool is064}) {
+  ({ServerRepository repo, List<String> asked}) server({
+    required bool is064,
+    bool is093 = false,
+  }) {
     final asked = <String>[];
     final repo = ServerRepository(
       askAgainAfter: Duration.zero,
@@ -51,7 +56,17 @@ void main() {
         };
         switch (path) {
           case '/rest/v1/rpc/server_start':
-            return is064 ? json(request, start) : json(request, missing, 404);
+            final brief =
+                (jsonDecode(request.body) as Map)['p_sounds'] == false;
+            if (is093 && brief) {
+              return json(
+                request,
+                {...start, 'sound_count': 1200}..remove('sounds'),
+              );
+            }
+            return is064 && !brief
+                ? json(request, start)
+                : json(request, missing, 404);
           case '/rest/v1/rpc/dm_lists':
             return json(request, missing, 404);
           case '/rest/v1/rpc/get_server_details':
@@ -80,15 +95,24 @@ void main() {
   ]) => Future.wait([
     repo.unreadCounts(url, anonKey: 'a', bearerToken: token, first: true),
     repo.memberSidebar(url, anonKey: 'a', bearerToken: token, first: true),
-    repo.listSounds(url, anonKey: 'a', bearerToken: token, first: true),
+    repo.soundPage(url, anonKey: 'a', bearerToken: token, first: true),
     repo.listVoiceListeners(url, anonKey: 'a', bearerToken: token, first: true),
     repo.listVoiceSummons(url, anonKey: 'a', bearerToken: token, first: true),
   ]);
 
+  test('a server that can leave the clips out says how many', () async {
+    final s = server(is064: true, is093: true);
+    final answers = await firstLoads(s.repo);
+    expect(s.asked, ['/rest/v1/rpc/server_start']);
+    expect(answers[2].data, {'sound_count': 1200});
+    expect(answers.every((a) => a.success == true), isTrue);
+  });
+
   test('first loads share one server_start, each taking its part', () async {
     final s = server(is064: true);
     final answers = await firstLoads(s.repo);
-    expect(s.asked, ['/rest/v1/rpc/server_start']);
+    // Asked twice: once to leave the clips out, which it does not know.
+    expect(s.asked, ['/rest/v1/rpc/server_start', '/rest/v1/rpc/server_start']);
     expect(answers.every((a) => a.success == true), isTrue);
     expect((answers[2].data as Map)['sounds'], hasLength(1));
     expect(
@@ -125,7 +149,7 @@ void main() {
       expect(s.asked.first, '/rest/v1/rpc/server_start');
       expect(
         s.asked.where((p) => p == '/rest/v1/rpc/server_start'),
-        hasLength(1),
+        hasLength(2),
       );
       expect(s.asked, contains('/rest/v1/rpc/member_sidebar'));
 
@@ -210,6 +234,15 @@ void main() {
   test('two servers at one URL each share their own server_start', () async {
     final s = server(is064: true);
     await Future.wait([firstLoads(s.repo, 'one'), firstLoads(s.repo, 'two')]);
-    expect(s.asked, ['/rest/v1/rpc/server_start', '/rest/v1/rpc/server_start']);
+    // Each twice, as it is asked first to leave the clips out, and nothing
+    // else: neither took the other's refusal for a server with no such call.
+    expect(s.asked, List.filled(4, '/rest/v1/rpc/server_start'));
+
+    final now = server(is064: true, is093: true);
+    await Future.wait([
+      firstLoads(now.repo, 'one'),
+      firstLoads(now.repo, 'two'),
+    ]);
+    expect(now.asked, List.filled(2, '/rest/v1/rpc/server_start'));
   });
 }

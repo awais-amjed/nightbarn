@@ -1032,6 +1032,16 @@ audience is exactly the call, and "turn their soundboard down" is a real control
 rather than a request. The cooldown and length cutoff are applied by the
 *listener*, because a limit the sender honours is one a modified client deletes.
 
+How much a board holds is its admin's to set, in clips and in megabytes
+(`servers.max_soundboard_sounds`, `max_soundboard_bytes`), and the database's to
+enforce, weighing the files themselves and apart from the attachments' limit. A
+board may run to thousands of clips, so an app reads one only while somebody
+looks at it (`SoundboardCubit.show`), a page at a time (`soundboard_page`);
+opening a server brings the number of clips alone, a search too big to answer
+here is the server's, and a press of a clip this device was never told of asks
+for that one. A server from before that hands over its whole board, of 48 at
+most.
+
 ### The game you are playing — [In progress December 2026]
 
 Rift can tell which game is running on the computer, and what it is called
