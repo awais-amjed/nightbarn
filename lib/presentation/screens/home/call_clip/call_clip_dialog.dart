@@ -6,8 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/classes/call_clip_audio.dart';
-import '../../../../data/classes/server.dart';
-import '../../../../data/classes/server_limits.dart';
 import '../../../../data/constants.dart';
 import '../../../../data/enums/server_permission.dart';
 import '../../../../logic/cubits/app/app_cubit.dart';
@@ -19,15 +17,14 @@ import '../../../../logic/services/call_clip/clip_preview.dart';
 import '../../../../logic/services/call_clip/clip_trim.dart';
 import '../../../../logic/services/clock_time.dart';
 import '../../../../src/rust/api/call_clip.dart';
-import '../../../common/app_button.dart';
 import '../../../common/app_modal.dart';
 import '../../../common/chat/attachments/attachment_download.dart';
 import '../../../common/confirm_dialog.dart';
 import '../../../common/server_scope.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
-import '../servers/manage/panels/soundboard/add_clip_form.dart';
 import 'widgets/clip_actions.dart';
+import 'widgets/clip_board_form.dart';
 import 'widgets/clip_play_line.dart';
 import 'widgets/clip_preview_button.dart';
 import 'widgets/clip_trim_handles.dart';
@@ -242,17 +239,18 @@ class _CallClipDialogState extends State<CallClipDialog> {
               ?.can(ServerPermission.manageSoundboard) ??
           false,
     );
-    final server = context.select<ServerCubit, Server?>(
-      (cubit) => cubit.state.serverOn(serverId),
-    );
-    final full = context.select<SoundboardCubit, bool>(
-      (cubit) => cubit.state.isFullUnder(
-        server?.limits ?? ServerLimits.defaults,
-        usedBefore: server?.soundboardUsed,
-      ),
-    );
-    final forBoard = _forBoard;
-    if (forBoard != null) return _boardForm(forBoard, full: full);
+    if (_forBoard case final forBoard?) {
+      return ClipBoardForm(
+        clip: (
+          bytes: forBoard.bytes,
+          fileName: ClipTrim.fileName(_clip.at, 'mp3'),
+          mime: 'audio/mpeg',
+          duration: forBoard.length,
+        ),
+        onAdd: _addToBoard,
+        onBack: () => setState(() => _forBoard = null),
+      );
+    }
 
     final theme = context.theme;
     final meta = AppText.meta.copyWith(color: theme.textTertiary);
@@ -338,34 +336,6 @@ class _CallClipDialogState extends State<CallClipDialog> {
           ),
         ],
       ),
-    );
-  }
-
-  /// The soundboard's add form, handed the MP3: its name, emoji and refusals.
-  Widget _boardForm(
-    ({Uint8List bytes, Duration length}) forBoard, {
-    required bool full,
-  }) {
-    return AppModal(
-      title: 'Add to soundboard',
-      maxWidth: 600,
-      content: AddClipForm(
-        full: full,
-        initial: (
-          bytes: forBoard.bytes,
-          fileName: ClipTrim.fileName(_clip.at, 'mp3'),
-          mime: 'audio/mpeg',
-          duration: forBoard.length,
-        ),
-        onAdd: _addToBoard,
-      ),
-      actions: [
-        AppButton(
-          label: 'Back to the clip',
-          variant: AppButtonVariant.secondary,
-          onPressed: () => setState(() => _forBoard = null),
-        ),
-      ],
     );
   }
 }

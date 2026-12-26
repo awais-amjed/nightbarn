@@ -40,11 +40,12 @@ void main() {
         request: request,
       );
 
-  ({ServerRepository repo, List<String> asked}) server({
+  ({ServerRepository repo, List<String> asked, void Function() update}) server({
     required bool is064,
     bool is093 = false,
   }) {
     final asked = <String>[];
+    var paged = is093;
     final repo = ServerRepository(
       askAgainAfter: Duration.zero,
       client: MockClient((request) async {
@@ -58,7 +59,7 @@ void main() {
           case '/rest/v1/rpc/server_start':
             final brief =
                 (jsonDecode(request.body) as Map)['p_sounds'] == false;
-            if (is093 && brief) {
+            if (paged && brief) {
               return json(
                 request,
                 {...start, 'sound_count': 1200}..remove('sounds'),
@@ -72,7 +73,17 @@ void main() {
           case '/rest/v1/rpc/get_server_details':
             return json(request, {
               'user': {'id': 'me', 'chat_public_key': 'K'},
+              if (paged) 'max_soundboard_sounds': 0,
             });
+          case '/rest/v1/rpc/soundboard_page':
+            return paged
+                ? json(request, {
+                    'sounds': [],
+                    'next': null,
+                    'total': 0,
+                    'used': 0,
+                  })
+                : json(request, missing, 404);
           case '/rest/v1/rpc/member_sidebar':
             return json(request, start['sidebar']!);
           case '/rest/v1/rpc/unread_counts':
@@ -86,7 +97,7 @@ void main() {
         return json(request, []);
       }),
     );
-    return (repo: repo, asked: asked);
+    return (repo: repo, asked: asked, update: () => paged = true);
   }
 
   Future<List<dynamic>> firstLoads(
@@ -107,6 +118,45 @@ void main() {
     expect(answers[2].data, {'sound_count': 1200});
     expect(answers.every((a) => a.success == true), isTrue);
   });
+
+  test('a server that cannot page is asked once, then for the table', () async {
+    final s = server(is064: true);
+    for (var i = 0; i < 2; i++) {
+      final page = await s.repo.soundPage(url, anonKey: 'a', bearerToken: 't');
+      expect(page.data, {'sounds': []});
+    }
+    expect(s.asked, [
+      '/rest/v1/rpc/soundboard_page',
+      '/rest/v1/soundboard_sounds',
+      '/rest/v1/soundboard_sounds',
+    ]);
+  });
+
+  test(
+    'a server updated while the app runs is asked for pages again',
+    () async {
+      final s = server(is064: true);
+      await firstLoads(s.repo);
+      await s.repo.soundPage(url, anonKey: 'a', bearerToken: 't');
+      await s.repo.getServerDetails(url, anonKey: 'a', bearerToken: 't');
+      s.asked.clear();
+      await s.repo.soundPage(url, anonKey: 'a', bearerToken: 't');
+      expect(s.asked, [
+        '/rest/v1/soundboard_sounds',
+      ], reason: 'still the old one');
+
+      s.update();
+      await s.repo.getServerDetails(url, anonKey: 'a', bearerToken: 't');
+      s.asked.clear();
+      final page = await s.repo.soundPage(url, anonKey: 'a', bearerToken: 't');
+      expect((page.data as Map)['total'], 0);
+      await firstLoads(s.repo, 'later');
+      expect(s.asked, [
+        '/rest/v1/rpc/soundboard_page',
+        '/rest/v1/rpc/server_start',
+      ]);
+    },
+  );
 
   test('first loads share one server_start, each taking its part', () async {
     final s = server(is064: true);

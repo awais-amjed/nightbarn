@@ -78,6 +78,7 @@ mixin _SoundboardEditsMixin on _SoundboardLibraryMixin {
 
   Future<String?> remove(SoundboardSound sound) async {
     final library = _library;
+    final serverId = _libraryServerId;
     if (library == null) return ServerSession.gone;
     final result = await library.deleteSound(
       soundId: sound.id,
@@ -105,6 +106,14 @@ mixin _SoundboardEditsMixin on _SoundboardLibraryMixin {
         ),
       );
     }
+    // The doorbell has the board read again with the file perhaps still
+    // there, and nothing rings when it goes.
+    unawaited(
+      result.fileGone?.then((_) {
+        if (isClosed || _libraryServerId != serverId) return;
+        _readAgain();
+      }),
+    );
     return null;
   }
 

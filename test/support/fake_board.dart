@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:rift/data/classes/api_response.dart';
 import 'package:rift/data/classes/server.dart';
@@ -16,6 +17,9 @@ class FakeBoard extends ServerRepository {
     }
   }
 
+  /// The most clips in one answer.
+  static const largest = 1000;
+
   final bool paged;
 
   /// Newest first.
@@ -23,6 +27,9 @@ class FakeBoard extends ServerRepository {
 
   /// Every request, in words.
   final List<String> asked = [];
+
+  /// What files no clip names take: one removed whose file is still there.
+  int leftover = 0;
 
   /// Set to have the next answers be failures.
   bool failing = false;
@@ -76,13 +83,22 @@ class FakeBoard extends ServerRepository {
             (row['name'] as String).contains(search.toLowerCase()))
           row,
     ];
-    final start = (before?['at'] as int?) ?? 0;
-    final end = start + limit;
+    // By the last clip given, as the server's cursor is: a clip added since
+    // moves every later one down, and a count would give one twice.
+    final after = before?['id'];
+    final start = after == null
+        ? 0
+        : found.indexWhere((row) => row['id'] == after) + 1;
+    final end = start + min<int>(limit, largest);
     return APIResponse.success({
-      'sounds': found.skip(start).take(limit).toList(),
-      'next': end < found.length ? {'at': end} : null,
+      'sounds': found.take(end).skip(start).toList(),
+      'next': end < found.length
+          ? {'at': end, 'id': found[end - 1]['id']}
+          : null,
       'total': rows.length,
-      'used': rows.length * 100,
+      'used':
+          leftover +
+          rows.fold<int>(0, (sum, row) => sum + (row['bytes'] as int)),
     });
   }
 
@@ -94,9 +110,45 @@ class FakeBoard extends ServerRepository {
     required String soundId,
   }) async {
     asked.add('one');
+    await gate?.future;
     return APIResponse.success({
       'sound': rows.where((r) => r['id'] == soundId).firstOrNull,
     });
+  }
+
+  /// Set to have the next clip added be refused, or go unanswered.
+  APIResponse? refusal;
+
+  @override
+  Future<APIResponse> createSound(
+    String supabaseUrl, {
+    required String anonKey,
+    String? bearerToken,
+    required String name,
+    String? emoji,
+    required String objectPath,
+    required int durationMs,
+    required int bytes,
+  }) async {
+    asked.add('add');
+    if (refusal case final refused?) return refused;
+    return APIResponse.success(
+      add(name)
+        ..['object_path'] = objectPath
+        ..['bytes'] = bytes,
+    );
+  }
+
+  @override
+  Future<APIResponse> deleteSound(
+    String supabaseUrl, {
+    required String anonKey,
+    String? bearerToken,
+    required String soundId,
+  }) async {
+    asked.add('remove');
+    rows.removeWhere((row) => row['id'] == soundId);
+    return APIResponse.success({'deleted': true});
   }
 
   /// A port nothing listens on, so no socket is ever really open; a fresh

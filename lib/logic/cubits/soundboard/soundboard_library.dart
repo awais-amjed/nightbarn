@@ -40,7 +40,9 @@ mixin _SoundboardLibraryMixin on Cubit<SoundboardState> {
   /// one is emptied or begun by one change.
   static const int _few = 10;
 
-  bool _loadingMore = false;
+  /// The [SoundboardState.next] a page is out for. By that and not a flag: a
+  /// list read again meanwhile ends elsewhere, and wants its own next page.
+  Map<String, dynamic>? _paging;
 
   /// Every clip this device has been told of, by id: the pages read, what
   /// searches found and what somebody pressed.
@@ -65,7 +67,16 @@ mixin _SoundboardLibraryMixin on Cubit<SoundboardState> {
   /// The server said its board changed.
   void _boardChanged() {
     _unsure.addAll(_known.keys);
-    if (_shown > 0 || state.total <= _few) {
+    if (state.total <= _few) {
+      unawaited(refresh());
+    } else {
+      _readAgain();
+    }
+  }
+
+  /// Now while somebody is looking, or else when somebody next does.
+  void _readAgain() {
+    if (_shown > 0) {
       unawaited(refresh());
     } else {
       _stale = true;
@@ -77,7 +88,7 @@ mixin _SoundboardLibraryMixin on Cubit<SoundboardState> {
     _retryTimer?.cancel();
     _reads++;
     _stale = false;
-    _loadingMore = false;
+    _paging = null;
     _known.clear();
     _unsure.clear();
     _lookups.clear();
@@ -102,10 +113,7 @@ mixin _SoundboardLibraryMixin on Cubit<SoundboardState> {
     _stale = false;
 
     final api = _apiOn(serverId);
-    final result = await api.page(
-      first: first,
-      limit: state.sounds.length.clamp(SoundPage.pageSize, SoundPage.largest),
-    );
+    final result = await _readAsFar(api, first: first, read: read);
     // The rail moved while this was in flight; the answer is another
     // server's and drawing it under this one's name would be a lie.
     if (isClosed || _libraryServerId != serverId) return;
@@ -153,6 +161,41 @@ mixin _SoundboardLibraryMixin on Cubit<SoundboardState> {
     if (sounds == null && _shown > 0) unawaited(refresh());
   }
 
+  /// As many clips as the list holds now, in as few answers as the server
+  /// gives them in, so somebody a long way down keeps their place.
+  Future<({SoundPage? page, String? error})> _readAsFar(
+    SoundboardApi api, {
+    required bool first,
+    required int read,
+  }) async {
+    final wanted = max(state.sounds.length, SoundPage.pageSize);
+    var result = await api.page(
+      first: first,
+      limit: min(wanted, SoundPage.largest),
+    );
+    while (!isClosed && read == _reads) {
+      final SoundPage(:sounds, :next) = result.page ?? const SoundPage.count(0);
+      if (sounds == null || next == null || sounds.length >= wanted) break;
+      final more = await api.page(
+        before: next,
+        limit: min(wanted - sounds.length, SoundPage.largest),
+      );
+      final page = more.page;
+      result = (
+        page: page == null
+            ? null
+            : SoundPage(
+                sounds: [...sounds, ...?page.sounds],
+                total: page.total,
+                next: page.next,
+                used: page.used,
+              ),
+        error: more.error,
+      );
+    }
+    return result;
+  }
+
   /// The next page, as the list's end comes into view. Safe to ask on every
   /// frame: a call while one is out, or after the end, does nothing. A page
   /// that failed is asked for again only on [retry].
@@ -161,20 +204,28 @@ mixin _SoundboardLibraryMixin on Cubit<SoundboardState> {
     final from = state.next;
     if (serverId == null ||
         from == null ||
-        _loadingMore ||
+        identical(_paging, from) ||
         (state.moreFailed && !retry)) {
       return;
     }
-    final read = _reads;
-    _loadingMore = true;
+    _paging = from;
     if (state.moreFailed) emit(state.copyWith(moreFailed: false));
-    final result = await _apiOn(serverId).page(before: from);
-    _loadingMore = false;
-    if (isClosed || _libraryServerId != serverId) return;
-    // The list this continues was read again meanwhile.
-    if (read != _reads) return;
+    SoundPage? page;
+    int read;
+    do {
+      read = _reads;
+      page = (await _apiOn(serverId).page(before: from)).page;
+      // The list was read again and ends elsewhere, or is another server's.
+      // Its end asks for what follows it when it is drawn.
+      if (isClosed || !identical(state.next, from)) {
+        if (identical(_paging, from)) _paging = null;
+        return;
+      }
+      // A clip changed here while this was out may be in it as it was. The
+      // list ends where it did, so nothing on screen would ask again.
+    } while (read != _reads);
+    _paging = null;
 
-    final page = result.page;
     final sounds = page?.sounds;
     if (page == null || sounds == null) {
       emit(state.copyWith(moreFailed: true));

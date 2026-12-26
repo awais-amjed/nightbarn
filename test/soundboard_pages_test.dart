@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -8,6 +9,7 @@ import 'package:rift/logic/cubits/soundboard/soundboard_cubit.dart';
 import 'package:rift/logic/services/server_topics.dart';
 
 import 'support/fake_board.dart';
+import 'support/fake_files.dart';
 import 'support/memory_storage.dart';
 
 /// A board may hold thousands of clips, so it is read a page at a time and
@@ -33,6 +35,7 @@ void main() {
       session: session,
       appCubit: AppCubit(),
       serverId: 'a',
+      files: FakeFiles(server),
     );
     await settle();
   }
@@ -151,6 +154,76 @@ void main() {
     expect({for (final s in board.state.sounds) s.id}, hasLength(100));
   });
 
+  test(
+    'a page asked for while the board is read again leaves no gap',
+    () async {
+      await open(200);
+      board.show();
+      await settle();
+      // Somebody removes a clip and adds two; the list's end is reached before
+      // the list has been read again.
+      server.add('new');
+      server.add('newer');
+      final reading = server.gate = Completer();
+      final read = board.refresh();
+      final paging = server.gate = Completer();
+      final more = board.loadMore();
+      server.gate = null;
+      reading.complete();
+      await read;
+      paging.complete();
+      await more;
+      await board.loadMore();
+      expect(
+        [for (final s in board.state.sounds) s.id],
+        [for (final row in server.rows.take(100)) row['id']],
+      );
+    },
+  );
+
+  test('a page overtaken by a change is asked for again by itself', () async {
+    await open(120);
+    board.show();
+    await settle();
+    final gate = server.gate = Completer();
+    final more = board.loadMore();
+    server.gate = null;
+    // An add leaves the list's end where it was, so nothing on screen asks
+    // for the page a second time.
+    expect(
+      await board.add(
+        name: 'mine',
+        bytes: Uint8List(10),
+        contentType: 'audio/mpeg',
+        duration: const Duration(seconds: 1),
+      ),
+      isNull,
+    );
+    gate.complete();
+    await more;
+    expect(
+      [for (final s in board.state.sounds) s.id],
+      [for (final row in server.rows.take(101)) row['id']],
+    );
+  });
+
+  test('a long way down stays a long way down after a change', () async {
+    await open(1400);
+    board.show();
+    await settle();
+    while (board.state.sounds.length < 1300) {
+      await board.loadMore();
+    }
+    server.asked.clear();
+    server.add('new');
+    await ring();
+    expect(server.asked, ['page of 1000', startsWith('page of 300 from')]);
+    expect(
+      [for (final s in board.state.sounds) s.id],
+      [for (final row in server.rows.take(1300)) row['id']],
+    );
+  });
+
   test('a page that failed waits to be asked for by hand', () async {
     await open(120);
     board.show();
@@ -180,6 +253,17 @@ void main() {
     await settle();
     expect(server.asked, ['first', 'one']);
     expect(board.state.recent, hasLength(2));
+  });
+
+  test('a clip that arrives after the call was left stays quiet', () async {
+    await open(120);
+    final gate = server.gate = Completer();
+    board.hear(userId: 'pal', soundId: server.rows.last['id'] as String);
+    await board.silence();
+    gate.complete();
+    await settle();
+    expect(server.asked, ['first', 'one']);
+    expect(board.state.recent, isEmpty);
   });
 
   test('a press of a clip that is not on the board plays nothing', () async {

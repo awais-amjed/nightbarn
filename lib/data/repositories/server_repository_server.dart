@@ -11,6 +11,8 @@ part of 'server_repository.dart';
 mixin _ServerApiMixin {
   ServerDb get _db;
   Map<String, String> get _chatKeysHeard;
+  ServerStartShare get _start;
+  Set<String> get _wholeBoards;
 
   Future<APIResponse> _post(
     String supabaseUrl,
@@ -70,6 +72,12 @@ mixin _ServerApiMixin {
       final data = await db.rpc('get_server_details');
       if (data is! Map) {
         throw const PostgrestException(message: ServerDb.serverGone);
+      }
+      // One that names the soundboard's limits can page it. A server updated
+      // while this app ran was read whole until a restart.
+      if (data.containsKey('max_soundboard_sounds')) {
+        _wholeBoards.remove(supabaseUrl);
+        _start.canLeaveSoundsOut(supabaseUrl);
       }
       final user = data['user'];
       if (user is Map && user['id'] is String) {

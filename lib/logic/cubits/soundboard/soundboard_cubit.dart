@@ -15,6 +15,7 @@ import '../../../data/enums/server_permission.dart';
 import '../../../data/participant_identity.dart';
 import '../../../data/repositories/server_session.dart';
 import '../../../data/repositories/session_repository.dart';
+import '../../../data/repositories/soundboard_repository.dart';
 import '../../helper_methods.dart';
 import '../../services/server_topic_watcher.dart';
 import '../../services/server_topics.dart';
@@ -44,7 +45,9 @@ class SoundboardCubit extends Cubit<SoundboardState>
     with _SoundboardLibraryMixin, _SoundboardEditsMixin {
   final SessionRepository _session;
   @override
-  SoundboardApi _apiOn(String serverId) => SoundboardApi(_session.on(serverId));
+  SoundboardApi _apiOn(String serverId) =>
+      SoundboardApi(_session.on(serverId), sounds: _files);
+  final SoundboardRepository _files;
   final AppCubit _appCubit;
   LiveKitCubit? _livekitCubit;
 
@@ -70,7 +73,9 @@ class SoundboardCubit extends Cubit<SoundboardState>
     required AppCubit appCubit,
     required String serverId,
     LiveKitCubit? livekitCubit,
+    SoundboardRepository? files,
   }) : _session = session,
+       _files = files ?? SoundboardRepository(),
        _appCubit = appCubit,
        _livekitCubit = livekitCubit,
        super(const SoundboardState()) {

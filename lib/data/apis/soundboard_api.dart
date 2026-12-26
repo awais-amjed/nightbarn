@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import '../../logic/services/soundboard_cache.dart';
+import '../classes/api_response.dart';
+import '../classes/server.dart';
 import '../classes/sound_page.dart';
 import '../classes/soundboard_sound.dart';
 import '../repositories/server_repository.dart';
@@ -138,8 +140,10 @@ class SoundboardApi {
   /// The bytes go first on purpose. The size limit is enforced on the upload,
   /// so a row written first would leave a clip in everybody's picker with
   /// nothing behind it for as long as the upload took to be refused. The other
-  /// way round, a failed insert leaves an unreferenced object — which the
-  /// uploader can simply try again over, because the path was never published.
+  /// way round, a failed insert leaves an object no clip names, which takes the
+  /// board's storage until the server's daily sweep. So one the server refused
+  /// is deleted before the refusal is handed back, and the next try has its
+  /// room. One nobody answered about is left: the row may be there.
   Future<({SoundboardSound? sound, String? error})> addSound({
     required String name,
     String? emoji,
@@ -180,6 +184,7 @@ class SoundboardApi {
       ),
     );
     if (!created.success) {
+      if (_refusedByDatabase(created)) await _deleteFile(server, path);
       return (sound: null, error: _addFailure(created.error));
     }
 
@@ -197,6 +202,23 @@ class SoundboardApi {
     );
     return (sound: sound, error: null);
   }
+
+  /// Whether the database itself said no, so the row is certainly not there:
+  /// its five-character code, or the word the board's own limit raises.
+  /// Anything else — nothing back, a proxy's 5xx — may have stored it first.
+  static bool _refusedByDatabase(APIResponse response) =>
+      response.errorCode == 'soundboard_full' ||
+      RegExp(r'^[0-9A-Z]{5}$').hasMatch(response.errorCode ?? '');
+
+  Future<void> _deleteFile(Server server, String path) => _session.callFor(
+    server,
+    (token) => _sounds.deleteObject(
+      baseUrl: server.supabaseUrl,
+      anonKey: server.supabaseKey ?? '',
+      bearerToken: token,
+      path: path,
+    ),
+  );
 
   /// The database raises a bare token; everything else is Postgres's own
   /// prose, which is not for reading out to somebody adding an airhorn.
@@ -249,12 +271,17 @@ class SoundboardApi {
   /// can delete the object (see below), so a client that dies between the two
   /// leaves an object nobody points at, which the server's sweep of
   /// unreferenced objects takes later.
-  Future<({bool success, String? error})> deleteSound({
+  ///
+  /// Answers as soon as the row is gone. `fileGone` completes once the file
+  /// has been asked for too, which is when the board takes less room.
+  Future<({bool success, String? error, Future<void>? fileGone})> deleteSound({
     required String soundId,
     required String objectPath,
   }) async {
     final server = _target.server;
-    if (server == null) return (success: false, error: 'No server');
+    if (server == null) {
+      return (success: false, error: 'No server', fileGone: null);
+    }
 
     final response = await _session.callFor(
       server,
@@ -265,32 +292,24 @@ class SoundboardApi {
         soundId: soundId,
       ),
     );
-    if (response.success) {
-      unawaited(
-        SoundboardCache.instance.forget(server.supabaseUrl, objectPath),
-      );
-      // The row is gone, so the picker is already right. The file is a
-      // second call because nothing in the database can make it: Storage
-      // refuses a direct DELETE on its own table, and doing it there would
-      // only drop the row and leave the bytes on disk anyway. Unawaited and
-      // unreported for the same reason it runs second — an object nobody
-      // points at costs space, and there is nothing useful to tell somebody
-      // who has already watched the clip disappear.
-      unawaited(
-        _session.callFor(
-          server,
-          (token) => _sounds.deleteObject(
-            baseUrl: server.supabaseUrl,
-            anonKey: server.supabaseKey ?? '',
-            bearerToken: token,
-            path: objectPath,
-          ),
-        ),
+    if (!response.success) {
+      return (
+        success: false,
+        error: _addFailure(response.error),
+        fileGone: null,
       );
     }
+    unawaited(SoundboardCache.instance.forget(server.supabaseUrl, objectPath));
+    // The row is gone, so the picker is already right. The file is a second
+    // call because nothing in the database can make it: Storage refuses a
+    // direct DELETE on its own table, and doing it there would only drop the
+    // row and leave the bytes on disk anyway. A failure is not reported —
+    // there is nothing useful to tell somebody who has already watched the
+    // clip disappear.
     return (
-      success: response.success,
-      error: response.success ? null : _addFailure(response.error),
+      success: true,
+      error: null,
+      fileGone: _deleteFile(server, objectPath),
     );
   }
 

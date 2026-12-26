@@ -40,6 +40,11 @@ class ServerStartShare {
   /// such function, so they are asked again without it.
   final Set<String> _soundsAlways = {};
 
+  /// The server at [supabaseUrl] turned out to be new enough after all: it
+  /// was updated while this app ran.
+  void canLeaveSoundsOut(String supabaseUrl) =>
+      _soundsAlways.remove(supabaseUrl);
+
   /// Servers, by URL, whose console sweeps attachments itself
   /// (`sweeps_itself`), so an app need not ask `sweep_attachments`.
   final Set<String> _sweepsItself = {};

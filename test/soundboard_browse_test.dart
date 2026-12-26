@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -12,7 +15,9 @@ import 'package:rift/logic/cubits/server/server_cubit.dart';
 import 'package:rift/logic/cubits/server_members/server_members_cubit.dart';
 import 'package:rift/logic/cubits/soundboard/soundboard_cubit.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
+import 'package:rift/presentation/common/list_loading_footer.dart';
 import 'package:rift/presentation/common/server_scope.dart';
+import 'package:rift/presentation/screens/home/call_clip/widgets/clip_board_form.dart';
 import 'package:rift/presentation/screens/home/servers/manage/panels/soundboard/soundboard_clip_row.dart';
 import 'package:rift/presentation/screens/home/servers/manage/panels/soundboard_panel.dart';
 import 'package:rift/presentation/screens/home/soundboard/soundboard_popover.dart';
@@ -174,6 +179,79 @@ void main() {
       tester.getRect(clip('clip 42')).bottom,
       lessThan(screen.height - 300),
     );
+    await close(tester);
+  });
+
+  testWidgets('the dots at the end go on when a change overtook the page', (
+    tester,
+  ) async {
+    await pump(tester, const SoundboardPopover(), clips: 60);
+    final gate = server.gate = Completer<void>();
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -4000));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(ListLoadingFooter), findsOneWidget);
+    // Read again while the page is out, and back first.
+    server.gate = null;
+    await board.refresh();
+    await tester.pump(const Duration(milliseconds: 100));
+    gate.complete();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(ListLoadingFooter), findsNothing);
+    expect(board.state.sounds, hasLength(60));
+    await close(tester);
+  });
+
+  testWidgets('a call clip\'s form asks whether the board is still full', (
+    tester,
+  ) async {
+    const full = ServerLimits(maxSoundboardSounds: 60, maxSoundboardBytes: 0);
+    await pump(tester, const SizedBox(), clips: 60, limits: full);
+    final form = MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => ThemeCubit()),
+        BlocProvider(create: (_) => AppCubit()),
+        BlocProvider<ServerCubit>(
+          create: (_) =>
+              _Servers(ServerState(servers: [FakeBoard.server(limits: full)])),
+        ),
+        BlocProvider<LiveKitCubit>(create: (_) => _NoCall()),
+        BlocProvider<ServerMembersCubit>(create: (_) => StubMembersCubit()),
+        BlocProvider<SoundboardCubit>.value(value: board),
+      ],
+      child: MaterialApp(
+        home: Scaffold(
+          body: ServerScope(
+            server: ServerSession(session, 'a'),
+            child: ClipBoardForm(
+              clip: (
+                bytes: Uint8List(8),
+                fileName: 'clip.mp3',
+                mime: 'audio/mpeg',
+                duration: const Duration(seconds: 2),
+              ),
+              onAdd:
+                  ({
+                    required name,
+                    emoji,
+                    required bytes,
+                    required contentType,
+                    required duration,
+                  }) async => null,
+              onBack: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    // Emptied by somebody else with nobody here looking at it.
+    server.rows.removeRange(0, 40);
+    expect(board.state.isFullUnder(full), isTrue);
+    await tester.pumpWidget(form);
+    await tester.pumpAndSettle();
+    expect(board.state.isFullUnder(full), isFalse);
+    expect(find.text('Soundboard full'), findsNothing);
     await close(tester);
   });
 
