@@ -460,6 +460,35 @@ mod tests {
         );
     }
 
+    /// Plays a real sound with no picture to its end, then again from the
+    /// top, as a chat sound's card does:
+    ///
+    /// ```text
+    /// RIFT_SOUND_TEST=<a short sound> RIFT_CLIP_TEST_OUTPUT=<a sink> \
+    ///     cargo test --release live_sound_plays_twice -- --ignored --nocapture
+    /// ```
+    #[test]
+    #[ignore = "needs a sound file and a test output; see above"]
+    fn live_sound_plays_twice() {
+        let bytes = std::fs::read(std::env::var("RIFT_SOUND_TEST").unwrap()).unwrap();
+        let output = std::env::var("RIFT_CLIP_TEST_OUTPUT").ok();
+        let texture = 9004;
+        super::super::open(super::Source::memory(bytes), texture, mark, output).unwrap();
+        let time = || super::super::with(texture, |c| c.time()).unwrap();
+        for pass in ["first", "second"] {
+            super::super::with(texture, |c| c.play()).unwrap().unwrap();
+            std::thread::sleep(Duration::from_millis(500));
+            let (position, length) = time();
+            println!("{pass} play: {position:?} of {length:?} after half a second");
+            let (position, length) = (position.unwrap(), length.unwrap());
+            assert!(position > 100 && position < length, "{pass} play moves on");
+            std::thread::sleep(Duration::from_millis(length - position + 500));
+            super::super::with(texture, |c| c.pause()).unwrap().unwrap();
+            super::super::with(texture, |c| c.seek(0)).unwrap().unwrap();
+        }
+        super::super::close(texture);
+    }
+
     /// Plays a real file read a block at a time, each answered a little
     /// late as the app's would be, and reads only what it plays:
     ///
