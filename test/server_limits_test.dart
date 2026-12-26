@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rift/data/classes/channel.dart';
 import 'package:rift/data/classes/server_limits.dart';
 import 'package:rift/data/enums/channel_type.dart';
+import 'package:rift/logic/services/soundboard_room.dart';
+import 'package:rift/presentation/screens/home/servers/server_settings/server_limits_controllers.dart';
 
 void main() {
   group('ServerLimits defaults', () {
@@ -318,6 +320,83 @@ void main() {
       expect(back, limits);
       expect(back.hashCode, limits.hashCode);
       expect(const ServerLimits(maxMembers: 50), isNot(limits));
+    });
+  });
+
+  group('what the soundboard may hold (self-host 093)', () {
+    test('a server too old to say holds 48, and hears nothing back', () {
+      final limits = ServerLimits.fromJson(const {
+        'max_attachment_bytes': 26214400,
+      });
+      expect(limits.soundboardClipCap, 48);
+      expect(limits.soundboardByteCap, isNull);
+      expect(limits.boardIsFull(clips: 47, used: null), isFalse);
+      expect(limits.boardIsFull(clips: 48, used: null), isTrue);
+      expect(limits.toJson().keys, isNot(contains('max_soundboard_sounds')));
+      expect(limits.toJson().keys, isNot(contains('max_soundboard_bytes')));
+    });
+
+    test('0 is no limit, and either limit fills the board', () {
+      const open = ServerLimits(maxSoundboardSounds: 0, maxSoundboardBytes: 0);
+      expect(open.boardIsFull(clips: 90000, used: 1 << 40), isFalse);
+      const both = ServerLimits(
+        maxSoundboardSounds: 200,
+        maxSoundboardBytes: 1000,
+      );
+      expect(both.boardIsFull(clips: 199, used: 999), isFalse);
+      expect(both.boardIsFull(clips: 200, used: 0), isTrue);
+      expect(both.boardIsFull(clips: 1, used: 1000), isTrue);
+      expect(both.boardIsFull(clips: 1, used: null), isFalse);
+      expect(ServerLimits.fromJson(both.toJson()), both);
+      expect(const ServerLimits(maxSoundboardSounds: 200), isNot(both));
+    });
+
+    test('how full it is, in words', () {
+      const both = ServerLimits(
+        maxSoundboardSounds: 1200,
+        maxSoundboardBytes: 251658240,
+      );
+      expect(
+        soundboardRoom(both, clips: 1052, used: 39845888),
+        '1,052 / 1,200 clips · 38 MB of 240 MB',
+      );
+      const open = ServerLimits(maxSoundboardSounds: 0, maxSoundboardBytes: 0);
+      expect(soundboardRoom(open, clips: 1, used: 2048), '1 clip · 2 KB');
+      expect(
+        soundboardRoom(ServerLimits.defaults, clips: 3, used: null),
+        '3 / 48 clips',
+      );
+    });
+
+    test('the Limits page sends them, or leaves them out where unknown', () {
+      final fields = ServerLimitsControllers();
+      addTearDown(fields.dispose);
+      fields.seed(
+        const ServerLimits(
+          maxSoundboardSounds: 0,
+          maxSoundboardBytes: 251658240,
+        ),
+      );
+      expect(fields.hasSoundboard, isTrue);
+      expect(fields.soundboardClips.text, '');
+      expect(fields.soundboardMb.text, '240');
+      fields.soundboardClips.text = '200';
+      fields.soundboardMb.text = '';
+      final read = fields.read(maxFileBytes: 1 << 30).limits!;
+      expect(read.maxSoundboardSounds, 200);
+      expect(read.maxSoundboardBytes, ServerLimits.unlimited);
+      fields.soundboardMb.text = '0';
+      expect(
+        fields.read(maxFileBytes: 1 << 30).error,
+        'The soundboard storage limit must be a whole number of megabytes.',
+      );
+
+      fields.seed(ServerLimits.defaults);
+      expect(fields.hasSoundboard, isFalse);
+      expect(
+        fields.read(maxFileBytes: 1 << 30).limits!.maxSoundboardSounds,
+        isNull,
+      );
     });
   });
 }

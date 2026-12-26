@@ -39,6 +39,7 @@ class ServerDetails extends Equatable {
   final List<Channel>? channels;
   final ServerLimits? limits;
   final int? storageUsed;
+  final int? soundboardUsed;
   final int? maxFileBytes;
 
   /// Every LiveKit this server may hold a call on, default first. Empty from
@@ -62,6 +63,7 @@ class ServerDetails extends Equatable {
     this.channels,
     this.limits,
     this.storageUsed,
+    this.soundboardUsed,
     this.maxFileBytes,
     this.livekitNodes,
     this.consoleUpdate,
@@ -91,6 +93,7 @@ class ServerDetails extends Equatable {
           ? ServerLimits.fromJson(json)
           : null,
       storageUsed: (json['storage_used'] as num?)?.toInt(),
+      soundboardUsed: (json['soundboard_used'] as num?)?.toInt(),
       maxFileBytes: (json['max_file_bytes'] as num?)?.toInt(),
       livekitNodes: (json['livekit_nodes'] as List<dynamic>?)
           ?.map((n) => LiveKitNode.fromJson(n as Map<String, dynamic>))
@@ -111,6 +114,7 @@ class ServerDetails extends Equatable {
     channels,
     limits,
     storageUsed,
+    soundboardUsed,
     maxFileBytes,
     livekitNodes,
     consoleUpdate,

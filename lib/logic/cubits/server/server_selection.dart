@@ -19,6 +19,7 @@ mixin _ServerSelectionMixin on Cubit<ServerState> {
     List<Channel>? channels,
     ServerLimits? limits,
     int? storageUsed,
+    int? soundboardUsed,
     bool clearUser = false,
     bool clearIcon = false,
   });

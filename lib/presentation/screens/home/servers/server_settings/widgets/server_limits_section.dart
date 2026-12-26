@@ -9,6 +9,7 @@ import '../../../../../theme/theme_context.dart';
 import '../../../../settings/widgets/section_title.dart';
 import '../server_limits_controllers.dart';
 import 'server_call_limits.dart';
+import 'server_soundboard_limits.dart';
 
 /// The limits half of the server settings dialog.
 ///
@@ -27,6 +28,9 @@ class ServerLimitsSection extends StatelessWidget {
   /// there. Null where it is not known.
   final int? storageUsed;
 
+  /// The same for the soundboard's files.
+  final int? soundboardUsed;
+
   /// The largest file the machine accepts, which the attachment cap cannot
   /// pass. Null where it is not known.
   final int? maxFileBytes;
@@ -41,6 +45,7 @@ class ServerLimitsSection extends StatelessWidget {
     required this.onChanged,
     this.enabled = true,
     this.storageUsed,
+    this.soundboardUsed,
     this.maxFileBytes,
   });
 
@@ -151,7 +156,20 @@ class ServerLimitsSection extends StatelessWidget {
             ),
           ],
         ),
-        ServerCallLimits(controllers: controllers, enabled: enabled),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 24,
+          children: [
+            ServerCallLimits(controllers: controllers, enabled: enabled),
+            if (controllers.hasSoundboard)
+              ServerSoundboardLimits(
+                controllers: controllers,
+                enabled: enabled,
+                used: soundboardUsed,
+              ),
+          ],
+        ),
       ],
     );
   }

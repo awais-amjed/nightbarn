@@ -39,6 +39,9 @@ class Server extends Equatable {
   /// somebody before they pick a file, which is all it is for.
   final int storageUsed;
 
+  /// Bytes the soundboard's files take, as [storageUsed] is the attachments'.
+  final int soundboardUsed;
+
   /// The largest file the machine this server runs on accepts, which its
   /// operator sets in the console (`max_file_bytes`). [ServerLimits.
   /// maxAttachmentBytes] can go up to it and no further. Like [storageUsed],
@@ -99,6 +102,7 @@ class Server extends Equatable {
     this.keyVersion = 'v1',
     this.limits = ServerLimits.defaults,
     this.storageUsed = 0,
+    this.soundboardUsed = 0,
     this.maxFileBytes = ServerLimits.legacyFileCeiling,
     this.livekitNodes = const [],
     this.consoleUpdate,
@@ -124,6 +128,7 @@ class Server extends Equatable {
       tokenIssuedAt: DateTime.now(),
       limits: ServerLimits.fromJson(serverDetails),
       storageUsed: (serverDetails['storage_used'] as num?)?.toInt() ?? 0,
+      soundboardUsed: (serverDetails['soundboard_used'] as num?)?.toInt() ?? 0,
       maxFileBytes:
           (serverDetails['max_file_bytes'] as num?)?.toInt() ??
           ServerLimits.legacyFileCeiling,
@@ -189,6 +194,7 @@ class Server extends Equatable {
           ? ServerLimits.fromJson(json['limits'] as Map<String, dynamic>)
           : ServerLimits.defaults,
       storageUsed: (json['storageUsed'] as num?)?.toInt() ?? 0,
+      soundboardUsed: (json['soundboardUsed'] as num?)?.toInt() ?? 0,
       maxFileBytes:
           (json['maxFileBytes'] as num?)?.toInt() ??
           ServerLimits.legacyFileCeiling,
@@ -220,6 +226,7 @@ class Server extends Equatable {
     'tokenIssuedAt': tokenIssuedAt.toIso8601String(),
     'limits': limits.toJson(),
     'storageUsed': storageUsed,
+    'soundboardUsed': soundboardUsed,
     'maxFileBytes': maxFileBytes,
     'user': user?.toJson(),
     'channels': channels.map((c) => c.toJson()).toList(),
@@ -240,6 +247,7 @@ class Server extends Equatable {
     List<Channel>? channels,
     ServerLimits? limits,
     int? storageUsed,
+    int? soundboardUsed,
     int? maxFileBytes,
     List<LiveKitNode>? livekitNodes,
     ConsoleUpdate? consoleUpdate,
@@ -262,6 +270,7 @@ class Server extends Equatable {
           : (tokenIssuedAt ?? this.tokenIssuedAt),
       limits: limits ?? this.limits,
       storageUsed: storageUsed ?? this.storageUsed,
+      soundboardUsed: soundboardUsed ?? this.soundboardUsed,
       maxFileBytes: maxFileBytes ?? this.maxFileBytes,
       user: clearUser ? null : (user ?? this.user),
       channels: channels ?? this.channels,
@@ -295,6 +304,7 @@ class Server extends Equatable {
     channels,
     limits,
     storageUsed,
+    soundboardUsed,
     maxFileBytes,
     livekitNodes,
     consoleUpdate,

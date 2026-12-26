@@ -111,6 +111,7 @@ class _LimitsPanelState extends State<LimitsPanel> {
         onChanged: () => setState(() => _error = null),
         enabled: !_isLoading,
         storageUsed: widget.server.storageUsed,
+        soundboardUsed: widget.server.soundboardUsed,
         maxFileBytes: widget.server.maxFileBytes,
       ),
     );

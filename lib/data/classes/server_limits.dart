@@ -109,6 +109,19 @@ class ServerLimits {
   /// deserves a sentence. Same division of labour as [allowsAttachment].
   final int maxStorageBytes;
 
+  /// How many clips the soundboard holds, [unlimited] for no cap, or null from
+  /// a server too old to have the setting, where [legacySoundboardSounds] is
+  /// the number and an app is the only thing keeping to it.
+  final int? maxSoundboardSounds;
+
+  /// How many bytes the soundboard's files may take, apart from
+  /// [maxStorageBytes]. [unlimited] is no cap; null as for
+  /// [maxSoundboardSounds]. The server weighs the files; see [boardIsFull].
+  final int? maxSoundboardBytes;
+
+  /// What every soundboard held before its admin could choose.
+  static const int legacySoundboardSounds = 48;
+
   /// How many people one member may start a DM with in an hour. [unlimited]
   /// is no cap.
   ///
@@ -141,6 +154,8 @@ class ServerLimits {
     this.maxShareMbps = unlimited,
     this.maxMembers = unlimited,
     this.maxStorageBytes = unlimited,
+    this.maxSoundboardSounds,
+    this.maxSoundboardBytes,
     this.dmOpeningsPerHour = defaultDmOpeningsPerHour,
     this.devicesFollowRetention = false,
   });
@@ -153,6 +168,29 @@ class ServerLimits {
   /// and the trigger behind it is what actually decides.
   bool hasRoomFor(int bytes, {required int used}) =>
       maxStorageBytes == unlimited || used + bytes <= maxStorageBytes;
+
+  /// The most clips the soundboard holds, or null for no cap.
+  int? get soundboardClipCap => switch (maxSoundboardSounds) {
+    null => legacySoundboardSounds,
+    unlimited => null,
+    final cap => cap,
+  };
+
+  /// The most bytes its files may take, or null for no cap, or none known.
+  int? get soundboardByteCap => switch (maxSoundboardBytes) {
+    null || unlimited => null,
+    final cap => cap,
+  };
+
+  /// Whether a soundboard of [clips] whose files take [used] bytes has no
+  /// room for another. The server decides; this is so the button says so
+  /// before a file is picked.
+  bool boardIsFull({required int clips, required int? used}) {
+    final clipCap = soundboardClipCap;
+    final byteCap = soundboardByteCap;
+    return (clipCap != null && clips >= clipCap) ||
+        (byteCap != null && used != null && used >= byteCap);
+  }
 
   /// What is left, or null when nothing is capped.
   int? remainingStorage(int used) => maxStorageBytes == unlimited
@@ -224,6 +262,8 @@ class ServerLimits {
       maxShareMbps: read('max_share_mbps', unlimited),
       maxMembers: read('max_members', unlimited),
       maxStorageBytes: read('max_storage_bytes', unlimited),
+      maxSoundboardSounds: readNullable('max_soundboard_sounds'),
+      maxSoundboardBytes: readNullable('max_soundboard_bytes'),
       dmOpeningsPerHour: read('dm_openings_per_hour', defaultDmOpeningsPerHour),
       devicesFollowRetention: json['devices_follow_retention'] == true,
     );
@@ -232,6 +272,9 @@ class ServerLimits {
   /// Every field, nulls included. Callers send the whole object, so an omitted
   /// key would read as "leave it alone" where an explicit null means "go back
   /// to inheriting" — and those must not be the same request.
+  ///
+  /// The soundboard's two are the exception: null there is a server that has
+  /// no such setting, so there is nothing to send it.
   Map<String, dynamic> toJson() => {
     'max_attachment_bytes': maxAttachmentBytes,
     'message_retention_days': messageRetentionDays,
@@ -242,6 +285,8 @@ class ServerLimits {
     'max_share_mbps': maxShareMbps,
     'max_members': maxMembers,
     'max_storage_bytes': maxStorageBytes,
+    'max_soundboard_sounds': ?maxSoundboardSounds,
+    'max_soundboard_bytes': ?maxSoundboardBytes,
     'dm_openings_per_hour': dmOpeningsPerHour,
     'devices_follow_retention': devicesFollowRetention,
   };
@@ -258,6 +303,8 @@ class ServerLimits {
       other.maxShareMbps == maxShareMbps &&
       other.maxMembers == maxMembers &&
       other.maxStorageBytes == maxStorageBytes &&
+      other.maxSoundboardSounds == maxSoundboardSounds &&
+      other.maxSoundboardBytes == maxSoundboardBytes &&
       other.dmOpeningsPerHour == dmOpeningsPerHour &&
       other.devicesFollowRetention == devicesFollowRetention;
 
@@ -272,6 +319,8 @@ class ServerLimits {
     maxShareMbps,
     maxMembers,
     maxStorageBytes,
+    maxSoundboardSounds,
+    maxSoundboardBytes,
     dmOpeningsPerHour,
     devicesFollowRetention,
   );

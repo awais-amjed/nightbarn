@@ -30,6 +30,14 @@ class ServerLimitsControllers {
   final maxMembers = TextEditingController();
   final storageMb = TextEditingController();
 
+  /// What the soundboard holds, clips and megabytes. Not on the page for a
+  /// server too old to have them ([hasSoundboard]).
+  final soundboardClips = TextEditingController();
+  final soundboardMb = TextEditingController();
+
+  /// Whether the server these were seeded from has the soundboard's limits.
+  bool hasSoundboard = false;
+
   /// How many people one member may start a DM with in an hour. The one box
   /// here that is on by default, which is why it sits under its own heading.
   final dmOpenings = TextEditingController();
@@ -54,13 +62,31 @@ class ServerLimitsControllers {
     voiceParticipants.text = LimitInput.textOf(limits.maxVoiceParticipants);
     shareMbps.text = LimitInput.textOf(limits.maxShareMbps);
     maxMembers.text = LimitInput.textOf(limits.maxMembers);
-    storageMb.text = limits.maxStorageBytes == ServerLimits.unlimited
-        ? ''
-        : LimitInput.megabytesOf(limits.maxStorageBytes);
+    storageMb.text = _megabytes(limits.maxStorageBytes);
+    hasSoundboard =
+        limits.maxSoundboardSounds != null && limits.maxSoundboardBytes != null;
+    soundboardClips.text = LimitInput.textOf(
+      limits.maxSoundboardSounds ?? ServerLimits.unlimited,
+    );
+    soundboardMb.text = _megabytes(
+      limits.maxSoundboardBytes ?? ServerLimits.unlimited,
+    );
     dmOpenings.text = LimitInput.textOf(limits.dmOpeningsPerHour);
     _dmRetentionDays = limits.dmRetentionDays;
     _dmHistoryCap = limits.dmHistoryCap;
     devicesFollowRetention = limits.devicesFollowRetention;
+  }
+
+  /// A byte cap that may be off, as its box shows it.
+  static String _megabytes(int bytes) =>
+      bytes == ServerLimits.unlimited ? '' : LimitInput.megabytesOf(bytes);
+
+  /// The bytes such a box asks for, or null when it is not a whole number of
+  /// megabytes.
+  static int? _bytes(TextEditingController box) {
+    if (LimitInput.isBlank(box.text)) return ServerLimits.unlimited;
+    final parsed = LimitInput.parseMegabytes(box.text);
+    return parsed == LimitInput.invalid ? null : parsed;
   }
 
   void dispose() {
@@ -71,6 +97,8 @@ class ServerLimitsControllers {
     shareMbps.dispose();
     maxMembers.dispose();
     storageMb.dispose();
+    soundboardClips.dispose();
+    soundboardMb.dispose();
     dmOpenings.dispose();
   }
 
@@ -105,18 +133,14 @@ class ServerLimitsControllers {
     // A size, so megabytes rather than a count — but unlike the attachment
     // cap it may be blank, which is what "no limit" looks like in every other
     // box here.
-    final int storageBytes;
-    if (storageMb.text.trim().isEmpty) {
-      storageBytes = ServerLimits.unlimited;
-    } else {
-      final parsed = LimitInput.parseMegabytes(storageMb.text);
-      if (parsed == null || parsed == LimitInput.invalid) {
-        return (
-          limits: null,
-          error: 'The storage limit must be a whole number of megabytes.',
-        );
-      }
-      storageBytes = parsed;
+    final storageBytes = _bytes(storageMb);
+    final soundboardBytes = _bytes(soundboardMb);
+    if (storageBytes == null || soundboardBytes == null) {
+      final which = storageBytes == null ? 'storage' : 'soundboard storage';
+      return (
+        limits: null,
+        error: 'The $which limit must be a whole number of megabytes.',
+      );
     }
 
     final counts = <String, TextEditingController>{
@@ -126,6 +150,7 @@ class ServerLimitsControllers {
       'screen share limit': shareMbps,
       'member limit': maxMembers,
       'new conversation limit': dmOpenings,
+      'clip limit': soundboardClips,
     };
     final read = <String, int>{};
     for (final entry in counts.entries) {
@@ -150,6 +175,8 @@ class ServerLimitsControllers {
         maxShareMbps: read['screen share limit']!,
         maxMembers: read['member limit']!,
         maxStorageBytes: storageBytes,
+        maxSoundboardSounds: hasSoundboard ? read['clip limit'] : null,
+        maxSoundboardBytes: hasSoundboard ? soundboardBytes : null,
         dmOpeningsPerHour: read['new conversation limit']!,
         devicesFollowRetention: devicesFollowRetention,
       ),

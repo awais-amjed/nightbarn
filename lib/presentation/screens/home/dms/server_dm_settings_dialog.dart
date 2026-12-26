@@ -105,6 +105,8 @@ class _ServerDmSettingsDialogState extends State<ServerDmSettingsDialog> {
         maxShareMbps: _initial.maxShareMbps,
         maxMembers: _initial.maxMembers,
         maxStorageBytes: _initial.maxStorageBytes,
+        maxSoundboardSounds: _initial.maxSoundboardSounds,
+        maxSoundboardBytes: _initial.maxSoundboardBytes,
         dmOpeningsPerHour: _initial.dmOpeningsPerHour,
         devicesFollowRetention: _initial.devicesFollowRetention,
       ),
