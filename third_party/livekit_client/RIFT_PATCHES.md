@@ -321,6 +321,20 @@ uncorrelated.
    list of speakers is then up to date (report 6dc40334, Dec 20 2026).
    `test/signal_answers_test.dart` covers it.
 
+20. **A muted mic is not published again by a full reconnect**
+   (`rePublishAllTracks`, `lib/src/participant/local.dart`). Publishing starts
+   the track, and WebRTC opens the mic device for it however muted it is, so
+   somebody muted when their connection dropped had the mic open, and their
+   system saying so, until they left the call. Only silence went out. A mic
+   that is muted and stopped is now let go, and the next unmute publishes a new
+   one, as it does for somebody who joined muted. One still running for
+   push-to-talk is published as before.
+
+   Found Dec 26 2026 on Linux by restarting the local LiveKit under a muted
+   client: no recording stream before, one after, still there once unmuted and
+   muted again. It was also how a person came to have two mic tracks
+   (CALLS.md, *One voice silent to one listener*).
+
 ## When to remove it
 
 Patch 1 goes when a `livekit_client` release answers a stereo track with
@@ -330,6 +344,6 @@ unsubscribe without holding the track, patch 4 when a release can go back
 to letting visibility decide, patch 5 when a release keeps a disable
 through the server's bind, patch 6 when a release's web worker leaves no
 VP9 bytes in the clear, patch 7 when it passes H264 through the RBSP functions, patch 8 when a release subscribes
-whatever it holds, patch 9 when a release starts a track before announcing it, patch 10 when a release lets an app keep a remote track off from its arrival, patch 11 when Chrome stops playing a track that is off or a release handles it, patch 12 when a release stops a section as it unpublishes, patch 13 when a release goes on joining past a track it could not publish, patch 14 when a release stops capture groups without iterating the live map, patch 15 when a release keeps the processing beside a named web device, patch 16 when a release checks the publication before asking for a sender's frame cryptor, patch 17 when a release bounds the validate request, patch 18 when a release passes on a closed engine's disconnect, patch 19 when a release can be asked whether its signal connection still answers. With all nineteen gone, bump, delete this
+whatever it holds, patch 9 when a release starts a track before announcing it, patch 10 when a release lets an app keep a remote track off from its arrival, patch 11 when Chrome stops playing a track that is off or a release handles it, patch 12 when a release stops a section as it unpublishes, patch 13 when a release goes on joining past a track it could not publish, patch 14 when a release stops capture groups without iterating the live map, patch 15 when a release keeps the processing beside a named web device, patch 16 when a release checks the publication before asking for a sender's frame cryptor, patch 17 when a release bounds the validate request, patch 18 when a release passes on a closed engine's disconnect, patch 19 when a release can be asked whether its signal connection still answers, patch 20 when a release leaves a stopped mic unpublished. With all twenty gone, bump, delete this
 folder and its `dependency_overrides` entry. Until then, a `livekit_client` upgrade needs this copy replaced with the
 new version and the changes put back.

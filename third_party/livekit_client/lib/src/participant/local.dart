@@ -672,6 +672,12 @@ class LocalParticipant extends Participant<LocalTrackPublication> {
     trackPublications.clear();
     for (LocalTrackPublication track in tracks) {
       if (track.track is LocalAudioTrack) {
+        // RIFT PATCH: a mic muted and stopped is not published again; the next
+        // unmute makes one, as after joining muted. See RIFT_PATCHES.md.
+        if (track.muted && !track.track!.isActive) {
+          await track.dispose();
+          continue;
+        }
         await publishAudioTrack(track.track as LocalAudioTrack);
       } else if (track.track is LocalVideoTrack) {
         final videoTrack = track.track as LocalVideoTrack;

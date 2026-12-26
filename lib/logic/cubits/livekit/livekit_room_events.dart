@@ -49,6 +49,7 @@ mixin _RoomEventsMixin
   void _applyScreenshareQualitySettings(Participant participant);
   void _onRemoteAudioArrived(RemoteTrackPublication publication);
   void _onRemoteAudioMayHaveGone();
+  void _resetCaptureRevive();
 
   Future<bool> _watchThroughRust(String identity);
   void _letGoOfUnwatchedPictures();
@@ -78,6 +79,7 @@ mixin _RoomEventsMixin
         _watchReconnect(room);
         _noteCallRestarting();
         _holdMicThroughRestart();
+        _resetCaptureRevive();
         // Nothing is kept while the room may not have the clipping flag.
         _clipRecorder.pause();
       })

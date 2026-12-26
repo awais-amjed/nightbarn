@@ -69,7 +69,16 @@ mixin _CaptureReviveMixin on Cubit<LiveKitState> {
     return true;
   }
 
-  // Called from `_LiveKitLeaveMixin`; see [_onRemoteAudioArrived] on the ignore.
+  /// Forgets what was heard: a call left, or a full reconnect beginning.
+  ///
+  /// A full reconnect drops everybody before it takes them back, and it
+  /// publishes the mic afresh itself. Taken for the last voice leaving, it had
+  /// an open mic published again in the middle of it, which failed and left it
+  /// muted, "could not open your microphone"; and a muted one replaced at the
+  /// next unmute, where the server kept the old one too, as nothing had ever
+  /// been sent on it. Others then saw them muted while they talked (Dec 2026).
+  // Called from `_LiveKitLeaveMixin` and `_RoomEventsMixin`; see
+  // [_onRemoteAudioArrived] on the ignore.
   // ignore: unused_element
   void _resetCaptureRevive() {
     _captureReviveTimer?.cancel();

@@ -2504,8 +2504,26 @@ alarms, and are why it reads every mic track and asks the server first. In one
 ever arrived on and one playing here at a speaking level; it read the first. In
 the other (Dec 20) everybody was at the packet rate of silence and the
 listener's signal connection timed out 2.5 s later, so "speaking" was most
-likely old. How a person comes to have two mic tracks is not known yet. Neither
-was the fault above, which has not been caught since.
+likely old. Neither was the fault above, which has not been caught since.
+
+The second mic track came from a full reconnect while muted. On Windows the mic
+is published afresh after the last remote voice leaves (`_CaptureReviveMixin`),
+and a full reconnect, which drops everybody before it takes them back, counted
+as that. At the next unmute the muted track was replaced, and the server kept
+it, as nothing had ever been sent on it. Others then saw a muted person talk;
+muting still muted the live track. Unmuted, the same thing published in the
+middle of the reconnect, failed, and left them muted with "could not open your
+microphone". A full reconnect now clears it. All of it reproduced on Linux on
+Dec 26 2026 with that mixin switched on, and gone after.
+
+**What a full reconnect does to the devices.** It closes both peer connections
+before it opens new ones, and WebRTC ends its device module with the last of
+them, so the call came back on the system's default output whatever was picked.
+The chosen devices are put back once it is done (`_restoreAudioDevices`). It also
+published a muted mic again, which opened the mic device for silence until the
+call was left; a mic muted and stopped is now left unpublished (patch 20 of
+`third_party/livekit_client/RIFT_PATCHES.md`). Verified Dec 26 2026 on Linux by
+restarting LiveKit under two clients.
 
 ## Receiving a stream's picture — [Implemented November 2026]
 
