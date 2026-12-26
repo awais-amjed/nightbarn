@@ -1,0 +1,174 @@
+// The patched part of the vendored livekit_client, tested here because this is
+// the app that patched it; its own constructors are for its own tests.
+// ignore_for_file: implementation_imports, invalid_use_of_internal_member
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart' as webrtc;
+import 'package:livekit_client/livekit_client.dart';
+import 'package:livekit_client/src/core/engine.dart';
+import 'package:livekit_client/src/proto/livekit_models.pb.dart' as models;
+import 'package:livekit_client/src/proto/livekit_rtc.pb.dart' as rtc;
+
+class _MediaTrack extends Fake implements webrtc.MediaStreamTrack {
+  _MediaTrack(this.id);
+  @override
+  final String id;
+  @override
+  bool enabled = true;
+  @override
+  set onEnded(void Function()? callback) {}
+  @override
+  Future<void> stop() async {}
+}
+
+class _MediaStream extends Fake implements webrtc.MediaStream {
+  @override
+  Future<void> dispose() async {}
+}
+
+/// A mic whose device opens when the test says so.
+class _Mic extends LocalAudioTrack {
+  _Mic(String id)
+    : super(
+        TrackSource.microphone,
+        _MediaStream(),
+        _MediaTrack(id),
+        const AudioCaptureOptions(),
+      );
+
+  Completer<void>? opening;
+
+  @override
+  Future<void> restartTrack([LocalTrackOptions? options]) async {
+    await stop();
+    await opening?.future;
+    await start();
+  }
+}
+
+/// A server that takes every track, or drops while one is being published.
+class _Engine extends Engine {
+  _Engine()
+    : super(
+        connectOptions: const ConnectOptions(),
+        roomOptions: const RoomOptions(),
+      );
+
+  final published = <({String cid, bool muted})>[];
+  bool drops = false;
+
+  @override
+  Future<models.TrackInfo> addTrack(rtc.AddTrackRequest req) async {
+    if (drops) throw StateError('dropped');
+    published.add((cid: req.cid, muted: req.muted));
+    return models.TrackInfo(
+      sid: 'TR_${req.cid}_${published.length}',
+      source: req.source,
+      type: req.type,
+      muted: req.muted,
+    );
+  }
+
+  @override
+  Future<void> negotiate({bool? iceRestart}) async {}
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late _Engine engine;
+  late LocalParticipant me;
+
+  setUp(() async {
+    engine = _Engine();
+    me = await LocalParticipant.createFromInfo(
+      room: Room(engine: engine),
+      info: models.ParticipantInfo(sid: 'PA_me', identity: 'me', name: 'Me'),
+    );
+  });
+
+  Future<_Mic> publish() async {
+    final mic = _Mic('mic');
+    await me.publishAudioTrack(mic);
+    engine.published.clear();
+    return mic;
+  }
+
+  LocalTrackPublication? mic() =>
+      me.getTrackPublicationBySource(TrackSource.microphone);
+
+  test('an open mic is published again, once', () async {
+    await publish();
+    await me.rePublishAllTracks();
+    expect(engine.published, [(cid: 'mic', muted: false)]);
+    expect(me.audioTrackPublications, hasLength(1));
+  });
+
+  test('a mic muted and stopped is not', () async {
+    final track = await publish();
+    await me.setMicrophoneEnabled(false);
+    await me.rePublishAllTracks();
+    expect(engine.published, isEmpty);
+    expect(mic(), isNull);
+    expect(track.isActive, isFalse);
+  });
+
+  // Let go under an unmute still opening the device, it left the app showing
+  // a live mic that nobody heard.
+  test('one being unmuted just then is published, unmuted', () async {
+    final track = await publish();
+    await me.setMicrophoneEnabled(false);
+    track.opening = Completer();
+    final unmuted = me.setMicrophoneEnabled(true);
+    await pumpEventQueue();
+    final again = me.rePublishAllTracks();
+    await pumpEventQueue();
+    track.opening!.complete();
+    await unmuted;
+    await again;
+    expect(engine.published, [(cid: 'mic', muted: false)]);
+    expect(mic()?.track, same(track));
+    expect(mic()?.muted, isFalse);
+  });
+
+  test('a mute pressed while it is published again finds it', () async {
+    final track = await publish();
+    final again = me.rePublishAllTracks();
+    final muted = me.setMicrophoneEnabled(false);
+    await again;
+    await muted;
+    expect(me.audioTrackPublications, hasLength(1));
+    expect(track.muted, isTrue);
+    expect(track.isActive, isFalse);
+  });
+
+  group('dropped again while publishing', () {
+    test('the next restart publishes it', () async {
+      final track = await publish();
+      engine.drops = true;
+      await expectLater(me.rePublishAllTracks(), throwsStateError);
+      engine.drops = false;
+      await me.rePublishAllTracks();
+      expect(engine.published, [(cid: 'mic', muted: false)]);
+      expect(mic()?.track, same(track));
+      expect(me.audioTrackPublications, hasLength(1));
+    });
+
+    test('a mute in between still closes the mic', () async {
+      final track = await publish();
+      engine.drops = true;
+      await expectLater(me.rePublishAllTracks(), throwsStateError);
+      await me.setMicrophoneEnabled(false);
+      expect(track.isActive, isFalse);
+    });
+
+    test('with the call given up, the mic is closed', () async {
+      final track = await publish();
+      engine.drops = true;
+      await engine.dispose();
+      await expectLater(me.rePublishAllTracks(), throwsStateError);
+      expect(track.isActive, isFalse);
+    });
+  });
+}

@@ -120,11 +120,18 @@ mixin _LiveKitConnectionMixin on Cubit<LiveKitState>, _E2EEMixin {
   /// device module with the last of them: the new one starts on the system's
   /// default, whatever the call was on. A resume keeps the connections, and
   /// the devices with them.
+  ///
+  /// The mic is settled after them, as it is on joining: pressed while the
+  /// call was coming back, it may not have come out the way the toggle says.
   // ignore: unused_element
   Future<void> _restoreAudioDevices() async {
     if (!_restartingCall) return;
     _restartingCall = false;
-    if (await _applySavedAudioDevices()) await _refreshMicrophoneCapture();
+    if (await _applySavedAudioDevices()) {
+      await _refreshMicrophoneCapture();
+    } else {
+      await _syncMicrophoneTransmission();
+    }
   }
 
   /// Whether the mic track the connect raised was made with other settings

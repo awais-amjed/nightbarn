@@ -667,24 +667,51 @@ class LocalParticipant extends Participant<LocalTrackPublication> {
     }
   }
 
-  Future<void> rePublishAllTracks() async {
+  /// RIFT PATCH: one turn of the publish queue, so a mute or unmute pressed
+  /// meanwhile finds the tracks as they were or as they are again, and a pass
+  /// cut short by another drop leaves the next one what it did not publish.
+  /// See RIFT_PATCHES.md.
+  Future<void> rePublishAllTracks() => _publishRunner.run(() async {
     final tracks = trackPublications.values.toList();
     trackPublications.clear();
-    for (LocalTrackPublication track in tracks) {
-      if (track.track is LocalAudioTrack) {
-        // RIFT PATCH: a mic muted and stopped is not published again; the next
-        // unmute makes one, as after joining muted. See RIFT_PATCHES.md.
-        if (track.muted && !track.track!.isActive) {
-          await track.dispose();
-          continue;
-        }
-        await publishAudioTrack(track.track as LocalAudioTrack);
-      } else if (track.track is LocalVideoTrack) {
-        final videoTrack = track.track as LocalVideoTrack;
-        // a full reconnect replaced the peer connection, so any simulcast
-        // codec senders the track still holds belong to the old one
-        videoTrack.clearSimulcastState();
-        await publishVideoTrack(videoTrack);
+    for (final (index, publication) in tracks.indexed) {
+      try {
+        await _rePublish(publication);
+      } catch (_) {
+        await _keepForNextRestart(tracks.sublist(index));
+        rethrow;
+      }
+    }
+    return null;
+  });
+
+  Future<void> _rePublish(LocalTrackPublication publication) async {
+    final track = publication.track;
+    if (track is LocalAudioTrack) {
+      // RIFT PATCH: a mic muted and stopped is not published again; the next
+      // unmute makes one, as after joining muted. The track is asked, since
+      // its publication hears of a mute a moment later. See RIFT_PATCHES.md.
+      if (track.muted && !track.isActive) {
+        await publication.dispose();
+        return;
+      }
+      await _publishAudioTrack(track);
+    } else if (track is LocalVideoTrack) {
+      // a full reconnect replaced the peer connection, so any simulcast
+      // codec senders the track still holds belong to the old one
+      track.clearSimulcastState();
+      await _publishVideoTrack(track);
+    }
+  }
+
+  /// RIFT PATCH: what a failed [rePublishAllTracks] had left. With the engine
+  /// closed no restart follows, and nothing else would stop them.
+  Future<void> _keepForNextRestart(List<LocalTrackPublication> left) async {
+    for (final publication in left) {
+      if (room.engine.isClosed) {
+        await publication.track?.stop();
+      } else if (!trackPublications.values.any((p) => identical(p.track, publication.track))) {
+        trackPublications[publication.sid] = publication;
       }
     }
   }

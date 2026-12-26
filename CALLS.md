@@ -2522,8 +2522,10 @@ them, so the call came back on the system's default output whatever was picked.
 The chosen devices are put back once it is done (`_restoreAudioDevices`). It also
 published a muted mic again, which opened the mic device for silence until the
 call was left; a mic muted and stopped is now left unpublished (patch 20 of
-`third_party/livekit_client/RIFT_PATCHES.md`). Verified Dec 26 2026 on Linux by
-restarting LiveKit under two clients.
+`third_party/livekit_client/RIFT_PATCHES.md`). Once the devices are back the mic
+is settled again, as on joining, so what was pressed meanwhile holds. Verified
+Dec 26 2026 on Linux and Windows by restarting LiveKit under two clients, and on
+Android with unmute pressed at three moments of the reconnect.
 
 ## Receiving a stream's picture — [Implemented November 2026]
 
