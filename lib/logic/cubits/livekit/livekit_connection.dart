@@ -79,7 +79,8 @@ mixin _LiveKitConnectionMixin on Cubit<LiveKitState>, _E2EEMixin {
   /// defaults, where none are saved — in force for this call, and reports
   /// whether the mic track has to be remade on a different input.
   ///
-  /// This belongs to joining and nowhere else. WebRTC's audio device module
+  /// This belongs to joining, and to coming back from a full reconnect
+  /// ([_restoreAudioDevices]). WebRTC's audio device module
   /// neither enumerates nor accepts a selection until it is running, which it
   /// only is once a room is connected — so applying the choice at app startup,
   /// as this used to, ran before there was anything to apply it to and left
@@ -104,6 +105,26 @@ mixin _LiveKitConnectionMixin on Cubit<LiveKitState>, _E2EEMixin {
       HelperMethods.printDebug('[LiveKit] saved audio device refused: $e');
       return false;
     }
+  }
+
+  /// Whether LiveKit has begun a full reconnect the call is not back from.
+  bool _restartingCall = false;
+
+  // Called from `_RoomEventsMixin` through its abstract declaration, which
+  // the unused-element check can't follow.
+  // ignore: unused_element
+  void _noteCallRestarting() => _restartingCall = true;
+
+  /// Puts the chosen devices back once a full reconnect is done. It closes
+  /// both peer connections before it opens new ones, and WebRTC ends its
+  /// device module with the last of them: the new one starts on the system's
+  /// default, whatever the call was on. A resume keeps the connections, and
+  /// the devices with them.
+  // ignore: unused_element
+  Future<void> _restoreAudioDevices() async {
+    if (!_restartingCall) return;
+    _restartingCall = false;
+    if (await _applySavedAudioDevices()) await _refreshMicrophoneCapture();
   }
 
   /// Whether the mic track the connect raised was made with other settings

@@ -34,6 +34,11 @@ mixin _RoomEventsMixin
     bool? cameraEnabled,
   });
 
+  /// Implemented by [_LiveKitConnectionMixin]: the chosen devices, put back
+  /// after a full reconnect.
+  void _noteCallRestarting();
+  Future<void> _restoreAudioDevices();
+
   /// Implemented by [_DmCallConnectMixin], for the same reason.
   Future<void> rejoinDmCall();
 
@@ -71,6 +76,7 @@ mixin _RoomEventsMixin
       ..on<RoomReconnectingEvent>((e) {
         HelperMethods.printDebug('[LiveKit] connection lost, reconnecting');
         _watchReconnect(room);
+        _noteCallRestarting();
         _holdMicThroughRestart();
         // Nothing is kept while the room may not have the clipping flag.
         _clipRecorder.pause();
@@ -95,6 +101,7 @@ mixin _RoomEventsMixin
         // its grace again.
         _resetSilentVoices();
         _releaseMicAfterRestart();
+        unawaited(_restoreAudioDevices());
         _syncClipping();
         // A report sent while the connection was out may never have left.
         _announceCs2();
