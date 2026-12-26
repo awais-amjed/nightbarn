@@ -43,8 +43,9 @@ abstract class ChatSoundPlayer {
 
   Future<void> pause();
 
-  /// Plays on from where it paused, or from the top once it ended.
-  Future<void> resume();
+  /// Plays on from where it paused, or from the top once it ended, on
+  /// [output] as [start] does: another may have been chosen since.
+  Future<void> resume({String? output});
 
   /// Stops it and lets the sound go.
   Future<void> dispose();

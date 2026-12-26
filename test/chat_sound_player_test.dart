@@ -13,8 +13,12 @@ void main() {
     expect(ChatSoundPlayer(), isA<ClipChatSound>());
   });
 
-  test('the audio player keeps a sound that ended, to play it again', () async {
-    final calls = <String>[];
+  late List<String> calls;
+  late bool refuses;
+
+  setUp(() {
+    calls = [];
+    refuses = false;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
@@ -32,7 +36,10 @@ void main() {
           );
         }
         if (call.method == 'setSourceBytes') {
-          _events!.success({'event': 'audio.onPrepared', 'value': true});
+          // Android says a file is no good on the stream, not to the call.
+          refuses
+              ? _events!.error(code: 'AndroidAudioError')
+              : _events!.success({'event': 'audio.onPrepared', 'value': true});
         }
         calls.add(
           call.method == 'setReleaseMode'
@@ -42,7 +49,9 @@ void main() {
         return null;
       },
     );
+  });
 
+  test('the audio player keeps a sound that ended, to play it again', () async {
     final sound = AudioplayersChatSound();
     expect(await sound.start(Uint8List(10), 'audio/mp4'), isTrue);
     expect(calls, contains('setReleaseMode ReleaseMode.stop'));
@@ -50,6 +59,18 @@ void main() {
       calls.indexOf('setReleaseMode ReleaseMode.stop'),
       lessThan(calls.indexOf('resume')),
     );
+    await sound.dispose();
+  });
+
+  // Thrown on, it left the card's loading dots up for good (Android, Dec 26
+  // 2026).
+  test('a file the audio player refuses does not play', () async {
+    final sound = AudioplayersChatSound();
+    refuses = true;
+    expect(await sound.start(Uint8List(10), 'audio/mpeg'), isFalse);
+    expect(sound.loaded, isFalse);
+    refuses = false;
+    expect(await sound.start(Uint8List(10), 'audio/mpeg'), isTrue);
     await sound.dispose();
   });
 }

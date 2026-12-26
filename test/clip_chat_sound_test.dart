@@ -14,6 +14,9 @@ class _FakeClip implements ChatClip {
   Duration? position;
   Duration? length;
   bool plays = true;
+
+  /// What it says while it is being started.
+  ClipEventKind? saysAsItStarts;
   bool closed = false;
 
   void say(ClipEventKind kind, [String reason = '']) => events_.add(
@@ -37,6 +40,10 @@ class _FakeClip implements ChatClip {
   @override
   Future<bool> play() async {
     calls.add('play');
+    if (saysAsItStarts case final kind?) {
+      say(kind);
+      await pumpEventQueue();
+    }
     return plays;
   }
 
@@ -80,6 +87,67 @@ void main() {
   test('plays on the output it is given', () async {
     await sound.start(Uint8List(10), 'audio/mp4', output: 'Headset');
     expect(outputs, ['Headset']);
+    await sound.dispose();
+  });
+
+  group('played again after another output was chosen', () {
+    late _FakeClip first;
+
+    setUp(() async {
+      first = clip;
+      await sound.start(Uint8List(10), 'audio/mp4', output: 'Headset');
+      clip = _FakeClip();
+    });
+    tearDown(() => sound.dispose());
+
+    test('paused, it goes on there from where it was', () async {
+      first.position = const Duration(milliseconds: 1500);
+      await sound.pause();
+      await sound.resume(output: 'Speakers');
+      expect(outputs, ['Headset', 'Speakers']);
+      expect(opened, ['10 bytes of audio/mp4', '10 bytes of audio/mp4']);
+      expect(first.closed, isTrue);
+      expect(clip.calls, ['seek 1500', 'play']);
+    });
+
+    test('ended, it plays there from the top', () async {
+      first
+        ..position = const Duration(seconds: 4)
+        ..say(ClipEventKind.ended);
+      await pumpEventQueue();
+      await sound.resume(output: 'Speakers');
+      expect(outputs, ['Headset', 'Speakers']);
+      expect(clip.calls, ['play']);
+    });
+
+    test('on the same one, the open clip plays on', () async {
+      await sound.pause();
+      await sound.resume(output: 'Headset');
+      expect(outputs, ['Headset']);
+      expect(first.calls, ['play', 'pause', 'play']);
+    });
+  });
+
+  for (final kind in [ClipEventKind.cannotDecode, ClipEventKind.failed]) {
+    test('one that fails as it starts ($kind) is not left playing', () async {
+      final playing = <bool>[];
+      sound.playingChanges.listen(playing.add);
+      clip.saysAsItStarts = kind;
+      expect(await sound.start(Uint8List(10), 'audio/ogg'), isFalse);
+      await pumpEventQueue();
+      expect(playing.last, isFalse);
+      expect(sound.loaded, isFalse);
+      await sound.dispose();
+    });
+  }
+
+  test('one that ends as it starts is not left playing', () async {
+    final playing = <bool>[];
+    sound.playingChanges.listen(playing.add);
+    clip.saysAsItStarts = ClipEventKind.ended;
+    expect(await sound.start(Uint8List(10), 'audio/mp4'), isTrue);
+    await pumpEventQueue();
+    expect(playing.last, isFalse);
     await sound.dispose();
   });
 

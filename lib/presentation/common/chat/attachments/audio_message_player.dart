@@ -112,7 +112,9 @@ class _AudioMessagePlayerState extends State<AudioMessagePlayer>
       return;
     }
     if (_sound.loaded) {
-      await _sound.resume();
+      await _sound.resume(
+        output: context.read<AppCubit>().state.outputDeviceId,
+      );
       return;
     }
     // The dots stay up, and the button off, until the player has started:

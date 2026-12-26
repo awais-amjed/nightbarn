@@ -605,7 +605,10 @@ A chat video and a chat sound play on the main output (`outputDeviceId`), both
 through the chat video player (`ChatClip`, `ChatSoundPlayer`). Until Dec 26 2026
 a chat sound went through `audioplayers`, so on a desktop it played on the
 system's default whatever was chosen, and only once: that player lets a sound
-go as it ends, and pressing play again resumed nothing.
+go as it ends, and pressing play again resumed nothing. A clip stays on the
+output it was opened on, so a chat sound played on after another was chosen is
+opened again there, where it was (`ClipChatSound.resume`); a chat video keeps
+the one it started on until its card goes.
 
 Each starts on "Same as output device", so the fold changes nothing until a
 choice is made in it; "System default" there is a choice of its own. Only a

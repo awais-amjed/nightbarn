@@ -15,6 +15,9 @@ typedef ChatSoundOpener =
       String? output,
     );
 
+/// What [PlayableChatSound.of] made of a sound.
+typedef _Playable = ({Uint8List bytes, String mime});
+
 /// A chat sound played by the chat video player ([ChatClip]), which reads it
 /// from memory and plays it on the chosen output. The clip has no picture, and no clock of its
 /// own to send, so where it is is read while it plays, as the video card does.
@@ -36,6 +39,11 @@ class ClipChatSound implements ChatSoundPlayer {
   final _problems = StreamController<String>.broadcast();
 
   ChatClip? _clip;
+
+  /// What [_clip] plays, and the output it was opened on: a clip stays on
+  /// that one, so playing on another opens it again.
+  _Playable? _sound;
+  String? _output;
   StreamSubscription<ClipEvent>? _events;
   Timer? _ticker;
   bool _ended = false;
@@ -79,26 +87,39 @@ class ClipChatSound implements ChatSoundPlayer {
       await _drop();
       final playable = await PlayableChatSound.of(bytes, mime);
       if (playable == null) return false;
-      final opened = await _open(
-        MemoryBlobReader(playable.bytes),
-        playable.mime,
-        output,
-      );
-      final clip = opened.clip;
-      if (clip == null) return false;
-      if (_disposed) {
-        // Heard out, or closing it waits for a listener to its events that
-        // never comes, and its texture is never let go.
-        unawaited(clip.events.drain<void>());
-        await clip.close();
-        return false;
-      }
-      _clip = clip;
-      _events = clip.events.listen(_heard);
-      return await _play(clip);
+      return await _playOn(output, playable) ?? false;
     } finally {
       _starting = false;
     }
+  }
+
+  /// Opens [sound] on [output] and plays it, from [from]. Null when it would
+  /// not open; a failure after that is said by [_heard].
+  Future<bool?> _playOn(
+    String? output,
+    _Playable sound, {
+    Duration from = Duration.zero,
+  }) async {
+    final opened = await _open(
+      MemoryBlobReader(sound.bytes),
+      sound.mime,
+      output,
+    );
+    final clip = opened.clip;
+    if (clip == null) return null;
+    if (_disposed) {
+      // Heard out, or closing it waits for a listener to its events that
+      // never comes, and its texture is never let go.
+      unawaited(clip.events.drain<void>());
+      await clip.close();
+      return false;
+    }
+    _clip = clip;
+    _sound = sound;
+    _output = output;
+    _events = clip.events.listen(_heard);
+    if (from > Duration.zero) await clip.seek(from);
+    return await _play(clip);
   }
 
   /// Closes the open clip, so the next press opens it again. After a
@@ -107,6 +128,7 @@ class ClipChatSound implements ChatSoundPlayer {
   Future<void> _drop() async {
     final clip = _clip;
     _clip = null;
+    _sound = null;
     _ended = false;
     final cancelled = _events?.cancel();
     _events = null;
@@ -123,9 +145,28 @@ class ClipChatSound implements ChatSoundPlayer {
   }
 
   @override
-  Future<void> resume() async {
+  Future<void> resume({String? output}) async {
     final clip = _clip;
-    if (clip == null) return;
+    final sound = _sound;
+    if (clip == null || sound == null || _starting) return;
+    if (output != _output) {
+      _starting = true;
+      try {
+        final from = _ended ? null : clip.time().position;
+        await _drop();
+        final played = await _playOn(
+          output,
+          sound,
+          from: from ?? Duration.zero,
+        );
+        if (played == null && !_disposed) {
+          _problems.add('This sound could not be played.');
+        }
+      } finally {
+        _starting = false;
+      }
+      return;
+    }
     if (_ended) {
       await clip.seek(Duration.zero);
       _ended = false;
@@ -135,6 +176,10 @@ class ClipChatSound implements ChatSoundPlayer {
 
   Future<bool> _play(ChatClip clip) async {
     final played = await clip.play();
+    // It can fail, or a very short one end, before it says it started. Taken
+    // for playing after that, the card showed a pause button that did nothing.
+    if (!identical(clip, _clip)) return false;
+    if (_ended) return played;
     _setPlaying(played);
     return played;
   }

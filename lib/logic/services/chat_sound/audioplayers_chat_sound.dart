@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
 
+import '../../helper_methods.dart';
 import 'chat_sound_player.dart';
 import 'playable_chat_sound.dart';
 
@@ -25,7 +26,7 @@ class AudioplayersChatSound implements ChatSoundPlayer {
   @override
   Stream<void> get completions => _player.onPlayerComplete;
 
-  /// Its failures surface where they always have, from [start].
+  /// Its failures surface from [start].
   @override
   Stream<String> get problems => const Stream.empty();
 
@@ -40,8 +41,14 @@ class AudioplayersChatSound implements ChatSoundPlayer {
     // a sound go as it ends, and [resume] then played nothing.
     await _player.setReleaseMode(ReleaseMode.stop);
     if (_disposed) return false;
+    try {
+      await _player.play(BytesSource(playable.bytes, mimeType: playable.mime));
+    } catch (e) {
+      // It throws for a file it cannot read.
+      HelperMethods.printDebug('[Chat] sound refused: $e');
+      return false;
+    }
     _loaded = true;
-    await _player.play(BytesSource(playable.bytes, mimeType: playable.mime));
     return true;
   }
 
@@ -49,7 +56,7 @@ class AudioplayersChatSound implements ChatSoundPlayer {
   Future<void> pause() => _player.pause();
 
   @override
-  Future<void> resume() => _player.resume();
+  Future<void> resume({String? output}) => _player.resume();
 
   @override
   Future<void> dispose() async {
