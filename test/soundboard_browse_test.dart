@@ -82,6 +82,8 @@ void main() {
         ],
         child: MaterialApp(
           home: Scaffold(
+            // As over a real sheet, which no page makes room for.
+            resizeToAvoidBottomInset: false,
             body: ServerScope(
               server: ServerSession(session, 'a'),
               child: child,
@@ -148,6 +150,30 @@ void main() {
     expect(find.textContaining('No clip called'), findsOneWidget);
     await type(tester, '');
     expect(find.text('clip 119'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('a phone\'s sheet stands on the keyboard, not behind it', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const Align(
+        alignment: Alignment.bottomCenter,
+        child: SoundboardPopover(compact: true),
+      ),
+      clips: 120,
+    );
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 300 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetViewInsets);
+    await type(tester, 'clip 42');
+    final screen = tester.getSize(find.byType(MaterialApp));
+    expect(
+      tester.getRect(clip('clip 42')).bottom,
+      lessThan(screen.height - 300),
+    );
     await close(tester);
   });
 

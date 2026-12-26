@@ -82,6 +82,9 @@ class SoundboardPopover extends StatelessWidget {
                 child: _body(context),
               ),
             ),
+            // Up off the keyboard: a search that found one clip left a sheet
+            // short enough to sit behind it, field and all.
+            SizedBox(height: MediaQuery.viewInsetsOf(context).bottom),
           ],
         ),
       );

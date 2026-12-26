@@ -77,8 +77,7 @@ class SoundboardRepository {
       // words (`app.enforce_storage_cap`, disk_full).
       if (resp.statusCode >= 500 && resp.body.contains('53100')) {
         return APIResponse.error(
-          'This server\'s soundboard has no storage left — remove a clip '
-          'first.',
+          'There isn\'t enough soundboard storage left for that clip.',
         );
       }
 

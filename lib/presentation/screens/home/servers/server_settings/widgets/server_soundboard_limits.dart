@@ -33,7 +33,6 @@ class ServerSoundboardLimits extends StatelessWidget {
         LimitField(
           controller: controllers.soundboardClips,
           label: 'Most clips',
-          unit: 'clips',
           hint: 'No limit',
           helper: 'Lowering this removes nothing; new clips are refused.',
           enabled: enabled,
