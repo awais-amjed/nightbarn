@@ -11,6 +11,7 @@ import '../../../../../../logic/cubits/central_dm/central_dm_cubit.dart';
 import '../../../../../common/empty_state.dart';
 import '../../../../../common/list_loading_footer.dart';
 import '../../../../../common/loading_block.dart';
+import '../../../../../common/refresh/pull_to_refresh.dart';
 import '../../../../../common/scroll_lane.dart';
 import '../../../channels/channel_list/widgets/section_header.dart';
 import '../../../profile/person/show_person_profile.dart';
@@ -101,6 +102,7 @@ class FriendsList extends StatelessWidget {
     return ScrollLane(
       builder: (_, scroll, lane) => ListView.builder(
         controller: scroll,
+        physics: PullToRefresh.physics,
         padding: ScrollLane.pad(
           const EdgeInsets.only(top: 6, bottom: 24),
           lane,

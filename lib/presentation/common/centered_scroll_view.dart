@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import './scroll_lane.dart';
+import 'refresh/pull_to_refresh.dart';
 
 /// Content centred in the space it is given, scrolling when it does not fit.
 ///
@@ -34,6 +35,8 @@ class CenteredScrollView extends StatelessWidget {
         return ScrollLane(
           builder: (_, scroll, lane) => SingleChildScrollView(
             controller: scroll,
+            // An empty list is pulled to refresh like a full one.
+            physics: PullToRefresh.physicsIn(context),
             padding: ScrollLane.pad(padding, lane),
             child: ConstrainedBox(
               constraints: BoxConstraints(

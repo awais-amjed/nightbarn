@@ -6,10 +6,12 @@ import '../../../../../logic/cubits/central_dm/central_dm_cubit.dart';
 import '../../../../../logic/cubits/friend_search/friend_search_cubit.dart';
 import '../../../../common/app_button.dart';
 import '../../../../common/hint_card.dart';
+import '../../../../common/refresh/pull_to_refresh.dart';
 import '../../../../common/search_field/search_pill.dart';
 import '../../../../responsive/shell_scope.dart';
 import '../../../../routing/app_routes.dart';
 import '../../../settings/widgets/settings_tab.dart';
+import '../../refresh/refresh_places.dart';
 import 'central_conversation_list.dart';
 import 'central_handle_panel.dart';
 import 'friend_search/friend_search_scope.dart';
@@ -58,7 +60,12 @@ class _CentralDmListPanelState extends State<CentralDmListPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!compact) const RiftDmsHeader(),
+          if (!compact)
+            RiftDmsHeader(
+              onRefresh: ready || state.status == CentralDmStatus.error
+                  ? () => RefreshPlaces.riftDms(context)
+                  : null,
+            ),
           if (state.status == CentralDmStatus.needsHandle || state.claiming)
             const Padding(
               padding: EdgeInsets.fromLTRB(12, 2, 12, 10),
@@ -103,7 +110,13 @@ class _CentralDmListPanelState extends State<CentralDmListPanel> {
           padding: EdgeInsets.symmetric(horizontal: 8),
           child: FriendsNavRow(),
         ),
-      Expanded(child: _buildList(state, ready)),
+      Expanded(
+        child: PullToRefresh(
+          enabled: ready,
+          onRefresh: () => RefreshPlaces.riftDms(context),
+          child: _buildList(state, ready),
+        ),
+      ),
     ],
   );
 

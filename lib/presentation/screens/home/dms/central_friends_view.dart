@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/classes/friend_buckets.dart';
 import '../../../../logic/cubits/central_dm/central_dm_cubit.dart';
+import '../../../common/refresh/pull_to_refresh.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 import '../pane_toggles/show_sidebar_button.dart';
+import '../refresh/refresh_places.dart';
 import 'widgets/account/my_account_banner.dart';
 import 'widgets/friend_search/friend_search_scope.dart';
 import 'widgets/friends/add_friend_box.dart';
@@ -146,15 +148,18 @@ class _CentralFriendsViewState extends State<CentralFriendsView> {
             if (_adding) ...[const SizedBox(height: 14), const AddFriendBox()],
             const SizedBox(height: 14),
             Expanded(
-              child: switch (_tab) {
-                FriendsTab.friends => FriendsAllTab(
-                  count: counts.countOf(FriendBucket.friends),
-                ),
-                FriendsTab.pending => const FriendsList(
-                  tab: FriendsTab.pending,
-                ),
-                FriendsTab.blocked => const FriendsBlockedTab(),
-              },
+              child: PullToRefresh(
+                onRefresh: () => RefreshPlaces.riftDms(context),
+                child: switch (_tab) {
+                  FriendsTab.friends => FriendsAllTab(
+                    count: counts.countOf(FriendBucket.friends),
+                  ),
+                  FriendsTab.pending => const FriendsList(
+                    tab: FriendsTab.pending,
+                  ),
+                  FriendsTab.blocked => const FriendsBlockedTab(),
+                },
+              ),
             ),
           ],
         ),

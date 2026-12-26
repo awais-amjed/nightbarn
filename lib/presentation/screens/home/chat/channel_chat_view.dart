@@ -43,6 +43,7 @@ import '../../../theme/theme_context.dart';
 import '../message_search/show_conversation_search.dart';
 import '../mobile/widgets/mini_call_bar.dart';
 import '../profile/person/show_person_profile.dart';
+import '../refresh/refresh_places.dart';
 import '../reports/show_report_dialog.dart';
 import 'widgets/channel_live_bar.dart';
 import 'widgets/chat_header.dart';
@@ -635,6 +636,7 @@ class _ChannelChatViewState extends State<ChannelChatView>
           onShowAround: live ? cubit.showAround : null,
           viewingHistory: chatState.hasNewerHistory,
           onReturnToPresent: cubit.returnToPresent,
+          onRefresh: () => RefreshPlaces.channel(context),
           onOpenProfile: (userId, name) =>
               unawaited(showMemberProfile(context, userId: userId, name: name)),
           onReply: posting ? startReply : null,

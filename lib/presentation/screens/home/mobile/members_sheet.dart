@@ -12,11 +12,13 @@ import '../../../../logic/cubits/server_members/server_members_cubit.dart';
 import '../../../../logic/cubits/server_reach/server_reach_cubit.dart';
 import '../../../common/app_sheet.dart';
 import '../../../common/loading_dots.dart';
+import '../../../common/refresh/pull_to_refresh.dart';
 import '../../../common/server_scope.dart';
 import '../../../common/sheet_handle.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 import '../members_sidebar/widgets/members_sidebar_list.dart';
+import '../refresh/refresh_places.dart';
 import 'mobile_shell_scope.dart';
 
 /// The member list on a phone: a sheet over the chat rather than a second
@@ -155,18 +157,21 @@ class _MembersSheet extends StatelessWidget {
                       dotSize: 4,
                     ),
                   )
-                : MembersSidebarList(
-                    appState: appState,
-                    roster: roster,
-                    onlineIds: onlineIds,
-                    onlineKnown: onlineKnown,
-                    playing: playing,
-                    reachable: context.select(
-                      (ServerReachCubit c) => c.state.unreachableName == null,
-                    ),
-                    myId: myId,
-                    onLoadMore: () => unawaited(
-                      context.read<ServerMembersCubit>().loadMorePeople(),
+                : PullToRefresh(
+                    onRefresh: () => RefreshPlaces.members(context),
+                    child: MembersSidebarList(
+                      appState: appState,
+                      roster: roster,
+                      onlineIds: onlineIds,
+                      onlineKnown: onlineKnown,
+                      playing: playing,
+                      reachable: context.select(
+                        (ServerReachCubit c) => c.state.unreachableName == null,
+                      ),
+                      myId: myId,
+                      onLoadMore: () => unawaited(
+                        context.read<ServerMembersCubit>().loadMorePeople(),
+                      ),
                     ),
                   ),
           ),

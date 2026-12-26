@@ -7,7 +7,7 @@ import 'context_menu/context_menu_item.dart';
 import 'context_menu/context_menu_overlay.dart';
 import 'context_menu/context_menu_panel.dart';
 import 'context_menu/context_menu_scope.dart';
-import 'refresh_button.dart';
+import 'refresh/refresh_button.dart';
 
 /// One choice in an [AppDropdown].
 class AppDropdownOption<T> {

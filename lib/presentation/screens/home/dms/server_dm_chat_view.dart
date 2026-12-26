@@ -45,6 +45,7 @@ import '../profile/person/show_person_profile.dart';
 import '../profile/person/verification/key_check_gate.dart';
 import '../profile/person/verification/key_watch.dart';
 import '../profile/person/verification/show_verification.dart';
+import '../refresh/refresh_places.dart';
 import 'widgets/dm_chat_header.dart';
 import 'widgets/dm_composer_slot.dart';
 
@@ -331,6 +332,7 @@ class _ServerDmChatViewState extends State<ServerDmChatView>
               peerId: state.openPeerId!,
               peerName: state.openPeerName ?? '',
             ),
+      onRefresh: () => RefreshPlaces.serverDm(context),
       onClose: () => context.read<DmCubit>().closeConversation(),
     ),
   ];
@@ -552,6 +554,7 @@ class _ServerDmChatViewState extends State<ServerDmChatView>
           onShowAround: live ? cubit.showAround : null,
           viewingHistory: state.hasNewerHistory,
           onReturnToPresent: cubit.returnToPresent,
+          onRefresh: () => RefreshPlaces.serverDm(context),
           onOpenProfile: (userId, name) =>
               unawaited(showMemberProfile(context, userId: userId, name: name)),
           onReply: acting ? startReply : null,

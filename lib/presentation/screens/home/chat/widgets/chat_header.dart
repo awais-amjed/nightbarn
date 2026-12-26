@@ -6,6 +6,7 @@ import '../../../../../data/constants.dart';
 import '../../../../../logic/cubits/channel_chat/channel_chat_cubit.dart';
 import '../../../../../logic/cubits/server/server_cubit.dart';
 import '../../../../common/context_menu/context_menu_sheet.dart';
+import '../../../../common/refresh/refresh_button.dart';
 import '../../../../common/server_scope.dart';
 import '../../../../common/status_chip.dart';
 import '../../../../responsive/shell_scope.dart';
@@ -16,6 +17,7 @@ import '../../channels/channel_list/widgets/channel_context_menu.dart';
 import '../../pane_toggles/show_members_button.dart';
 import '../../pane_toggles/show_sidebar_button.dart';
 import '../../profile/person/verification/show_channel_encryption.dart';
+import '../../refresh/refresh_places.dart';
 import 'channel_listeners_chip.dart';
 import 'chat_header_button.dart';
 import 'chat_phone_title.dart';
@@ -171,6 +173,12 @@ class ChatHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: compact ? 0 : 10,
             children: [
+              // A phone pulls the messages instead (`PullToRefresh`).
+              if (!compact && channelId != null)
+                RefreshButton(
+                  onRefresh: () => RefreshPlaces.channel(context),
+                  tooltip: 'Refresh messages',
+                ),
               if (onSearch case final search?)
                 MessageSearchButton(onOpen: search),
               // In the channel's menu on a phone instead: four controls

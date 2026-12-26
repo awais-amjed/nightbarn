@@ -34,6 +34,7 @@ import '../profile/person/show_person_profile.dart';
 import '../profile/person/verification/key_check_gate.dart';
 import '../profile/person/verification/key_watch.dart';
 import '../profile/person/verification/show_verification.dart';
+import '../refresh/refresh_places.dart';
 import 'widgets/dm_chat_header.dart';
 import 'widgets/friends/friend_request_bar.dart';
 import 'widgets/friends/not_friends_note.dart';
@@ -163,6 +164,7 @@ class _CentralDmChatViewState extends State<CentralDmChatView>
                 ),
                 _ => null,
               },
+              onRefresh: () => RefreshPlaces.riftDm(context),
               onClose: () => context.read<CentralDmCubit>().closeConversation(),
             ),
             Expanded(
@@ -391,6 +393,7 @@ class _CentralDmChatViewState extends State<CentralDmChatView>
       onShowAround: live ? cubit.showAround : null,
       viewingHistory: state.hasNewerHistory,
       onReturnToPresent: cubit.returnToPresent,
+      onRefresh: () => RefreshPlaces.riftDm(context),
       // Only the other person. Your own name here would open a profile
       // of yourself on a tier that holds one handle and two keys — the
       // handle panel already says all of it, and says it editably.

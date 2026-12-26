@@ -12,6 +12,8 @@ import '../../../logic/helper_methods.dart';
 import '../../../logic/services/quote_lookup.dart';
 import '../../theme/app_text.dart';
 import '../../theme/theme_context.dart';
+import '../centered_scroll_view.dart';
+import '../refresh/pull_to_refresh.dart';
 import '../scroll_lane.dart';
 import 'attachments/attachment_loader.dart';
 import 'call_log_row.dart';
@@ -65,6 +67,10 @@ class ChatMessageList extends StatefulWidget {
   /// Draws the way back — see [HistoryWindowBar].
   final bool viewingHistory;
   final Future<void> Function()? onReturnToPresent;
+
+  /// Read the conversation again, as a phone's pull past its newest message.
+  /// Null where it cannot be pulled.
+  final Future<void> Function()? onRefresh;
 
   /// Open a message author's profile. Null on a surface with no profile to
   /// show — and never called for a row a webhook wrote, which carries a name
@@ -173,6 +179,7 @@ class ChatMessageList extends StatefulWidget {
     this.onShowAround,
     this.viewingHistory = false,
     this.onReturnToPresent,
+    this.onRefresh,
     this.onOpenProfile,
     this.onReply,
     this.onForward,
@@ -389,10 +396,12 @@ class _ChatMessageListState extends State<ChatMessageList>
     if (widget.messages.isEmpty &&
         widget.calls.isEmpty &&
         (widget.keyChanges?.at.isEmpty ?? true)) {
-      return Center(
-        child: Text(
-          widget.emptyMessage,
-          style: AppText.body.copyWith(color: themeState.textTertiary),
+      return _pullable(
+        CenteredScrollView(
+          child: Text(
+            widget.emptyMessage,
+            style: AppText.body.copyWith(color: themeState.textTertiary),
+          ),
         ),
       );
     }
@@ -412,12 +421,23 @@ class _ChatMessageListState extends State<ChatMessageList>
     // message in the window.
     return Column(
       children: [
-        Expanded(child: _buildList(items, byId)),
+        Expanded(child: _pullable(_buildList(items, byId))),
         if (widget.viewingHistory && widget.onReturnToPresent != null)
           HistoryWindowBar(onReturn: () => unawaited(_returnToPresent())),
       ],
     );
   }
+
+  /// A phone's refresh. Not while the list is a window into history, whose
+  /// end is not the newest message.
+  Widget _pullable(Widget list) => switch (widget.onRefresh) {
+    final refresh? => PullToRefresh(
+      onRefresh: refresh,
+      enabled: !widget.viewingHistory,
+      child: list,
+    ),
+    null => list,
+  };
 
   Widget _buildList(List<_StreamItem> items, Map<String, ChatMessage> byId) {
     // Where each message's row now sits. The list is reversed, so a message
@@ -436,6 +456,7 @@ class _ChatMessageListState extends State<ChatMessageList>
       builder: (context, controller, lane) => ListView.builder(
         controller: controller,
         reverse: true,
+        physics: PullToRefresh.physics,
         padding: ScrollLane.pad(
           const EdgeInsets.only(top: 12, bottom: 12),
           lane,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../common/refresh/refresh_button.dart';
 import '../../../../theme/app_text.dart';
 import '../../../../theme/theme_context.dart';
 
@@ -13,33 +14,45 @@ import '../../../../theme/theme_context.dart';
 /// Friends page (`CentralAccountBanner`): as a bar at the column's foot it sat
 /// on the dock, and as this title it crowded out what the column is.
 class RiftDmsHeader extends StatelessWidget {
-  const RiftDmsHeader({super.key});
+  /// Reads the conversations and your friends again. Null hides the button.
+  final Future<void> Function()? onRefresh;
+
+  const RiftDmsHeader({super.key, this.onRefresh});
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 14, 12, 10),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        spacing: 1,
         children: [
-          Text(
-            'Rift DMs',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.panelTitle.copyWith(color: theme.textPrimary),
-          ),
-          Text(
-            'Private chats with friends, across every server',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.label.copyWith(
-              fontWeight: FontWeight.w400,
-              color: theme.textTertiary,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 1,
+              children: [
+                Text(
+                  'Rift DMs',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.panelTitle.copyWith(color: theme.textPrimary),
+                ),
+                Text(
+                  'Private chats with friends, across every server',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.label.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: theme.textTertiary,
+                  ),
+                ),
+              ],
             ),
           ),
+          if (onRefresh case final refresh?)
+            RefreshButton(onRefresh: refresh, tooltip: 'Refresh Rift DMs'),
         ],
       ),
     );

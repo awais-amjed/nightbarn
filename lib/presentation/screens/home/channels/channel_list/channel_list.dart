@@ -10,9 +10,11 @@ import '../../../../../logic/cubits/channel_presence/channel_presence_cubit.dart
 import '../../../../../logic/cubits/server/server_cubit.dart';
 import '../../../../../logic/cubits/server_reach/server_reach_cubit.dart';
 import '../../../../common/app_modal.dart';
+import '../../../../common/refresh/pull_to_refresh.dart';
 import '../../../../common/scroll_lane.dart';
 import '../../../../common/server_scope.dart';
 import '../../../../responsive/shell_scope.dart';
+import '../../refresh/refresh_places.dart';
 import '../create_channel_dialog.dart';
 import '../open_voice_channel.dart';
 import 'widgets/channel_section.dart';
@@ -96,11 +98,14 @@ class ChannelList extends StatelessWidget {
       // explanations, one of them wrong, is worse than one.
       if (banned) return const Expanded(child: SizedBox.shrink());
       return Expanded(
-        child: EmptyChannelsView(
-          // A server's first channel is one people can talk in.
-          onCreate: canCreate
-              ? () => openCreateChannel(ChannelType.text)
-              : null,
+        child: PullToRefresh(
+          onRefresh: () => RefreshPlaces.channels(context),
+          child: EmptyChannelsView(
+            // A server's first channel is one people can talk in.
+            onCreate: canCreate
+                ? () => openCreateChannel(ChannelType.text)
+                : null,
+          ),
         ),
       );
     }
@@ -118,62 +123,67 @@ class ChannelList extends StatelessWidget {
     // its own kind.
     return Expanded(
       // The scrollbar in its own lane at the panel's edge (`ScrollLane`).
-      child: ScrollLane(
-        builder: (context, controller, lane) => CustomScrollView(
-          controller: controller,
-          slivers: [
-            SliverPadding(
-              // A gap above the sidebar's dock once scrolled to the end.
-              padding: ScrollLane.pad(
-                const EdgeInsets.fromLTRB(10, 0, 10, 8),
-                lane,
-              ),
-              sliver: SliverMainAxisGroup(
-                slivers: [
-                  if (textChannels.isNotEmpty) ...[
-                    SliverToBoxAdapter(
-                      child: SectionHeader(
-                        label: 'Text',
-                        addTooltip: 'Create text channel',
-                        onAdd: canCreate
-                            ? () => openCreateChannel(ChannelType.text)
-                            : null,
+      child: PullToRefresh(
+        onRefresh: () => RefreshPlaces.channels(context),
+        child: ScrollLane(
+          builder: (context, controller, lane) => CustomScrollView(
+            controller: controller,
+            physics: PullToRefresh.physics,
+            slivers: [
+              SliverPadding(
+                // A gap above the sidebar's dock once scrolled to the end.
+                padding: ScrollLane.pad(
+                  const EdgeInsets.fromLTRB(10, 0, 10, 8),
+                  lane,
+                ),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    if (textChannels.isNotEmpty) ...[
+                      SliverToBoxAdapter(
+                        child: SectionHeader(
+                          label: 'Text',
+                          addTooltip: 'Create text channel',
+                          onAdd: canCreate
+                              ? () => openCreateChannel(ChannelType.text)
+                              : null,
+                        ),
                       ),
-                    ),
-                    ChannelSection(
-                      channels: textChannels,
-                      canReorder: canReorder,
-                      rowBuilder: (context, ch, grip) =>
-                          grip(TextChannelTile(channel: ch)),
-                    ),
+                      ChannelSection(
+                        channels: textChannels,
+                        canReorder: canReorder,
+                        rowBuilder: (context, ch, grip) =>
+                            grip(TextChannelTile(channel: ch)),
+                      ),
+                    ],
+                    if (voiceChannels.isNotEmpty) ...[
+                      SliverToBoxAdapter(
+                        child: SectionHeader(
+                          label: 'Voice',
+                          busy: !voiceKnown && reachable,
+                          addTooltip: 'Create voice channel',
+                          onAdd: canCreate
+                              ? () => openCreateChannel(ChannelType.voice)
+                              : null,
+                        ),
+                      ),
+                      ChannelSection(
+                        channels: voiceChannels,
+                        canReorder: canReorder,
+                        rowBuilder: (context, ch, grip) => VoiceChannelTile(
+                          channel: ch,
+                          isSelected: selectedChannelId == ch.id,
+                          headerGrip: grip,
+                          onTap: () => openVoiceChannel(context, ch),
+                          onWatch: (userId) =>
+                              watchStreamIn(context, ch, userId),
+                        ),
+                      ),
+                    ],
                   ],
-                  if (voiceChannels.isNotEmpty) ...[
-                    SliverToBoxAdapter(
-                      child: SectionHeader(
-                        label: 'Voice',
-                        busy: !voiceKnown && reachable,
-                        addTooltip: 'Create voice channel',
-                        onAdd: canCreate
-                            ? () => openCreateChannel(ChannelType.voice)
-                            : null,
-                      ),
-                    ),
-                    ChannelSection(
-                      channels: voiceChannels,
-                      canReorder: canReorder,
-                      rowBuilder: (context, ch, grip) => VoiceChannelTile(
-                        channel: ch,
-                        isSelected: selectedChannelId == ch.id,
-                        headerGrip: grip,
-                        onTap: () => openVoiceChannel(context, ch),
-                        onWatch: (userId) => watchStreamIn(context, ch, userId),
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

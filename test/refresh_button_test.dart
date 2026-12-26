@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
 import 'package:rift/presentation/common/app_dropdown.dart';
-import 'package:rift/presentation/common/refresh_button.dart';
+import 'package:rift/presentation/common/refresh/refresh_button.dart';
 import 'package:rift/presentation/theme/app_motion.dart';
 
 /// A press that seemed to do nothing: the list came back unchanged at once,

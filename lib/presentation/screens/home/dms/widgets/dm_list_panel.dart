@@ -8,6 +8,7 @@ import '../../../../../data/enums/notification_level.dart';
 import '../../../../../logic/cubits/theme/theme_cubit.dart';
 import '../../../../common/app_button.dart';
 import '../../../../common/list_loading_footer.dart';
+import '../../../../common/refresh/pull_to_refresh.dart';
 import '../../../../common/scroll_lane.dart';
 import '../../../../responsive/shell_scope.dart';
 import '../../../../theme/theme_context.dart';
@@ -53,6 +54,9 @@ class DmListPanel extends StatelessWidget {
   /// Shown in place of the list when there are no conversations.
   final Widget? emptyState;
 
+  /// Reads the list again: its header's button, and a pull on a phone.
+  final Future<void> Function()? onRefresh;
+
   /// Above the conversations, and above [emptyState] when there are none —
   /// the way in to message requests on a server.
   final Widget? leading;
@@ -85,6 +89,7 @@ class DmListPanel extends StatelessWidget {
     this.openPeerId,
     this.hasMore = false,
     this.onLoadMore,
+    this.onRefresh,
     this.search,
     this.emptyState,
     this.leading,
@@ -105,7 +110,7 @@ class DmListPanel extends StatelessWidget {
     final list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DmListHeader(title: title, subtitle: subtitle),
+        DmListHeader(title: title, subtitle: subtitle, onRefresh: onRefresh),
         if (search != null && !(compact && this.onNew != null))
           // The same 12 above as at the sides: the header ends in a hairline,
           // and 2 left the field sitting on it.
@@ -114,7 +119,15 @@ class DmListPanel extends StatelessWidget {
             child: search!,
           ),
         ?leading,
-        Expanded(child: _buildList(themeState, compact)),
+        Expanded(
+          child: switch (onRefresh) {
+            final refresh? => PullToRefresh(
+              onRefresh: refresh,
+              child: _buildList(themeState, compact),
+            ),
+            null => _buildList(themeState, compact),
+          },
+        ),
       ],
     );
     final onNew = this.onNew;
@@ -144,6 +157,7 @@ class DmListPanel extends StatelessWidget {
       return ScrollLane(
         builder: (_, scroll, lane) => SingleChildScrollView(
           controller: scroll,
+          physics: PullToRefresh.physics,
           padding: ScrollLane.pad(const EdgeInsets.all(12), lane),
           child: emptyState ?? const SizedBox.shrink(),
         ),
@@ -166,6 +180,7 @@ class DmListPanel extends StatelessWidget {
       child: ScrollLane(
         builder: (_, scroll, lane) => ListView.builder(
           controller: scroll,
+          physics: PullToRefresh.physics,
           // Room at the foot on a phone, so the last row can scroll clear of
           // the New button over it.
           padding: ScrollLane.pad(

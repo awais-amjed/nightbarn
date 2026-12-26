@@ -33,6 +33,7 @@ import 'main_content/widgets/voice_connection_listener.dart';
 import 'members_sidebar/members_sidebar.dart';
 import 'mobile/mobile_shell.dart';
 import 'quick_switcher_shortcut.dart';
+import 'refresh/refresh_shortcut.dart';
 import 'servers/add_server/add_server_dialog.dart';
 import 'sidebar/sidebar.dart';
 import 'sidebar/sidebar_peek.dart';
@@ -307,11 +308,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: context.layoutMode.isCompact
                         ? QuickSwitcherShortcut(
                             open: openQuickSwitcher,
-                            child: _buildPhone(),
+                            child: RefreshShortcut(child: _buildPhone()),
                           )
                         : QuickSwitcherShortcut(
                             open: openQuickSwitcher,
-                            child: _buildDesktop(context),
+                            child: RefreshShortcut(
+                              child: _buildDesktop(context),
+                            ),
                           ),
                   ),
                 ),

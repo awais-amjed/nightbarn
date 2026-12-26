@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rift/data/classes/server.dart';
+import 'package:rift/data/constants.dart';
 import 'package:rift/logic/cubits/app/app_cubit.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
 import 'package:rift/presentation/screens/home/sidebar/widgets/server_header.dart';
@@ -82,6 +83,49 @@ void main() {
       await tester.pump();
 
       expect(opened(), 0);
+    });
+
+    testWidgets('refreshes from its button, and drops it when narrow', (
+      tester,
+    ) async {
+      var refreshed = 0;
+      Future<void> pump(double sidebar) => tester.pumpWidget(
+        MaterialApp(
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => ThemeCubit()),
+              BlocProvider(create: (_) => AppCubit()),
+            ],
+            child: Scaffold(
+              body: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: sidebar - K.serverRailWidth,
+                  child: withShellScope(
+                    ServerHeader(
+                      server: _server(),
+                      onRefresh: () async => refreshed++,
+                      onInvite: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await pump(K.sidebarWidth);
+      await tester.tap(find.byIcon(Icons.refresh));
+      await tester.pumpAndSettle();
+      expect(refreshed, 1);
+
+      // A tablet pads each button to a thumb's width, as this test does.
+      for (var w = K.sidebarMinWidth; w <= K.sidebarWidth; w += 6) {
+        await pump(w);
+        expect(tester.takeException(), isNull, reason: 'at $w');
+      }
+      await pump(K.sidebarMinWidth);
+      expect(find.byIcon(Icons.refresh), findsNothing);
     });
 
     testWidgets('invites from its button', (tester) async {

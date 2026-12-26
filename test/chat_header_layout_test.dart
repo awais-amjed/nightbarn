@@ -27,7 +27,12 @@ class _MemoryStorage implements Storage {
 
 const double _headerWidth = 640;
 
-Future<void> _pumpHeader(WidgetTester tester, String title) async {
+Future<void> _pumpHeader(
+  WidgetTester tester,
+  String title, {
+  double width = _headerWidth,
+  Future<void> Function()? onRefresh,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
@@ -36,11 +41,12 @@ Future<void> _pumpHeader(WidgetTester tester, String title) async {
           child: Align(
             alignment: Alignment.topLeft,
             child: SizedBox(
-              width: _headerWidth,
+              width: width,
               child: DmChatHeader(
                 title: title,
                 tierLabel: 'Central',
                 tierIcon: Icons.public,
+                onRefresh: onRefresh,
                 onClose: () {},
               ),
             ),
@@ -82,6 +88,20 @@ void main() {
 
       final close = tester.getRect(find.byIcon(Icons.close_rounded));
       expect(_headerWidth - close.right, lessThan(slack));
+    });
+
+    // The chips are dropped by width, and the refresh button takes some of it
+    // (#35): every width a pane can have, with nothing overflowing.
+    testWidgets('fits at every width with its refresh button', (tester) async {
+      for (var width = 280.0; width <= 640; width += 12) {
+        await _pumpHeader(
+          tester,
+          '@somebody-with-a-name',
+          width: width,
+          onRefresh: () async {},
+        );
+        expect(tester.takeException(), isNull, reason: 'at $width');
+      }
     });
 
     testWidgets('the title never overruns the controls', (tester) async {

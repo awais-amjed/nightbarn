@@ -9,7 +9,7 @@ import '../../../../logic/services/screen_share_sources.dart';
 import '../../../../src/rust/api/screenshare/types.dart';
 import '../../../common/app_button.dart';
 import '../../../common/loading_dots.dart';
-import '../../../common/refresh_button.dart';
+import '../../../common/refresh/refresh_button.dart';
 import '../../../common/scroll_lane.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';

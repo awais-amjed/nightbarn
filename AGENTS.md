@@ -261,7 +261,9 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   `BackdropFilter.grouped` pieces), `AppDropdown` (never Material's `DropdownButton`),
   `SearchPill` or `SearchTextField` (never a bare `TextField` beside a magnifier —
   `test/search_field_size_test.dart`), `RisingPanel` (a volume track standing up over its
-  speaker, in the overlay), `ViewerActions` (Save and Close over a picture or video). Avatar
+  speaker, in the overlay), `ViewerActions` (Save and Close over a picture or video),
+  `RefreshButton` and, on a phone, `PullToRefresh` (what a place reads again is one method of
+  `RefreshPlaces`; F5 presses every one on screen, `RefreshShortcut`). Avatar
   gradients come from `IdentityGradients`, deliberately *not* palette-derived, so a person
   looks the same to everyone whatever theme each runs.
 - Layout constants (widths, heights, paddings, radii reused across files) go in `K`

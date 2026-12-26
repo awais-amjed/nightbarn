@@ -7,6 +7,7 @@ import '../../../../../logic/cubits/app/app_cubit.dart';
 import '../../../../../logic/cubits/server_members/server_members_cubit.dart';
 import '../../../../../logic/services/member_roster.dart';
 import '../../../../common/list_loading_footer.dart';
+import '../../../../common/refresh/pull_to_refresh.dart';
 import '../../../../common/scroll_lane.dart';
 import '../../channels/channel_list/widgets/section_header.dart';
 import 'member_row.dart';
@@ -171,6 +172,7 @@ class _MembersSidebarListState extends State<MembersSidebarList> {
       child: ScrollLane(
         builder: (context, controller, lane) => ListView.builder(
           controller: controller,
+          physics: PullToRefresh.physics,
           padding: ScrollLane.pad(
             const EdgeInsets.only(left: 8, right: 8, bottom: 12),
             lane,

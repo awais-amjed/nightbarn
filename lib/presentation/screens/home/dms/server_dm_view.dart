@@ -11,6 +11,7 @@ import '../../../../logic/cubits/server/server_cubit.dart';
 import '../../../common/app_button.dart';
 import '../../../common/hint_card.dart';
 import '../../../common/server_scope.dart';
+import '../refresh/refresh_places.dart';
 import 'new_server_dm_modal.dart';
 import 'server_dm_chat_view.dart';
 import 'widgets/dm_list_panel.dart';
@@ -73,6 +74,7 @@ class _ServerDmViewState extends State<ServerDmView> {
         openPeerId: state.openPeerId,
         hasMore: state.hasMoreConversations,
         onLoadMore: context.read<DmCubit>().loadMoreConversations,
+        onRefresh: server == null ? null : () => RefreshPlaces.inbox(context),
         unreadFor: server == null
             ? null
             : (peerId) => notifications.unreadForDm(server.id, peerId),
