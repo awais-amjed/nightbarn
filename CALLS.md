@@ -2466,7 +2466,7 @@ listeners had rejoined, so their voice checks described the call fixed.
 `SilentVoiceWatch`). While the server says somebody is speaking, their
 receiver is read once a second for the sound it has played
 (`totalAudioEnergy`, measured after this listener's volume, so it is judged
-as if at full volume). Four such readings with nothing above comfort noise
+as if at full volume), on every mic track of theirs that is not muted. Four such readings with nothing above comfort noise
 played since the last sound trip it. The first five seconds after a voice's
 first reading never count, nor those of a new receiver under it (its total
 starts again). A pause in speech adds nothing, since only readings the
@@ -2480,7 +2480,12 @@ way, and the subscriber connection took something in since the last reading
 "speaking" (the server's word cannot arrive) and plays nothing, and a rejoin
 over a dead network would end the call that LiveKit's own reconnect would
 have kept; found in review before it shipped. After a reconnect every voice
-gets its grace again. A trip writes the receivers and the full voice check to
+gets its grace again. The word on who is speaking comes over the signal
+connection, which can be gone while voices still arrive over the other one, so
+a trip first asks the server for an answer (`SignalClient.answers`, patch 19 of
+`third_party/livekit_client/RIFT_PATCHES.md`). It comes behind the server's last
+word on who is speaking; with none, or if they have stopped, nothing is done.
+Then it writes the receivers and the full voice check to
 the log while it is still wrong, checks it is still the same call, and joins
 it again (`SilentVoiceRejoins`): at most once every two minutes and twice in
 fifteen. A trip sooner logs one line and counts again, so a voice still
@@ -2492,6 +2497,15 @@ trip on together) does not take the call away again: it logs once and says
 *Send a report* button that opens Report a bug with the sentence already in
 it. Nothing reads stats while nobody is speaking. A platform whose stats leave
 out `totalAudioEnergy` is never judged.
+
+The first two reports it sent (2.5.0-beta.2, read Dec 26 2026) look like false
+alarms, and are why it reads every mic track and asks the server first. In one
+(Dec 24) the person had two mic tracks in the call, one muted that nothing had
+ever arrived on and one playing here at a speaking level; it read the first. In
+the other (Dec 20) everybody was at the packet rate of silence and the
+listener's signal connection timed out 2.5 s later, so "speaking" was most
+likely old. How a person comes to have two mic tracks is not known yet. Neither
+was the fault above, which has not been caught since.
 
 ## Receiving a stream's picture — [Implemented November 2026]
 

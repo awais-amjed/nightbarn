@@ -90,6 +90,7 @@ class SignalClient extends Disposable with EventsEmittable<SignalEvent> {
       await cleanUp();
       await events.cancelAll();
       await events.dispose();
+      await _pongs.close(); // RIFT PATCH
       if (!kIsWeb && !lkPlatformIsTest()) {
         await _connectivitySubscription?.cancel();
         _connectivitySubscription = null;
@@ -393,6 +394,7 @@ class SignalClient extends Disposable with EventsEmittable<SignalEvent> {
         _rtt = DateTime.timestamp().millisecondsSinceEpoch - msg.pongResp.lastPingTimestamp.toInt();
         _pingCount++;
         _resetPingTimeout();
+        if (!_pongs.isClosed) _pongs.add(msg.pongResp.lastPingTimestamp.toInt()); // RIFT PATCH
         break;
       case lk_rtc.SignalResponse_Message.reconnect:
         events.emit(SignalReconnectResponseEvent(response: msg.reconnect));
@@ -438,6 +440,21 @@ class SignalClient extends Disposable with EventsEmittable<SignalEvent> {
           rtt: Int64(_rtt),
         ),
     );
+  }
+
+  // RIFT PATCH: each answered ping, by the time it was sent.
+  final _pongs = StreamController<int>.broadcast();
+
+  // RIFT PATCH: whether the server answers a ping sent now. The answer comes
+  // behind everything the server said before it, so once it is here, who is
+  // speaking is as the server has it.
+  @internal
+  Future<bool> answers({required Duration timeout}) async {
+    if (isDisposed || connectionState != ConnectionState.connected) return false;
+    final asked = DateTime.timestamp().millisecondsSinceEpoch;
+    final answered = _pongs.stream.any((sent) => sent >= asked).timeout(timeout, onTimeout: () => false);
+    _sendPing();
+    return answered;
   }
 
   void _startPingInterval() {

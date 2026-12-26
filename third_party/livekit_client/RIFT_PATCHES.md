@@ -312,6 +312,15 @@ uncorrelated.
    (`LiveKitCubit`, `K.callReconnectStall`). With the patch the duplicate
    reached Rift, which was back in the call 0.4 s later.
 
+19. **The server can be asked for an answer** (`SignalClient.answers`,
+   `lib/src/core/signal_client.dart`). It sends a ping and says whether that one
+   was answered in time. The SDK pings by itself and only acts once nothing has
+   come back for the server's whole ping timeout, and until then who is speaking
+   stays as last heard. `_SilentVoicesMixin` asks before it believes a voice is
+   silent: the answer comes behind everything the server said before it, so the
+   list of speakers is then up to date (report 6dc40334, Dec 20 2026).
+   `test/signal_answers_test.dart` covers it.
+
 ## When to remove it
 
 Patch 1 goes when a `livekit_client` release answers a stereo track with
@@ -321,6 +330,6 @@ unsubscribe without holding the track, patch 4 when a release can go back
 to letting visibility decide, patch 5 when a release keeps a disable
 through the server's bind, patch 6 when a release's web worker leaves no
 VP9 bytes in the clear, patch 7 when it passes H264 through the RBSP functions, patch 8 when a release subscribes
-whatever it holds, patch 9 when a release starts a track before announcing it, patch 10 when a release lets an app keep a remote track off from its arrival, patch 11 when Chrome stops playing a track that is off or a release handles it, patch 12 when a release stops a section as it unpublishes, patch 13 when a release goes on joining past a track it could not publish, patch 14 when a release stops capture groups without iterating the live map, patch 15 when a release keeps the processing beside a named web device, patch 16 when a release checks the publication before asking for a sender's frame cryptor, patch 17 when a release bounds the validate request, patch 18 when a release passes on a closed engine's disconnect. With all eighteen gone, bump, delete this
+whatever it holds, patch 9 when a release starts a track before announcing it, patch 10 when a release lets an app keep a remote track off from its arrival, patch 11 when Chrome stops playing a track that is off or a release handles it, patch 12 when a release stops a section as it unpublishes, patch 13 when a release goes on joining past a track it could not publish, patch 14 when a release stops capture groups without iterating the live map, patch 15 when a release keeps the processing beside a named web device, patch 16 when a release checks the publication before asking for a sender's frame cryptor, patch 17 when a release bounds the validate request, patch 18 when a release passes on a closed engine's disconnect, patch 19 when a release can be asked whether its signal connection still answers. With all nineteen gone, bump, delete this
 folder and its `dependency_overrides` entry. Until then, a `livekit_client` upgrade needs this copy replaced with the
 new version and the changes put back.

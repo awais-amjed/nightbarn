@@ -1,3 +1,9 @@
+/// One reading of a mic track. `energy` is its receiver's total so far, or
+/// null with no report (a receiver nothing reached has none), which counts as
+/// nothing played. `gain` is the volume it plays at here, which the energy is
+/// measured after: a voice turned down is judged by what it would play at full.
+typedef MicReading = ({String sid, double? energy, double gain});
+
 /// Says when a voice the server hears speaking plays nothing here.
 ///
 /// Twice (Dec 6 and Dec 11 2026) someone who joined a call could not be heard
@@ -12,15 +18,19 @@
 /// measures after the listener's volume for them) and hands it here. A voice
 /// counts as silent for a reading when nothing above comfort noise played
 /// since the last one. [ticksToTrip] such readings with no sound between
-/// them trip the watch, once per track. Readings while the server says they
+/// them trip the watch, once per person. Readings while the server says they
 /// are quiet are never taken, so a pause in speech adds nothing; any sound
 /// heard starts the count again.
+///
+/// A person is judged by all their mic tracks together. One can have two in
+/// the call, only one of them with their voice on it, and read by the empty
+/// one they seemed silent while being heard (Dec 24 2026).
 class SilentVoiceWatch {
   /// Silent readings before it trips. Readings are a second apart, so about
   /// four seconds of somebody talking that nobody here hears.
   final int ticksToTrip;
 
-  /// How long after a track's first reading before readings count: the
+  /// How long after a mic track's first reading before readings count: the
   /// moment its sound starts to flow is not a fault.
   final Duration grace;
 
@@ -37,38 +47,38 @@ class SilentVoiceWatch {
 
   final Map<String, _Voice> _voices = {};
 
-  /// Reads one voice, by its track [sid], that the server says is speaking.
-  ///
-  /// [energy] is its receiver's total so far, or null with no report (a
-  /// receiver nothing reached has none), which counts as nothing played.
-  /// [gain] is the volume it plays at here, which the energy is measured
-  /// after: a voice turned down is judged by what it would play at full.
-  /// True only on the reading that trips it.
+  /// Reads one person, [who], that the server says is speaking, by the mic
+  /// [tracks] of theirs that are to be heard. True only on the reading that
+  /// trips it.
   bool speaking(
-    String sid, {
+    String who, {
     required DateTime now,
-    required double? energy,
-    required double gain,
+    required List<MicReading> tracks,
   }) {
-    final voice = _voices[sid];
-    if (voice == null) {
-      _voices[sid] = _Voice(now, energy ?? 0);
+    final before = _voices[who]?.energy ?? const <String, double>{};
+    // Totals only grow: one that fell is a new receiver under the same
+    // publication (hidden and shown again), whose sound has only begun to
+    // flow, as a track not seen before is.
+    final fresh = tracks.any((track) {
+      final last = before[track.sid];
+      return last == null || (track.energy ?? last) < last;
+    });
+    final energy = {
+      for (final track in tracks)
+        track.sid: track.energy ?? before[track.sid] ?? 0.0,
+    };
+    if (fresh) {
+      _voices[who] = _Voice(now, energy);
       return false;
     }
-    if (energy != null && energy < voice.energy) {
-      // Totals only grow: this is a new receiver under the same publication
-      // (hidden and shown again), whose sound has only begun to flow.
-      _voices[sid] = _Voice(now, energy);
+    final voice = _voices[who]!..energy = energy;
+    final heard = tracks.any((track) {
+      final played = energy[track.sid]! - before[track.sid]!;
+      return track.gain > 0 && played / (track.gain * track.gain) >= audible;
+    });
+    if (heard) {
+      voice.silent = 0;
       return false;
-    }
-    if (energy != null) {
-      final played = energy - voice.energy;
-      voice.energy = energy;
-      final full = gain > 0 ? played / (gain * gain) : 0;
-      if (full >= audible) {
-        voice.silent = 0;
-        return false;
-      }
     }
     if (now.difference(voice.firstSeen) < grace) return false;
     if (voice.tripped) return false;
@@ -78,22 +88,22 @@ class SilentVoiceWatch {
     return true;
   }
 
-  /// Lets [sid], which tripped, count afresh and trip again: what tripping
+  /// Lets [who], who tripped, count afresh and trip again: what tripping
   /// set off was turned down (a rejoin too soon after the last), and a
   /// voice still silent once it is allowed should set it off then.
-  void rearm(String sid) {
-    final voice = _voices[sid];
+  void rearm(String who) {
+    final voice = _voices[who];
     if (voice == null) return;
     voice.silent = 0;
     voice.tripped = false;
   }
 
-  /// Forgets every track not in [sids]: one that went and comes back is a
-  /// new receiver, and starts over.
-  void keepOnly(Set<String> sids) =>
-      _voices.removeWhere((sid, _) => !sids.contains(sid));
+  /// Forgets everybody not in [people]: one who went and comes back has new
+  /// receivers, and starts over.
+  void keepOnly(Set<String> people) =>
+      _voices.removeWhere((who, _) => !people.contains(who));
 
-  /// A new connection: every track starts over.
+  /// A new connection: everybody starts over.
   void clear() => _voices.clear();
 }
 
@@ -146,7 +156,9 @@ class SilentVoiceRejoins {
 
 class _Voice {
   final DateTime firstSeen;
-  double energy;
+
+  /// The last total read of each mic track, by its sid.
+  Map<String, double> energy;
   int silent = 0;
   bool tripped = false;
 

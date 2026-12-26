@@ -14,10 +14,14 @@ part of 'livekit_cubit.dart';
 /// and says so with a button to send the report.
 ///
 /// Only voices this listener means to hear are read: not while deafened,
-/// not one held, muted here or turned all the way down, and never a stream's
-/// sound. Nothing is judged while this listener's own connection is down or
+/// not one held, muted here or by them, or turned all the way down, and never
+/// a stream's sound. Nothing is judged while this listener's own connection is down or
 /// coming back: the server's word that someone is speaking is then stale,
 /// and their silence is the network's. LiveKit's reconnect deals with that.
+/// The connection that carries that word can be gone while voices still
+/// arrive over the other, so before anything is done about a silent voice the
+/// server is asked for an answer, which also brings its last word on who is
+/// speaking (report 6dc40334, Dec 20 2026: somebody who had stopped talking).
 /// The reads cost a stats call per voice speaking, and none while nobody is.
 ///
 /// Over the cubit part budget and one job: noticing a voice this device cannot
@@ -42,6 +46,9 @@ mixin _SilentVoicesMixin on Cubit<LiveKitState> {
   /// Whether the current wait, or giving up, has been logged: a voice still
   /// silent trips every few seconds.
   bool _saidHolding = false;
+
+  /// How long the server has to answer before a silent voice is believed.
+  static const Duration _answerWait = Duration(seconds: 3);
 
   /// Below this a voice is turned down too far to tell its silence from the
   /// volume: `CallVolume` cubes the slider, so 0.05 is the slider at about
@@ -91,7 +98,7 @@ mixin _SilentVoicesMixin on Cubit<LiveKitState> {
         _reconnectStall != null) {
       return _resetSilentVoices();
     }
-    final voices = <(RemoteParticipant, RemoteTrackPublication)>[];
+    final voices = <(RemoteParticipant, List<RemoteTrackPublication>)>[];
     final live = <String>{};
     var anyoneSpeaking = false;
     for (final p in room.remoteParticipants.values) {
@@ -101,12 +108,17 @@ mixin _SilentVoicesMixin on Cubit<LiveKitState> {
           ParticipantIdentity.isSoundShare(identity)) {
         continue;
       }
-      final pub = p.getTrackPublicationBySource(TrackSource.microphone);
-      if (pub is! RemoteTrackPublication) continue;
-      live.add(pub.sid);
+      // All of them: a person can have two in the call, only one of them with
+      // their voice on it.
+      final mics = p.audioTrackPublications
+          .where((pub) => pub.source == TrackSource.microphone)
+          .toList();
+      if (mics.isEmpty) continue;
+      live.add(identity);
       if (!p.isSpeaking) continue;
       anyoneSpeaking = true;
-      if (_meansToHear(pub)) voices.add((p, pub));
+      final heard = mics.where(_meansToHear).toList();
+      if (heard.isNotEmpty) voices.add((p, heard));
     }
     _silentVoices.keepOnly(live);
     if (!anyoneSpeaking) {
@@ -122,33 +134,22 @@ mixin _SilentVoicesMixin on Cubit<LiveKitState> {
         return;
       }
       final now = DateTime.now();
-      for (final (participant, pub) in voices) {
-        // Read again: what was awaited above may have taken it away.
-        final track = pub.track;
-        final receiver = track?.receiver;
-        if (track == null || receiver == null) continue;
-        if (!identical(state.room, room)) return;
-        if (_silenceForTest) {
-          await rtc.Helper.setVolume(0, track.mediaStreamTrack);
+      for (final (participant, pubs) in voices) {
+        final tracks = <MicReading>[];
+        for (final pub in pubs) {
+          if (!identical(state.room, room)) return;
+          final reading = await _readMic(pub);
+          if (reading != null) tracks.add(reading);
         }
-        final List<rtc.StatsReport> reports;
-        try {
-          reports = await receiver.getStats();
-        } catch (_) {
-          // Nothing read is nothing known: no reading at all.
-          continue;
-        }
-        final inbound = VoiceInbound.from(reports);
-        // A platform that does not report what was played cannot be judged.
-        if (inbound != null && inbound.energy == null) continue;
+        // One left unread could be the one they are heard on.
+        if (tracks.length < pubs.length) continue;
         final tripped = _silentVoices.speaking(
-          pub.sid,
+          participant.identity,
           now: now,
-          energy: inbound?.energy,
-          gain: _volumeSet[track.mediaStreamTrack] ?? 1.0,
+          tracks: tracks,
         );
         if (tripped) {
-          await _cannotHear(room, participant, pub);
+          await _cannotHear(room, participant);
           return;
         }
       }
@@ -157,9 +158,36 @@ mixin _SilentVoicesMixin on Cubit<LiveKitState> {
     }
   }
 
+  /// What [pub]'s receiver has played, or null where that cannot be known:
+  /// gone since it was listed, unreadable, or on a platform that does not
+  /// report it.
+  Future<MicReading?> _readMic(RemoteTrackPublication pub) async {
+    final track = pub.track;
+    final receiver = track?.receiver;
+    if (track == null || receiver == null) return null;
+    if (_silenceForTest) {
+      await rtc.Helper.setVolume(0, track.mediaStreamTrack);
+    }
+    final List<rtc.StatsReport> reports;
+    try {
+      reports = await receiver.getStats();
+    } catch (_) {
+      return null;
+    }
+    final inbound = VoiceInbound.from(reports);
+    if (inbound != null && inbound.energy == null) return null;
+    return (
+      sid: pub.sid,
+      energy: inbound?.energy,
+      gain: _volumeSet[track.mediaStreamTrack] ?? 1.0,
+    );
+  }
+
   bool _meansToHear(RemoteTrackPublication pub) {
     final track = pub.track;
-    if (!pub.subscribed || !pub.enabled || track == null) return false;
+    if (pub.muted || !pub.subscribed || !pub.enabled || track == null) {
+      return false;
+    }
     if (track.receiver == null) return false;
     if (!track.mediaStreamTrack.enabled) return false;
     return (_volumeSet[track.mediaStreamTrack] ?? 1.0) >= _quietestRead;
@@ -185,17 +213,31 @@ mixin _SilentVoicesMixin on Cubit<LiveKitState> {
     return bytes != null && before != null && bytes > before;
   }
 
-  Future<void> _cannotHear(
-    Room room,
-    RemoteParticipant participant,
-    RemoteTrackPublication pub,
-  ) async {
+  /// Whether the server still says [participant] is speaking, asked now. False
+  /// when it does not answer.
+  Future<bool> _stillSpeaking(Room room, RemoteParticipant participant) async {
+    // Only the SDK's own signal connection can be asked.
+    // ignore: invalid_use_of_internal_member
+    final answers = await room.engine.signalClient.answers(
+      timeout: _answerWait,
+    );
+    // What came before the answer is handed on in turn: let it land.
+    await Future<void>.delayed(Duration.zero);
+    return answers && participant.isSpeaking;
+  }
+
+  Future<void> _cannotHear(Room room, RemoteParticipant participant) async {
+    if (!await _stillSpeaking(room, participant)) {
+      _silentVoices.rearm(participant.identity);
+      return;
+    }
+    if (isClosed || !identical(state.room, room)) return;
     final now = DateTime.now();
     final decision = _silentRejoins.decide(now);
     if (decision != SilentVoiceRejoin.rejoin) {
       // Said in full at the rejoin. Counted afresh, a voice still silent
       // once a rejoin is allowed again sets one off then.
-      _silentVoices.rearm(pub.sid);
+      _silentVoices.rearm(participant.identity);
       if (_saidHolding) return;
       _saidHolding = true;
       final giveUp = decision == SilentVoiceRejoin.giveUp;

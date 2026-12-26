@@ -13,10 +13,14 @@ void main() {
     int count, {
     double? energy = 0,
     double gain = 1,
-    String sid = 'TR_a',
+    String who = 'lana',
   }) => [
     for (var i = 0; i < count; i++)
-      watch.speaking(sid, now: at(from + i), energy: energy, gain: gain),
+      watch.speaking(
+        who,
+        now: at(from + i),
+        tracks: [(sid: 'TR_$who', energy: energy, gain: gain)],
+      ),
   ];
 
   group('SilentVoiceWatch', () {
@@ -44,7 +48,11 @@ void main() {
       for (var i = 0; i < 10; i++) {
         energy += 2e-6;
         tripped.add(
-          watch.speaking('TR_a', now: at(i * 2), energy: energy, gain: 1),
+          watch.speaking(
+            'lana',
+            now: at(i * 2),
+            tracks: [(sid: 'TR_lana', energy: energy, gain: 1)],
+          ),
         );
       }
       expect(tripped, contains(true));
@@ -58,7 +66,11 @@ void main() {
       for (var i = 0; i < 8; i++) {
         energy += 1e-3 * 0.2 * 0.2;
         tripped.add(
-          watch.speaking('TR_a', now: at(6 + i), energy: energy, gain: 0.2),
+          watch.speaking(
+            'lana',
+            now: at(6 + i),
+            tracks: [(sid: 'TR_lana', energy: energy, gain: 0.2)],
+          ),
         );
       }
       expect(tripped, everyElement(false));
@@ -77,17 +89,17 @@ void main() {
       expect(feed(watch, 6, 4, energy: null), [false, false, false, true]);
     });
 
-    test('trips once per track', () {
+    test('trips once per person', () {
       final watch = SilentVoiceWatch();
       feed(watch, 0, 1);
       expect(feed(watch, 6, 8).where((t) => t), hasLength(1));
     });
 
-    test('rearm lets a track that tripped trip again', () {
+    test('rearm lets a voice that tripped trip again', () {
       final watch = SilentVoiceWatch();
       feed(watch, 0, 1);
       expect(feed(watch, 6, 4), [false, false, false, true]);
-      watch.rearm('TR_a');
+      watch.rearm('lana');
       expect(feed(watch, 10, 4), [false, false, false, true]);
     });
 
@@ -100,16 +112,69 @@ void main() {
       expect(feed(watch, 14, 4, energy: 0), [false, false, false, true]);
     });
 
-    test('each track counts on its own', () {
+    test('each person counts on their own', () {
       final watch = SilentVoiceWatch();
-      feed(watch, 0, 1, sid: 'TR_a');
-      feed(watch, 0, 1, sid: 'TR_b');
-      feed(watch, 6, 3, sid: 'TR_a');
-      expect(feed(watch, 9, 1, sid: 'TR_b'), [false]);
-      expect(feed(watch, 9, 1, sid: 'TR_a'), [true]);
+      feed(watch, 0, 1, who: 'lana');
+      feed(watch, 0, 1, who: 'benny');
+      feed(watch, 6, 3, who: 'lana');
+      expect(feed(watch, 9, 1, who: 'benny'), [false]);
+      expect(feed(watch, 9, 1, who: 'lana'), [true]);
     });
 
-    test('keepOnly forgets a track that went, so it starts over', () {
+    // Report c111dd61 (Dec 24 2026): somebody had two mic tracks in the call,
+    // one of them with nothing on it, and was heard all along on the other.
+    test('a person heard on any of their mic tracks is heard', () {
+      final watch = SilentVoiceWatch();
+      final tripped = [
+        for (var i = 0; i < 12; i++)
+          watch.speaking(
+            'lana',
+            now: at(i),
+            tracks: [
+              (sid: 'TR_empty', energy: null, gain: 1),
+              (sid: 'TR_live', energy: i * 0.01, gain: 1),
+            ],
+          ),
+      ];
+      expect(tripped, everyElement(false));
+    });
+
+    test('a person silent on all of their mic tracks trips once', () {
+      final watch = SilentVoiceWatch();
+      final tripped = [
+        for (var i = 0; i < 12; i++)
+          watch.speaking(
+            'lana',
+            now: at(i),
+            tracks: [
+              (sid: 'TR_1', energy: null, gain: 1),
+              (sid: 'TR_2', energy: 3, gain: 1),
+            ],
+          ),
+      ];
+      expect(tripped.where((t) => t), hasLength(1));
+    });
+
+    test('a mic track that joins the others gets its own grace', () {
+      final watch = SilentVoiceWatch();
+      feed(watch, 0, 1);
+      feed(watch, 6, 3);
+      bool both(int second) => watch.speaking(
+        'lana',
+        now: at(second),
+        tracks: [
+          (sid: 'TR_lana', energy: 0, gain: 1),
+          (sid: 'TR_new', energy: 0, gain: 1),
+        ],
+      );
+      expect([for (var i = 9; i < 14; i++) both(i)], everyElement(false));
+      expect(
+        [for (var i = 14; i < 18; i++) both(i)],
+        [false, false, false, true],
+      );
+    });
+
+    test('keepOnly forgets a person who went, so it starts over', () {
       final watch = SilentVoiceWatch();
       feed(watch, 0, 1);
       feed(watch, 6, 3);
