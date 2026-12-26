@@ -96,21 +96,24 @@ mixin _CentralDmConversationsMixin on Cubit<CentralDmState> {
   /// Reload from the top. Runs on open and on every incoming message, so it
   /// deliberately re-reads only the first page — a conversation that has just
   /// been spoken in is at the top of it by definition.
-  Future<void> refreshConversations() async {
+  ///
+  /// False when it could not be read. One overtaken by a later read is true:
+  /// that one answers.
+  Future<bool> refreshConversations() async {
     final myId = _myUserId;
-    if (myId == null) return;
+    if (myId == null) return true;
     final read = ++_conversationReads;
     emit(state.copyWith(conversationsLoading: true));
 
     final page = await _fetchConversations();
-    if (isClosed) return;
+    if (isClosed) return true;
     // A later read is on its way and answers for the list — or the account
     // this was read for has gone.
-    if (read != _conversationReads) return;
+    if (read != _conversationReads) return true;
     _conversationsListed = true;
     if (page == null) {
       emit(state.copyWith(conversationsLoading: false));
-      return;
+      return false;
     }
     _conversationsCursor = page.cursor;
 
@@ -128,6 +131,7 @@ mixin _CentralDmConversationsMixin on Cubit<CentralDmState> {
       ),
     );
     _notifyFromConversations(page.conversations);
+    return true;
   }
 
   /// Re-read the one conversation with [peerId], and put it back where its

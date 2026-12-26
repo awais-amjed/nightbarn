@@ -30,6 +30,9 @@ class _Reads extends ServerRepository {
   final Map<String, dynamic>? tallies;
   final List<String> asked = [];
 
+  /// The newest page cannot be read.
+  bool down = false;
+
   static final _key = APIResponse.success(const {
     'current_version': 1,
     'my_keys': [],
@@ -86,6 +89,7 @@ class _Reads extends ServerRepository {
     int? limit,
   }) async {
     asked.add('channel_messages');
+    if (down) return APIResponse.error('down');
     return APIResponse.success({'messages': <dynamic>[], 'has_more': false});
   }
 
@@ -253,6 +257,21 @@ void main() {
         'channel_live_messages',
       ]),
     );
+    expect(chat.state.status, ChannelChatStatus.ready);
+  });
+
+  // Asked for by hand (#35).
+  test('refreshing the open channel reads its page and bar again', () async {
+    final reads = await open(_Reads(is066: true));
+    reads.asked.clear();
+    expect(await chat.refreshOpen(), isTrue);
+    expect(
+      reads.asked,
+      unorderedEquals(['channel_messages', 'channel_live_messages']),
+    );
+
+    reads.down = true;
+    expect(await chat.refreshOpen(), isFalse);
     expect(chat.state.status, ChannelChatStatus.ready);
   });
 

@@ -16,7 +16,7 @@ mixin _CentralDmFriendsMixin on Cubit<CentralDmState> {
   CentralDmRepository get _repo;
 
   /// Implemented by the conversations mixin.
-  Future<void> refreshConversations();
+  Future<bool> refreshConversations();
 
   /// Implemented by the history mixin.
   void closeConversation();
@@ -26,8 +26,13 @@ mixin _CentralDmFriendsMixin on Cubit<CentralDmState> {
   /// (a block ends the friendship too), so the reads are coalesced
   /// ([CoalescedRefresh]); and the two run side by side, since each list row
   /// carries its own state and neither has to wait for the other.
-  late final CoalescedRefresh<void> _graphReread = CoalescedRefresh(
-    () => Future.wait([loadFriends(), refreshConversations()]),
+  ///
+  /// False when either could not be read.
+  late final CoalescedRefresh<bool> _graphReread = CoalescedRefresh(
+    () => Future.wait([
+      loadFriends(),
+      refreshConversations(),
+    ]).then((read) => !read.contains(false)),
   );
 
   /// Load how many people are in each part of the graph — and, with that, drop
@@ -37,9 +42,12 @@ mixin _CentralDmFriendsMixin on Cubit<CentralDmState> {
   /// is just much smaller: a change means the rows behind the counts moved, so
   /// keeping a page whose count has shifted is how a tab shows a request that
   /// was answered a minute ago. The open tab refetches its first page.
-  Future<void> loadFriends() async {
+  ///
+  /// False when the counts could not be read.
+  Future<bool> loadFriends() async {
     final response = await _repo.friendCounts();
-    if (isClosed || !response.success) return;
+    if (isClosed) return true;
+    if (!response.success) return false;
     emit(
       state.copyWith(
         friends: state.friends.withCounts(
@@ -54,6 +62,7 @@ mixin _CentralDmFriendsMixin on Cubit<CentralDmState> {
     // Every change to the graph comes through here, and the open conversation
     // may be with the person it was about.
     unawaited(_refreshOpenPeerState());
+    return true;
   }
 
   /// The first page of each list a tab draws, fetched when that tab is

@@ -143,10 +143,12 @@ mixin _DmRealtimeMixin
   /// One request (`dm_lists`, self-host 064), or the three from a server
   /// older than that, or when the one could not be read: each then says for
   /// itself what failed, as it always did.
-  Future<void> refreshLists() async {
+  ///
+  /// False when the conversations could not be read.
+  Future<bool> refreshLists() async {
     final serverId = _readyServerId;
     final response = await _moderation.dmLists();
-    if (isClosed || _readyServerId != serverId) return;
+    if (isClosed || _readyServerId != serverId) return true;
     final data = response.data;
     if (response.success &&
         data is Map<String, dynamic> &&
@@ -160,13 +162,42 @@ mixin _DmRealtimeMixin
         refreshRequests(given: data['requests'] as List),
         refreshBlocks(given: data['blocks'] as List),
       ]);
-      return;
+      return true;
     }
     await Future.wait([
       refreshConversations(),
       refreshRequests(),
       refreshBlocks(),
     ]);
+    return !state.conversationsFailed;
+  }
+
+  /// Read the open conversation again, asked for by hand (#35): what a
+  /// rejoined inbox reads, and the server's live connection checked, since
+  /// one that died without a word is why news stops. False when the server
+  /// did not answer.
+  ///
+  /// A window into history stays where it is, with its reactions read again.
+  Future<bool> refreshOpen() async {
+    final serverId = _readyServerId;
+    if (serverId == null || state.openPeerId == null) return true;
+    _session.realtime.checkServer(serverId);
+    switch (state.chatStatus) {
+      case DmChatStatus.ready:
+        if (state.hasNewerHistory) {
+          await refreshReactions();
+          return true;
+        }
+        final (read, _) = await (_rereadNewest(), refreshCallLog()).wait;
+        return read;
+      case DmChatStatus.error:
+        if (!state.showingSaved && !state.loadFailed) return true;
+        await retryOpen();
+        return state.chatStatus != DmChatStatus.error;
+      // Being read already.
+      case DmChatStatus.loading || DmChatStatus.closed:
+        return true;
+    }
   }
 
   Future<void> _teardownRealtime() async {

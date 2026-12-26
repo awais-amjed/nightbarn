@@ -26,7 +26,7 @@ mixin _CentralDmUnreadMixin on Cubit<CentralDmState> {
 
   /// Implemented by the conversations mixin — the only read of a notification
   /// level there is now, since the level rides on the conversation row.
-  Future<void> refreshConversations();
+  Future<bool> refreshConversations();
 
   /// peer → newest message id known to be read.
   ///

@@ -27,6 +27,9 @@ mixin _ChannelChatRealtimeMixin
   /// who can heal them comes online.
   Future<void> retry();
 
+  /// The server the open channel is on.
+  String? get openServerId;
+
   /// See [_ChannelChatLiveMixin].
   Future<void> refreshLive({APIResponse? answered});
 
@@ -188,6 +191,36 @@ mixin _ChannelChatRealtimeMixin
       // A poll posted far up, or ended, while the feed was down.
       unawaited(refreshLive());
     });
+  }
+
+  /// Read the open channel again, asked for by hand (#35): what
+  /// [_onFeedReopen] reads, and its server's live connection checked, since
+  /// one that died without a word is why news stops. False when the server
+  /// did not answer.
+  ///
+  /// A window into history stays where it is, with its reactions read again:
+  /// taking the reader to the newest message is the bar's to offer.
+  Future<bool> refreshOpen() async {
+    final serverId = openServerId;
+    if (serverId == null || state.channelId == null) return true;
+    _session.realtime.checkServer(serverId);
+    switch (state.status) {
+      case ChannelChatStatus.ready || ChannelChatStatus.readOnly:
+        if (state.hasNewerHistory) {
+          await refreshReactions();
+          return true;
+        }
+        final (read, _) = await (_rereadNewest(), refreshLive()).wait;
+        return read;
+      case ChannelChatStatus.error || ChannelChatStatus.waitingForKey:
+        await retry();
+        return state.status != ChannelChatStatus.error;
+      // Being read already.
+      case ChannelChatStatus.loading ||
+          ChannelChatStatus.healingKey ||
+          ChannelChatStatus.closed:
+        return true;
+    }
   }
 
   /// The channel could not open — its server could not be reached, so not

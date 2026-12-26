@@ -126,19 +126,20 @@ mixin _ChannelChatHistoryMixin
   /// The feed is back after a dropped connection: read the newest page again
   /// and fold it into what is loaded ([ChatMessageOps.reconcileNewest]), so
   /// what was edited, deleted, reacted to or pinned meanwhile shows — not
-  /// only what was sent.
-  Future<void> _rereadNewest() async {
+  /// only what was sent. False when it could not be read.
+  Future<bool> _rereadNewest() async {
     final channelId = state.channelId;
-    if (channelId == null || state.hasNewerHistory) return;
+    if (channelId == null || state.hasNewerHistory) return true;
 
     final response = await _readLatest(channelId);
-    if (!response.success || state.channelId != channelId) return;
+    if (state.channelId != channelId) return true;
+    if (!response.success) return false;
     final data = response.data as Map<String, dynamic>;
     final rows = (data['messages'] as List).cast<Map<String, dynamic>>();
     final hasMore = data['has_more'] as bool? ?? false;
     _saved.replace(rows);
     final page = await _decryptRows(channelId, rows);
-    if (state.channelId != channelId || state.hasNewerHistory) return;
+    if (state.channelId != channelId || state.hasNewerHistory) return true;
 
     final stored = _outbox.retireStored(channelId, rows);
     var current = state.messages;
@@ -161,6 +162,7 @@ mixin _ChannelChatHistoryMixin
 
     final freshIncoming = result.fresh.where((m) => !m.isMine).toList();
     if (freshIncoming.isNotEmpty) _onFreshIncoming(freshIncoming);
+    return true;
   }
 
   /// Fetch one message by id, when a doorbell named it and the catch-up read

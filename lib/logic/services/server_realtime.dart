@@ -524,30 +524,41 @@ class ServerRealtime {
   /// ([RealtimeLease.onReopen]).
   void appReturned() {
     for (final connection in _connections.values) {
-      final socket = connection.client.realtime;
-      if (socket.connState == SocketStates.closed) {
-        socket.reconnectTimer
-          ..reset()
-          ..scheduleTimeout();
-        continue;
-      }
-      // Connecting already, or closed by us.
-      if (!socket.isConnected) continue;
-      // A beat of its own, not the timeout an unanswered one would trigger.
-      socket.pendingHeartbeatRef = null;
-      // ignore: invalid_use_of_internal_member
-      unawaited(socket.sendHeartbeat());
-      final probe = socket.pendingHeartbeatRef;
-      if (probe == null) continue;
-      Timer(checkWait, () {
-        if (!socket.isConnected || socket.pendingHeartbeatRef != probe) return;
-        // Still unanswered: the client's own heartbeat timeout closes the
-        // socket and reconnects it.
-        // ignore: invalid_use_of_internal_member
-        unawaited(socket.sendHeartbeat());
-      });
+      _checkSocket(connection.client.realtime);
     }
     _returned.add(null);
+  }
+
+  /// Somebody asked for [serverId] to be read again by hand, which is what
+  /// people do when live news seems to have stopped: its socket is checked
+  /// as [appReturned] checks every one.
+  void checkServer(String serverId) {
+    final connection = _connections[serverId];
+    if (connection != null) _checkSocket(connection.client.realtime);
+  }
+
+  void _checkSocket(RealtimeClient socket) {
+    if (socket.connState == SocketStates.closed) {
+      socket.reconnectTimer
+        ..reset()
+        ..scheduleTimeout();
+      return;
+    }
+    // Connecting already, or closed by us.
+    if (!socket.isConnected) return;
+    // A beat of its own, not the timeout an unanswered one would trigger.
+    socket.pendingHeartbeatRef = null;
+    // ignore: invalid_use_of_internal_member
+    unawaited(socket.sendHeartbeat());
+    final probe = socket.pendingHeartbeatRef;
+    if (probe == null) return;
+    Timer(checkWait, () {
+      if (!socket.isConnected || socket.pendingHeartbeatRef != probe) return;
+      // Still unanswered: the client's own heartbeat timeout closes the
+      // socket and reconnects it.
+      // ignore: invalid_use_of_internal_member
+      unawaited(socket.sendHeartbeat());
+    });
   }
 
   Future<void> dispose() async {

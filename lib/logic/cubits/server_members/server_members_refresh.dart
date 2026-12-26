@@ -26,10 +26,17 @@ mixin _MembersRefreshMixin
   /// them, through the pages — except when every page is already loaded,
   /// where there is nothing left to scroll to, so the roster is read again
   /// from the top.
-  Future<void> refresh({Set<String>? named}) async {
+  ///
+  /// False when the server could not be read, for a press on Refresh to say
+  /// so. One overtaken by a later read is true: that one answers.
+  Future<bool> refresh({Set<String>? named}) async {
     final serverId = _watcher.serverId;
-    if (serverId == null) return;
-    if (!state.loaded) return _loadFirst();
+    if (serverId == null) return false;
+    if (!state.loaded) {
+      await _loadFirst();
+      // Never none: we are a member ourselves.
+      return isClosed || state.peopleCount > 0;
+    }
     final loadId = ++_loadId;
 
     // Everybody we hold, paged or resolved by id: somebody known only from a
@@ -45,30 +52,30 @@ mixin _MembersRefreshMixin
         : await _membersOn(
             serverId,
           ).refresh(wanted.take(MembersApi.idsPerRefresh).toList());
-    if (_stale(loadId, serverId)) return;
+    if (_stale(loadId, serverId)) return true;
     if (read == null || read.unsupported) {
       _noRefreshCall = true;
       return _refreshOneByOne(serverId, loadId, wanted);
     }
     // A failed read leaves what is on screen.
     final fresh = read.read;
-    if (fresh == null) return;
+    if (fresh == null) return false;
 
     // A bot is somebody's program, so a page of them is already past any real
     // server, but the list is meant to be whole.
     final bots = fresh.bots.hasMore
         ? await _membersOn(serverId).listBots()
         : fresh.bots.members;
-    if (_stale(loadId, serverId)) return;
+    if (_stale(loadId, serverId)) return true;
     final repaged = await _repageIfMoved(serverId, loadId, fresh.peopleCount);
-    if (repaged == null) return;
+    if (repaged == null) return true;
 
     // Past what one call answers, one by one as before.
     final rest = wanted.skip(MembersApi.idsPerRefresh).toList();
     final more = rest.isEmpty
         ? const <ServerMember>[]
         : await _membersOn(serverId).membersByIds(rest);
-    if (_stale(loadId, serverId)) return;
+    if (_stale(loadId, serverId)) return true;
 
     final asked = [
       ...wanted.take(MembersApi.idsPerRefresh),
@@ -93,11 +100,12 @@ mixin _MembersRefreshMixin
     );
     if (rest.isNotEmpty) await _loadRoles(rest, force: true);
     await _afterRefresh(repaged);
+    return true;
   }
 
   /// [refresh] on a server older than `members_refresh`: the bots, the
   /// counts and the roles at once, then the members held, then their chips.
-  Future<void> _refreshOneByOne(
+  Future<bool> _refreshOneByOne(
     String serverId,
     int loadId,
     List<String> wanted,
@@ -107,12 +115,12 @@ mixin _MembersRefreshMixin
       _membersOn(serverId).memberCounts(),
       _rolesOn(serverId).listRoles(),
     ).wait;
-    if (_stale(loadId, serverId)) return;
+    if (_stale(loadId, serverId)) return true;
     final repaged = await _repageIfMoved(serverId, loadId, counts.people);
-    if (repaged == null) return;
+    if (repaged == null) return true;
 
     final refreshed = await _membersOn(serverId).membersByIds(wanted);
-    if (_stale(loadId, serverId)) return;
+    if (_stale(loadId, serverId)) return true;
 
     _emitLoaded(
       _withFresh(
@@ -127,6 +135,7 @@ mixin _MembersRefreshMixin
     // the chips of everybody re-read are read again too.
     await _loadRoles([for (final member in refreshed) member.id], force: true);
     await _afterRefresh(repaged);
+    return true;
   }
 
   /// With every page loaded and the count moved, read the roster again from

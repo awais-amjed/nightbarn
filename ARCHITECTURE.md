@@ -806,6 +806,21 @@ per channel while the panel lasts. The server learns which names were asked
 about, as it does when the channel is opened. A DM's are shown as typed, as in
 its chat.
 
+### Refreshing by hand [Implemented December 2026]
+
+Everything on screen is kept up by doorbells, and one missed is caught up when the connection
+comes back. Refresh (a button in each panel's bar, a pull on a phone, F5 for all of them) is for
+when neither happened. Each place reads what its catch-up reads (`RefreshPlaces`): the server's
+details and `voice_roster` for the channels; `members_refresh` for the members; the newest page,
+folded into what is loaded, for a conversation. It also has the server's socket checked
+(`ServerRealtime.checkServer`), since one that died without a word is why news stops.
+
+Who is online has no read: Presence answers only a join. So a refresh leaves that topic and joins
+it again, and for that moment everybody else sees the person who pressed go offline, and out of
+their call in the channel list (30 ms between two apps on one machine, Dec 27; longer the
+further the server is). It is asked at most once in `onlineAgainAfter`. A conversation scrolled
+into its history is left there, with its reactions read again.
+
 ### Decisions locked in for day one
 1. **Every message is Ed25519-signed by the sender** — a shared channel key must not allow
    member/server forgery. Unsigned history can't be retro-signed, so this ships with message v1.

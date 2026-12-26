@@ -135,6 +135,9 @@ class ServerNotificationsCubit extends Cubit<NotificationsState>
     _sync();
   }
 
+  /// Read [serverId]'s unread counts again, asked for by hand.
+  Future<void> refresh(String serverId) => _seed(serverId);
+
   @override
   Future<void> _seedFirst(String serverId) => _seed(serverId, first: true);
 

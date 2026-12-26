@@ -32,11 +32,13 @@ import '../livekit/livekit_cubit.dart';
 part 'channel_presence_location.dart';
 part 'channel_presence_picture.dart';
 part 'channel_presence_playing.dart';
+part 'channel_presence_refresh.dart';
 part 'channel_presence_room.dart';
 part 'channel_presence_state.dart';
 part 'channel_presence_tracking.dart';
 
-/// Who is online on one server, and who is in which voice channel.
+/// Over the cubit hub budget and one job: who is online on one server, and
+/// who is in which voice channel.
 ///
 /// Each server's context holds one (`ServerContext`), and holding it is what
 /// keeps us there: our presence entry, and the location our call is announced
@@ -72,7 +74,8 @@ class ChannelPresenceCubit extends Cubit<ChannelPresenceState>
         _PlayingMixin,
         _PresenceTrackingMixin,
         _RoomPeopleMixin,
-        _VoiceLocationMixin {
+        _VoiceLocationMixin,
+        _PresenceRefreshMixin {
   @override
   final SessionRepository _session;
   @override
@@ -97,6 +100,7 @@ class ChannelPresenceCubit extends Cubit<ChannelPresenceState>
   /// join, for tracking and reading who is there — read through the lease
   /// every time, because a join refused under an expired token is replaced
   /// by a fresh channel once the token is renewed.
+  @override
   RealtimeLease? _presenceTopic;
   @override
   RealtimeChannel? get _channel => _presenceTopic?.channel;
@@ -115,6 +119,7 @@ class ChannelPresenceCubit extends Cubit<ChannelPresenceState>
   /// until it has.
   Map<String, String> _names = const {};
   StreamSubscription<Map<String, String>>? _namesSub;
+  @override
   Set<String> _online = const {};
 
   /// What has answered since the server was opened — see
@@ -133,10 +138,12 @@ class ChannelPresenceCubit extends Cubit<ChannelPresenceState>
 
   /// Bumped by everything that tears the channels down and builds them again,
   /// so a connect that was overtaken while awaiting the teardown gives up.
+  @override
   int _connectEpoch = 0;
 
   /// Set while we're taking the channel down on purpose, so the `closed` status
   /// that follows isn't mistaken for the server hanging up on us.
+  @override
   bool _tearingDown = false;
 
   ChannelPresenceCubit({
@@ -212,25 +219,13 @@ class ChannelPresenceCubit extends Cubit<ChannelPresenceState>
   }) {
     _currentServerId = server.id;
     _currentUserId = server.user?.id;
-    _subscribed = false;
     _openedAt ??= DateTime.now();
-    _startTrackingSession();
-    final realtime = _session.realtime;
-    final topic = realtime.join(
-      server,
-      'presence:${server.id}',
-      setUp: (channel, dispatch) => channel
-          .onPresenceSync((_) => dispatch('presence', const {}))
-          .onPresenceJoin((_) => dispatch('presence', const {}))
-          .onPresenceLeave((_) => dispatch('presence', const {})),
-      onStatus: _onPresenceStatus,
-    );
-    _presenceTopic = topic?..on('presence', (_) => _syncPresence());
+    _joinPresence(server);
 
     final userId = server.user?.id;
     if (userId != null) {
       _voice = VoiceBroadcast(
-        realtime: realtime,
+        realtime: _session.realtime,
         server: server,
         userId: userId,
         fetchRoster: _fetchRoster,
@@ -244,6 +239,23 @@ class ChannelPresenceCubit extends Cubit<ChannelPresenceState>
       );
       _announceLocation();
     }
+  }
+
+  /// Joins the presence topic alone, with a ration of its own.
+  @override
+  void _joinPresence(Server server) {
+    _subscribed = false;
+    _startTrackingSession();
+    final topic = _session.realtime.join(
+      server,
+      'presence:${server.id}',
+      setUp: (channel, dispatch) => channel
+          .onPresenceSync((_) => dispatch('presence', const {}))
+          .onPresenceJoin((_) => dispatch('presence', const {}))
+          .onPresenceLeave((_) => dispatch('presence', const {})),
+      onStatus: _onPresenceStatus,
+    );
+    _presenceTopic = topic?..on('presence', (_) => _syncPresence());
   }
 
   void _onPresenceStatus(RealtimeSubscribeStatus status) {
@@ -349,10 +361,11 @@ class ChannelPresenceCubit extends Cubit<ChannelPresenceState>
     // The same set when nobody came or went, so a reader can select it by
     // identity: the member list does, and every move between voice channels
     // would otherwise redraw it.
-    final online = ids;
+    final online = _withOurselves(ids);
     if (!setEquals(online, _online)) _online = online;
     _emit();
     _healTracking(_online);
+    _onlineAnswered();
   }
 
   /// Our own call started, ended or moved: that changes which channels are

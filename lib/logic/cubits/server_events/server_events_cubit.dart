@@ -109,18 +109,23 @@ class ServerEventsCubit extends Cubit<int> {
   /// rest of the server does not need. So a channel we lost is left here as
   /// a deleted one is: the chat closed and its call left, rather than a
   /// composer whose every send fails and a call still heard.
-  Future<void> _onMembershipChanged() async {
+  Future<bool> _onMembershipChanged() async {
     final result = await _serverCubit.refreshServerDetails(serverId: _serverId);
-    if (isClosed) return;
+    if (isClosed) return true;
     final server = _session.serverById(_serverId);
     if ((server?.user?.isBanned ?? false) &&
         _chatCubit.openServerId == _serverId &&
         _chatCubit.state.channelId != null) {
       unawaited(_chatCubit.closeChannel());
-      return;
+      return true;
     }
     if (result.success) _evictFromDeletedChannels();
+    return result.success;
   }
+
+  /// Read the server again, asked for by hand (#35): its channels, and our
+  /// own row on it. False when it did not answer.
+  Future<bool> refresh() => _onMembershipChanged();
 
   Future<void> _onChannelsChanged() async {
     final result = await _serverCubit.refreshServerDetails(serverId: _serverId);

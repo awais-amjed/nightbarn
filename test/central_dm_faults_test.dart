@@ -436,6 +436,29 @@ void main() {
     expect(central.latestReads, before + 1);
   });
 
+  // Asked for by hand (#35).
+  test('refreshing reads the lists, and the open conversation', () async {
+    await start();
+    await open();
+    final (counts, pages, latest) = (
+      central.countReads,
+      central.pageReads,
+      central.latestReads,
+    );
+
+    expect(await dms.refreshLists(), isTrue);
+    expect(central.countReads, counts + 1);
+    expect(central.pageReads, pages + 1);
+    expect(central.latestReads, latest);
+
+    expect(await dms.refreshOpen(), isTrue);
+    expect(central.latestReads, latest + 1);
+
+    central.latest = APIResponse.error('down');
+    expect(await dms.refreshOpen(), isFalse);
+    expect(dms.state.chatStatus, DmChatStatus.ready);
+  });
+
   test('a ring while the conversation opens is read once it has', () async {
     await start();
     final opening = dms.openConversation(

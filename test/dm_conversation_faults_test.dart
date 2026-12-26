@@ -340,6 +340,35 @@ void main() {
     },
   );
 
+  // Asked for by hand (#35).
+  test('refreshing the open conversation reads its page and calls', () async {
+    await open();
+    server.asked.clear();
+    expect(await dms.refreshOpen(), isTrue);
+    expect(server.asked, unorderedEquals(['page', 'calls']));
+
+    server.latest = APIResponse.error('down');
+    expect(await dms.refreshOpen(), isFalse);
+    // What is on screen stays.
+    expect(dms.state.chatStatus, DmChatStatus.ready);
+  });
+
+  test('refreshing one that never loaded opens it', () async {
+    server.latest = APIResponse.error(
+      'down',
+      errorCode: ErrorCode.serverUnreachable,
+    );
+    await open();
+    expect(await dms.refreshOpen(), isFalse);
+
+    server.latest = APIResponse.success({
+      'messages': const [],
+      'has_more': false,
+    });
+    expect(await dms.refreshOpen(), isTrue);
+    expect(dms.state.chatStatus, DmChatStatus.ready);
+  });
+
   test(
     'a message stored before its answer was lost is not sent twice',
     () async {

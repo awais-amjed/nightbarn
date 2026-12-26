@@ -298,21 +298,23 @@ mixin _CentralDmHistoryMixin on Cubit<CentralDmState>, _CentralDmDecryptMixin {
     }
   }
 
-  Future<void> _rereadNewest() async {
+  /// False when the page could not be read.
+  Future<bool> _rereadNewest() async {
     final peerId = state.openPeerId;
-    if (peerId == null || state.hasNewerHistory) return;
+    if (peerId == null || state.hasNewerHistory) return true;
 
     final response = await _repo.listDms(
       peerId: peerId,
       limit: ChatMessageOps.pageSize,
     );
-    if (!response.success || state.openPeerId != peerId) return;
+    if (state.openPeerId != peerId) return true;
+    if (!response.success) return false;
     final data = response.data as Map<String, dynamic>;
     final rows = (data['messages'] as List).cast<Map<String, dynamic>>();
     final hasMore = data['has_more'] as bool? ?? false;
     _saved.replace(rows);
     final page = await _decryptRows(peerId, rows);
-    if (state.openPeerId != peerId || state.hasNewerHistory) return;
+    if (state.openPeerId != peerId || state.hasNewerHistory) return true;
 
     final stored = _outbox.retireStored(peerId, rows);
     var current = state.messages;
@@ -332,6 +334,7 @@ mixin _CentralDmHistoryMixin on Cubit<CentralDmState>, _CentralDmDecryptMixin {
         hasMoreHistory: result.replaced ? hasMore : null,
       ),
     );
+    return true;
   }
 
   /// Look up one message a reply names, without putting it in the list.

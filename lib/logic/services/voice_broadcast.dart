@@ -199,6 +199,9 @@ class VoiceBroadcast {
     });
   }
 
+  /// Read the roster now, asked for by hand. False when it could not be read.
+  Future<bool> refresh() => _disposed ? Future.value(false) : _snapshot();
+
   /// Where each member is, the local user included if they've been heard about.
   Map<String, String> get locations => _locations;
 
@@ -291,19 +294,21 @@ class VoiceBroadcast {
     onChanged();
   }
 
-  Future<void> _snapshot() async {
+  /// False when the roster could not be read. One overtaken by a later read
+  /// is true: that one answers.
+  Future<bool> _snapshot() async {
     final epoch = ++_epoch;
     final asked = _clock.elapsed;
     final roster = await fetchRoster();
     // A newer snapshot started while this one was out, or we were torn down.
-    if (_disposed || epoch != _epoch) return;
+    if (_disposed || epoch != _epoch) return true;
     if (roster == null) {
       // Nothing more to wait for: the deltas are all there will be.
       if (!_rosterRead) {
         _rosterRead = true;
         onChanged();
       }
-      return;
+      return false;
     }
     _rosterRead = true;
     final heard = VoiceLocations.heardSince(_heardAt, asked: asked);
@@ -330,6 +335,7 @@ class VoiceBroadcast {
     );
     if (!mapEquals(abouts, _abouts)) _abouts = abouts;
     onChanged();
+    return true;
   }
 
   Future<void> dispose() async {

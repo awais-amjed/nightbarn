@@ -6,7 +6,7 @@ part of 'central_dm_cubit.dart';
 mixin _CentralDmLiveMixin
     on Cubit<CentralDmState>, _CentralDmHistoryMixin, _CentralDmReadyMixin {
   HomeSurface get _lastSurface;
-  CoalescedRefresh<void> get _graphReread;
+  CoalescedRefresh<bool> get _graphReread;
   Future<void> refreshConversation(String peerId);
   void _refreshSavedCopy(String peerId);
 
@@ -100,6 +100,34 @@ mixin _CentralDmLiveMixin
       unawaited(retryOpen());
     } else {
       _rereadOpen();
+    }
+  }
+
+  /// Read your friends and conversations again, asked for by hand (#35). An
+  /// account not reached yet is tried again. False when central did not
+  /// answer.
+  Future<bool> refreshLists() async {
+    if (state.status == CentralDmStatus.error) await retryReady();
+    if (state.status != CentralDmStatus.ready) {
+      return state.status != CentralDmStatus.error;
+    }
+    return _graphReread();
+  }
+
+  /// Read the open conversation again, asked for by hand. False when central
+  /// did not answer. A window into history stays as it is.
+  Future<bool> refreshOpen() async {
+    if (state.openPeerId == null) return true;
+    switch (state.chatStatus) {
+      case DmChatStatus.ready:
+        return _rereadNewest();
+      case DmChatStatus.error:
+        if (!state.showingSaved && !state.loadFailed) return true;
+        await retryOpen();
+        return state.chatStatus != DmChatStatus.error;
+      // Being read already.
+      case DmChatStatus.loading || DmChatStatus.closed:
+        return true;
     }
   }
 }

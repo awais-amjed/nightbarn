@@ -51,7 +51,7 @@ mixin _CentralDmReadyMixin
   /// `refreshConversations` is not among them: the unread mixin is applied
   /// before this one and declares it, because the notification level now rides
   /// on a conversation row rather than being fetched on its own.
-  Future<void> loadFriends();
+  Future<bool> loadFriends();
   Future<void> refreshQuota();
 
   bool _settingUp = false;
