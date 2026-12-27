@@ -155,8 +155,9 @@ Future<void> _set(WidgetTester tester, double db) async {
   final box = tester.getRect(find.byType(Slider));
   // Past the thumb's radius at each end, the track's own.
   final x = box.left + 6 + (box.width - 12) * (db + 20) / 40;
-  // The far end itself is outside it.
-  await tester.tapAt(Offset(x - 0.5, box.center.dy));
+  // Just inside either end, which are outside it themselves.
+  final inside = x.clamp(box.left + 6.5, box.right - 6.5);
+  await tester.tapAt(Offset(inside, box.center.dy));
   await tester.pump();
   await tester.pump();
 }
@@ -242,6 +243,17 @@ void main() {
       await tester.pump();
       expect(find.text('0 dB'), findsOneWidget);
       expect(_bars(tester).first, before);
+    });
+
+    testWidgets('has room for it in the smallest window', (tester) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(400, 600);
+      addTearDown(tester.view.reset);
+      await _pump(tester);
+      await _set(tester, -20);
+      expect(find.text('−20 dB'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('goes to the soundboard as loud as the slider says', (

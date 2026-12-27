@@ -4,13 +4,14 @@ import '../../../../../data/constants.dart';
 import '../../../../../logic/services/call_clip/clip_volume.dart';
 import '../../../../common/volume_readout.dart';
 import '../../../../common/volume_slider.dart';
+import '../../../../responsive/shell_scope.dart';
 import '../../../../theme/app_text.dart';
 import '../../../../theme/theme_context.dart';
 
 /// The clip's volume, in whole decibels either side of 0 ([ClipVolume]). It
 /// is part of the clip, not of listening to it, so it reads in decibels
-/// rather than the percentages a listening volume has. Small, for the line
-/// between the two times: most clips never need it.
+/// rather than the percentages a listening volume has. Small, for the
+/// trim view's header: most clips never need it.
 class ClipVolumeRow extends StatelessWidget {
   final double db;
 
@@ -27,8 +28,10 @@ class ClipVolumeRow extends StatelessWidget {
     required this.onSettled,
   });
 
-  /// Three pixels a decibel, so each can still be landed on.
+  /// Three pixels a decibel, so each can still be landed on, and what is left
+  /// for it beside the title in a phone-width window.
   static const double _track = 132;
+  static const double _narrowTrack = 64;
 
   static String figure(double db) => switch (db.round()) {
     0 => '0 dB',
@@ -57,7 +60,7 @@ class ClipVolumeRow extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         SizedBox(
-          width: _track,
+          width: context.layoutMode.isCompact ? _narrowTrack : _track,
           child: VolumeSlider(
             value: value,
             max: 2,

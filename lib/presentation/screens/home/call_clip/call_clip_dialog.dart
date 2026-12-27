@@ -350,6 +350,12 @@ class _CallClipDialogState extends State<CallClipDialog> {
           '${ClipTrim.timeLabel(_length)} selected',
       titleIcon: const Icon(Icons.content_cut_rounded, size: K.iconButton),
       headerActions: [
+        ClipVolumeRow(
+          db: _volume.db,
+          onChanged: busy ? null : _setVolume,
+          onSettled: _preview.volumeSet,
+        ),
+        const SizedBox(width: 10),
         AppModalHeaderButton(
           icon: Icons.delete_outline_rounded,
           tooltip: 'Delete clip',
@@ -404,23 +410,15 @@ class _CallClipDialogState extends State<CallClipDialog> {
               ],
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Row(
             children: [
               Text(ClipTrim.timeLabel(_at(_start)), style: meta),
-              Expanded(
-                child: Center(
-                  child: ClipVolumeRow(
-                    db: _volume.db,
-                    onChanged: busy ? null : _setVolume,
-                    onSettled: _preview.volumeSet,
-                  ),
-                ),
-              ),
+              const Spacer(),
               Text(ClipTrim.timeLabel(_at(_end)), style: meta),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
