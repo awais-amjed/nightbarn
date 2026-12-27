@@ -21,6 +21,7 @@ import '../../../../logic/services/clock_time.dart';
 import '../../../../logic/services/forwarding/clip_targets.dart';
 import '../../../../src/rust/api/call_clip.dart';
 import '../../../common/app_modal.dart';
+import '../../../common/app_modal_header_button.dart';
 import '../../../common/chat/attachments/attachment_download.dart';
 import '../../../common/confirm_dialog.dart';
 import '../../../common/server_scope.dart';
@@ -327,8 +328,15 @@ class _CallClipDialogState extends State<CallClipDialog> {
           'Clipped at ${formatClock(_clip.at)} · '
           '${ClipTrim.timeLabel(_length)} selected',
       titleIcon: const Icon(Icons.content_cut_rounded, size: K.iconButton),
-      // Room for the bin, Add, Save and Send on one line beside Play.
-      maxWidth: 740,
+      headerActions: [
+        AppModalHeaderButton(
+          icon: Icons.delete_outline_rounded,
+          tooltip: 'Delete clip',
+          onPressed: _saving || _encoding || _encodingToSend ? null : _delete,
+        ),
+      ],
+      // Room for Soundboard, Save and Send on one line beside Play.
+      maxWidth: 620,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -387,7 +395,6 @@ class _CallClipDialogState extends State<CallClipDialog> {
                   adding: _encoding,
                   sending: _encodingToSend,
                   onSave: _save,
-                  onDelete: _delete,
                   onSend: sendable ? _encodeToSend : null,
                   onAdd:
                       CallClipDialog.offersAdd(
