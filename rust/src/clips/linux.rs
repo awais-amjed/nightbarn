@@ -87,6 +87,11 @@ impl Clip {
             opening,
             watcher: Some(watcher),
         };
+        // Said, not left to the system: `playbin`'s volume is the stream's in
+        // PipeWire and PulseAudio, which keep one per app and start its next
+        // stream at it. A chat sound, which sets none of its own, played
+        // silent after a muted video or a soundboard file being measured.
+        clip.set_volume(1.0);
         // Paused: the first picture is drawn, and nothing plays until asked.
         clip.playbin
             .set_state(gst::State::Paused)
@@ -538,6 +543,44 @@ mod tests {
             super::super::with(texture, |c| c.seek(0)).unwrap().unwrap();
         }
         super::super::close(texture);
+    }
+
+    /// A sound is heard after a video was muted. PipeWire and PulseAudio keep
+    /// one volume for an app's sounds and start the next one at it, so a
+    /// sound that says nothing of its own plays at the muted video's 0. Run as
+    /// [live_sound_plays_twice]; listens to the output with `parec`.
+    #[test]
+    #[ignore = "needs a sound file and a test output; see above"]
+    fn live_sound_is_heard_after_a_muted_video() {
+        let bytes = std::fs::read(std::env::var("RIFT_SOUND_TEST").unwrap()).unwrap();
+        let output = std::env::var("RIFT_CLIP_TEST_OUTPUT").unwrap();
+        let play = |texture: u64, volume: Option<f64>| {
+            let file = super::Source::memory(bytes.clone());
+            super::super::open(file, texture, mark, Some(output.clone())).unwrap();
+            if let Some(volume) = volume {
+                super::super::with(texture, |c| c.set_volume(volume)).unwrap();
+            }
+            super::super::with(texture, |c| c.play()).unwrap().unwrap();
+            let heard = std::process::Command::new("timeout")
+                .args(["2", "parec", "--rate=16000", "--channels=1"])
+                .args(["--format=s16le", "-d", &format!("{output}.monitor")])
+                .output()
+                .unwrap()
+                .stdout;
+            super::super::close(texture);
+            let loudest = heard
+                .chunks_exact(2)
+                .map(|b| i16::from_le_bytes([b[0], b[1]]).unsigned_abs())
+                .max();
+            // Long enough for the volume to be written down for the app.
+            std::thread::sleep(Duration::from_millis(1500));
+            loudest.unwrap_or(0)
+        };
+        let muted = play(9006, Some(0.0));
+        let after = play(9007, None);
+        println!("loudest while muted {muted}, in the next sound {after}");
+        assert_eq!(muted, 0);
+        assert!(after > 500, "the next sound is heard");
     }
 
     /// Plays a real file read a block at a time, each answered a little

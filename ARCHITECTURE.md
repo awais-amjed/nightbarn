@@ -694,7 +694,9 @@ path alone, both of which its sender chooses: a second message reusing an id
 was drawn with the first one's "safe" verdict (Nov 22 review). Attachments never go to disk: they are decrypted
 message content. On a desktop a chat sound plays through the chat video player
 (`ChatSoundPlayer`), since the audio player takes only a file on Linux and the
-Mac; on Android and the web the audio player plays the bytes from memory. A
+Mac; on Android and the web the audio player plays the bytes from memory.
+On Linux it says its own volume as it opens, since the system keeps one for all of an
+app's sounds, and a muted video left the next sound silent. A
 chat video never leaves memory: the system's own player
 (GStreamer on Linux, the Media Engine on Windows, AVFoundation on the Mac, with whatever
 decoders the system has: Rift ships none) asks Rust for it a block at a time, Rust asks the
