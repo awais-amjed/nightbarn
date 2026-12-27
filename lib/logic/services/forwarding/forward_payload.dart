@@ -1,5 +1,6 @@
 import '../../../data/classes/chat_message.dart';
 import '../../../data/classes/forwarded_message.dart';
+import '../../../data/text_cut.dart';
 
 /// Turning a message on screen into the block that travels with a forward.
 abstract final class ForwardPayload {
@@ -21,7 +22,7 @@ abstract final class ForwardPayload {
     final forwarded = ForwardedMessage(
       text: text.length <= ForwardedMessage.maxText
           ? text
-          : '${text.substring(0, ForwardedMessage.maxText)}…',
+          : '${cutText(text, ForwardedMessage.maxText)}…',
       attachments: message.attachments,
     );
     return forwarded.isEmpty ? null : forwarded;

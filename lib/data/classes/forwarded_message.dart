@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../text_cut.dart';
 import 'attachment.dart';
 
 /// Words and files carried into another conversation, and nothing else.
@@ -66,7 +67,7 @@ class ForwardedMessage extends Equatable {
       // Clipped on the way in as well as on the way out. The cap is this
       // client's rule about what it will draw, and the sender is not the
       // one enforcing it.
-      text: text.length <= maxText ? text : text.substring(0, maxText),
+      text: cutText(text, maxText),
       attachments: _attachmentsIn(raw['att']),
     );
     return forwarded.isEmpty ? null : forwarded;

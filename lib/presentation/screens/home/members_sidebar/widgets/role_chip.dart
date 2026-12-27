@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../data/classes/role.dart';
+import '../../../../../data/text_cut.dart';
 import '../../../../common/label_pill.dart';
 
 /// A member's most senior role, beside their name.
@@ -50,7 +51,7 @@ class RoleChip extends StatelessWidget {
     final name = role.name.trim().toUpperCase();
     return name.length <= maxChars
         ? name
-        : '${name.substring(0, maxChars - 1)}…';
+        : '${cutText(name, maxChars - 1)}…';
   }
 
   @override

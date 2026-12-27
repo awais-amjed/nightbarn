@@ -1,5 +1,6 @@
 import '../../data/classes/attachment.dart';
 import '../../data/classes/chat_message.dart';
+import '../../data/text_cut.dart';
 
 /// One line standing in for a whole message — what a reply quotes and what
 /// the phone's action sheet shows above the menu.
@@ -37,7 +38,7 @@ class MessageExcerpt {
 
   static String _clip(String text) => text.length <= maxLength
       ? text
-      : '${text.substring(0, maxLength).trimRight()}…';
+      : '${cutText(text, maxLength).trimRight()}…';
 
   /// Named by what they are rather than counted, because "2 attachments" is
   /// the one description that tells a reader nothing they wanted.

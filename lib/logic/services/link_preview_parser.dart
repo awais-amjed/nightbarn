@@ -1,6 +1,7 @@
 import 'package:html/parser.dart' as html;
 
 import '../../data/classes/link_preview.dart';
+import '../../data/text_cut.dart';
 import 'message_markup.dart';
 
 /// The parts of a page a preview is made of, as Open Graph or the page's
@@ -81,7 +82,7 @@ class LinkPreviewParser {
 
   static String? _clip(String? s, int max) {
     if (s == null || s.length <= max) return s;
-    return '${s.substring(0, max - 1).trimRight()}…';
+    return '${cutText(s, max - 1).trimRight()}…';
   }
 }
 
