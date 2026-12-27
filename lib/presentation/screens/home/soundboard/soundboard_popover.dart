@@ -7,6 +7,8 @@ import '../../../../data/enums/server_permission.dart';
 import '../../../../logic/cubits/livekit/livekit_cubit.dart';
 import '../../../../logic/cubits/server/server_cubit.dart';
 import '../../../../logic/cubits/soundboard/soundboard_cubit.dart';
+import '../../../common/app_button.dart';
+import '../../../common/app_modal_header_button.dart';
 import '../../../common/count_pill.dart';
 import '../../../common/popover_surface.dart';
 import '../../../theme/app_text.dart';
@@ -43,7 +45,17 @@ class SoundboardPopover extends StatelessWidget {
   /// A sheet rather than a card: bigger rows, no surface of its own.
   final bool compact;
 
-  const SoundboardPopover({super.key, this.maxHeight, this.compact = false});
+  /// Open the soundboard's page in Manage server, this closed first. Offered
+  /// to whoever may manage it: a gear beside the name, and Add a clip on an
+  /// empty board.
+  final VoidCallback? onManage;
+
+  const SoundboardPopover({
+    super.key,
+    this.maxHeight,
+    this.compact = false,
+    this.onManage,
+  });
 
   static const double width = 320;
 
@@ -135,6 +147,7 @@ class SoundboardPopover extends StatelessWidget {
 
     // The phone's sheet pads its body already; the card insets each part.
     final inset = compact ? 0.0 : _inset;
+    final manage = canManage ? onManage : null;
 
     return SoundboardBrowser(
       builder: (context, state, listing, browser) {
@@ -150,9 +163,17 @@ class SoundboardPopover extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(inset, inset, inset, 10),
+              // The gear is taller than the name, and its own padding stands
+              // in for the inset on its side.
+              padding: manage == null
+                  ? EdgeInsets.fromLTRB(inset, inset, inset, 10)
+                  : EdgeInsets.fromLTRB(
+                      inset,
+                      compact ? 0 : 8,
+                      compact ? 0 : 6,
+                      4,
+                    ),
               child: Row(
-                spacing: 8,
                 children: [
                   Text(
                     'SOUNDBOARD',
@@ -160,7 +181,18 @@ class SoundboardPopover extends StatelessWidget {
                       color: theme.textTertiary,
                     ),
                   ),
-                  if (ready) CountPill(state.total),
+                  if (ready) ...[
+                    const SizedBox(width: 8),
+                    CountPill(state.total),
+                  ],
+                  if (manage != null) ...[
+                    const Spacer(),
+                    AppModalHeaderButton(
+                      icon: Icons.settings_outlined,
+                      tooltip: 'Manage soundboard',
+                      onPressed: manage,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -168,7 +200,7 @@ class SoundboardPopover extends StatelessWidget {
               _note(context, state.error ?? 'Could not load the clips.', inset)
             else if (waiting)
               _note(context, 'Loading…', inset)
-            else if (state.isEmpty)
+            else if (state.isEmpty) ...[
               // The button is only shown on an empty board to somebody
               // who can fill it, so telling *them* that somebody who can
               // manage the server does it is the app talking about the
@@ -176,13 +208,22 @@ class SoundboardPopover extends StatelessWidget {
               _note(
                 context,
                 canManage
-                    ? 'No clips yet. Add one under Manage server → '
-                          'Soundboard.'
+                    ? 'No clips yet.'
                     : 'No clips yet. Somebody who can manage the server '
                           'adds them under Manage server → Soundboard.',
                 inset,
-              )
-            else ...[
+              ),
+              if (manage != null)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(inset, 4, inset, 6),
+                  child: AppButton(
+                    label: 'Add a clip',
+                    variant: AppButtonVariant.secondary,
+                    icon: const Icon(Icons.add_rounded, size: K.iconButton),
+                    onPressed: manage,
+                  ),
+                ),
+            ] else ...[
               Padding(
                 padding: EdgeInsets.fromLTRB(inset, 0, inset, 10),
                 child: SoundboardSearchField(

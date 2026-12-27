@@ -9,6 +9,7 @@ import '../../../../logic/cubits/clip_history/clip_history_cubit.dart';
 import '../../../../logic/ptt/xdg_trigger.dart';
 import '../../../../logic/services/call_clip/clip_notice_rules.dart';
 import '../../../common/app_button.dart';
+import '../../../common/app_modal_header_button.dart';
 import '../../../common/app_switch.dart';
 import '../../../common/confirm_dialog.dart';
 import '../../../common/count_pill.dart';
@@ -40,7 +41,15 @@ class ClipsCard extends StatelessWidget {
   /// Open a kept clip in the trim view, the card closed first.
   final void Function(StoredClip clip) onOpen;
 
-  const ClipsCard({super.key, required this.onClip, required this.onOpen});
+  /// Open Settings at Clips, the card closed first.
+  final VoidCallback onSettings;
+
+  const ClipsCard({
+    super.key,
+    required this.onClip,
+    required this.onOpen,
+    required this.onSettings,
+  });
 
   static const double width = 320;
 
@@ -60,11 +69,10 @@ class ClipsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // The bin's own padding stands in for the inset on its side.
+          // The buttons' own padding stands in for the inset on their side.
           Padding(
-            padding: const EdgeInsets.fromLTRB(_inset, 8, 4, 4),
+            padding: const EdgeInsets.fromLTRB(_inset, 8, 6, 4),
             child: Row(
-              spacing: 8,
               children: [
                 Text(
                   'CLIPS',
@@ -72,21 +80,21 @@ class ClipsCard extends StatelessWidget {
                     color: theme.textTertiary,
                   ),
                 ),
-                if (count > 0) CountPill(count),
+                if (count > 0) ...[const SizedBox(width: 8), CountPill(count)],
                 const Spacer(),
-                // The header keeps its height when the last clip, and the
-                // bin with it, goes.
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: K.compactControlHeight,
+                if (count > 0)
+                  RowDeleteButton(
+                    tooltip: 'Delete all clips',
+                    icon: Icons.delete_sweep_outlined,
+                    onPressed: () => _deleteAll(context),
                   ),
-                  child: count > 0
-                      ? RowDeleteButton(
-                          tooltip: 'Delete all clips',
-                          icon: Icons.delete_sweep_outlined,
-                          onPressed: () => _deleteAll(context),
-                        )
-                      : const SizedBox.shrink(),
+                AppModalHeaderButton(
+                  icon: Icons.settings_outlined,
+                  tooltip: 'Clip settings',
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    onSettings();
+                  },
                 ),
               ],
             ),

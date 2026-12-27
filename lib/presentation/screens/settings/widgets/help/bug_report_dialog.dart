@@ -9,6 +9,8 @@ import '../../../../common/app_modal.dart';
 import '../../../../common/app_text_field.dart';
 import '../../../../theme/app_text.dart';
 import '../../../../theme/theme_context.dart';
+import '../../open_settings.dart';
+import '../settings_tab.dart';
 
 /// Sends the report; answers what central said, and on success how many log
 /// files failed to upload.
@@ -22,7 +24,7 @@ class BugReportDialog extends StatefulWidget {
   final BugReportSender onSend;
 
   /// False when there is no Rift account to send it from; the dialog then
-  /// says where to sign in instead of offering a send that would fail.
+  /// offers the way to sign in instead of a send that would fail.
   final bool signedIn;
 
   /// What the description starts as: what a notice offering the report
@@ -119,8 +121,7 @@ class _BugReportDialogState extends State<BugReportDialog> {
                       'version, your system and graphics card, errors and '
                       'crashes, and the names of windows you shared. Never '
                       'your messages or keys. The Rift team sees your handle.'
-                : 'Sign in to your Rift account under Settings → Account & '
-                      'backup to send a report.',
+                : 'Sign in to your Rift account to send a report.',
             style: note,
           ),
         ],
@@ -131,14 +132,20 @@ class _BugReportDialogState extends State<BugReportDialog> {
           variant: AppButtonVariant.secondary,
           onPressed: _sending ? null : () => Navigator.of(context).pop(),
         ),
-        AppButton(
-          label: 'Send report',
-          isLoading: _sending,
-          onPressed:
-              !widget.signedIn || _sending || _description.text.trim().isEmpty
-              ? null
-              : _send,
-        ),
+        if (widget.signedIn)
+          AppButton(
+            label: 'Send report',
+            isLoading: _sending,
+            onPressed: _sending || _description.text.trim().isEmpty
+                ? null
+                : _send,
+          )
+        else
+          AppButton(
+            label: 'Sign in',
+            onPressed: () =>
+                openSettings(const SettingsTarget(SettingsTab.backup)),
+          ),
       ],
     );
   }

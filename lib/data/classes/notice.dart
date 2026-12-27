@@ -9,6 +9,9 @@ enum NoticeAction {
   /// Report a bug, with the notice's message as the description to start
   /// from: something went wrong that the logs from right now can explain.
   report,
+
+  /// Open Settings at Clips, where clipping is turned on.
+  clipSettings,
 }
 
 /// Something a cubit has to tell the person — a failure, or a change they

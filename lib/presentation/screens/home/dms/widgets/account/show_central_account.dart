@@ -1,10 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../../logic/cubits/central_dm/central_dm_cubit.dart';
 import '../../../../../common/app_sheet.dart';
-import '../../../../../routing/app_routes.dart';
+import '../../../../settings/open_settings.dart';
 import '../../../../settings/widgets/settings_tab.dart';
 import '../change_handle_dialog.dart';
 import 'central_account_card.dart';
@@ -27,10 +26,7 @@ Future<void> showCentralAccount(BuildContext anchor) {
           leaveThen(card, () => showChangeHandle(anchor, handle)),
       onOpenSettings: (card) => leaveThen(
         card,
-        () => anchor.push(
-          AppRoutes.settings,
-          extra: const SettingsTarget(SettingsTab.backup),
-        ),
+        () => openSettings(const SettingsTarget(SettingsTab.backup)),
       ),
     ),
   );

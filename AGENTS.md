@@ -328,6 +328,10 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   desktop/mobile only (`if (!kIsWeb) await RustLib.init()`); web must degrade gracefully.
 - Navigation is go_router via `AppRoutes`; use `HelperMethods.pushOrGoToRoute` when a route must
   behave differently on web.
+- **A message that sends somebody to a page has a button to it**, not a path to follow
+  ("Settings → …"), and a popup with a page of its own has a gear in its header
+  (`AppModalHeaderButton`), shown only to whoever may open that page. Settings opens through
+  `openSettings` (`screens/settings/open_settings.dart`), over what is already open.
 
 ## Style
 

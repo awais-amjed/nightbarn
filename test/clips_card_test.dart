@@ -103,6 +103,7 @@ void main() {
               child: ClipsCard(
                 onClip: () => did.add('clip'),
                 onOpen: (StoredClip clip) => did.add('open ${clip.place}'),
+                onSettings: () => did.add('settings'),
               ),
             ),
           ),
@@ -167,6 +168,14 @@ void main() {
     await tester.tap(find.text('Clip the last minute'));
     await tester.pumpAndSettle();
     expect(did, ['clip']);
+    expect(find.byType(ClipsCard), findsNothing);
+  });
+
+  testWidgets('the gear closes the card and opens its page', (tester) async {
+    final (app: _, :did) = await pump(tester);
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    expect(did, ['settings']);
     expect(find.byType(ClipsCard), findsNothing);
   });
 

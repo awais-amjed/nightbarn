@@ -5,6 +5,8 @@ import '../../../../../logic/cubits/livekit/livekit_cubit.dart';
 import '../../../../../logic/services/host_platform.dart';
 import '../../../../common/anchored_panel.dart';
 import '../../../../common/context_menu/context_menu_watcher.dart';
+import '../../../settings/open_settings.dart';
+import '../../../settings/widgets/settings_tab.dart';
 import '../../call_clip/clips_card.dart';
 import '../../call_clip/stored_clip_opener.dart';
 import 'control_button.dart';
@@ -41,6 +43,7 @@ class _ClipsButtonState extends State<ClipsButton> {
         onOpen: (clip) {
           if (mounted) openStoredClip(context, clip);
         },
+        onSettings: () => openSettings(const SettingsTarget(SettingsTab.clips)),
       ),
     );
     watcher?.onClosed();

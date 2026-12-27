@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/constants.dart';
@@ -7,7 +6,7 @@ import '../../../data/enums/ducking_preference.dart';
 import '../../../logic/cubits/app/app_cubit.dart';
 import '../../../logic/cubits/ducking/ducking_cubit.dart';
 import '../../../logic/cubits/livekit/livekit_cubit.dart';
-import '../../routing/app_routes.dart';
+import '../../screens/settings/open_settings.dart';
 import '../../screens/settings/widgets/settings_tab.dart';
 import '../../theme/custom_colors.dart';
 import '../status_chip.dart';
@@ -66,19 +65,11 @@ class DuckingChip extends StatelessWidget {
     );
   }
 
-  /// Settings, at the section that walks through the change. The bar sits
-  /// above the navigator, so it goes through the router's own context.
-  static void _openFix() {
-    final router = GoRouter.of(AppRoutes.context);
-    const target = SettingsTarget(
+  /// Settings, at the section that walks through the change.
+  static void _openFix() => openSettings(
+    const SettingsTarget(
       SettingsTab.voiceAndAudio,
       section: SettingsSection.ducking,
-    );
-    final here = router.routerDelegate.currentConfiguration.uri.path;
-    if (here == AppRoutes.settings) {
-      router.pushReplacement(AppRoutes.settings, extra: target);
-    } else {
-      router.push(AppRoutes.settings, extra: target);
-    }
-  }
+    ),
+  );
 }

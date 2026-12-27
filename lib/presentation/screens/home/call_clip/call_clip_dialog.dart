@@ -27,6 +27,8 @@ import '../../../common/confirm_dialog.dart';
 import '../../../common/server_scope.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
+import '../../settings/open_settings.dart';
+import '../../settings/widgets/settings_tab.dart';
 import 'widgets/clip_actions.dart';
 import 'widgets/clip_board_form.dart';
 import 'widgets/clip_play_line.dart';
@@ -124,6 +126,10 @@ class _CallClipDialogState extends State<CallClipDialog> {
   /// The same for Send, whose page is then shown.
   _Mp3? _forSend;
 
+  /// Opened from the clips in Settings: a gear would lead back to where this
+  /// came from. As it was when this opened, since Settings can go over it.
+  final bool _fromSettings = settingsOnTop;
+
   CallClipAudio get _clip => widget.clip;
   Duration _at(double fraction) => _clip.duration * fraction;
   Duration get _length => _at(_end) - _at(_start);
@@ -205,6 +211,12 @@ class _CallClipDialogState extends State<CallClipDialog> {
     if (!sure || !mounted) return;
     await history.deleteTakenAt(_clip.at);
     navigator.pop();
+  }
+
+  /// Settings goes over this view, which is still here with its cut after.
+  void _openSettings() {
+    _preview.pause();
+    openSettings(const SettingsTarget(SettingsTab.clips));
   }
 
   Future<void> _encodeForBoard() async {
@@ -334,6 +346,12 @@ class _CallClipDialogState extends State<CallClipDialog> {
           tooltip: 'Delete clip',
           onPressed: _saving || _encoding || _encodingToSend ? null : _delete,
         ),
+        if (!_fromSettings)
+          AppModalHeaderButton(
+            icon: Icons.settings_outlined,
+            tooltip: 'Clip settings',
+            onPressed: _openSettings,
+          ),
       ],
       // Room for Soundboard, Save and Send on one line beside Play.
       maxWidth: 620,

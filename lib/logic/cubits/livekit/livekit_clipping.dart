@@ -141,7 +141,11 @@ mixin _ClippingMixin on Cubit<LiveKitState> {
       return;
     }
     if (!_appCubit.state.clippingEnabled) {
-      _clipNotice('Clipping is off', 'Turn it on in Settings, under Clips.');
+      _clipNotice(
+        'Clipping is off',
+        'Turn it on to keep the last part of a call.',
+        action: NoticeAction.clipSettings,
+      );
       return;
     }
     final audio = _clipRecorder.snapshot();
@@ -222,8 +226,18 @@ mixin _ClippingMixin on Cubit<LiveKitState> {
     );
   }
 
-  void _clipNotice(String title, String message) {
+  /// One with an [action] stays up long enough to press it.
+  void _clipNotice(String title, String message, {NoticeAction? action}) {
     if (isClosed) return;
-    emit(state.copyWith(notice: Notice.info(title, message)));
+    emit(
+      state.copyWith(
+        notice: Notice.info(
+          title,
+          message,
+          action: action,
+          duration: action == null ? Notice.short : Notice.long,
+        ),
+      ),
+    );
   }
 }

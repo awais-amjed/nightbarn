@@ -14,7 +14,9 @@ import '../../../logic/cubits/sound_share/sound_share_cubit.dart';
 import '../../../logic/cubits/supabase_backup/supabase_backup_cubit.dart';
 import '../../../logic/helper_methods.dart';
 import '../../routing/app_routes.dart';
+import '../../screens/settings/open_settings.dart';
 import '../../screens/settings/widgets/help/show_bug_report.dart';
+import '../../screens/settings/widgets/settings_tab.dart';
 import '../app_toast.dart';
 
 /// Shows every [Notice] a cubit sets, once, as a toast.
@@ -79,6 +81,13 @@ class NoticeListeners extends StatelessWidget {
           if (context == null) return;
           showBugReport(context, description: notice.message);
         },
+      ),
+    ],
+    NoticeAction.clipSettings => [
+      ToastAction(
+        label: 'Open settings',
+        primary: true,
+        onPressed: () => openSettings(const SettingsTarget(SettingsTab.clips)),
       ),
     ],
   };

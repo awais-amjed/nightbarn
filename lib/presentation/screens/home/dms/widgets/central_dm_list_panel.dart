@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../logic/cubits/central_dm/central_dm_cubit.dart';
@@ -9,7 +8,7 @@ import '../../../../common/hint_card.dart';
 import '../../../../common/refresh/pull_to_refresh.dart';
 import '../../../../common/search_field/search_pill.dart';
 import '../../../../responsive/shell_scope.dart';
-import '../../../../routing/app_routes.dart';
+import '../../../settings/open_settings.dart';
 import '../../../settings/widgets/settings_tab.dart';
 import '../../refresh/refresh_places.dart';
 import 'central_conversation_list.dart';
@@ -130,15 +129,11 @@ class _CentralDmListPanelState extends State<CentralDmListPanel> {
             text:
                 'Sign in to your Rift account to message people across '
                 'servers.',
-            action: Builder(
-              builder: (context) => AppButton(
-                label: 'Sign in',
-                variant: AppButtonVariant.secondary,
-                onPressed: () => context.push(
-                  AppRoutes.settings,
-                  extra: const SettingsTarget(SettingsTab.backup),
-                ),
-              ),
+            action: AppButton(
+              label: 'Sign in',
+              variant: AppButtonVariant.secondary,
+              onPressed: () =>
+                  openSettings(const SettingsTarget(SettingsTab.backup)),
             ),
           ),
         ),

@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/classes/search_hit.dart';
 import '../../../../logic/cubits/message_search/message_search_cubit.dart';
+import '../../../screens/settings/open_settings.dart';
+import '../../../screens/settings/widgets/settings_tab.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 import '../../app_modal.dart';
+import '../../app_modal_header_button.dart';
 import '../../popover_surface.dart';
 import 'message_search_field.dart';
 import 'search_results.dart';
@@ -58,6 +61,16 @@ class MessageSearchPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<MessageSearchCubit>();
+    // How much is kept to search is set there. It opens over this, which is
+    // still here with what it found after.
+    final gear = SettingsTab.available.contains(SettingsTab.search)
+        ? AppModalHeaderButton(
+            icon: Icons.settings_outlined,
+            tooltip: 'Search settings',
+            onPressed: () =>
+                openSettings(const SettingsTarget(SettingsTab.search)),
+          )
+        : null;
     final top = Padding(
       // A page gives its body no padding of its own; 16 lines the field up
       // with the results' rows (6 round the list, 10 in each row), and 12
@@ -69,9 +82,17 @@ class MessageSearchPanel extends StatelessWidget {
         spacing: 10,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MessageSearchField(
-            initial: cubit.state.query,
-            onChanged: cubit.setQuery,
+          Row(
+            spacing: 6,
+            children: [
+              Expanded(
+                child: MessageSearchField(
+                  initial: cubit.state.query,
+                  onChanged: cubit.setQuery,
+                ),
+              ),
+              if (gear != null && !asPage) gear,
+            ],
           ),
           BlocBuilder<MessageSearchCubit, MessageSearchState>(
             buildWhen: (a, b) =>
@@ -117,6 +138,7 @@ class MessageSearchPanel extends StatelessWidget {
     if (asPage) {
       return AppModal(
         title: 'Search',
+        headerActions: [?gear],
         pageOnPhone: true,
         maxWidth: width,
         body: Column(

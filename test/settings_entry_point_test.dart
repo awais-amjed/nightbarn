@@ -7,13 +7,13 @@ List<String> _settingsCallers() {
   final callers = <String>[];
   for (final entity in Directory('lib').listSync(recursive: true)) {
     if (entity is! File || !entity.path.endsWith('.dart')) continue;
+    // What a shortcut to one page of it goes through (`openSettings`).
+    if (entity.path.endsWith('open_settings.dart')) continue;
     final source = entity.readAsStringSync();
     // The route constant's own declaration is not a caller. Nor is a link
-    // to one section (a `SettingsTarget`), such as the ducking notice's
-    // "Fix it": that is a shortcut to a place, not another door to the
-    // screen.
-    if (source.contains('AppRoutes.settings') &&
-        !source.contains('SettingsTarget(')) {
+    // to one page of it, such as the ducking notice's "Fix it": that is a
+    // shortcut to a place, not another door to the screen.
+    if (source.contains('AppRoutes.settings')) {
       callers.add(entity.path);
     }
   }

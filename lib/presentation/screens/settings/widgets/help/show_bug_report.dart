@@ -10,13 +10,15 @@ import 'bug_report_dialog.dart';
 /// Opens Report a bug, from Settings or from a notice that offers it, with
 /// [description] already written where the notice knows what went wrong.
 void showBugReport(BuildContext context, {String description = ''}) {
-  final signedIn = context.read<SupabaseBackupCubit>().state.isSignedIn;
   final repository = BugReportRepository();
   final call = context.read<LiveKitCubit>();
   showCustomDialog<void>(
     context: context,
-    build: (_) => BugReportDialog(
-      signedIn: signedIn,
+    build: (context) => BugReportDialog(
+      // Live: its Sign in opens Settings over it, and it can send after.
+      signedIn: context.select<SupabaseBackupCubit, bool>(
+        (c) => c.state.isSignedIn,
+      ),
       initialDescription: description,
       // Sent from a call, the log says first how each voice in it is
       // being received: someone only you cannot hear is a common report.

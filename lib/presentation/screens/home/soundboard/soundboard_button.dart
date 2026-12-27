@@ -15,6 +15,8 @@ import '../../../common/show_custom_dialog.dart';
 import '../../../responsive/shell_scope.dart';
 import '../../../theme/app_motion.dart';
 import '../controls/widgets/control_button.dart';
+import '../servers/manage/server_manage_tab.dart';
+import '../servers/manage/show_server_manage_dialog.dart';
 import 'soundboard_popover.dart';
 
 /// Over the widget budget and one job: the soundboard's button in the control
@@ -114,6 +116,22 @@ class _CallSoundboardButtonState extends State<_CallSoundboardButton> {
     BlocProvider<ServerCubit>.value(value: context.read<ServerCubit>()),
   ];
 
+  /// The board's page in Manage server: the call's server's, whichever one
+  /// is open. The card or the sheet goes first; both are what is on top when
+  /// one of their buttons is pressed.
+  void _manage() {
+    final server = context.read<ServerCubit>().state.serverOn(
+      ServerScope.read(context).serverId,
+    );
+    Navigator.of(context, rootNavigator: true).pop();
+    if (server == null) return;
+    showServerManageDialog(
+      context,
+      server: server,
+      initial: ServerManageTab.soundboard,
+    );
+  }
+
   Future<void> _showSheet() {
     return showAppSheet<void>(
       context,
@@ -121,7 +139,7 @@ class _CallSoundboardButtonState extends State<_CallSoundboardButton> {
         providers: _providers(),
         // The sheet does not close on a press, for the same reason the card
         // does not: two in a row is the normal case.
-        child: const SoundboardPopover(compact: true),
+        child: SoundboardPopover(compact: true, onManage: _manage),
       ),
     );
   }
@@ -163,7 +181,10 @@ class _CallSoundboardButtonState extends State<_CallSoundboardButton> {
                 // full list — the clips plus the divider and the listener
                 // controls — ran off the top of a short window and took the
                 // header with it; with one, a short window shortens the list.
-                child: SoundboardPopover(maxHeight: origin.dy - 16),
+                child: SoundboardPopover(
+                  maxHeight: origin.dy - 16,
+                  onManage: _manage,
+                ),
               ),
             ),
           ],

@@ -5,6 +5,8 @@ import '../../../../logic/cubits/central_dm/central_dm_cubit.dart';
 import '../../../common/app_button.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
+import '../../settings/open_settings.dart';
+import '../../settings/widgets/settings_tab.dart';
 import '../pane_toggles/pane_corner_toggles.dart';
 import 'central_dm_chat_view.dart';
 import 'central_friends_view.dart';
@@ -51,8 +53,7 @@ class _RestingState extends StatelessWidget {
     final (title, message) = switch (status) {
       CentralDmStatus.signedOut => (
         'Rift DMs need an account',
-        'Sign in under Settings → Account & backup to message people across '
-            'servers.',
+        'Sign in to message people across servers.',
       ),
       CentralDmStatus.needsHandle => (
         'Pick a handle',
@@ -60,8 +61,8 @@ class _RestingState extends StatelessWidget {
       ),
       CentralDmStatus.otherVault => (
         'Choose which vault to keep',
-        'Your Rift account was set up on another vault. Choose one under '
-            'Settings → Account & backup, and your Rift DMs open here.',
+        'Your Rift account was set up on another vault. Choose one, and your '
+            'Rift DMs open here.',
       ),
       // `ready` is answered by the friends page above, so this is a pass that
       // could not reach central. It used to read "Finding your account…" and
@@ -96,6 +97,18 @@ class _RestingState extends StatelessWidget {
                 style: AppText.body.copyWith(color: themeState.textTertiary),
               ),
             ),
+            if (status == CentralDmStatus.signedOut ||
+                status == CentralDmStatus.otherVault) ...[
+              const SizedBox(height: 16),
+              AppButton(
+                label: status == CentralDmStatus.signedOut
+                    ? 'Sign in'
+                    : 'Choose a vault',
+                variant: AppButtonVariant.secondary,
+                onPressed: () =>
+                    openSettings(const SettingsTarget(SettingsTab.backup)),
+              ),
+            ],
             if (status == CentralDmStatus.error) ...[
               const SizedBox(height: 16),
               AppButton(
