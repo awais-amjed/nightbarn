@@ -8,6 +8,7 @@ import '../../../src/rust/api/cue.dart';
 import '../../helper_methods.dart';
 import 'clip_output.dart';
 import 'clip_trim.dart';
+import 'clip_volume.dart';
 
 /// The trim view's player: where the line over the waveform stands
 /// ([head], a fraction of the clip), and playing on from there on the call's
@@ -19,14 +20,14 @@ import 'clip_trim.dart';
 /// the line back where it started, as an editor does, so Play again hears the
 /// same part.
 class ClipPreview extends ChangeNotifier {
-  final CallClipAudio clip;
+  final ClipVolume volume;
   final String? Function() outputId;
 
   /// Where the line stands, stepped while it plays (by a timer, as anything
   /// that runs for a while is: AGENTS.md), so `ClipPlayLine` repaints alone.
   final ValueNotifier<double> head = ValueNotifier(0);
 
-  ClipPreview({required this.clip, required this.outputId});
+  ClipPreview({required this.volume, required this.outputId});
 
   /// How often the line moves while it plays: thirty a second rather than
   /// the usual fifteen, since this is watched as it moves.
@@ -49,6 +50,7 @@ class ClipPreview extends ChangeNotifier {
   Timer? _ended;
   Timer? _steps;
 
+  CallClipAudio get clip => volume.clip;
   bool get playing => _cue != null;
   bool get starting => _starting;
 
@@ -80,18 +82,20 @@ class ClipPreview extends ChangeNotifier {
       start: _start,
       end: _end,
     );
-    final pcm = ClipTrim.cut(
-      clip.pcm,
-      clip.channels,
-      clip.duration * range.from,
-      clip.duration * range.to,
-      rate: clip.rate,
-    );
-    if (pcm.isEmpty) return;
     final run = ++_run;
     _starting = true;
     notifyListeners();
     try {
+      final samples = await volume.samples();
+      if (run != _run) return;
+      final pcm = ClipTrim.cut(
+        samples,
+        clip.channels,
+        clip.duration * range.from,
+        clip.duration * range.to,
+        rate: clip.rate,
+      );
+      if (pcm.isEmpty) return;
       final wav = await callClipWav(
         pcm: pcm,
         rate: clip.rate,
@@ -148,6 +152,19 @@ class ClipPreview extends ChangeNotifier {
     _stopSound();
     _starting = false;
     if (was && !_disposed) notifyListeners();
+  }
+
+  /// The volume was set: what is playing starts again from where it is, which
+  /// is all the cue player can do, once the clip is made at the new one. The
+  /// old plays on until then.
+  Future<void> volumeSet() async {
+    final run = _run;
+    try {
+      await volume.samples();
+    } catch (_) {
+      // Playing it again says so.
+    }
+    if (run == _run && (playing || _starting)) seek(head.value);
   }
 
   /// Puts the line at [at]: playing on from there if it was playing, or only

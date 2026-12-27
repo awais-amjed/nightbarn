@@ -23,6 +23,7 @@ mod ducking;
 mod frb_generated;
 #[cfg(desktop)]
 mod games;
+mod limiter;
 mod logging;
 #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
 mod mic_test;

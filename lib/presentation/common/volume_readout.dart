@@ -27,6 +27,10 @@ class VolumeReadout extends StatelessWidget {
   /// track beside it does not shift as it is dragged. Null sizes it to fit.
   final double? width;
 
+  /// How a level is written, 1 being the one the reset goes back to. Null is
+  /// as a percentage.
+  final String Function(double value)? read;
+
   static const double _buttonSize = 20;
 
   const VolumeReadout({
@@ -36,6 +40,7 @@ class VolumeReadout extends StatelessWidget {
     this.onChanged,
     this.muted = false,
     this.width,
+    this.read,
   });
 
   static String figure({required bool muted, required double value}) =>
@@ -46,8 +51,10 @@ class VolumeReadout extends StatelessWidget {
     final theme = context.theme;
     final reset = onChanged;
     final offered = reset != null && !muted && (value * 100).round() != 100;
+    String write(double value) =>
+        read?.call(value) ?? figure(muted: false, value: value);
     final text = Text(
-      figure(muted: muted, value: value),
+      muted ? figure(muted: true, value: value) : write(value),
       textAlign: TextAlign.end,
       style: style.copyWith(color: theme.textSecondary),
     );
@@ -61,7 +68,7 @@ class VolumeReadout extends StatelessWidget {
           maintainAnimation: true,
           maintainState: true,
           child: IconButton(
-            tooltip: 'Reset to 100%',
+            tooltip: 'Reset to ${write(1)}',
             mouseCursor: WidgetStateMouseCursor.clickable,
             onPressed: offered ? () => reset(1.0) : null,
             icon: const Icon(Icons.restart_alt_rounded, size: K.iconInline),

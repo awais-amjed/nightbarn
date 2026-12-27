@@ -7,7 +7,7 @@ namespace rift {
 
 // The mic volume: a gain, and above 1 a limiter that holds the peaks under a
 // ceiling rather than cutting them off flat. The mic test runs the same
-// algorithm with the same constants in Rust (`mic_test::boost`).
+// algorithm with the same constants in Rust (`limiter.rs`).
 //
 // For each sample, the gain it needs to stay under the ceiling (1 when it
 // does already); the least of those over the look-ahead and the hold; that

@@ -2060,8 +2060,23 @@ runs from the line to the end of the selection, or from past it to the end of
 the clip (`ClipTrim.playRange`), the line stepped about 30 times a second, and
 back where it started when it runs out. Pause keeps the point, and Space
 plays and pauses. The cue player can only start and stop a sound, so a seek
-while playing starts it again from the new point. A trim view opens only
-while Rift is focused (`CallClipOpener`); up to five wait in turn
+while playing starts it again from the new point.
+
+**Its volume** (December 2026, #38) goes from −20 to +20 dB in whole steps, for
+a clip taken with people turned down. It is one volume for the whole clip: the
+call and the mic are already mixed in it. The clip is made at that volume once
+(`ClipVolume.samples`, in Rust: `call_clip::volume`), and Play, Save, Send and
+Add to soundboard all cut from that, so they sound the same. It is not kept: a
+clip opened again starts at 0 dB, which is the clip as it was taken. Above that
+its loud parts are held back rather than cut off flat, by the limiter the mic
+volume has (`limiter.rs`), both sides together so a voice on one does not shift
+the balance. The ceiling is 2 dB under full scale, or the clip's own peak where
+that is higher: held under it, a clip already at full scale would come out
+quieter at +1 dB than at 0. The bars are worked out from the clip's own
+(`ClipVolume.peaksAt`) so they follow a drag; a sound that is playing keeps its
+volume until the slider is let go, then starts again from the same point.
+
+A trim view opens only while Rift is focused (`CallClipOpener`); up to five wait in turn
 (`LiveKitState.pendingClips`). A clip taken with Rift in the background opens
 if Rift is focused within 10 seconds of the press, and is otherwise let go:
 it is in the Clips list, and nothing pops up the next time Rift is opened

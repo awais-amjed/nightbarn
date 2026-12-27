@@ -3,25 +3,13 @@
 //! filter (`native/noise_filter`), which the test does not go through; this
 //! is the same gain and the same limiter.
 
-use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU32, Ordering};
+
+use crate::limiter::Limiter;
 
 /// The loudest a boosted voice may come out: 2 dB under full scale, as the
 /// call's ceiling is (why is there).
 const CEILING: f32 = 0.79 * i16::MAX as f32;
-
-/// How fast the limiter lets go once a loud syllable has passed.
-const RELEASE_SECONDS: f32 = 0.1;
-
-/// How far ahead the limiter looks: the gain starts down this long before a
-/// peak, so it is never pinned to the ceiling for the peak itself, which is
-/// heard as a fuzz on loud vowels.
-const LOOK_AHEAD_SECONDS: f32 = 0.0015;
-
-/// How long the limiter holds the gain down after a peak before letting go:
-/// longer than one pitch period of a low voice, or the gain would rise and
-/// fall with every cycle of it, which is distortion of its own.
-const HOLD_SECONDS: f32 = 0.02;
 
 /// The mic volume as a gain, as an `f32`'s bits so a drag on the slider
 /// reaches a running test. 1 to begin with.
@@ -42,53 +30,25 @@ fn gain() -> f32 {
     f32::from_bits(GAIN.load(Ordering::Relaxed))
 }
 
-/// One test's limiter.
+/// One test's mic volume.
 ///
-/// For each sample, the gain it needs to stay under [`CEILING`] (1 when it
-/// does already); the least of those over the look-ahead and the hold; that
-/// let back up towards 1 over [`RELEASE_SECONDS`]; and the mean of the last
-/// look-ahead's worth of it applied to the sample that look-ahead ago. Every
-/// value in that mean comes from a window holding the sample it is applied to,
-/// so none is more than that sample needs, and the ceiling holds; the mean
-/// makes the gain glide down over the look-ahead instead of stepping.
-///
-/// The voice comes out the look-ahead late at every volume, 1 included, so
-/// that dragging the slider across 100% never makes it jump.
+/// The voice comes out the limiter's look-ahead late at every volume, 1
+/// included, so that dragging the slider across 100% never makes it jump.
 pub(super) struct Boost {
-    /// Samples looked ahead; the voice comes out one fewer late.
-    look_ahead: usize,
-    /// Look-ahead and hold together: how far back the least gain is taken.
-    window: u64,
-    release: f32,
-    /// Samples seen.
-    count: u64,
+    limiter: Limiter,
     /// The last look-ahead's boosted samples, oldest next to be written.
     delayed: Vec<f32>,
-    /// The last look-ahead's held gains, and their sum.
-    held: Vec<f32>,
-    held_sum: f64,
-    /// The gain held after the latest sample.
-    hold: f32,
-    /// The gains needed over the window that are less than every one needed
-    /// after them, by sample number: the least is at the front.
-    least: VecDeque<(u64, f32)>,
+    /// The slot the next sample goes in.
+    slot: usize,
 }
 
 impl Boost {
     pub(super) fn new(sample_rate: u32) -> Self {
-        let rate = sample_rate as f32;
-        let look_ahead = ((LOOK_AHEAD_SECONDS * rate).round() as usize).max(1);
-        let window = look_ahead + (HOLD_SECONDS * rate).round() as usize;
+        let limiter = Limiter::new(sample_rate);
         Self {
-            look_ahead,
-            window: window as u64,
-            release: (-1.0 / (RELEASE_SECONDS * rate)).exp(),
-            count: 0,
-            delayed: vec![0.0; look_ahead],
-            held: vec![1.0; look_ahead],
-            held_sum: look_ahead as f64,
-            hold: 1.0,
-            least: VecDeque::with_capacity(window),
+            delayed: vec![0.0; limiter.look_ahead()],
+            limiter,
+            slot: 0,
         }
     }
 
@@ -112,39 +72,16 @@ impl Boost {
         } else {
             1.0
         };
-        let n = self.count;
-        self.count += 1;
-        // Out of the window first, so the queue never holds more than it.
-        while self
-            .least
-            .front()
-            .is_some_and(|&(i, _)| i + self.window <= n)
-        {
-            self.least.pop_front();
-        }
-        while self.least.back().is_some_and(|&(_, g)| g >= needs) {
-            self.least.pop_back();
-        }
-        self.least.push_back((n, needs));
-        let least = self.least.front().map_or(1.0, |&(_, g)| g);
-        self.hold = least.min(1.0 - (1.0 - self.hold) * self.release);
-
-        let slot = (n % self.look_ahead as u64) as usize;
-        self.held_sum += f64::from(self.hold) - f64::from(self.held[slot]);
-        self.held[slot] = self.hold;
-        if slot == 0 {
-            // Summed afresh once a look-ahead, so rounding never builds up.
-            self.held_sum = self.held.iter().map(|&h| f64::from(h)).sum();
-        }
-        self.delayed[slot] = boosted;
-        let oldest = self.delayed[(slot + 1) % self.look_ahead];
-        oldest * (self.held_sum / self.look_ahead as f64) as f32
+        let held = self.limiter.next(needs);
+        self.delayed[self.slot] = boosted;
+        self.slot = (self.slot + 1) % self.delayed.len();
+        self.delayed[self.slot] * held
     }
 
     /// How many samples late the voice comes out.
     #[cfg(test)]
     fn delay(&self) -> usize {
-        self.look_ahead - 1
+        self.limiter.look_ahead() - 1
     }
 }
 

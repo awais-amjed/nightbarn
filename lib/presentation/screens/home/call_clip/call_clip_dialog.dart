@@ -17,6 +17,7 @@ import '../../../../logic/cubits/soundboard/soundboard_cubit.dart';
 import '../../../../logic/helper_methods.dart';
 import '../../../../logic/services/call_clip/clip_preview.dart';
 import '../../../../logic/services/call_clip/clip_trim.dart';
+import '../../../../logic/services/call_clip/clip_volume.dart';
 import '../../../../logic/services/clock_time.dart';
 import '../../../../logic/services/forwarding/clip_targets.dart';
 import '../../../../src/rust/api/call_clip.dart';
@@ -33,12 +34,13 @@ import 'widgets/clip_play_line.dart';
 import 'widgets/clip_preview_button.dart';
 import 'widgets/clip_sender.dart';
 import 'widgets/clip_trim_handles.dart';
+import 'widgets/clip_volume_row.dart';
 import 'widgets/clip_waveform.dart';
 
 /// Over the widget budget and one job: the trim view, its three endings (Save,
 /// Add to soundboard, Send) sharing the cut.
 ///
-/// A clip of the call, to trim and then save as a WAV, or as an MP3 put on
+/// A clip of the call, to trim, make louder or quieter, and then save as a WAV, or as an MP3 put on
 /// the call's soundboard or sent to somebody on its server (CALLS.md, "Clipping a call"). Opened by
 /// [CallClipOpener] in the call's server scope, with its own copy of the
 /// audio: the ring keeps running, and the call can end under it. Or opened
@@ -104,11 +106,16 @@ class _CallClipDialogState extends State<CallClipDialog> {
   /// The shortest selection, so a handle cannot be dragged onto the other.
   static const Duration _shortest = Duration(milliseconds: 500);
 
+  /// The bars of the clip as it was kept, and at the volume it is set to.
   late final List<double> _peaks;
+  late List<double> _heard;
+
+  /// The clip at that volume, which everything here takes its samples from.
+  late final ClipVolume _volume = ClipVolume(widget.clip);
 
   /// Playing the clip from the line over the waveform, on the call's output.
   late final ClipPreview _preview = ClipPreview(
-    clip: widget.clip,
+    volume: _volume,
     outputId: () => context.read<AppCubit>().state.callOutputId,
   );
   double _start = 0;
@@ -128,18 +135,23 @@ class _CallClipDialogState extends State<CallClipDialog> {
   Duration _at(double fraction) => _clip.duration * fraction;
   Duration get _length => _at(_end) - _at(_start);
 
-  Int16List _selection() => ClipTrim.cut(
-    _clip.pcm,
-    _clip.channels,
-    _at(_start),
-    _at(_end),
-    rate: _clip.rate,
-  );
+  /// The part between the handles, at the volume set, both as they are now.
+  Future<Int16List> _selection() async {
+    final (from, to) = (_at(_start), _at(_end));
+    return ClipTrim.cut(
+      await _volume.samples(),
+      _clip.channels,
+      from,
+      to,
+      rate: _clip.rate,
+    );
+  }
 
   @override
   void initState() {
     super.initState();
     _peaks = ClipTrim.peaks(_clip.pcm, _clip.channels, _bars);
+    _heard = _peaks;
     _preview.head.value = _start;
     // Not a focus shortcut: the app's KeyboardDismisser clears focus on every
     // click, which would leave Space dead after the first one.
@@ -173,7 +185,7 @@ class _CallClipDialogState extends State<CallClipDialog> {
     setState(() => _saving = true);
     try {
       final wav = await callClipWav(
-        pcm: _selection(),
+        pcm: await _selection(),
         rate: _clip.rate,
         channels: _clip.channels,
       );
@@ -207,6 +219,14 @@ class _CallClipDialogState extends State<CallClipDialog> {
     navigator.pop();
   }
 
+  void _setVolume(double db) {
+    if (db == _volume.db) return;
+    setState(() {
+      _volume.db = db;
+      _heard = ClipVolume.peaksAt(_peaks, db);
+    });
+  }
+
   Future<void> _encodeForBoard() async {
     setState(() => _encoding = true);
     final mp3 = await _mp3();
@@ -233,7 +253,7 @@ class _CallClipDialogState extends State<CallClipDialog> {
     final length = _length;
     try {
       final bytes = await callClipMp3(
-        pcm: _selection(),
+        pcm: await _selection(),
         rate: _clip.rate,
         channels: _clip.channels,
         kbps: CallClipDialog.kbps,
@@ -322,6 +342,7 @@ class _CallClipDialogState extends State<CallClipDialog> {
     final theme = context.theme;
     final meta = AppText.meta.copyWith(color: theme.textTertiary);
     final total = _clip.duration;
+    final busy = _saving || _encoding || _encodingToSend;
     return AppModal(
       title: 'Clip',
       subtitle:
@@ -332,7 +353,7 @@ class _CallClipDialogState extends State<CallClipDialog> {
         AppModalHeaderButton(
           icon: Icons.delete_outline_rounded,
           tooltip: 'Delete clip',
-          onPressed: _saving || _encoding || _encodingToSend ? null : _delete,
+          onPressed: busy ? null : _delete,
         ),
       ],
       // Room for Soundboard, Save and Send on one line beside Play.
@@ -358,7 +379,7 @@ class _CallClipDialogState extends State<CallClipDialog> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      ClipWaveform(peaks: _peaks, start: _start, end: _end),
+                      ClipWaveform(peaks: _heard, start: _start, end: _end),
                       ClipPlayLine(head: _preview.head),
                     ],
                   ),
@@ -390,6 +411,12 @@ class _CallClipDialogState extends State<CallClipDialog> {
               const Spacer(),
               Text(ClipTrim.timeLabel(_at(_end)), style: meta),
             ],
+          ),
+          const SizedBox(height: 10),
+          ClipVolumeRow(
+            db: _volume.db,
+            onChanged: busy ? null : _setVolume,
+            onSettled: _preview.volumeSet,
           ),
           const SizedBox(height: 16),
           Row(

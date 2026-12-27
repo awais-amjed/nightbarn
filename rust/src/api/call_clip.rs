@@ -1,5 +1,11 @@
-//! A call clip made into a file (`crate::call_clip`): the trim view's Save
-//! and Add to soundboard.
+//! A call clip at another volume, and made into a file (`crate::call_clip`):
+//! the trim view's slider, Save, Send and Add to soundboard.
+
+/// `pcm` (interleaved 16-bit) louder or quieter by `db`, its loud parts held
+/// back so they do not distort.
+pub fn call_clip_volume(pcm: Vec<i16>, rate: u32, channels: u16, db: f32) -> Vec<i16> {
+    crate::call_clip::volume(pcm, rate, channels, db)
+}
 
 /// `pcm` (interleaved 16-bit) as a WAV file.
 pub fn call_clip_wav(pcm: Vec<i16>, rate: u32, channels: u16) -> Vec<u8> {

@@ -1,5 +1,10 @@
-//! A call clip as a file: WAV for saving (exactly what was kept), MP3 for the
-//! soundboard (CALLS.md, *Clipping a call*).
+//! A call clip as a file: WAV for saving (exactly the samples given), MP3 for
+//! the soundboard and for sending, both at the volume it was set to (`volume`)
+//! (CALLS.md, *Clipping a call*).
+
+mod volume;
+
+pub(crate) use volume::volume;
 
 /// `pcm` (interleaved 16-bit) as a WAV file: a 44-byte header and the
 /// samples as they are.

@@ -7,6 +7,20 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import '../frb_generated.dart';
 
+/// `pcm` (interleaved 16-bit) louder or quieter by `db`, its loud parts held
+/// back so they do not distort.
+Future<Int16List> callClipVolume({
+  required List<int> pcm,
+  required int rate,
+  required int channels,
+  required double db,
+}) => RustLib.instance.api.crateApiCallClipCallClipVolume(
+  pcm: pcm,
+  rate: rate,
+  channels: channels,
+  db: db,
+);
+
 /// `pcm` (interleaved 16-bit) as a WAV file.
 Future<Uint8List> callClipWav({
   required List<int> pcm,
