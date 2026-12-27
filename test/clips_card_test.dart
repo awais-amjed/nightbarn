@@ -40,6 +40,11 @@ void main() {
   late Directory root;
   late ClipLibrary library;
 
+  // Counted back from today's noon, so a run just after midnight does not
+  // find yesterday's clips.
+  final today = DateTime.now();
+  final noon = DateTime(today.year, today.month, today.day, 12);
+
   setUp(() {
     HydratedBloc.storage = MemoryStorage();
     root = Directory.systemTemp.createTempSync('rift_clips_card_test');
@@ -59,7 +64,7 @@ void main() {
             pcm: Int16List(96000 * 2),
             rate: 48000,
             channels: 2,
-            at: DateTime.now().toUtc().subtract(Duration(minutes: second)),
+            at: noon.toUtc().subtract(Duration(minutes: second)),
           ),
           serverId: 's1',
           channelId: 'c1',
