@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rift/data/classes/attachment.dart';
 import 'package:rift/logic/cubits/app/app_cubit.dart';
 import 'package:rift/logic/cubits/media/media_cubit.dart';
+import 'package:rift/logic/cubits/server/server_cubit.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
 import 'package:rift/logic/services/attachment_loader.dart';
 import 'package:rift/logic/services/chat_sound/chat_sound_player.dart';
@@ -24,6 +25,13 @@ class _StubAppCubit extends Cubit<AppState> implements AppCubit {
 
 class _StubMediaCubit extends Cubit<MediaState> implements MediaCubit {
   _StubMediaCubit() : super(const MediaState());
+
+  @override
+  noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _StubServerCubit extends Cubit<ServerState> implements ServerCubit {
+  _StubServerCubit() : super(const ServerState());
 
   @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -92,6 +100,7 @@ void main() {
           providers: [
             BlocProvider<AppCubit>(create: (_) => _StubAppCubit()),
             BlocProvider<MediaCubit>(create: (_) => _StubMediaCubit()),
+            BlocProvider<ServerCubit>(create: (_) => _StubServerCubit()),
           ],
           child: ToastificationWrapper(
             child: MaterialApp(

@@ -28,14 +28,23 @@ typedef CutSound = ({SoundPart part, StagedSound staged});
 /// A sound file picked for the soundboard, in the trim view a call clip has:
 /// choose a part, make it louder or quieter, play it. **Done** hands it to
 /// the add form (`AddClipForm`), which names it. A file longer than a minute
-/// has a strip of all of it on top, to move along ([SoundView]).
+/// has a strip of all of it on top, to move along ([SoundView]). A sound in a
+/// chat opens here too (`SoundToBoardDialog`).
 class SoundCutDialog extends StatefulWidget {
   final SoundToCut sound;
 
   /// The part to open with: the one picked before, when it is edited again.
   final SoundPart? part;
 
-  const SoundCutDialog({super.key, required this.sound, this.part});
+  /// Takes what **Done** hands over; the dialog is popped with it otherwise.
+  final ValueChanged<CutSound>? onDone;
+
+  const SoundCutDialog({
+    super.key,
+    required this.sound,
+    this.part,
+    this.onDone,
+  });
 
   @override
   State<SoundCutDialog> createState() => _SoundCutDialogState();
@@ -125,7 +134,12 @@ class _SoundCutDialogState extends State<SoundCutDialog> {
     try {
       final staged = await widget.sound.staged(part, _volume);
       if (!mounted) return;
-      Navigator.of(context).pop<CutSound>((part: part, staged: staged));
+      final cut = (part: part, staged: staged);
+      if (widget.onDone case final onDone?) {
+        onDone(cut);
+      } else {
+        Navigator.of(context).pop<CutSound>(cut);
+      }
     } catch (e) {
       HelperMethods.printDebug('[Soundboard] MP3 failed: $e');
       HelperMethods.showError(error: "Couldn't make the sound an MP3.");

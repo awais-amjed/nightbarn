@@ -1072,6 +1072,10 @@ here is the server's, and a press of a clip this device was never told of asks
 for that one. A server from before that hands over its whole board, of 48 at
 most.
 
+The clips are not encrypted. A sound put there from an encrypted chat (Add to
+soundboard on its card) becomes one the server can read, which is that member's
+choice to make, as it is when they save the file and upload it.
+
 ### The game you are playing — [In progress December 2026]
 
 Rift can tell which game is running on the computer, and what it is called

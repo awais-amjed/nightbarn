@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
 import '../../../data/classes/pcm_audio.dart';
-import '../../../data/repositories/soundboard_repository.dart';
 import '../../../src/rust/api/call_clip.dart';
 import '../../../src/rust/api/clips.dart';
 import '../../helper_methods.dart';
 import '../call_clip/clip_trim.dart';
 import '../call_clip/clip_volume.dart';
+import '../soundboard_staging.dart';
 import 'sound_part.dart';
 
 /// A sound as the add form takes it.
@@ -17,7 +17,8 @@ typedef StagedSound = ({
   Duration duration,
 });
 
-/// A sound file picked for the soundboard, opened to choose a part of it
+/// A sound file picked for the soundboard, or one from a chat, opened to
+/// choose a part of it
 /// (`SoundCutDialog`). On a desktop only: the part is made an MP3 there
 /// (CALLS.md, "Clipping a call").
 class SoundToCut {
@@ -75,14 +76,20 @@ class SoundToCut {
     }
   }
 
-  /// Whether [part] is the whole file, unchanged, and small enough to add:
-  /// it goes up as it is then, never made an MP3 a second time for nothing.
+  /// Whether [part] is the whole file, unchanged, and one a board takes: it
+  /// goes up as it is then, never made an MP3 a second time for nothing. A
+  /// chat's sound can be of a kind not everybody can play, which is made one.
   bool asItWas(SoundPart part) =>
       part.start == 0 &&
       part.end == 1 &&
       part.db == 0 &&
       !longer &&
-      bytes.length <= SoundboardRepository.maxBytes;
+      SoundboardStaging.rejectionFor(
+            fileName: fileName,
+            mime: mime,
+            bytes: bytes.length,
+          ) ==
+          null;
 
   /// [part] of it, ready to add. Its samples come from [volume], so it is
   /// what Play played.

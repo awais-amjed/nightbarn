@@ -16,6 +16,7 @@ import '../../../theme/app_shadows.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 import '../../loading_dots.dart';
+import 'add_to_soundboard_button.dart';
 import 'attachment_loader.dart';
 import 'attachment_saving.dart';
 import 'media_track.dart';
@@ -229,7 +230,19 @@ class _AudioMessagePlayerState extends State<AudioMessagePlayer>
               ],
             ),
           ),
-          _saveButton(),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AddToSoundboardButton(
+                attachment: widget.attachment,
+                loader: widget.loader,
+                onPressed: () {
+                  if (_playing) unawaited(_sound.pause());
+                },
+              ),
+              _saveButton(),
+            ],
+          ),
         ],
       ),
     );

@@ -12,8 +12,8 @@ import '../../../../common/app_modal.dart';
 import '../../../../common/server_scope.dart';
 import '../../servers/manage/panels/soundboard/add_clip_form.dart';
 
-/// The soundboard's add form over a call clip, handed the MP3: its name,
-/// emoji and refusals.
+/// The soundboard's add form over a sound already in hand, a call clip or one
+/// from a chat: its name, emoji and refusals.
 ///
 /// Counts as looking at the board while it is up ([SoundboardCubit.show]).
 /// Whether the board is full is known from its last read, and a big one that
@@ -32,13 +32,20 @@ class ClipBoardForm extends StatefulWidget {
   })
   onAdd;
 
-  final VoidCallback onBack;
+  /// The server it goes on, said when that was not plain from where it came.
+  final String? serverName;
+
+  /// Back to the trim view, or null where there is none.
+  final VoidCallback? onBack;
+  final String backLabel;
 
   const ClipBoardForm({
     super.key,
     required this.clip,
     required this.onAdd,
     required this.onBack,
+    this.backLabel = 'Back to the clip',
+    this.serverName,
   });
 
   @override
@@ -74,19 +81,22 @@ class _ClipBoardFormState extends State<ClipBoardForm> {
     );
     return AppModal(
       title: 'Add to soundboard',
+      subtitle: widget.serverName,
       maxWidth: 600,
       content: AddClipForm(
         full: full,
         initial: widget.clip,
         onAdd: widget.onAdd,
       ),
-      actions: [
-        AppButton(
-          label: 'Back to the clip',
-          variant: AppButtonVariant.secondary,
-          onPressed: widget.onBack,
-        ),
-      ],
+      actions: widget.onBack == null
+          ? null
+          : [
+              AppButton(
+                label: widget.backLabel,
+                variant: AppButtonVariant.secondary,
+                onPressed: widget.onBack,
+              ),
+            ],
     );
   }
 }

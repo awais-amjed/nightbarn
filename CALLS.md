@@ -2090,6 +2090,17 @@ of it was kept, at 0 dB, within both, so nothing is encoded twice for no change.
 The form then names it, and its Edit goes back to the same part. A file nothing
 here can decode is offered as it is, as before.
 
+**A sound in a chat goes there without being saved first** (December 2026,
+#40): its card has Add to soundboard beside Save (`AddToSoundboardButton`), for
+somebody who manages a soundboard it can go on. It opens in the same view, then
+the form (`SoundToBoardDialog`); on a phone or the web it goes straight to the
+form, and is refused before it is fetched when it is past the 30 s or 5 MB. The
+board is the chat's own server's. A Rift DM is on no server, whichever one is
+selected behind it, so there it is one of the servers whose soundboard this
+person manages: a menu asks when there are several, and the form names it. A
+sound of a kind boards do not take, a browser's WebM voice note, is made an MP3
+even when nothing was changed.
+
 A trim view opens only while Rift is focused (`CallClipOpener`); up to five wait in turn
 (`LiveKitState.pendingClips`). A clip taken with Rift in the background opens
 if Rift is focused within 10 seconds of the press, and is otherwise let go:
