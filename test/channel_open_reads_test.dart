@@ -314,6 +314,21 @@ void main() {
     expect([for (final m in chat.state.messages) m.id], ['101']);
   });
 
+  // A call clip sent from its own window (#34): the server's ring for our
+  // own message is not listened to, as the composer has it on screen already.
+  test('a message sent here by another way is fetched', () async {
+    final reads = await open(_Reads(is066: true));
+    reads.asked.clear();
+    chat.sentElsewhere('srv', 't2');
+    chat.sentElsewhere('other', 't1');
+    await _settle();
+    expect(reads.asked, isEmpty);
+
+    chat.sentElsewhere('srv', 't1');
+    await _settle();
+    expect(reads.asked, ['channel_messages']);
+  });
+
   // Its key came and its page did not: ready, over the saved copy.
   test('refreshing a channel left on its saved copy opens it again', () async {
     final reads = await open(_Reads(is066: false));

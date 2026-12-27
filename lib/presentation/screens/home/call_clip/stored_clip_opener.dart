@@ -11,9 +11,9 @@ import 'call_clip_dialog.dart';
 
 /// Opens a kept clip in the trim view again: from the Clips card in a call,
 /// or the list in Settings. In the scope of the server it was clipped on
-/// while that is still on the list, so Add to soundboard goes to that
-/// server's soundboard; with the server gone, or from a DM call, there is no
-/// Add, only Save.
+/// while that is still on the list, so Add to soundboard and Send go to that
+/// server; with the server gone there is only Save, and a DM call's clip has
+/// no Add.
 Future<void> openStoredClip(BuildContext context, StoredClip clip) async {
   final audio = await context.read<ClipHistoryCubit>().open(clip);
   if (!context.mounted) return;

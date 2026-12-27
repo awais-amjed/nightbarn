@@ -18,6 +18,7 @@ import '../../../../logic/helper_methods.dart';
 import '../../../../logic/services/call_clip/clip_preview.dart';
 import '../../../../logic/services/call_clip/clip_trim.dart';
 import '../../../../logic/services/clock_time.dart';
+import '../../../../logic/services/forwarding/clip_targets.dart';
 import '../../../../src/rust/api/call_clip.dart';
 import '../../../common/app_modal.dart';
 import '../../../common/chat/attachments/attachment_download.dart';
@@ -79,12 +80,13 @@ class CallClipDialog extends StatefulWidget {
 
   /// Whether Send is offered: inside the scope of the server it was clipped
   /// on, whose channels and members are then the ones listed. A DM call's
-  /// clip has that server too. Not once that server was left ([onList]).
+  /// clip has that server too. Not with [anywhere] false: that server was
+  /// left, or nothing on it takes a file from us (`ClipTargets.anywhere`).
   static bool offersSend({
     required String? clipServerId,
     required String? scopeServerId,
-    required bool onList,
-  }) => onList && clipServerId != null && clipServerId == scopeServerId;
+    required bool anywhere,
+  }) => anywhere && clipServerId != null && clipServerId == scopeServerId;
 
   /// The soundboard's bitrate, and a sent clip's: a clip up to its 30 s fits well inside 5 MB.
   static const int kbps = 192;
@@ -193,8 +195,8 @@ class _CallClipDialogState extends State<CallClipDialog> {
       context: context,
       title: 'Delete this clip?',
       message:
-          'It goes from the clips kept on this device. A copy you saved or '
-          'put on a soundboard stays.',
+          'It goes from the clips kept on this device. A copy you saved, sent '
+          'or put on a soundboard stays.',
       confirmLabel: 'Delete',
       icon: Icons.delete_outline_rounded,
       isDestructive: true,
@@ -277,8 +279,11 @@ class _CallClipDialogState extends State<CallClipDialog> {
               ?.can(ServerPermission.manageSoundboard) ??
           false,
     );
-    final onList = context.select<ServerCubit, bool>(
-      (cubit) => cubit.state.serverOn(serverId) != null,
+    final anywhere = context.select<ServerCubit, bool>(
+      (cubit) => switch (cubit.state.serverOn(serverId)) {
+        final server? => ClipTargets.anywhere(server),
+        null => false,
+      },
     );
     if (_forBoard case final forBoard?) {
       return ClipBoardForm(
@@ -295,9 +300,11 @@ class _CallClipDialogState extends State<CallClipDialog> {
     final sendable = CallClipDialog.offersSend(
       clipServerId: widget.serverId,
       scopeServerId: serverId,
-      onList: onList,
+      anywhere: anywhere,
     );
-    if (_forSend case final forSend? when sendable) {
+    // Its page is gone for good, and Space is the trim view's again.
+    if (!sendable) _forSend = null;
+    if (_forSend case final forSend?) {
       return ClipSender(
         clip: PendingAttachment(
           bytes: forSend.bytes,

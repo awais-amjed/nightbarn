@@ -22,6 +22,9 @@ class ClipSendList extends StatelessWidget {
   final List<ClipPerson>? people;
   final Server server;
 
+  /// Whose new key is waiting to be checked ([ClipPerson.why]).
+  final Set<String> held;
+
   /// The ticked ones' [ForwardTarget.id].
   final Set<String> picked;
   final ValueChanged<ForwardTarget> onToggle;
@@ -31,6 +34,7 @@ class ClipSendList extends StatelessWidget {
     required this.channels,
     required this.people,
     required this.server,
+    required this.held,
     required this.picked,
     required this.onToggle,
   });
@@ -94,12 +98,8 @@ class ClipSendList extends StatelessWidget {
   }
 
   Widget _person(ClipPerson person) {
-    final target = ServerDmTarget(
-      server: server,
-      peerId: person.id,
-      peerName: person.name,
-      peerChatPublicKey: person.chatPublicKey,
-    );
+    final target = ClipTargets.person(server, person);
+    final why = person.why(held);
     return PickRow(
       key: ValueKey(target.id),
       leading: UserAvatar(
@@ -109,9 +109,9 @@ class ClipSendList extends StatelessWidget {
         size: _picture,
       ),
       label: person.name,
-      detail: person.why == null ? null : TextSpan(text: person.why),
+      detail: TextSpan(text: why ?? person.handle),
       selected: picked.contains(target.id),
-      onTap: person.why == null ? () => onToggle(target) : null,
+      onTap: why == null ? () => onToggle(target) : null,
     );
   }
 }

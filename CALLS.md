@@ -2038,14 +2038,20 @@ server the clip was taken on, several at once, and a line to go above the
 sound. That server and no other, because a clip is other people's voices and
 they were talking there; a DM call's clip goes to the DM's server the same
 way, and with the server left there is no Send. Channels are listed where we
-may post and attach files; members are searched on the server, so somebody
-never written to can be picked, under their own message settings, and one with
-no key, or a new key to check, is shown and cannot be. What arrives is an
+may post and attach files; members are searched on the server (`ClipPeople`),
+so somebody never written to can be picked, under their own message settings.
+One with no key, a new key to check, or our own block on them is shown and
+cannot be, and with no server-wide Attach files no member is listed, as the DM
+composer attaches nothing then. A tick is checked again whenever the server's
+answer changes (`ClipTargets.current`), so one that can no longer be sent to is
+let go rather than sent to as it was. What arrives is an
 ordinary message with a sound attached, not a forward
 (`ForwardService.sendFile`), so any version plays it. It is encrypted like
 any other, except in a channel whose encryption is off, which the page says
 before the send. Each place gets its own copy and answers for itself: what
-did not go stays ticked. A line over the waveform is where Play
+did not go stays ticked. A channel open behind it is told
+(`ChannelChatCubit.sentElsewhere`), because it does not listen for the
+server's ring about our own messages. A line over the waveform is where Play
 plays from (`ClipPreview`, `ClipPlayLine`): a click there moves it, a drag
 scrubs it, and only a drag that starts on a handle moves the selection. Play
 runs from the line to the end of the selection, or from past it to the end of

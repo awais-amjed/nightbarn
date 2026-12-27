@@ -8,10 +8,12 @@ import '../../../../../logic/services/byte_format.dart';
 import '../../../../../logic/services/forwarding/clip_targets.dart';
 import '../../../../../logic/services/forwarding/forward_service.dart';
 import '../../../../../logic/services/forwarding/forward_target.dart';
+import '../../../../../logic/services/time_out_label.dart';
 import '../../../../common/app_button.dart';
 import '../../../../common/app_modal.dart';
 import '../../../../common/app_text_field.dart';
 import '../../../../common/chat/forward/report_sends.dart';
+import '../../../../common/chat/time_out_builder.dart';
 import '../../../../common/hint_card.dart';
 import '../../../../common/search_field/search_pill.dart';
 import 'clip_send_list.dart';
@@ -32,6 +34,9 @@ class ClipSendPage extends StatefulWidget {
   /// The MP3's size, against what the server takes.
   final int bytes;
 
+  /// Whose new key is waiting to be checked (`AppState.keysToCheck`).
+  final Set<String> held;
+
   /// The people matching a query, or the ones to open on for an empty one.
   final Future<List<ClipPerson>> Function(String query) findPeople;
 
@@ -49,6 +54,7 @@ class ClipSendPage extends StatefulWidget {
     required this.server,
     required this.length,
     required this.bytes,
+    required this.held,
     required this.findPeople,
     required this.send,
     required this.onBack,
@@ -64,7 +70,7 @@ class _ClipSendPageState extends State<ClipSendPage> {
   final _text = TextEditingController();
 
   /// What is ticked, by [ForwardTarget.id]. The targets themselves, since a
-  /// search takes a ticked person out of the list.
+  /// search takes a ticked person out of the list; [_recheck] keeps them true.
   final _picked = <String, ForwardTarget>{};
 
   /// Null until the first answer.
@@ -82,6 +88,17 @@ class _ClipSendPageState extends State<ClipSendPage> {
   }
 
   @override
+  void didUpdateWidget(ClipSendPage old) {
+    super.didUpdateWidget(old);
+    if (old.server != widget.server || old.held != widget.held) _recheck();
+    // Members offered since: there are none to show yet.
+    if (!ClipTargets.takesDms(old.server) &&
+        ClipTargets.takesDms(widget.server)) {
+      unawaited(_find());
+    }
+  }
+
+  @override
   void dispose() {
     _debounce?.cancel();
     _search.dispose();
@@ -92,8 +109,34 @@ class _ClipSendPageState extends State<ClipSendPage> {
 
   Future<void> _find() async {
     final turn = ++_asked;
-    final people = await widget.findPeople(_search.text.trim());
-    if (mounted && turn == _asked) setState(() => _people = people);
+    // No member to offer, so none is asked for.
+    final people = ClipTargets.takesDms(widget.server)
+        ? await widget.findPeople(_search.text.trim())
+        : const <ClipPerson>[];
+    if (!mounted || turn != _asked) return;
+    setState(() {
+      _people = people;
+      _recheck();
+    });
+  }
+
+  /// Bring what is ticked up to what is known now, and let go of what can no
+  /// longer be sent to: a tick is a snapshot, of a key and of a channel's
+  /// encryption among others.
+  void _recheck() {
+    for (final target in _picked.values.toList()) {
+      final now = ClipTargets.current(
+        target,
+        widget.server,
+        people: _people ?? const [],
+        held: widget.held,
+      );
+      if (now == null) {
+        _picked.remove(target.id);
+      } else {
+        _picked[target.id] = now;
+      }
+    }
   }
 
   void _typed(String _) {
@@ -143,12 +186,17 @@ class _ClipSendPageState extends State<ClipSendPage> {
         (id, _) => results.any((r) => r.sent && r.target.id == id),
       );
     });
-    if (_picked.isEmpty) widget.onBack();
+    // Not "nothing is ticked": one that failed may have been let go since.
+    if (results.every((r) => r.sent)) widget.onBack();
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      TimeOutBuilder(until: widget.server.user?.timedOutUntil, builder: _page);
+
+  Widget _page(BuildContext context, bool timedOut) {
     final count = _picked.length;
+    final dms = ClipTargets.takesDms(widget.server);
     return AppModal(
       title: 'Send clip',
       subtitle: '${widget.length} · ${widget.server.name}',
@@ -160,15 +208,16 @@ class _ClipSendPageState extends State<ClipSendPage> {
           SearchPill(
             controller: _search,
             focusNode: _searchFocus,
-            hint: 'Search channels and members',
+            hint: dms ? 'Search channels and members' : 'Search channels',
             autofocus: true,
             onChanged: _typed,
           ),
           const SizedBox(height: 6),
           ClipSendList(
             channels: ClipTargets.channels(widget.server, _search.text),
-            people: _people,
+            people: dms ? _people : const [],
             server: widget.server,
+            held: widget.held,
             picked: _picked.keys.toSet(),
             onToggle: _toggle,
           ),
@@ -181,7 +230,16 @@ class _ClipSendPageState extends State<ClipSendPage> {
             minLines: 1,
             maxLength: 500,
           ),
-          if (_tooBig) ...[
+          if (timedOut) ...[
+            const SizedBox(height: 8),
+            HintCard(
+              icon: Icons.timer_outlined,
+              text:
+                  "You're timed out until "
+                  '${timeOutEndLabel(widget.server.user!.timedOutUntil!)}, so '
+                  "you can't send this yet.",
+            ),
+          ] else if (_tooBig) ...[
             const SizedBox(height: 8),
             HintCard(
               icon: Icons.info_outlined,
@@ -205,7 +263,9 @@ class _ClipSendPageState extends State<ClipSendPage> {
         AppButton(
           label: count > 1 ? 'Send to $count' : 'Send',
           isLoading: _sending,
-          onPressed: _sending || _tooBig || count == 0 ? null : _send,
+          onPressed: _sending || timedOut || _tooBig || count == 0
+              ? null
+              : _send,
         ),
       ],
     );

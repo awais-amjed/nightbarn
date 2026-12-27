@@ -345,6 +345,16 @@ mixin _ChannelChatRealtimeMixin
     await fetchMissingMessage(announced);
   }
 
+  /// A message of our own went into a channel another way than its composer: a
+  /// call clip, from the clip's window (#34). The server's ring for it is not
+  /// listened to here, since what the composer sends is drawn already, so
+  /// without this it stayed missing until somebody else wrote.
+  void sentElsewhere(String serverId, String channelId) {
+    if (openServerId != serverId || state.channelId != channelId) return;
+    final waiting = _heldDoorbells;
+    waiting == null ? _onDoorbell() : waiting.add(_onDoorbell);
+  }
+
   /// [announced] is the id the database named, when it named one.
   void _onDoorbell({String? announced}) {
     if (isClosed) return;

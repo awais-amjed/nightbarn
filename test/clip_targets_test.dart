@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rift/data/classes/channel.dart';
-import 'package:rift/data/classes/dm_conversation.dart';
 import 'package:rift/data/classes/server.dart';
 import 'package:rift/data/classes/server_member.dart';
 import 'package:rift/data/classes/server_user.dart';
@@ -75,27 +74,91 @@ void main() {
     chatPublicKey: key,
   );
 
-  DmConversation talkedTo(String id) =>
-      DmConversation(peerId: id, peerName: id, peerChatPublicKey: 'key');
-
   test('people written to lately come first, once, and never yourself', () {
     final people = ClipTargets.people(
       found: [member('ana'), member('dave'), member('me')],
-      recent: [talkedTo('dave')],
+      recent: [member('dave')],
       myId: 'me',
     );
     expect([for (final p in people) p.id], ['dave', 'ana']);
   });
 
-  test('somebody with no key, or a new one to check, cannot be picked', () {
+  test('somebody banned, or who left, is not listed', () {
     final people = ClipTargets.people(
-      found: [member('new', key: null), member('swapped'), member('fine')],
+      found: const [],
+      recent: [member('gone').copyWith(isBanned: true), member('dave')],
+    );
+    expect([for (final p in people) p.id], ['dave']);
+  });
+
+  test('no key, a new one to check or our own block cannot be picked', () {
+    final people = ClipTargets.people(
+      found: [
+        member('new', key: null),
+        member('swapped'),
+        member('pest'),
+        member('fine'),
+      ],
       myId: 'me',
-      held: {'server:swapped'},
+      blocked: {'pest'},
     );
     expect(
-      [for (final p in people) p.why],
-      ['no keys yet', 'new key to check', null],
+      [
+        for (final p in people) p.why({'server:swapped'}),
+      ],
+      ['no keys yet', 'new key to check', 'you blocked them', null],
     );
+  });
+
+  test('two people of one name are told apart, and a bot is called one', () {
+    final people = ClipTargets.people(
+      found: const [
+        ServerMember(
+          id: '1',
+          username: 'sam_a',
+          displayName: 'Sam',
+          permissions: UserPermissions(),
+        ),
+        ServerMember(
+          id: '2',
+          username: 'sam_b',
+          displayName: 'Sam',
+          permissions: UserPermissions(),
+          isBot: true,
+        ),
+      ],
+    );
+    expect([for (final p in people) p.handle], ['@sam_a', '@sam_b · Bot']);
+  });
+
+  Server holding(List<ServerPermission> held, List<Channel> channels) => Server(
+    id: 'home',
+    name: 'Home',
+    supabaseUrl: 'https://home.example',
+    token: 't',
+    tokenIssuedAt: DateTime.utc(2026, 12, 27),
+    channels: channels,
+    user: ServerUser(
+      id: 'me',
+      username: 'me',
+      displayName: 'Me',
+      permissions: UserPermissions(bits: bits(held)),
+    ),
+  );
+
+  test('a DM takes files only with the server-wide permission', () {
+    final without = holding([ServerPermission.sendMessages], [text('general')]);
+    expect(ClipTargets.takesDms(without), isFalse);
+    expect(ClipTargets.anywhere(without), isFalse);
+    // One channel allows it all the same.
+    final one = holding(
+      [ServerPermission.sendMessages],
+      [text('clips', bits: all)],
+    );
+    expect(ClipTargets.takesDms(one), isFalse);
+    expect(ClipTargets.anywhere(one), isTrue);
+    final dms = holding([ServerPermission.attachFiles], const []);
+    expect(ClipTargets.takesDms(dms), isTrue);
+    expect(ClipTargets.anywhere(dms), isTrue);
   });
 }

@@ -15,6 +15,7 @@ import 'package:rift/data/enums/server_permission.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
 import 'package:rift/logic/services/forwarding/clip_targets.dart';
 import 'package:rift/logic/services/forwarding/forward_service.dart';
+import 'package:rift/logic/services/forwarding/forward_target.dart';
 import 'package:rift/presentation/common/app_button.dart';
 import 'package:rift/presentation/screens/home/call_clip/call_clip_dialog.dart';
 import 'package:rift/presentation/screens/home/call_clip/widgets/clip_send_page.dart';
@@ -54,10 +55,16 @@ void main() {
     ),
   );
 
-  const dave = ClipPerson(id: 'dave', name: 'Dave', chatPublicKey: 'k');
-  const noor = ClipPerson(id: 'noor', name: 'Noor', why: 'no keys yet');
+  const dave = ClipPerson(
+    id: 'dave',
+    name: 'Dave',
+    handle: '@dave',
+    chatPublicKey: 'k',
+  );
+  const noor = ClipPerson(id: 'noor', name: 'Noor', handle: '@noor');
 
   late List<({List<String> to, String text})> sent;
+  late List<ForwardTarget> targets;
   late int backs;
   Set<String> failing = {};
   setUp(() {
@@ -70,6 +77,8 @@ void main() {
     WidgetTester tester, {
     int bytes = 500,
     Future<List<ClipPerson>> Function(String query)? find,
+    Server? on,
+    Set<String> held = const {},
   }) async {
     tester.view
       ..physicalSize = const Size(1200, 900)
@@ -82,14 +91,16 @@ void main() {
           child: MaterialApp(
             home: Scaffold(
               body: ClipSendPage(
-                server: server,
+                server: on ?? server,
+                held: held,
                 length: '0:18.0',
                 bytes: bytes,
                 findPeople: find ?? (q) async => const [dave, noor],
-                send: (targets, text) async {
-                  sent.add((to: [for (final t in targets) t.id], text: text));
+                send: (to, text) async {
+                  targets = to;
+                  sent.add((to: [for (final t in to) t.id], text: text));
                   return [
-                    for (final t in targets)
+                    for (final t in to)
                       ForwardResult(
                         t,
                         error: failing.contains(t.id) ? 'refused' : null,
@@ -215,16 +226,150 @@ void main() {
     expect(button(tester, 'Send').onPressed, isNull);
   });
 
+  Server changed({
+    List<Channel>? channels,
+    int? bits,
+    DateTime? timedOutUntil,
+  }) => Server(
+    id: 'home',
+    name: 'Home',
+    supabaseUrl: 'https://home.example',
+    token: 't',
+    tokenIssuedAt: DateTime.utc(2026, 12, 27),
+    limits: const ServerLimits(maxAttachmentBytes: 1000),
+    channels: channels ?? server.channels,
+    user: ServerUser(
+      id: 'me',
+      username: 'me',
+      displayName: 'Me',
+      permissions: UserPermissions(bits: bits ?? server.user!.permissions.bits),
+      timedOutUntil: timedOutUntil,
+    ),
+  );
+
+  testWidgets('somebody ticked whose key turns out changed is let go', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('Dave'));
+    await tester.pump();
+    expect(button(tester, 'Send').onPressed, isNotNull);
+
+    await pump(tester, held: {'server:dave'});
+    expect(find.text('new key to check'), findsOneWidget);
+    expect(button(tester, 'Send').onPressed, isNull);
+  });
+
+  testWidgets('somebody ticked is sent to under the key last heard', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      find: (q) async => [
+        q.isEmpty
+            ? dave
+            : const ClipPerson(
+                id: 'dave',
+                name: 'Dave',
+                handle: '@dave',
+                chatPublicKey: 'newer',
+              ),
+      ],
+    );
+    await tester.tap(find.text('Dave'));
+    await tester.enterText(find.byType(TextField).first, 'dave');
+    await tester.pump(K.searchDebounce);
+    await tester.pump();
+    await tester.tap(find.widgetWithText(AppButton, 'Send'));
+    await tester.pump();
+    expect((targets.single as ServerDmTarget).peerChatPublicKey, 'newer');
+    await letToastsGo(tester);
+  });
+
+  testWidgets('a ticked channel follows what the server says of it', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('general'));
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    expect(find.text('Send to 2'), findsOneWidget);
+
+    // One taken away, and the other encrypted since.
+    await pump(
+      tester,
+      on: changed(
+        channels: const [
+          Channel(id: 'o', name: 'open', channelType: ChannelType.text),
+        ],
+      ),
+    );
+    expect(find.textContaining('is not encrypted'), findsNothing);
+    await tester.tap(find.widgetWithText(AppButton, 'Send'));
+    await tester.pump();
+    expect(sent.single.to, ['channel:home:o']);
+    expect(targets.single.notEncrypted, isFalse);
+    await letToastsGo(tester);
+  });
+
+  testWidgets('without Attach files on the server no member is offered', (
+    tester,
+  ) async {
+    var asked = 0;
+    await pump(
+      tester,
+      on: changed(
+        bits: ServerPermission.sendMessages.mask,
+        channels: [
+          Channel(
+            id: 'c',
+            name: 'clips',
+            channelType: ChannelType.text,
+            myPermissions: server.user!.permissions.bits,
+          ),
+        ],
+      ),
+      find: (q) async {
+        asked++;
+        return const [dave];
+      },
+    );
+    expect(find.text('clips'), findsOneWidget);
+    expect(find.text('MEMBERS'), findsNothing);
+    expect(find.text('Dave'), findsNothing);
+    expect(asked, 0);
+
+    // Given it while the page is open.
+    await pump(tester, find: (q) async => const [dave]);
+    await tester.pump();
+    expect(find.text('Dave'), findsOneWidget);
+  });
+
+  testWidgets('timed out, it says until when and sends nothing', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      on: changed(
+        timedOutUntil: DateTime.now().add(const Duration(minutes: 5)),
+      ),
+    );
+    await tester.tap(find.text('general'));
+    await tester.pump();
+    expect(find.textContaining("You're timed out until"), findsOneWidget);
+    expect(button(tester, 'Send').onPressed, isNull);
+  });
+
   test('Send is offered on the clip\'s own server, while we are on it', () {
-    bool offers(String? clip, String? scope, {bool onList = true}) =>
+    bool offers(String? clip, String? scope, {bool anywhere = true}) =>
         CallClipDialog.offersSend(
           clipServerId: clip,
           scopeServerId: scope,
-          onList: onList,
+          anywhere: anywhere,
         );
     expect(offers('home', 'home'), isTrue);
     expect(offers('home', 'other'), isFalse);
-    expect(offers('home', 'home', onList: false), isFalse);
+    expect(offers('home', 'home', anywhere: false), isFalse);
     expect(offers(null, null), isFalse);
   });
 }
