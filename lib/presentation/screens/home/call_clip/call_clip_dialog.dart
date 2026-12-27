@@ -22,7 +22,6 @@ import '../../../../logic/services/clock_time.dart';
 import '../../../../logic/services/forwarding/clip_targets.dart';
 import '../../../../src/rust/api/call_clip.dart';
 import '../../../common/app_modal.dart';
-import '../../../common/app_modal_header_button.dart';
 import '../../../common/chat/attachments/attachment_download.dart';
 import '../../../common/confirm_dialog.dart';
 import '../../../common/server_scope.dart';
@@ -30,6 +29,7 @@ import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 import 'widgets/clip_actions.dart';
 import 'widgets/clip_board_form.dart';
+import 'widgets/clip_delete_button.dart';
 import 'widgets/clip_play_line.dart';
 import 'widgets/clip_preview_button.dart';
 import 'widgets/clip_sender.dart';
@@ -356,13 +356,8 @@ class _CallClipDialogState extends State<CallClipDialog> {
           onSettled: _preview.volumeSet,
         ),
         const SizedBox(width: 10),
-        AppModalHeaderButton(
-          icon: Icons.delete_outline_rounded,
-          tooltip: 'Delete clip',
-          onPressed: busy ? null : _delete,
-        ),
       ],
-      // Room for Soundboard, Save and Send on one line beside Play.
+      // Room for Soundboard, Save and Send on one line beside Play and the bin.
       maxWidth: 620,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -423,6 +418,8 @@ class _CallClipDialogState extends State<CallClipDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipPreviewButton(preview: _preview),
+              const SizedBox(width: 10),
+              ClipDeleteButton(onPressed: busy ? null : _delete),
               const SizedBox(width: 10),
               Expanded(
                 child: ClipActions(
