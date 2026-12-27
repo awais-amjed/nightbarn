@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/classes/chat_message.dart';
 import '../../../../data/constants.dart';
-import '../../../../logic/helper_methods.dart';
 import '../../../../logic/services/forwarding/forward_payload.dart';
 import '../../../../logic/services/forwarding/forward_service.dart';
 import '../../../../logic/services/forwarding/forward_target.dart';
@@ -15,6 +14,7 @@ import '../../app_text_field.dart';
 import '../../hint_card.dart';
 import '../../scroll_lane.dart';
 import 'forward_target_row.dart';
+import 'report_sends.dart';
 
 /// Over the widget budget and one job: pick a destination, add a line, send.
 ///
@@ -106,33 +106,7 @@ class _ForwardDialogState extends State<ForwardDialog> {
     if (!mounted) return;
 
     Navigator.of(context).pop();
-    _report(results);
-  }
-
-  /// Say what happened per destination, because they fail independently.
-  ///
-  /// One failure is named; several are counted. A toast listing five server
-  /// names is one nobody reads, and the count is the part that decides
-  /// whether to try again.
-  void _report(List<ForwardResult> results) {
-    final failed = results.where((r) => !r.sent).toList();
-    if (failed.isEmpty) {
-      HelperMethods.showSuccess(
-        message: results.length == 1
-            ? 'Forwarded to ${results.first.target.label}'
-            : 'Forwarded to ${results.length} conversations',
-      );
-      return;
-    }
-    if (failed.length == 1) {
-      HelperMethods.showError(
-        error: '${failed.first.target.label}: ${failed.first.error}',
-      );
-      return;
-    }
-    HelperMethods.showError(
-      error: 'Could not forward to ${failed.length} of ${results.length}',
-    );
+    reportSends(results, done: 'Forwarded', verb: 'forward');
   }
 
   @override

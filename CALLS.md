@@ -2032,7 +2032,20 @@ and **Save** it as a WAV file, or **Add to soundboard** as a 192 kbps stereo
 MP3 through the soundboard's own add form, with its 30 s and 5 MB refusals.
 Add is offered only with `manageSoundboard` on the server the clip was taken
 on, inside that server's scope (`CallClipDialog.offersAdd`), and never for a
-DM call, which has no soundboard. A line over the waveform is where Play
+DM call, which has no soundboard. **Send** (December 2026, #34) takes the same
+MP3 to a page of its own (`ClipSendPage`): the channels and members of the
+server the clip was taken on, several at once, and a line to go above the
+sound. That server and no other, because a clip is other people's voices and
+they were talking there; a DM call's clip goes to the DM's server the same
+way, and with the server left there is no Send. Channels are listed where we
+may post and attach files; members are searched on the server, so somebody
+never written to can be picked, under their own message settings, and one with
+no key, or a new key to check, is shown and cannot be. What arrives is an
+ordinary message with a sound attached, not a forward
+(`ForwardService.sendFile`), so any version plays it. It is encrypted like
+any other, except in a channel whose encryption is off, which the page says
+before the send. Each place gets its own copy and answers for itself: what
+did not go stays ticked. A line over the waveform is where Play
 plays from (`ClipPreview`, `ClipPlayLine`): a click there moves it, a drag
 scrubs it, and only a drag that starts on a handle moves the selection. Play
 runs from the line to the end of the selection, or from past it to the end of
@@ -2061,7 +2074,7 @@ closed unsaved loses nothing. Every press that keeps something adds it before
 the trim view opens, and the eleventh drops the oldest. The Clips card and
 Settings' Clips tab list them (`ClipHistoryCubit`); a row opens
 the clip in the trim view again, in the scope of the server it was taken on
-while that is still on the list, so Add goes to that soundboard and nowhere
+while that is still on the list, so Add and Send go to that server and nowhere
 else. The list is grouped by day, newest first; each row can be deleted (its
 bin takes the length's place under the pointer), or all at once after a
 question. The card also shows the clip shortcut on its button once one is set.
@@ -2073,7 +2086,7 @@ profile's `clips` folder, a small one the list is read from and the samples.
 That is about 23 MB a two-minute clip, about 230 MB for ten. A copy the key
 cannot open is deleted when found, and signing out deletes them all
 (`VaultCubit.resetVault`). Save and Add are the person's choice to write a clip
-out in the clear.
+out in the clear; a sent clip never touches the disk.
 
 **Where it comes from.** The runner puts a tap on libwebrtc's render
 pre-processing (`native/call_clip`, installed beside the noise filter), the

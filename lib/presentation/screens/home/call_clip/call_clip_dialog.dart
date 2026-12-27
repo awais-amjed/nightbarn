@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../data/classes/attachment.dart';
 import '../../../../data/classes/call_clip_audio.dart';
+import '../../../../data/classes/pending_attachment.dart';
 import '../../../../data/constants.dart';
 import '../../../../data/enums/server_permission.dart';
 import '../../../../logic/cubits/app/app_cubit.dart';
@@ -27,14 +29,15 @@ import 'widgets/clip_actions.dart';
 import 'widgets/clip_board_form.dart';
 import 'widgets/clip_play_line.dart';
 import 'widgets/clip_preview_button.dart';
+import 'widgets/clip_sender.dart';
 import 'widgets/clip_trim_handles.dart';
 import 'widgets/clip_waveform.dart';
 
-/// Over the widget budget and one job: the trim view, its two endings (Save,
-/// Add to soundboard) sharing the cut.
+/// Over the widget budget and one job: the trim view, its three endings (Save,
+/// Add to soundboard, Send) sharing the cut.
 ///
-/// A clip of the call, to trim and then save as a WAV or put on the call's
-/// soundboard as an MP3 (CALLS.md, "Clipping a call"). Opened by
+/// A clip of the call, to trim and then save as a WAV, or as an MP3 put on
+/// the call's soundboard or sent to somebody on its server (CALLS.md, "Clipping a call"). Opened by
 /// [CallClipOpener] in the call's server scope, with its own copy of the
 /// audio: the ring keeps running, and the call can end under it. Or opened
 /// again from the clips kept on this device (`openStoredClip`), in the scope
@@ -74,12 +77,23 @@ class CallClipDialog extends StatefulWidget {
       clipServerId != null &&
       clipServerId == scopeServerId;
 
-  /// The soundboard's bitrate: a clip up to its 30 s fits well inside 5 MB.
+  /// Whether Send is offered: inside the scope of the server it was clipped
+  /// on, whose channels and members are then the ones listed. A DM call's
+  /// clip has that server too. Not once that server was left ([onList]).
+  static bool offersSend({
+    required String? clipServerId,
+    required String? scopeServerId,
+    required bool onList,
+  }) => onList && clipServerId != null && clipServerId == scopeServerId;
+
+  /// The soundboard's bitrate, and a sent clip's: a clip up to its 30 s fits well inside 5 MB.
   static const int kbps = 192;
 
   @override
   State<CallClipDialog> createState() => _CallClipDialogState();
 }
+
+typedef _Mp3 = ({Uint8List bytes, Duration length});
 
 class _CallClipDialogState extends State<CallClipDialog> {
   static const int _bars = 240;
@@ -101,7 +115,11 @@ class _CallClipDialogState extends State<CallClipDialog> {
 
   /// The selection as an MP3, once Add to soundboard has encoded it: the
   /// soundboard's own form is shown for it.
-  ({Uint8List bytes, Duration length})? _forBoard;
+  _Mp3? _forBoard;
+  bool _encodingToSend = false;
+
+  /// The same for Send, whose page is then shown.
+  _Mp3? _forSend;
 
   CallClipAudio get _clip => widget.clip;
   Duration _at(double fraction) => _clip.duration * fraction;
@@ -133,12 +151,14 @@ class _CallClipDialogState extends State<CallClipDialog> {
   }
 
   /// Space plays and pauses, while this view is the one on top: not under a
-  /// dialog it opened, and not on the soundboard's form, which is typed into.
+  /// dialog it opened, and not on the soundboard's form or the send page,
+  /// which are typed into.
   bool _onKey(KeyEvent event) {
     if (event is! KeyDownEvent ||
         event.logicalKey != LogicalKeyboardKey.space ||
         !mounted ||
         _forBoard != null ||
+        _forSend != null ||
         !(ModalRoute.of(context)?.isCurrent ?? false)) {
       return false;
     }
@@ -185,23 +205,41 @@ class _CallClipDialogState extends State<CallClipDialog> {
   }
 
   Future<void> _encodeForBoard() async {
-    _preview.pause();
     setState(() => _encoding = true);
+    final mp3 = await _mp3();
+    if (!mounted) return;
+    setState(() {
+      _encoding = false;
+      _forBoard = mp3;
+    });
+  }
+
+  Future<void> _encodeToSend() async {
+    setState(() => _encodingToSend = true);
+    final mp3 = await _mp3();
+    if (!mounted) return;
+    setState(() {
+      _encodingToSend = false;
+      _forSend = mp3;
+    });
+  }
+
+  /// The selection as an MP3, or null once it has said why not.
+  Future<_Mp3?> _mp3() async {
+    _preview.pause();
     final length = _length;
     try {
-      final mp3 = await callClipMp3(
+      final bytes = await callClipMp3(
         pcm: _selection(),
         rate: _clip.rate,
         channels: _clip.channels,
         kbps: CallClipDialog.kbps,
       );
-      if (!mounted) return;
-      setState(() => _forBoard = (bytes: mp3, length: length));
+      return (bytes: bytes, length: length);
     } catch (e) {
       HelperMethods.printDebug('[Clips] MP3 failed: $e');
       HelperMethods.showError(error: "Couldn't make the clip an MP3.");
-    } finally {
-      if (mounted) setState(() => _encoding = false);
+      return null;
     }
   }
 
@@ -239,6 +277,9 @@ class _CallClipDialogState extends State<CallClipDialog> {
               ?.can(ServerPermission.manageSoundboard) ??
           false,
     );
+    final onList = context.select<ServerCubit, bool>(
+      (cubit) => cubit.state.serverOn(serverId) != null,
+    );
     if (_forBoard case final forBoard?) {
       return ClipBoardForm(
         clip: (
@@ -251,6 +292,24 @@ class _CallClipDialogState extends State<CallClipDialog> {
         onBack: () => setState(() => _forBoard = null),
       );
     }
+    final sendable = CallClipDialog.offersSend(
+      clipServerId: widget.serverId,
+      scopeServerId: serverId,
+      onList: onList,
+    );
+    if (_forSend case final forSend? when sendable) {
+      return ClipSender(
+        clip: PendingAttachment(
+          bytes: forSend.bytes,
+          name: ClipTrim.fileName(_clip.at, 'mp3'),
+          mime: 'audio/mpeg',
+          kind: AttachmentKind.audio,
+          durationMs: forSend.length.inMilliseconds,
+        ),
+        length: ClipTrim.timeLabel(forSend.length),
+        onBack: () => setState(() => _forSend = null),
+      );
+    }
 
     final theme = context.theme;
     final meta = AppText.meta.copyWith(color: theme.textTertiary);
@@ -261,8 +320,8 @@ class _CallClipDialogState extends State<CallClipDialog> {
           'Clipped at ${formatClock(_clip.at)} · '
           '${ClipTrim.timeLabel(_length)} selected',
       titleIcon: const Icon(Icons.content_cut_rounded, size: K.iconButton),
-      // Room for Delete, Add and Save on one line beside Play.
-      maxWidth: 680,
+      // Room for the bin, Add, Save and Send on one line beside Play.
+      maxWidth: 740,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -319,8 +378,10 @@ class _CallClipDialogState extends State<CallClipDialog> {
                   mp3Bytes: ClipTrim.mp3Bytes(_length, CallClipDialog.kbps),
                   saving: _saving,
                   adding: _encoding,
+                  sending: _encodingToSend,
                   onSave: _save,
                   onDelete: _delete,
+                  onSend: sendable ? _encodeToSend : null,
                   onAdd:
                       CallClipDialog.offersAdd(
                         fromDmCall: widget.fromDmCall,

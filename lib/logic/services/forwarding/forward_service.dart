@@ -24,6 +24,7 @@ import '../../helper_methods.dart';
 import '../attachment_loader.dart';
 import '../attachment_staging.dart';
 import '../chat_attachment_uploader.dart';
+import '../dm_refusal.dart';
 import '../file_save/save_target.dart';
 import '../message_cache.dart';
 import '../outbox_entry.dart';
@@ -42,10 +43,24 @@ class ForwardResult {
   bool get sent => error == null;
 }
 
-/// Over the helper budget and one job: forwarding a message. Blobs and DMs are
-/// already parts.
+/// What goes to each place: [put] makes that place its own copy of the files,
+/// null when one did not travel, and [body] is the message around them.
+typedef _Outgoing = ({
+  Future<List<Attachment>?> Function({
+    required String scopePrefix,
+    String? serverId,
+    bool plain,
+  })
+  put,
+  MessageBody Function(List<Attachment> attachments) body,
+  String failed,
+});
+
+/// Over the helper budget and one job: sending to conversations that are not
+/// open. Blobs and DMs are already parts.
 ///
-/// Carrying a message into other conversations.
+/// Carrying a message into other conversations, or a file of the sender's own
+/// ([sendFile], a call clip).
 ///
 /// **A forward is a new message, not a moved one**, and this is the whole
 /// reason the class exists rather than a parameter on a send: the readers at
@@ -102,22 +117,66 @@ class ForwardService with _ForwardBlobsMixin, _ForwardDmsMixin {
     String? note,
   }) async {
     final fetched = await _fetchBlobs(message.attachments, sourceServerId);
-
-    final results = <ForwardResult>[];
     try {
-      for (final target in targets) {
-        try {
-          final error = await _sendOne(target, message, fetched.files, note);
-          results.add(ForwardResult(target, error: error));
-          if (error == null) _forgetSaved(target);
-        } catch (e) {
-          HelperMethods.printDebug('[Forward] ${target.id} failed: $e');
-          results.add(ForwardResult(target, error: 'Could not forward'));
-        }
-      }
+      return await _sendAll(targets, (
+        put: ({required scopePrefix, serverId, plain = false}) => _reupload(
+          message.attachments,
+          fetched.files,
+          scopePrefix: scopePrefix,
+          serverId: serverId,
+          plain: plain,
+        ),
+        body: (attachments) => MessageBody(
+          text: note ?? '',
+          forwarded: message.withAttachments(attachments),
+        ),
+        failed: 'Could not forward',
+      ));
     } finally {
       for (final scratch in fetched.scratch) {
         await scratch.discard();
+      }
+    }
+  }
+
+  /// Send [file], the sender's own, to each of [targets] as an ordinary
+  /// message with [text] above it: what attaching it in each conversation
+  /// would have sent. One result per target, as [forward] answers, and one
+  /// upload each.
+  Future<List<ForwardResult>> sendFile({
+    required PendingAttachment file,
+    required List<ForwardTarget> targets,
+    String text = '',
+  }) => _sendAll(targets, (
+    put: ({required scopePrefix, serverId, plain = false}) =>
+        ChatAttachmentUploader.uploadAll(
+          pending: [file],
+          uploadOne: _uploadTo(
+            serverId,
+            scopePrefix: scopePrefix,
+            plain: plain,
+          ),
+          origin: _originOf(serverId),
+        ),
+    body: (attachments) => MessageBody(text: text, attachments: attachments),
+    failed: 'Could not send',
+  ));
+
+  Future<List<ForwardResult>> _sendAll(
+    List<ForwardTarget> targets,
+    _Outgoing message,
+  ) async {
+    final results = <ForwardResult>[];
+    for (final target in targets) {
+      try {
+        final error = await _sendOne(target, message);
+        results.add(ForwardResult(target, error: error));
+        if (error == null) _forgetSaved(target);
+      } on AttachmentUploadException catch (e) {
+        results.add(ForwardResult(target, error: e.message));
+      } catch (e) {
+        HelperMethods.printDebug('[Forward] ${target.id} failed: $e');
+        results.add(ForwardResult(target, error: message.failed));
       }
     }
     return results;
@@ -150,16 +209,12 @@ class ForwardService with _ForwardBlobsMixin, _ForwardDmsMixin {
   }
 
   /// Null on success, a sentence otherwise.
-  Future<String?> _sendOne(
-    ForwardTarget target,
-    ForwardedMessage message,
-    List<PendingAttachment?> files,
-    String? note,
-  ) => switch (target) {
-    ChannelTarget() => _sendToChannel(target, message, files, note),
-    ServerDmTarget() => _sendToServerDm(target, message, files, note),
-    CentralDmTarget() => _sendToCentralDm(target, message, files, note),
-  };
+  Future<String?> _sendOne(ForwardTarget target, _Outgoing message) =>
+      switch (target) {
+        ChannelTarget() => _sendToChannel(target, message),
+        ServerDmTarget() => _sendToServerDm(target, message),
+        CentralDmTarget() => _sendToCentralDm(target, message),
+      };
 
   /// Said when a file could not be copied into a destination: the forward
   /// is not sent without it.
@@ -169,9 +224,7 @@ class ForwardService with _ForwardBlobsMixin, _ForwardDmsMixin {
 
   Future<String?> _sendToChannel(
     ChannelTarget target,
-    ForwardedMessage message,
-    List<PendingAttachment?> files,
-    String? note,
+    _Outgoing message,
   ) async {
     final server = target.server;
     // Forwarded into a channel whose encryption is off, it goes the way
@@ -186,9 +239,7 @@ class ForwardService with _ForwardBlobsMixin, _ForwardDmsMixin {
       return 'No key for #${target.channel.name} yet — open it once first.';
     }
 
-    final attachments = await _reupload(
-      message.attachments,
-      files,
+    final attachments = await message.put(
       scopePrefix: target.channel.id,
       serverId: server.id,
       plain: plain,
@@ -197,10 +248,7 @@ class ForwardService with _ForwardBlobsMixin, _ForwardDmsMixin {
     final identity = await _identityFor(server);
     if (identity == null) return 'Your vault is locked.';
 
-    final body = MessageBody(
-      text: note ?? '',
-      forwarded: message.withAttachments(attachments),
-    ).encode();
+    final body = message.body(attachments).encode();
     final envelope = key == null
         ? await crypto.signPlaintext(
             plaintext: body,

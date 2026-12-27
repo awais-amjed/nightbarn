@@ -1,6 +1,6 @@
 part of 'forward_service.dart';
 
-/// Forwarding into a direct conversation, on a server or on central.
+/// Sending into a direct conversation, on a server or on central.
 ///
 /// Both derive their key the same way — X25519 between the two chat
 /// identities on that host — so the only thing that differs is which host,
@@ -16,9 +16,7 @@ mixin _ForwardDmsMixin on _ForwardBlobsMixin {
 
   Future<String?> _sendToServerDm(
     ServerDmTarget target,
-    ForwardedMessage message,
-    List<PendingAttachment?> files,
-    String? note,
+    _Outgoing message,
   ) async {
     final server = target.server;
     final me = server.user?.id;
@@ -34,9 +32,7 @@ mixin _ForwardDmsMixin on _ForwardBlobsMixin {
     if (key == null || identity == null) return 'Your vault is locked.';
 
     final context = MessageEnvelope.conversationContext(me, target.peerId);
-    final attachments = await _reupload(
-      message.attachments,
-      files,
+    final attachments = await message.put(
       // The same scope the DM's own uploads use: colons are not legal in a
       // storage path, and the sweep matches on this exact spelling.
       scopePrefix: context.replaceAll(':', '_'),
@@ -45,10 +41,7 @@ mixin _ForwardDmsMixin on _ForwardBlobsMixin {
     if (attachments == null) return ForwardService._filesDidNotTravel;
 
     final envelope = await crypto.sealMessage(
-      plaintext: MessageBody(
-        text: note ?? '',
-        forwarded: message.withAttachments(attachments),
-      ).encode(),
+      plaintext: message.body(attachments).encode(),
       messageKey: key,
       signingKeyPair: identity.keyPair,
       contextId: context,
@@ -60,14 +53,17 @@ mixin _ForwardDmsMixin on _ForwardBlobsMixin {
       envelope: envelope.toJson(),
       attachmentPaths: UploadedFiles(attachments: attachments).paths,
     );
-    return response.success ? null : (response.error?.toString() ?? 'Failed');
+    if (response.success) return null;
+    // Their message settings answer a first message here as they do in the
+    // conversation itself.
+    return DmRefusal.describe(response.errorCode, peerName: target.peerName) ??
+        response.error?.toString() ??
+        'Failed';
   }
 
   Future<String?> _sendToCentralDm(
     CentralDmTarget target,
-    ForwardedMessage message,
-    List<PendingAttachment?> files,
-    String? note,
+    _Outgoing message,
   ) async {
     final me = central.currentUser?.id;
     final peerKey = target.peerChatPublicKey;
@@ -85,18 +81,11 @@ mixin _ForwardDmsMixin on _ForwardBlobsMixin {
     // Central files a member's blobs under their own id, not the pair: the
     // bucket is shared by everybody on the tier and the folder is what the
     // policy scopes writes by.
-    final attachments = await _reupload(
-      message.attachments,
-      files,
-      scopePrefix: me,
-    );
+    final attachments = await message.put(scopePrefix: me);
     if (attachments == null) return ForwardService._filesDidNotTravel;
 
     final envelope = await crypto.sealMessage(
-      plaintext: MessageBody(
-        text: note ?? '',
-        forwarded: message.withAttachments(attachments),
-      ).encode(),
+      plaintext: message.body(attachments).encode(),
       messageKey: key,
       signingKeyPair: identity.keyPair,
       contextId: MessageEnvelope.conversationContext(me, target.peerId),

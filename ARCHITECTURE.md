@@ -408,7 +408,8 @@ turns the header's "Encrypted" chip into an amber "Key changed", which stays
 — on a phone too — until the safety code has been opened. For somebody you
 had verified it stays until the new code is marked as matching or the
 verification forgotten — and until then nothing is sent to them: the DM's
-composer gives way to a notice offering the code (`KeyCheckGate`), and the
+composer gives way to a notice offering the code (`KeyCheckGate`), a clip's
+Send page lists them but will not pick them, and the
 forward list leaves them out — noting first the keys the conversation lists
 give for verified people, so a change is caught there even in a conversation
 not opened since. Verifying said this key was theirs, so a new
@@ -945,8 +946,8 @@ permissions live. Muting somebody for yourself is local state; muting them for
 everybody is a row.
 
 **A call can be clipped, and the call is told.** With clipping on, a Windows or Linux
-client keeps the last stretch of what the call played to it, for a clip saved as a file
-or added to a soundboard; the newest ten clips stay on the device, sealed like the saved
+client keeps the last stretch of what the call played to it, for a clip saved as a file,
+added to a soundboard, or sent to channels and members of the call's server; the newest ten clips stay on the device, sealed like the saved
 conversations. It keeps nothing until the call has its `clipping` attribute,
 which every client shows as a mark by the name, with a notice when someone has it on and
 when they clip. No permission forbids it, and Rift versions from before it show nothing

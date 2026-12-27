@@ -132,6 +132,25 @@ mixin _ForwardBlobsMixin {
     }
   }
 
+  /// Puts one file under [scopePrefix] on [serverId], or on central for null.
+  BlobUpload _uploadTo(
+    String? serverId, {
+    required String scopePrefix,
+    required bool plain,
+  }) =>
+      (file, {onProgress}) async => serverId == null
+      ? await central.uploadAttachment(
+          scopePrefix: scopePrefix,
+          data: file.bytes ?? await file.source.readAsBytes(),
+        )
+      : await blobsOn(
+          serverId,
+        ).uploadStaged(file, scopePrefix: scopePrefix, plain: plain);
+
+  /// Whose bytes a copy put on [serverId] are, for `MediaStore`.
+  String _originOf(String? serverId) =>
+      serverId == null ? AttachmentLoader.central : blobsOn(serverId).origin;
+
   /// Re-encrypt and upload into one destination, answering with the
   /// attachments as that destination will see them.
   ///
@@ -166,17 +185,11 @@ mixin _ForwardBlobsMixin {
         return null;
       }
       try {
-        Future<APIResponse> upload(
-          PendingAttachment file, {
-          TransferProgress? onProgress,
-        }) async => serverId == null
-            ? await central.uploadAttachment(
-                scopePrefix: scopePrefix,
-                data: file.bytes ?? await file.source.readAsBytes(),
-              )
-            : await blobsOn(
-                serverId,
-              ).uploadStaged(file, scopePrefix: scopePrefix, plain: plain);
+        final upload = _uploadTo(
+          serverId,
+          scopePrefix: scopePrefix,
+          plain: plain,
+        );
         final response = await upload(file);
         if (!response.success) return null;
         final blob = response.data as UploadedBlob;
@@ -200,9 +213,7 @@ mixin _ForwardBlobsMixin {
                 ? await ChatAttachmentUploader.posterFor(
                     file,
                     uploadOne: upload,
-                    origin: serverId == null
-                        ? AttachmentLoader.central
-                        : blobsOn(serverId).origin,
+                    origin: _originOf(serverId),
                   )
                 : null,
           ),
