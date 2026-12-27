@@ -102,6 +102,21 @@ void main() {
     poll('10', 'Snacks?'),
   ];
 
+  testWidgets('counts that have not arrived are not said to be nought', (
+    tester,
+  ) async {
+    await pump(tester, live: three);
+    expect(find.text('2h left'), findsOneWidget);
+    await pump(
+      tester,
+      live: three,
+      tallies: const {
+        '30': PollTally(counts: [3, 1], voters: 4),
+      },
+    );
+    expect(find.text('4 votes · 2h left'), findsOneWidget);
+  });
+
   testWidgets('nothing open draws nothing', (tester) async {
     await pump(
       tester,

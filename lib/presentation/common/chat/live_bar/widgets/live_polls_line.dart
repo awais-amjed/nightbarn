@@ -29,14 +29,20 @@ class LivePollsLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final newest = polls.first;
     final poll = newest.poll!;
-    final voters = tallies[newest.id]?.voters ?? 0;
-    final votes = voters == 1 ? '1 vote' : '$voters votes';
+    // No count until it has arrived, as on the poll's card.
+    final tally = tallies[newest.id];
+    final timeLeft = PollOps.timeLeft(poll.closesAt, now);
     return LiveBarLine(
       icon: Icons.poll_outlined,
       title: open
           ? (polls.length == 1 ? '1 open poll' : '${polls.length} open polls')
           : poll.question,
-      meta: open ? null : '$votes · ${PollOps.timeLeft(poll.closesAt, now)}',
+      meta: open
+          ? null
+          : tally == null
+          ? timeLeft
+          : '${PollOps.turnoutLabel(tally.voters, multiple: poll.multiple)}'
+                ' · $timeLeft',
       trailing: !open && polls.length > 1 ? '+${polls.length - 1} more' : null,
       open: open,
       onTap: onTap,

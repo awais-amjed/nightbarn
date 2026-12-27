@@ -141,12 +141,15 @@ class PollTally extends Equatable {
 
   int get total => counts.fold(0, (sum, n) => sum + n);
 
+  /// How many picked [option]; none for one the counts do not cover.
+  int votesFor(int option) =>
+      option < 0 || option >= counts.length ? 0 : counts[option];
+
   /// The share of [option], as a fraction of every pick. Of picks rather than
   /// of voters, so a multiple-choice poll's bars still add up to a whole.
   double shareOf(int option) {
     final all = total;
-    if (all == 0 || option < 0 || option >= counts.length) return 0;
-    return counts[option] / all;
+    return all == 0 ? 0 : votesFor(option) / all;
   }
 
   static PollTally? fromJson(Object? raw) {

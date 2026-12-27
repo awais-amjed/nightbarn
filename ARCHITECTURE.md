@@ -866,8 +866,9 @@ voice roster.
   messages are pinned, and who picked which option *number* of a poll. The question and the
   options are sealed in the body (in the clear where a channel's encryption is off); the rules the server enforces (how many options, one pick or
   several, when it closes) are in the clear on the row (`messages.poll`). Members read a poll's
-  totals only — `poll_votes` shows each member their own rows — which hides a ballot from the
-  room, not from whoever runs the server.
+  totals only, from the first vote on (#37) — `poll_votes` shows each member their own rows —
+  which hides a ballot from the room, not from whoever runs the server. In a small channel the
+  totals moving can still give a vote away.
 - **A server's icon is public** [October 2026]. It sits in the project's public `servers`
   bucket, because the screen that opens an invite draws it before there is a session, so
   anybody holding its path can fetch it; avatars stay private. `servers.icon_url` holds that

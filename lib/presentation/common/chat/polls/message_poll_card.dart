@@ -10,16 +10,18 @@ import 'poll_option_row.dart';
 
 /// A poll inside a message: the question, its options, and how it stands.
 ///
-/// **Results show once you have voted, or once it has ended** — before that
-/// the bars would be the thing people vote *with*. Counts only, always: who
-/// voted for what is not something any member can see (`poll_tallies`).
+/// **Results show from the start**, to somebody who has not voted too (#37):
+/// hidden until a vote, a poll its reader sat out said nothing until it ended.
+/// Counts only, always: who voted for what is not something any member can see
+/// (`poll_tallies`).
 ///
 /// The same bounded card as a link preview or a bot's panel, because it is
 /// the same kind of thing: a card inside a message, not the message's width.
 class MessagePollCard extends StatelessWidget {
   final Poll poll;
 
-  /// How it stands, or null until the counts have arrived.
+  /// How it stands, or null until the counts have arrived. Until then no
+  /// numbers are drawn, rather than noughts that say nobody voted.
   final PollTally? tally;
 
   /// Whether the reader posted it — the one person who may end it early.
@@ -45,9 +47,8 @@ class MessagePollCard extends StatelessWidget {
     final themeState = context.theme;
     final now = DateTime.now();
     final closed = poll.isClosedAt(now);
-    final tally = this.tally ?? PollTally.empty(poll.options.length);
-    final showResults = closed || tally.mine.isNotEmpty;
-    final voters = tally.voters == 1 ? '1 vote' : '${tally.voters} votes';
+    final tally = this.tally;
+    final timeLeft = PollOps.timeLeft(poll.closesAt, now);
 
     return Align(
       alignment: Alignment.centerLeft,
@@ -86,12 +87,14 @@ class MessagePollCard extends StatelessWidget {
                 if (i > 0) const SizedBox(height: 6),
                 PollOptionRow(
                   label: poll.options[i],
-                  picked: tally.mine.contains(i),
+                  picked: tally?.mine.contains(i) ?? false,
                   multiple: poll.multiple,
-                  share: showResults ? tally.shareOf(i) : null,
+                  result: tally == null
+                      ? null
+                      : (votes: tally.votesFor(i), share: tally.shareOf(i)),
                   // Not before the counts are in: a vote replaces the
                   // whole ballot, built from the one they report.
-                  onTap: closed || onVote == null || this.tally == null
+                  onTap: closed || onVote == null || tally == null
                       ? null
                       : () => onVote!(i),
                 ),
@@ -101,7 +104,9 @@ class MessagePollCard extends StatelessWidget {
                 spacing: 6,
                 children: [
                   Text(
-                    '$voters · ${PollOps.timeLeft(poll.closesAt, now)}',
+                    tally == null
+                        ? timeLeft
+                        : '${PollOps.turnoutLabel(tally.voters, multiple: poll.multiple)} · $timeLeft',
                     style: AppText.meta.copyWith(
                       color: themeState.textTertiary,
                     ),

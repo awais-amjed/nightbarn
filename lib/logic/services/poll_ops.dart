@@ -68,6 +68,17 @@ class PollOps {
     return 'Closing';
   }
 
+  /// "1 vote", "4 votes".
+  static String votesLabel(int votes) => votes == 1 ? '1 vote' : '$votes votes';
+
+  /// How many people voted, under the options' own votes. "2 voters" where each
+  /// may pick several, since the options' votes then add up to more; "2 votes"
+  /// where they add up to just that.
+  static String turnoutLabel(int voters, {required bool multiple}) {
+    if (!multiple) return votesLabel(voters);
+    return voters == 1 ? '1 voter' : '$voters voters';
+  }
+
   /// A duration as the picker labels it: "1 hour", "3 days", "1 week".
   static String durationLabel(Duration duration) {
     if (duration.inDays >= 7 && duration.inDays % 7 == 0) {
