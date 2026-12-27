@@ -13,7 +13,6 @@ import '../../../../common/app_modal.dart';
 import '../../../../common/server_scope.dart';
 import '../../invites/show_invite_modal.dart';
 import '../../message_search/show_place_search.dart';
-import '../../refresh/refresh_places.dart';
 import '../../servers/add_server/show_add_server_dialog.dart';
 import '../../servers/profile/show_server_profile.dart';
 import '../../servers/widgets/no_server_button.dart';
@@ -50,7 +49,6 @@ class SidebarHeader extends StatelessWidget {
         ServerHeader(
           server: server,
           showHideButton: showHideButton,
-          onRefresh: () => RefreshPlaces.channels(context),
           onInvite: (server.user?.permissions.canCreateTokens ?? false)
               ? () => showInviteModal(context, server: server)
               : null,

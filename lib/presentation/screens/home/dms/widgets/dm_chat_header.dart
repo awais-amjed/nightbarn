@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../data/constants.dart';
 import '../../../../../logic/cubits/theme/theme_cubit.dart';
-import '../../../../common/app_modal_header.dart';
-import '../../../../common/refresh/refresh_button.dart';
 import '../../../../common/squircle_avatar.dart';
 import '../../../../common/status_chip.dart';
 import '../../../../responsive/shell_scope.dart';
@@ -57,10 +55,6 @@ class DmChatHeader extends StatelessWidget {
   /// keeps no index, and before a conversation is open).
   final void Function(BuildContext anchor)? onSearch;
 
-  /// Read the conversation again; null hides the button. Not drawn on a
-  /// phone, which pulls the messages instead (`PullToRefresh`).
-  final Future<void> Function()? onRefresh;
-
   /// Ring the other person; null hides the button — no call to make on this
   /// tier, with this person, or while already in one with them.
   final VoidCallback? onCall;
@@ -77,7 +71,6 @@ class DmChatHeader extends StatelessWidget {
     this.keyChanged = false,
     this.onShowPins,
     this.onSearch,
-    this.onRefresh,
     this.onCall,
     this.avatar,
   });
@@ -85,9 +78,6 @@ class DmChatHeader extends StatelessWidget {
   /// The peer's picture at a given size, where there is one to show — a
   /// server DM's member. Null draws the initial on its gradient.
   final Widget Function(double size)? avatar;
-
-  /// The refresh button and the gap beside it.
-  static const double _refreshWidth = AppModalHeader.buttonSize + 10;
 
   /// The peer's picture and name, opening their profile where there is one.
   Widget _identity(BuildContext context, ThemeState themeState) {
@@ -134,10 +124,7 @@ class DmChatHeader extends StatelessWidget {
       // give, so the excess became a stripe instead of an ellipsis.
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final refresh = compact ? null : onRefresh;
-          // The chips' widths were set without the refresh button.
-          final width =
-              constraints.maxWidth - (refresh == null ? 0 : _refreshWidth);
+          final width = constraints.maxWidth;
 
           return Row(
             spacing: 10,
@@ -207,12 +194,6 @@ class DmChatHeader extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: compact ? 0 : 10,
                 children: [
-                  if (refresh != null)
-                    RefreshButton(
-                      onRefresh: refresh,
-                      place: peerId,
-                      tooltip: 'Refresh messages',
-                    ),
                   if (onCall case final call?)
                     ChatHeaderButton(
                       icon: Icons.call_outlined,

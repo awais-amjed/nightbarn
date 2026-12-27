@@ -1,14 +1,12 @@
-import 'package:flutter/services.dart';
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
 import 'package:rift/presentation/common/refresh/pull_to_refresh.dart';
-import 'package:rift/presentation/common/refresh/refresh_button.dart';
-import 'package:rift/presentation/screens/home/refresh/refresh_shortcut.dart';
 
 /// A phone's refresh (#35): a list is pulled down from its top, and a
 /// conversation, which starts from its newest message, up from its bottom.
-/// And F5, which presses whatever refresh is on screen.
 void main() {
   late int calls;
   setUp(() => calls = 0);
@@ -18,6 +16,8 @@ void main() {
     int rows = 40,
     bool reverse = false,
     bool enabled = true,
+    Object? place,
+    Future<void>? answer,
     double width = 400,
     TargetPlatform platform = TargetPlatform.android,
   }) {
@@ -28,16 +28,18 @@ void main() {
       MaterialApp(
         theme: ThemeData(platform: platform, extensions: [ThemeState()]),
         home: Scaffold(
-          body: RefreshShortcut(
-            child: PullToRefresh(
-              enabled: enabled,
-              onRefresh: () async => calls++,
-              child: ListView.builder(
-                reverse: reverse,
-                physics: PullToRefresh.physics,
-                itemCount: rows,
-                itemBuilder: (_, i) => SizedBox(height: 40, child: Text('$i')),
-              ),
+          body: PullToRefresh(
+            enabled: enabled,
+            place: place,
+            onRefresh: () {
+              calls++;
+              return answer ?? Future.value();
+            },
+            child: ListView.builder(
+              reverse: reverse,
+              physics: PullToRefresh.physics,
+              itemCount: rows,
+              itemBuilder: (_, i) => SizedBox(height: 40, child: Text('$i')),
             ),
           ),
         ),
@@ -114,91 +116,56 @@ void main() {
     expect(calls, 0);
   });
 
-  testWidgets('a pull another refresh overtakes takes its arrow with it', (
+  // The arrow itself: the box it slides out of stays where it is.
+  double out(WidgetTester tester) =>
+      tester.getTopLeft(find.byIcon(Icons.refresh)).dy;
+
+  testWidgets('a pull turned off midway leaves no arrow behind', (
     tester,
   ) async {
     await pump(tester);
-    double out() => tester
-        .getTopLeft(
-          find.descendant(
-            of: find.byType(PullToRefresh),
-            matching: find.byType(AnimatedContainer),
-          ),
-        )
-        .dy;
-    final hidden = out();
+    final hidden = out(tester);
     final finger = await tester.startGesture(
       tester.getCenter(find.byType(ListView)),
     );
     for (var i = 0; i < 4; i++) {
       await finger.moveBy(const Offset(0, 20));
     }
-    await tester.sendKeyEvent(LogicalKeyboardKey.f5);
+    await tester.pump();
+    expect(out(tester), greaterThan(hidden));
+    await pump(tester, enabled: false);
     await finger.moveBy(const Offset(0, 5));
     await finger.up();
-    await tester.pumpAndSettle();
-    expect(calls, 1);
-    expect(out(), hidden);
-  });
-
-  testWidgets('F5 bound to something else is left to it', (tester) async {
-    LogicalKeyboardKey? bound = LogicalKeyboardKey.f5;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData(extensions: [ThemeState()]),
-        home: RefreshShortcut(
-          isTaken: (key) => key == bound,
-          child: Scaffold(body: RefreshButton(onRefresh: () async => calls++)),
-        ),
-      ),
-    );
-    await tester.sendKeyEvent(LogicalKeyboardKey.f5);
+    await pump(tester);
     await tester.pumpAndSettle();
     expect(calls, 0);
-    bound = null;
-    await tester.sendKeyEvent(LogicalKeyboardKey.f5);
-    await tester.pumpAndSettle();
-    expect(calls, 1);
+    expect(out(tester), hidden);
   });
 
-  testWidgets('F5 presses every refresh button on screen', (tester) async {
-    var other = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData(extensions: [ThemeState()]),
-        home: RefreshShortcut(
-          child: Scaffold(
-            body: Builder(
-              builder: (context) => Column(
-                children: [
-                  RefreshButton(onRefresh: () async => calls++),
-                  RefreshButton(onRefresh: () async => other++),
-                  TextButton(
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (_) => const Dialog(child: Text('over it')),
-                    ),
-                    child: const Text('open'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+  // One list serves every server in turn: the last one's answer, still
+  // waited for, kept the next one's arrow turning and deaf to a pull.
+  testWidgets('moving to another place ends the turn, and it can be pulled', (
+    tester,
+  ) async {
+    final slow = Completer<void>();
+    await pump(tester, place: 'a', answer: slow.future);
+    final hidden = out(tester);
+    await tester.timedDrag(
+      find.byType(ListView),
+      const Offset(0, 300),
+      const Duration(milliseconds: 300),
     );
-    await tester.sendKeyEvent(LogicalKeyboardKey.f5);
-    await tester.pumpAndSettle();
-    expect((calls, other), (1, 1));
+    await tester.pump(const Duration(seconds: 3));
+    expect(calls, 1);
+    expect(tester.hasRunningAnimations, isTrue);
 
-    // Not under a dialog, nor with a modifier.
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.f5);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-    await tester.tap(find.text('open'));
+    await pump(tester, place: 'b');
     await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.f5);
+    expect(out(tester), hidden);
+    await drag(tester, 300);
+    expect(calls, 2);
+    slow.complete();
     await tester.pumpAndSettle();
-    expect((calls, other), (1, 1));
+    expect(out(tester), hidden);
   });
 }

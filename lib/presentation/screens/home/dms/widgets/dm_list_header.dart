@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../common/refresh/refresh_button.dart';
-import '../../../../common/server_scope.dart';
 import '../../../../responsive/shell_scope.dart';
 import '../../../../theme/app_text.dart';
 import '../../../../theme/theme_context.dart';
@@ -19,15 +17,7 @@ class DmListHeader extends StatelessWidget {
   /// Sits under [title] — a handle, a server name.
   final String? subtitle;
 
-  /// Reads the list again. Null hides the button.
-  final Future<void> Function()? onRefresh;
-
-  const DmListHeader({
-    super.key,
-    required this.title,
-    this.subtitle,
-    this.onRefresh,
-  });
+  const DmListHeader({super.key, required this.title, this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -72,12 +62,6 @@ class DmListHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (onRefresh case final refresh?)
-            RefreshButton(
-              onRefresh: refresh,
-              place: ServerScope.idOf(context),
-              tooltip: 'Refresh conversations',
-            ),
         ],
       ),
     );

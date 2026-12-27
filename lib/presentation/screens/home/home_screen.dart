@@ -33,7 +33,6 @@ import 'main_content/widgets/voice_connection_listener.dart';
 import 'members_sidebar/members_sidebar.dart';
 import 'mobile/mobile_shell.dart';
 import 'quick_switcher_shortcut.dart';
-import 'refresh/refresh_shortcut.dart';
 import 'servers/add_server/add_server_dialog.dart';
 import 'sidebar/sidebar.dart';
 import 'sidebar/sidebar_peek.dart';
@@ -308,17 +307,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: context.layoutMode.isCompact
                         ? QuickSwitcherShortcut(
                             open: openQuickSwitcher,
-                            child: RefreshShortcut(
-                              isTaken: _isTaken,
-                              child: _buildPhone(),
-                            ),
+                            child: _buildPhone(),
                           )
                         : QuickSwitcherShortcut(
                             open: openQuickSwitcher,
-                            child: RefreshShortcut(
-                              isTaken: _isTaken,
-                              child: _buildDesktop(context),
-                            ),
+                            child: _buildDesktop(context),
                           ),
                   ),
                 ),
@@ -344,13 +337,6 @@ class _HomeScreenState extends State<HomeScreen> {
         child: const MobileShell(),
       ),
     );
-  }
-
-  /// Whether push-to-talk or a call shortcut is on [key], as held now.
-  bool _isTaken(LogicalKeyboardKey key) {
-    final app = context.read<AppCubit>().state;
-    return (app.pushToTalkEnabled && app.pushToTalkKeyId == key.keyId) ||
-        app.callShortcuts.actionFor(key, HardwareKeyboard.instance) != null;
   }
 
   Widget _buildDesktop(BuildContext context) {

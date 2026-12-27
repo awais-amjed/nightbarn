@@ -4,8 +4,6 @@ import '../../../../../data/classes/server.dart';
 import '../../../../../data/constants.dart';
 import '../../../../../logic/cubits/app/app_cubit.dart';
 import '../../../../../logic/cubits/theme/theme_cubit.dart';
-import '../../../../common/app_modal_header.dart';
-import '../../../../common/refresh/refresh_button.dart';
 import '../../../../common/server_icon.dart';
 import '../../../../responsive/shell_scope.dart';
 import '../../../../theme/app_text.dart';
@@ -24,9 +22,9 @@ import 'sidebar_peek_scope.dart';
 /// gives no clue what it will do before you commit to it. The server's own
 /// icon opens its profile, as a person's picture opens theirs.
 ///
-/// No settings gear: settings is a rare trip, and the rail chip's menu has
-/// it, with the open-report count. Refresh is here because it is wanted at the
-/// moment something in the list looks wrong (#35).
+/// No settings gear: with invite and hide beside the name a third icon was
+/// one too many, and settings is a rare trip — the rail chip's menu has it,
+/// with the open-report count.
 class ServerHeader extends StatelessWidget {
   final Server server;
 
@@ -35,9 +33,6 @@ class ServerHeader extends StatelessWidget {
   /// collapse, and a chevron that did something else would be a third meaning
   /// for the same mark.
   final bool showHideButton;
-
-  /// Reads the channels and who is in voice again. Null hides the button.
-  final Future<void> Function()? onRefresh;
 
   /// For whoever may make invites. Null hides the button.
   final VoidCallback? onInvite;
@@ -49,7 +44,6 @@ class ServerHeader extends StatelessWidget {
   const ServerHeader({
     super.key,
     required this.server,
-    this.onRefresh,
     this.onInvite,
     this.onShowProfile,
     this.showHideButton = true,
@@ -64,30 +58,14 @@ class ServerHeader extends StatelessWidget {
       color: Colors.transparent,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 14, 8, 12),
-        child: LayoutBuilder(
-          builder: (context, box) => Row(
-            spacing: 11,
-            children: [
-              _buildIcon(),
-              Expanded(child: _buildIdentity(themeState)),
-              // 32 wide each and no gap between them, as they have room around
-              // their glyphs already: the name needs the width.
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (onRefresh case final refresh?
-                      when box.maxWidth >= _refreshFrom)
-                    RefreshButton(
-                      onRefresh: refresh,
-                      place: server.id,
-                      tooltip: 'Refresh channels and voice',
-                    ),
-                  if (onInvite != null) _buildInviteButton(themeState),
-                  if (showHideButton) _buildHideButton(context, themeState),
-                ],
-              ),
-            ],
-          ),
+        child: Row(
+          spacing: 11,
+          children: [
+            _buildIcon(),
+            Expanded(child: _buildIdentity(themeState)),
+            if (onInvite != null) _buildInviteButton(themeState),
+            if (showHideButton) _buildHideButton(context, themeState),
+          ],
         ),
       ),
     );
@@ -107,15 +85,6 @@ class ServerHeader extends StatelessWidget {
   }
 
   static const double _iconSize = 38;
-
-  /// The narrowest this row may be and still hold the refresh button: in a
-  /// sidebar dragged narrower the name would be left with nothing. F5 is
-  /// still there.
-  static const double _refreshFrom = 220;
-  static const _buttonSize = BoxConstraints.tightFor(
-    width: AppModalHeader.buttonSize,
-    height: AppModalHeader.buttonSize,
-  );
 
   Widget _buildIdentity(ThemeState themeState) {
     return Column(
@@ -163,8 +132,7 @@ class ServerHeader extends StatelessWidget {
   Widget _buildInviteButton(ThemeState themeState) {
     return IconButton(
       tooltip: 'Invite people',
-      constraints: _buttonSize,
-      padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
       onPressed: onInvite,
       icon: Icon(
         Icons.person_add_outlined,
@@ -189,8 +157,7 @@ class ServerHeader extends StatelessWidget {
     final peek = SidebarPeekScope.isPeek(context);
     return IconButton(
       tooltip: peek ? 'Keep sidebar open' : 'Hide sidebar',
-      constraints: _buttonSize,
-      padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
       onPressed: ShellScope.of(context).toggleSidebar,
       icon: Icon(
         peek ? Icons.push_pin_outlined : Icons.chevron_left_rounded,

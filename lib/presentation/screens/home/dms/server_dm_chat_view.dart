@@ -332,7 +332,6 @@ class _ServerDmChatViewState extends State<ServerDmChatView>
               peerId: state.openPeerId!,
               peerName: state.openPeerName ?? '',
             ),
-      onRefresh: () => RefreshPlaces.serverDm(context),
       onClose: () => context.read<DmCubit>().closeConversation(),
     ),
   ];

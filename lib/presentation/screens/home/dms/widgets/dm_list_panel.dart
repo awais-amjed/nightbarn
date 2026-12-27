@@ -55,7 +55,7 @@ class DmListPanel extends StatelessWidget {
   /// Shown in place of the list when there are no conversations.
   final Widget? emptyState;
 
-  /// Reads the list again: its header's button, and a pull on a phone.
+  /// Reads the list again, for a pull on a phone.
   final Future<void> Function()? onRefresh;
 
   /// Above the conversations, and above [emptyState] when there are none —
@@ -111,7 +111,7 @@ class DmListPanel extends StatelessWidget {
     final list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DmListHeader(title: title, subtitle: subtitle, onRefresh: onRefresh),
+        DmListHeader(title: title, subtitle: subtitle),
         if (search != null && !(compact && this.onNew != null))
           // The same 12 above as at the sides: the header ends in a hairline,
           // and 2 left the field sitting on it.

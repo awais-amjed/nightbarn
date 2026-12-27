@@ -13,7 +13,6 @@ import '../../../../logic/cubits/theme/theme_cubit.dart';
 import '../../../../logic/services/sidebar_sizing.dart';
 import '../../../common/app_panel.dart';
 import '../../../common/loading_dots.dart';
-import '../../../common/refresh/refresh_button.dart';
 import '../../../common/server_scope.dart';
 import '../../../responsive/shell_scope.dart';
 import '../../../theme/app_motion.dart';
@@ -21,7 +20,6 @@ import '../../../theme/app_shadows.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 import '../chat/widgets/chat_header.dart';
-import '../refresh/refresh_places.dart';
 import '../sidebar/widgets/sidebar_resize_handle.dart';
 import 'widgets/members_sidebar_list.dart';
 import 'widgets/right_edge_clipper.dart';
@@ -290,11 +288,6 @@ class _MembersSidebarState extends State<MembersSidebar> {
               '$count',
               style: AppText.figure.copyWith(color: themeState.textTertiary),
             ),
-          RefreshButton(
-            onRefresh: () => RefreshPlaces.members(context),
-            place: ServerScope.idOf(context),
-            tooltip: 'Refresh members',
-          ),
           // Through the shell rather than straight to AppCubit: overlaid,
           // this is the drawer's own close button and has to shut the drawer,
           // not quietly rewrite the docking preference for wider windows.

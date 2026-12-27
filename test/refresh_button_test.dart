@@ -27,7 +27,6 @@ double _turns(WidgetTester tester) => tester
 
 void main() {
   dropdownTests();
-  placeTests();
 
   testWidgets('a list that comes back at once still shows a whole turn', (
     tester,
@@ -76,48 +75,6 @@ void main() {
     load.complete();
     await tester.pump(AppMotion.turn);
     await tester.pump(AppMotion.turn);
-    expect(tester.hasRunningAnimations, isFalse);
-  });
-}
-
-void placeTests() {
-  // One arrow serves every server in turn: the last one's answer, still
-  // waited for, kept the next one's turning and deaf to a press.
-  testWidgets('moving to another place ends the turn, and it can be pressed', (
-    tester,
-  ) async {
-    var calls = 0;
-    final slow = Completer<void>();
-    Future<void> show(String place, Future<void> Function() read) =>
-        tester.pumpWidget(
-          themed(
-            RefreshButton(
-              place: place,
-              onRefresh: () {
-                calls++;
-                return read();
-              },
-            ),
-          ),
-        );
-    await show('a', () => slow.future);
-    await tester.tap(find.byType(RefreshButton));
-    await tester.pump(AppMotion.turn ~/ 2);
-    expect(tester.hasRunningAnimations, isTrue);
-
-    await show('b', () async {});
-    await tester.pumpAndSettle();
-    expect(_turns(tester), 0);
-
-    await tester.tap(find.byType(RefreshButton));
-    await tester.pump();
-    await tester.pump(AppMotion.turn ~/ 2);
-    expect(calls, 2);
-    // The first one's answer does not end the second one's turn.
-    slow.complete();
-    await tester.pump();
-    expect(_turns(tester), inExclusiveRange(0, 1));
-    await tester.pumpAndSettle();
     expect(tester.hasRunningAnimations, isFalse);
   });
 }

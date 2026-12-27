@@ -164,7 +164,6 @@ class _CentralDmChatViewState extends State<CentralDmChatView>
                 ),
                 _ => null,
               },
-              onRefresh: () => RefreshPlaces.riftDm(context),
               onClose: () => context.read<CentralDmCubit>().closeConversation(),
             ),
             Expanded(

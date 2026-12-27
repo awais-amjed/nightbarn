@@ -19,8 +19,8 @@ import 'package:toastification/toastification.dart';
 
 import 'support/memory_storage.dart';
 
-/// What a refresh says when the server does not answer (#35): one message for
-/// one press, whatever failed and however long each took, and none for what
+/// What a refresh says when the server does not answer (#35): one message,
+/// whatever failed and however long each took, and none for what
 /// only decorates the place or for a place already left.
 
 class _Members extends Cubit<ServerMembersState> implements ServerMembersCubit {
@@ -75,9 +75,7 @@ void main() {
   final toasts = find.byType(AppToast, skipOffstage: false);
 
   // One test, one tree, as `toast_lifetime_test` says why.
-  testWidgets('one press says one thing, and only what matters', (
-    tester,
-  ) async {
+  testWidgets('one pull says one thing, and only what matters', (tester) async {
     final members = _Members();
     final presence = _Presence();
     final dms = _Dms();
@@ -147,17 +145,15 @@ void main() {
         Future.delayed(Duration(seconds: seconds), () => answer);
     const longEnough = Duration(seconds: 25);
 
-    // F5 with a server refusing: one read fails at once, another much later.
+    // A server refusing: one read fails at once, another much later.
     members.read = () async => false;
     presence.read = () => after(10, false);
-    dms.read = () => after(5, false);
     unawaited(RefreshPlaces.members(place));
-    unawaited(RefreshPlaces.inbox(place));
     expect(await said(longEnough), 1);
 
-    // Two presses are two questions.
-    dms.read = () async => false;
-    unawaited(RefreshPlaces.inbox(place));
+    // Pulled again, it is asked and answered again.
+    presence.read = () async => true;
+    unawaited(RefreshPlaces.members(place));
     expect(await said(longEnough), 1);
 
     // Badges that never come neither hold the arrow nor raise the message.

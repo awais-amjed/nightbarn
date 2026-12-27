@@ -15,9 +15,8 @@ import '../../../../logic/cubits/voice_listeners/voice_listeners_cubit.dart';
 import '../../../../logic/helper_methods.dart';
 import '../../../common/server_scope.dart';
 
-/// What each refresh on the home screen reads again (#35), for its button on
-/// a wide window and its pull on a phone: what the place shows, the way it is
-/// caught up after a dropped connection.
+/// What a pull on a phone reads again (#35): what the place shows, the way it
+/// is caught up after a dropped connection.
 abstract final class RefreshPlaces {
   /// The channel list: the channels, who is in voice, the bots there and the
   /// unread counts.
@@ -100,23 +99,6 @@ abstract final class RefreshPlaces {
   /// minute; what comes back after this still lands.
   static const _answerWithin = Duration(seconds: 15);
 
-  /// Presses close together that fail together are said once.
-  static const _saidWithin = Duration(seconds: 3);
-  static Timer? _justSaid;
-
-  /// The press being answered. F5 asks for every place on screen in one go,
-  /// and one server down fails them all, each in its own time: one refuses
-  /// at once, another waits ten seconds.
-  static _Press? _press;
-
-  static _Press _thisPress() {
-    final press = _press;
-    if (press != null) return press;
-    // Whatever else the same key press asks for is asked before this runs.
-    scheduleMicrotask(() => _press = null);
-    return _press = _Press();
-  }
-
   /// Waits for [reads], and says so when one was not answered, unless
   /// whoever asked has moved on ([stillThere]).
   ///
@@ -127,17 +109,13 @@ abstract final class RefreshPlaces {
     List<Future<void>> quietly = const [],
     required bool Function() stillThere,
   }) async {
-    final press = _thisPress();
     for (final read in quietly) {
       read.ignore();
     }
     final answered = await Future.wait([
       for (final read in reads) read.onError(_failed),
     ]).timeout(_answerWithin, onTimeout: () => const [false]);
-    if (!answered.contains(false) || press.said || !stillThere()) return;
-    press.said = true;
-    if (_justSaid?.isActive ?? false) return;
-    _justSaid = Timer(_saidWithin, () {});
+    if (!answered.contains(false) || !stillThere()) return;
     HelperMethods.showError(
       error: "Couldn't refresh. The server did not answer.",
     );
@@ -148,9 +126,4 @@ abstract final class RefreshPlaces {
     HelperMethods.printDebug('Refresh: a read threw ${error.runtimeType}');
     return false;
   }
-}
-
-/// One press, and whether its failure has been said.
-class _Press {
-  bool said = false;
 }

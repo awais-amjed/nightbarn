@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_motion.dart';
-import 'refresh_all.dart';
 
 /// The arrow of a refresh asked for by hand: a whole turn on every press, and
 /// on turning for as long as the answer takes.
@@ -11,14 +10,11 @@ import 'refresh_all.dart';
 /// A list that came back at once looked the same as a press that missed, so
 /// a whole turn is shown however quick the answer. A press while one is
 /// still turning is taken as the same press.
-///
-/// Inside a [RefreshAll] it is pressed by that too.
 mixin RefreshTurns<T extends StatefulWidget>
     on State<T>, SingleTickerProviderStateMixin<T> {
   late final AnimationController _turn;
   late final CurvedAnimation _turns;
   bool _busy = false;
-  Listenable? _all;
 
   /// Which press is turning: one left behind by a move to another [place]
   /// has nothing left to stop.
@@ -32,9 +28,6 @@ mixin RefreshTurns<T extends StatefulWidget>
   /// conversation. Moving on ends the turn, or the next place's arrow would
   /// turn for the last one's answer and take no press.
   Object? get place => null;
-
-  /// Whether [RefreshAll] presses this one.
-  bool get refreshes => true;
 
   Animation<double> get turns => _turns;
   bool get refreshing => _busy;
@@ -58,24 +51,10 @@ mixin RefreshTurns<T extends StatefulWidget>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final all = RefreshAll.maybeOf(context);
-    if (identical(all, _all)) return;
-    _all?.removeListener(_onAll);
-    _all = all?..addListener(_onAll);
-  }
-
-  @override
   void dispose() {
-    _all?.removeListener(_onAll);
     _turns.dispose();
     _turn.dispose();
     super.dispose();
-  }
-
-  void _onAll() {
-    if (refreshes) unawaited(refresh());
   }
 
   Future<void> refresh() async {

@@ -60,12 +60,7 @@ class _CentralDmListPanelState extends State<CentralDmListPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!compact)
-            RiftDmsHeader(
-              onRefresh: ready || state.status == CentralDmStatus.error
-                  ? () => RefreshPlaces.riftDms(context)
-                  : null,
-            ),
+          if (!compact) const RiftDmsHeader(),
           if (state.status == CentralDmStatus.needsHandle || state.claiming)
             const Padding(
               padding: EdgeInsets.fromLTRB(12, 2, 12, 10),

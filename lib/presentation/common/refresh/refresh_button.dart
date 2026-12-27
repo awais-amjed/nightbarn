@@ -8,14 +8,10 @@ class RefreshButton extends StatefulWidget {
   final Future<void> Function() onRefresh;
   final String tooltip;
 
-  /// See [RefreshTurns.place].
-  final Object? place;
-
   const RefreshButton({
     super.key,
     required this.onRefresh,
     this.tooltip = 'Refresh the list',
-    this.place,
   });
 
   @override
@@ -26,9 +22,6 @@ class _RefreshButtonState extends State<RefreshButton>
     with SingleTickerProviderStateMixin, RefreshTurns {
   @override
   Future<void> onRefresh() => widget.onRefresh();
-
-  @override
-  Object? get place => widget.place;
 
   @override
   Widget build(BuildContext context) {

@@ -16,8 +16,8 @@ import 'refresh_turns.dart';
 /// back.
 ///
 /// Rift's own arrow, not Material's spinner, for the reason `LoadingDots`
-/// gives. On a wide window it does nothing; the panel's `RefreshButton` is
-/// there.
+/// gives. On a wide window it does nothing: the owner tried buttons in every
+/// panel there, and took them out again (#35).
 ///
 /// The list inside takes [physics], or one that fits on screen would not
 /// move under a finger at all.
@@ -77,9 +77,6 @@ class _PullToRefreshState extends State<PullToRefresh>
   bool get _active => widget.enabled && _compact;
 
   @override
-  bool get refreshes => _active;
-
-  @override
   Future<void> onRefresh() => widget.onRefresh();
 
   @override
@@ -94,8 +91,8 @@ class _PullToRefreshState extends State<PullToRefresh>
   bool _onScroll(ScrollNotification note) {
     if (note.depth != 0 || note.metrics.axis != Axis.vertical) return false;
     if (!_active || refreshing) {
-      // Started some other way under a finger already pulling (F5): that
-      // pull is over, or its arrow stays out once the refresh is done.
+      // Turned off under a finger already pulling, as a jump into history
+      // does: that pull is over, or its arrow is out when it is back on.
       _armed = false;
       _pulled.value = 0;
       return false;

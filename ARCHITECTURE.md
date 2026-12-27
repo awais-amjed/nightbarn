@@ -809,7 +809,7 @@ its chat.
 ### Refreshing by hand [Implemented December 2026]
 
 Everything on screen is kept up by doorbells, and one missed is caught up when the connection
-comes back. Refresh (a button in each panel's bar, a pull on a phone, F5 for all of them) is for
+comes back. Refresh is a phone's pull (`PullToRefresh`; a wide window has none), for
 when neither happened. Each place reads what its catch-up reads (`RefreshPlaces`): the server's
 details and `voice_roster` for the channels; `members_refresh` for the members; the newest page,
 folded into what is loaded, for a conversation. It also has the server's socket checked
@@ -821,11 +821,11 @@ A page says nothing about what moved while it was on its way, and people press r
 server is slow. So a message sent, arrived or changed since the page was asked for is kept, and
 one deleted since stays gone (`ChatMessageOps.reconcileNewest`, and `SavedTail.replace` for the
 copy on the device); the catch-up after a dropped connection is the same read. A place that was
-not answered in fifteen seconds says so, once for each press however many places it asked for,
-and not at all once the person has moved on. Badges and bots are read without either.
+not answered in fifteen seconds says so, once however many reads failed, and not at all once the
+person has moved on. Badges and bots are read without either.
 
 Who is online has no read: Presence answers only a join. So a refresh leaves that topic and joins
-it again, and for that moment everybody else sees the person who pressed go offline, and out of
+it again, and for that moment everybody else sees the person who pulled go offline, and out of
 their call in the channel list (30 ms between two apps on one machine, Dec 27; longer the
 further the server is). It is asked at most once in `onlineAgainAfter`. A call whose channel
 seems empty for that moment keeps its length (`CallStartTimes`), except in an app older than
