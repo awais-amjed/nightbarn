@@ -56,4 +56,18 @@ void main() {
       expect(keepExtension(r'C:\a\notes', 'notes.'), r'C:\a\notes');
     });
   });
+
+  group('savedName', () {
+    test('is the name the file was saved under, not the one offered', () {
+      expect(
+        savedName(r'C:\Users\a\t40\cp20.wav', 'rift-clip-1.wav'),
+        'cp20.wav',
+      );
+      expect(savedName('/home/a/cp20.wav', 'rift-clip-1.wav'), 'cp20.wav');
+    });
+
+    test('is the one offered where the place is not known', () {
+      expect(savedName(null, 'photo.png'), 'photo.png');
+    });
+  });
 }

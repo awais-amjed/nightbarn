@@ -13,7 +13,15 @@
 String keepExtension(String chosen, String suggested) {
   final extension = RegExp(r'\.[A-Za-z0-9]{1,16}$').firstMatch(suggested);
   if (extension == null || extension.start == 0) return chosen;
-  final name = chosen.substring(chosen.lastIndexOf(RegExp(r'[\\/]')) + 1);
-  if (name.lastIndexOf('.') > 0) return chosen;
+  if (_nameIn(chosen).lastIndexOf('.') > 0) return chosen;
   return '$chosen${extension.group(0)}';
 }
+
+/// What to call a file saved at [location], which may be under another name
+/// than the one [suggested]: the person can type their own. Null where the
+/// platform keeps the place to itself.
+String savedName(String? location, String suggested) =>
+    location == null ? suggested : _nameIn(location);
+
+String _nameIn(String path) =>
+    path.substring(path.lastIndexOf(RegExp(r'[\\/]')) + 1);

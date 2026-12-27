@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/classes/attachment.dart';
 import '../../../../logic/helper_methods.dart';
 import '../../../../logic/services/attachment_loader.dart';
+import '../../../../logic/services/file_save/save_name.dart';
 import '../../../../logic/services/file_save/save_target.dart';
 import '../../app_toast.dart';
 import '../../confirm_dialog.dart';
@@ -60,11 +61,11 @@ Future<void> saveToDisk(
 /// Says the file is saved, with a way to it and its folder where the app
 /// knows where it went.
 /// Longer than a plain toast when there is a button on it to reach for.
-void _saved(SaveSink sink, String name) {
+void _saved(SaveSink sink, String suggested) {
   final location = sink.location;
   HelperMethods.showToast(
     title: 'Saved',
-    description: name,
+    description: savedName(location, suggested),
     autoCloseDuration: location == null
         ? const Duration(seconds: 3)
         : const Duration(seconds: 6),
