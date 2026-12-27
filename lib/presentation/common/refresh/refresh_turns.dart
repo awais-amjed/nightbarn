@@ -20,8 +20,18 @@ mixin RefreshTurns<T extends StatefulWidget>
   bool _busy = false;
   Listenable? _all;
 
+  /// Which press is turning: one left behind by a move to another [place]
+  /// has nothing left to stop.
+  int _press = 0;
+  Object? _place;
+
   /// What a press does.
   Future<void> onRefresh();
+
+  /// What is read, where one widget serves several in turn: the server or the
+  /// conversation. Moving on ends the turn, or the next place's arrow would
+  /// turn for the last one's answer and take no press.
+  Object? get place => null;
 
   /// Whether [RefreshAll] presses this one.
   bool get refreshes => true;
@@ -34,6 +44,17 @@ mixin RefreshTurns<T extends StatefulWidget>
     super.initState();
     _turn = AnimationController(vsync: this, duration: AppMotion.turn);
     _turns = CurvedAnimation(parent: _turn, curve: AppMotion.settle);
+    _place = place;
+  }
+
+  @override
+  void didUpdateWidget(covariant T oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (place == _place) return;
+    _place = place;
+    _press++;
+    _busy = false;
+    _turn.reset();
   }
 
   @override
@@ -60,16 +81,18 @@ mixin RefreshTurns<T extends StatefulWidget>
   Future<void> refresh() async {
     // Under another page nothing turns, so a turn would never end.
     if (_busy || !TickerMode.valuesOf(context).enabled) return;
+    final press = ++_press;
     setState(() => _busy = true);
     var done = false;
     unawaited(onRefresh().catchError((_) {}).whenComplete(() => done = true));
     try {
       do {
         await _turn.forward(from: 0).orCancel;
-      } while (!done && mounted);
+      } while (!done && mounted && press == _press);
     } on TickerCanceled {
-      // Closed mid-turn.
+      // Closed, or moved on, mid-turn.
     }
+    if (press != _press) return;
     _busy = false;
     if (mounted) setState(() {});
   }

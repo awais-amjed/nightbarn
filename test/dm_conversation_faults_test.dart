@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +82,9 @@ class _DmServer extends ServerRepository {
   /// A server from before self-host 086 answers `dm_open` with PGRST202.
   bool hasDmOpen = true;
   String linkState = 'open';
+
+  /// Holds the newest page back after it was read, while set.
+  Completer<void>? pageHeld;
 
   /// `members_by_ids`: these rows, or a failure while null.
   List<Map<String, dynamic>>? members = const [];
@@ -192,7 +196,9 @@ class _DmServer extends ServerRepository {
   }) async {
     if (afterId == null) {
       asked.add('page');
-      return latest;
+      final read = latest;
+      await pageHeld?.future;
+      return read;
     }
     return APIResponse.success({
       'messages': [
@@ -351,6 +357,19 @@ void main() {
     expect(await dms.refreshOpen(), isFalse);
     // What is on screen stays.
     expect(dms.state.chatStatus, DmChatStatus.ready);
+  });
+
+  test('a message sent while it is refreshed stays', () async {
+    await open();
+    // A send needs the key, given late so that no socket is opened.
+    session.publish(servers: [_server.copyWith(supabaseKey: 'anon')]);
+    server.pageHeld = Completer();
+    final refreshed = dms.refreshOpen();
+    await dms.sendDm('hello');
+    expect([for (final m in dms.state.messages) m.id], ['101']);
+    server.pageHeld!.complete();
+    expect(await refreshed, isTrue);
+    expect([for (final m in dms.state.messages) m.id], ['101']);
   });
 
   test('refreshing one that never loaded opens it', () async {

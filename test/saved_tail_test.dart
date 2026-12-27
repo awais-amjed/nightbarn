@@ -39,6 +39,19 @@ void main() {
       expect(ids(tail), [7]);
     });
 
+    // Review of #35: a page read before something moved, landing after.
+    test('a page keeps what arrived since it was asked for', () {
+      final tail = SavedTail()..replace([row(1), row(2), row(3, 'old')]);
+      final before = tail.rows;
+      tail
+        ..merge([row(4)])
+        ..remove('2')
+        ..update(row(3, 'new'))
+        ..replace([row(1), row(2), row(3, 'old')], before: before);
+      expect(ids(tail), [4, 3, 1]);
+      expect(tail.rows[1]['ciphertext'], 'new');
+    });
+
     test('an update changes a held row and ignores one it does not hold', () {
       final tail = SavedTail()
         ..replace([row(1, 'old')])

@@ -172,6 +172,15 @@ mixin _DmRealtimeMixin
     return !state.conversationsFailed;
   }
 
+  /// [refreshLists] asked for by hand (#35), with the server's live connection
+  /// checked as [refreshOpen] does.
+  Future<bool> refreshInbox() {
+    if (_readyServerId case final serverId?) {
+      _session.realtime.checkServer(serverId);
+    }
+    return refreshLists();
+  }
+
   /// Read the open conversation again, asked for by hand (#35): what a
   /// rejoined inbox reads, and the server's live connection checked, since
   /// one that died without a word is why news stops. False when the server
@@ -184,10 +193,7 @@ mixin _DmRealtimeMixin
     _session.realtime.checkServer(serverId);
     switch (state.chatStatus) {
       case DmChatStatus.ready:
-        if (state.hasNewerHistory) {
-          await refreshReactions();
-          return true;
-        }
+        if (state.hasNewerHistory) return refreshReactions();
         final (read, _) = await (_rereadNewest(), refreshCallLog()).wait;
         return read;
       case DmChatStatus.error:

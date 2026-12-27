@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rift/data/classes/api_response.dart';
 import 'package:rift/data/classes/channel.dart';
 import 'package:rift/data/classes/member_page.dart';
+import 'package:rift/data/classes/message_cache_slot.dart';
 import 'package:rift/data/classes/server.dart';
 import 'package:rift/data/classes/server_user.dart';
 import 'package:rift/data/classes/user_permissions.dart';
@@ -29,6 +31,26 @@ class _Reads extends ServerRepository {
   /// What `channel_open` answers for its polls; null as before 083.
   final Map<String, dynamic>? tallies;
   final List<String> asked = [];
+
+  /// Holds the newest page back after it was read, while set.
+  Completer<void>? pageHeld;
+
+  @override
+  Future<APIResponse> sendMessage(
+    String supabaseUrl, {
+    required String anonKey,
+    String? bearerToken,
+    required String channelId,
+    required Map<String, dynamic> envelope,
+    List<String> mentions = const [],
+    bool mentionsAll = false,
+    String? toBot,
+    Map<String, dynamic>? poll,
+    List<String> attachmentPaths = const [],
+  }) async => APIResponse.success({
+    'id': 101,
+    'created_at': DateTime.utc(2026, 12, 27).toIso8601String(),
+  });
 
   /// The newest page cannot be read.
   bool down = false;
@@ -90,6 +112,7 @@ class _Reads extends ServerRepository {
   }) async {
     asked.add('channel_messages');
     if (down) return APIResponse.error('down');
+    await pageHeld?.future;
     return APIResponse.success({'messages': <dynamic>[], 'has_more': false});
   }
 
@@ -273,6 +296,53 @@ void main() {
     reads.down = true;
     expect(await chat.refreshOpen(), isFalse);
     expect(chat.state.status, ChannelChatStatus.ready);
+  });
+
+  test('a message sent while it is refreshed stays', () async {
+    final reads = await open(_Reads(is066: true));
+    // A send needs the key, given late so that no socket is opened.
+    session.publish(
+      servers: [_server.copyWith(supabaseKey: 'anon')],
+      selectedServerId: 'srv',
+    );
+    reads.pageHeld = Completer();
+    final refreshed = chat.refreshOpen();
+    await chat.sendMessage('hello');
+    expect([for (final m in chat.state.messages) m.id], ['101']);
+    reads.pageHeld!.complete();
+    expect(await refreshed, isTrue);
+    expect([for (final m in chat.state.messages) m.id], ['101']);
+  });
+
+  // Its key came and its page did not: ready, over the saved copy.
+  test('refreshing a channel left on its saved copy opens it again', () async {
+    final reads = await open(_Reads(is066: false));
+    await chat.closeChannel();
+    await MessageCache(root: () async => cache).write(
+      base64Encode(List.filled(32, 7)),
+      MessageCacheSlot.channel(
+        supabaseUrl: _server.supabaseUrl,
+        serverId: 'srv',
+        channelId: 't1',
+      ),
+      {
+        'keys': <String, String>{},
+        'rows': [
+          {'id': 5, 'key_version': 1},
+        ],
+      },
+    );
+
+    reads.down = true;
+    await chat.openChannel('srv', 't1');
+    await _settle();
+    expect(chat.state.status, ChannelChatStatus.ready);
+    expect(chat.state.showingSaved, isTrue);
+    expect(await chat.refreshOpen(), isFalse);
+
+    reads.down = false;
+    expect(await chat.refreshOpen(), isTrue);
+    expect(chat.state.showingSaved, isFalse);
   });
 
   test('the polls\' counts come with the opening (083)', () async {

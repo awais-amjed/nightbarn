@@ -111,11 +111,16 @@ mixin _CentralDmLiveMixin
     if (state.status != CentralDmStatus.ready) {
       return state.status != CentralDmStatus.error;
     }
-    return _graphReread();
+    final read = await Future.wait([
+      loadFriends(byHand: true),
+      refreshConversations(),
+    ]);
+    return !read.contains(false);
   }
 
   /// Read the open conversation again, asked for by hand. False when central
-  /// did not answer. A window into history stays as it is.
+  /// did not answer. A window into history stays as it is: there are no
+  /// reactions on Rift DMs to read again.
   Future<bool> refreshOpen() async {
     if (state.openPeerId == null) return true;
     switch (state.chatStatus) {

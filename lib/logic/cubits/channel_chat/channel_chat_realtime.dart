@@ -206,9 +206,12 @@ mixin _ChannelChatRealtimeMixin
     _session.realtime.checkServer(serverId);
     switch (state.status) {
       case ChannelChatStatus.ready || ChannelChatStatus.readOnly:
-        if (state.hasNewerHistory) {
-          await refreshReactions();
-          return true;
+        if (state.hasNewerHistory) return refreshReactions();
+        // Its key came and its page did not: what is drawn is the saved copy,
+        // and only opening it again puts the server's page in its place.
+        if (state.showingSaved) {
+          await retry();
+          return !state.showingSaved;
         }
         final (read, _) = await (_rereadNewest(), refreshLive()).wait;
         return read;

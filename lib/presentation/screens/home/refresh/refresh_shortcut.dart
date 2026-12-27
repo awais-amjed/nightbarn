@@ -11,9 +11,12 @@ import '../../../common/refresh/refresh_all.dart';
 /// page, for the reasons `QuickSwitcherShortcut` gives. In a browser both
 /// keys reload the page, and are left to.
 class RefreshShortcut extends StatefulWidget {
+  /// Whether a key already does something else, set in Settings: F5 picked for
+  /// push-to-talk would read everything again at every word.
+  final bool Function(LogicalKeyboardKey key)? isTaken;
   final Widget child;
 
-  const RefreshShortcut({super.key, required this.child});
+  const RefreshShortcut({super.key, this.isTaken, required this.child});
 
   @override
   State<RefreshShortcut> createState() => _RefreshShortcutState();
@@ -45,7 +48,9 @@ class _RefreshShortcutState extends State<RefreshShortcut> {
         ? defaultTargetPlatform == TargetPlatform.macOS &&
               event.logicalKey == LogicalKeyboardKey.keyR
         : event.logicalKey == LogicalKeyboardKey.f5;
-    if (!pressed) return false;
+    if (!pressed || (widget.isTaken?.call(event.logicalKey) ?? false)) {
+      return false;
+    }
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return false;
     _signal.press();
     return true;

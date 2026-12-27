@@ -100,6 +100,7 @@ class ChannelList extends StatelessWidget {
       return Expanded(
         child: PullToRefresh(
           onRefresh: () => RefreshPlaces.channels(context),
+          place: ServerScope.idOf(context),
           child: EmptyChannelsView(
             // A server's first channel is one people can talk in.
             onCreate: canCreate
@@ -125,6 +126,7 @@ class ChannelList extends StatelessWidget {
       // The scrollbar in its own lane at the panel's edge (`ScrollLane`).
       child: PullToRefresh(
         onRefresh: () => RefreshPlaces.channels(context),
+        place: ServerScope.idOf(context),
         child: ScrollLane(
           builder: (context, controller, lane) => CustomScrollView(
             controller: controller,

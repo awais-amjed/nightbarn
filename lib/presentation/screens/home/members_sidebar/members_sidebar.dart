@@ -292,6 +292,7 @@ class _MembersSidebarState extends State<MembersSidebar> {
             ),
           RefreshButton(
             onRefresh: () => RefreshPlaces.members(context),
+            place: ServerScope.idOf(context),
             tooltip: 'Refresh members',
           ),
           // Through the shell rather than straight to AppCubit: overlaid,

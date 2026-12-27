@@ -105,17 +105,20 @@ mixin _DmReactionsMixin on Cubit<DmState> {
   }
 
   /// Every loaded message — the fallback for a doorbell that didn't name one.
-  Future<void> refreshReactions() async {
+  ///
+  /// False when they could not be read.
+  Future<bool> refreshReactions() async {
     final peerId = state.openPeerId;
-    if (peerId == null) return;
+    if (peerId == null) return true;
     final ids = ChatMessageOps.ackedIds(state.messages);
-    if (ids.isEmpty) return;
+    if (ids.isEmpty) return true;
 
     final response = await _reactions.listReactions(
       scope: 'dm',
       messageIds: ids,
     );
-    if (!response.success || state.openPeerId != peerId) return;
+    if (state.openPeerId != peerId) return true;
+    if (!response.success) return false;
     emit(
       state.copyWith(
         messages: ReactionOps.withReactions(
@@ -124,5 +127,6 @@ mixin _DmReactionsMixin on Cubit<DmState> {
         ),
       ),
     );
+    return true;
   }
 }

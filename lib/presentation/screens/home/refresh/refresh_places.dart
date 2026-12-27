@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -34,6 +36,7 @@ abstract final class RefreshPlaces {
         context.read<VoiceListenersCubit>().refresh(),
         context.read<ServerNotificationsCubit>().refresh(serverId),
       ],
+      stillThere: _onServer(context),
     );
   }
 
@@ -41,58 +44,113 @@ abstract final class RefreshPlaces {
   static Future<void> members(BuildContext context) => _reported([
     context.read<ServerMembersCubit>().refresh(),
     context.read<ChannelPresenceCubit>().refreshOnline(),
-  ]);
+  ], stillThere: _onServer(context));
 
-  static Future<void> channel(BuildContext context) =>
-      _reported([context.read<ChannelChatCubit>().refreshOpen()]);
+  static Future<void> channel(BuildContext context) {
+    final chat = context.read<ChannelChatCubit>();
+    final channelId = chat.state.channelId;
+    return _reported([
+      chat.refreshOpen(),
+    ], stillThere: () => chat.state.channelId == channelId);
+  }
 
   /// A server's Inbox.
   static Future<void> inbox(BuildContext context) {
     final serverId = ServerScope.readId(context);
     return _reported(
-      [context.read<DmCubit>().refreshLists()],
+      [context.read<DmCubit>().refreshInbox()],
       quietly: [
         if (serverId != null)
           context.read<ServerNotificationsCubit>().refresh(serverId),
       ],
+      stillThere: _onServer(context),
     );
   }
 
-  static Future<void> serverDm(BuildContext context) =>
-      _reported([context.read<DmCubit>().refreshOpen()]);
+  static Future<void> serverDm(BuildContext context) {
+    final dms = context.read<DmCubit>();
+    final peerId = dms.state.openPeerId;
+    return _reported([
+      dms.refreshOpen(),
+    ], stillThere: () => dms.state.openPeerId == peerId);
+  }
 
   /// Rift DMs: the conversations and your friends.
-  static Future<void> riftDms(BuildContext context) =>
-      _reported([context.read<CentralDmCubit>().refreshLists()]);
+  static Future<void> riftDms(BuildContext context) => _reported([
+    context.read<CentralDmCubit>().refreshLists(),
+  ], stillThere: () => context.mounted);
 
-  static Future<void> riftDm(BuildContext context) =>
-      _reported([context.read<CentralDmCubit>().refreshOpen()]);
+  static Future<void> riftDm(BuildContext context) {
+    final dms = context.read<CentralDmCubit>();
+    final peerId = dms.state.openPeerId;
+    return _reported([
+      dms.refreshOpen(),
+    ], stillThere: () => dms.state.openPeerId == peerId);
+  }
+
+  /// Whether the place is still drawn, and still about the server it is about
+  /// now.
+  static bool Function() _onServer(BuildContext context) {
+    final serverId = ServerScope.readId(context);
+    return () => context.mounted && ServerScope.readId(context) == serverId;
+  }
 
   /// How long an answer is waited for. A server that hangs would keep the
   /// arrow turning for as long as its requests take to give up, most of a
   /// minute; what comes back after this still lands.
   static const _answerWithin = Duration(seconds: 15);
 
-  static DateTime? _saidAt;
+  /// Presses close together that fail together are said once.
+  static const _saidWithin = Duration(seconds: 3);
+  static Timer? _justSaid;
 
-  /// Waits for all of them, and says so when one of [reads] was not
-  /// answered. [quietly] is what only decorates the place: a missing badge is
-  /// not worth an error.
+  /// The press being answered. F5 asks for every place on screen in one go,
+  /// and one server down fails them all, each in its own time: one refuses
+  /// at once, another waits ten seconds.
+  static _Press? _press;
+
+  static _Press _thisPress() {
+    final press = _press;
+    if (press != null) return press;
+    // Whatever else the same key press asks for is asked before this runs.
+    scheduleMicrotask(() => _press = null);
+    return _press = _Press();
+  }
+
+  /// Waits for [reads], and says so when one was not answered, unless
+  /// whoever asked has moved on ([stillThere]).
+  ///
+  /// [quietly] is what only decorates the place: a missing badge is worth
+  /// neither an error nor a turn of the arrow.
   static Future<void> _reported(
     List<Future<bool>> reads, {
     List<Future<void>> quietly = const [],
+    required bool Function() stillThere,
   }) async {
-    final answered = await (Future.wait(reads), Future.wait(quietly)).wait
-        .then((both) => !both.$1.contains(false))
-        .timeout(_answerWithin, onTimeout: () => false);
-    if (answered) return;
-    // F5 asks for several places at once, and one server down fails them all.
-    final now = DateTime.now();
-    final saidAt = _saidAt;
-    if (saidAt != null && now.difference(saidAt).inSeconds < 3) return;
-    _saidAt = now;
+    final press = _thisPress();
+    for (final read in quietly) {
+      read.ignore();
+    }
+    final answered = await Future.wait([
+      for (final read in reads) read.onError(_failed),
+    ]).timeout(_answerWithin, onTimeout: () => const [false]);
+    if (!answered.contains(false) || press.said || !stillThere()) return;
+    press.said = true;
+    if (_justSaid?.isActive ?? false) return;
+    _justSaid = Timer(_saidWithin, () {});
     HelperMethods.showError(
       error: "Couldn't refresh. The server did not answer.",
     );
   }
+
+  static bool _failed(Object error, StackTrace _) {
+    // The type only: the message could quote what was read.
+    HelperMethods.printDebug('Refresh: a read threw ${error.runtimeType}');
+    return false;
+  }
+}
+
+/// One press, and whether its failure has been said.
+class _Press {
+  bool said = false;
 }

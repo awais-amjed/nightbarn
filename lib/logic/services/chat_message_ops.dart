@@ -244,7 +244,14 @@ class ChatMessageOps {
   /// server sent, before any were dropped, so a dropped row does not leave
   /// one below it unchecked. A page starting above everything held means more
   /// arrived than one page holds, and what is loaded no longer joins on to
-  /// it: then the page replaces them outright, and [replaced] says so.
+  /// it: then the page replaces them outright, and [replaced] says so. So
+  /// does one read over nothing at all.
+  ///
+  /// [before] is what was held when the page was asked for. The page says
+  /// nothing about what moved since: a message sent, arrived or changed while
+  /// it was on its way is newer than it and kept, and one deleted stays gone.
+  /// Without it a message sent during a refresh vanished as it landed (review
+  /// of #35).
   static ({
     List<ChatMessage> merged,
     List<ChatMessage> fresh,
@@ -252,33 +259,76 @@ class ChatMessageOps {
     bool replaced,
   })
   reconcileNewest({
+    required List<ChatMessage> before,
     required List<ChatMessage> current,
     required List<ChatMessage> page,
     required int? floor,
     Set<String> claimed = const {},
   }) {
-    final held = current.where((m) => !m.isPending);
-    final replaced =
-        floor != null && held.isNotEmpty && floor > latestId(current);
+    final was = {
+      for (final m in before)
+        if (!m.isPending) m.id: m,
+    };
+    final replaced = floor != null && floor > latestId(before);
     final byId = {for (final m in page) m.id: m};
     final kept = <ChatMessage>[
       for (final m in current)
         if (m.isPending)
           m
-        else if (!replaced)
-          // Below the page: kept. In it: its new self, or gone.
-          if (floor != null && int.parse(m.id) < floor) m else ?byId[m.id],
+        else if (floor != null && int.parse(m.id) < floor)
+          // Below the page: kept, unless the page does not join on to it.
+          ?(replaced ? null : m)
+        else if (was[m.id] != m)
+          // Moved since the page was asked for: newer than what it says.
+          m
+        else
+          // In it: its new self, or gone.
+          ?byId[m.id],
     ];
     final result = mergeIncoming(
       current: kept,
-      incoming: page,
+      incoming: withoutRemoved(
+        page,
+        idOf: (m) => m.id,
+        before: before,
+        current: current,
+      ),
       claimed: claimed,
     );
     return (
-      merged: result.merged,
+      merged: _inOrder(result.merged),
       fresh: result.fresh,
       retired: result.retired,
       replaced: replaced,
     );
+  }
+
+  /// [page] without what was held [before] it was asked for and is not in
+  /// [current] any more: deleted while it was on its way.
+  static List<T> withoutRemoved<T>(
+    List<T> page, {
+    required String Function(T row) idOf,
+    required List<ChatMessage> before,
+    required List<ChatMessage> current,
+  }) {
+    final gone = {for (final m in before) m.id}
+      ..removeAll([for (final m in current) m.id]);
+    return gone.isEmpty
+        ? page
+        : [
+            for (final row in page)
+              if (!gone.contains(idOf(row))) row,
+          ];
+  }
+
+  /// [messages] with the acknowledged ones oldest first, and pending ones
+  /// where they were: a page can bring one older than a send it crossed.
+  static List<ChatMessage> _inOrder(List<ChatMessage> messages) {
+    final acked = [
+      for (final m in messages)
+        if (!m.isPending) m,
+    ]..sort((a, b) => int.parse(a.id).compareTo(int.parse(b.id)));
+    var next = 0;
+    return [for (final m in messages) m.isPending ? m : acked[next++]];
   }
 }

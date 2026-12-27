@@ -33,9 +33,30 @@ class SavedTail {
   bool get isEmpty => _rows.isEmpty;
 
   /// The newest page, replacing whatever was held.
-  void replace(Iterable<Map<String, dynamic>> rows) {
+  ///
+  /// [before] is [rows] as it was when the page was asked for, where rows can
+  /// have moved since: those that arrived or changed are kept, and those
+  /// deleted stay gone, as `ChatMessageOps.reconcileNewest` does on screen.
+  void replace(
+    Iterable<Map<String, dynamic>> rows, {
+    List<Map<String, dynamic>>? before,
+  }) {
+    final since = <Map<String, dynamic>>[];
+    final gone = <int?>{};
+    if (before != null) {
+      final was = {for (final row in before) _idOf(row): row};
+      since.addAll([
+        for (final MapEntry(:key, :value) in _rows.entries)
+          if (!identical(was[key], value)) value,
+      ]);
+      gone.addAll(was.keys.where((id) => !_rows.containsKey(id)));
+    }
     _rows.clear();
-    merge(rows);
+    merge([
+      for (final row in rows)
+        if (!gone.contains(_idOf(row))) row,
+      ...since,
+    ]);
     _changed = true;
   }
 

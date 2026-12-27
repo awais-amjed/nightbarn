@@ -17,7 +17,7 @@ mixin _CentralDmSendMixin on Cubit<CentralDmState> {
   Future<void> refreshConversation(String peerId);
 
   /// Implemented by the friends mixin.
-  Future<bool> loadFriends();
+  Future<bool> loadFriends({bool byHand});
 
   /// Implemented by the history mixin: what a retry reads first, in case
   /// central stored the message after all, and the way out of a history

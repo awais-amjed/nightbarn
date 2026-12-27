@@ -4,6 +4,9 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:rift/data/classes/api_response.dart';
+import 'package:rift/data/classes/friend.dart';
+import 'package:rift/data/classes/friend_buckets.dart';
+import 'package:rift/data/classes/paged.dart';
 import 'package:rift/data/enums/auth_status.dart';
 import 'package:rift/data/enums/error_code.dart';
 import 'package:rift/data/enums/friendship_state.dart';
@@ -76,6 +79,9 @@ class _Central extends CentralDmRepository {
   });
   List<Map<String, dynamic>> after = const [];
   int latestReads = 0;
+
+  /// Holds the newest page back after it was read, while set.
+  Completer<void>? pageHeld;
   int afterReads = 0;
 
   final List<Map<String, dynamic>> sent = [];
@@ -90,6 +96,21 @@ class _Central extends CentralDmRepository {
   List<Map<String, dynamic>> rows = const [];
   int pageReads = 0;
   int rowReads = 0;
+
+  /// `friend_bucket`: these friends, or a failure while null.
+  List<Friend>? friends = const [];
+
+  @override
+  Future<APIResponse> friendBucket(
+    FriendBucket bucket, {
+    String? after,
+    int limit = 30,
+  }) async => switch (friends) {
+    final friends? => APIResponse.success(
+      Paged<Friend>(items: friends, hasMore: false),
+    ),
+    null => APIResponse.error('down'),
+  };
 
   /// This device's auth session, as a graph ring would name it.
   String? session = 'this-device';
@@ -182,7 +203,9 @@ class _Central extends CentralDmRepository {
   }) async {
     if (afterId == null) {
       latestReads++;
-      return latest;
+      final read = latest;
+      await pageHeld?.future;
+      return read;
     }
     afterReads++;
     return APIResponse.success({
@@ -457,6 +480,41 @@ void main() {
     central.latest = APIResponse.error('down');
     expect(await dms.refreshOpen(), isFalse);
     expect(dms.state.chatStatus, DmChatStatus.ready);
+  });
+
+  test('refreshing the friends keeps them on screen meanwhile', () async {
+    await start();
+    Friend friend(String id) =>
+        Friend(id: id, handle: id, state: FriendshipState.friends);
+    List<String>? listed() =>
+        dms.state.friends.friends?.items.map((f) => f.id).toList();
+    central.friends = [friend('ada')];
+    await dms.openBuckets([FriendBucket.friends]);
+    expect(listed(), ['ada']);
+
+    final seen = <List<String>?>[];
+    final sub = dms.stream.listen((_) => seen.add(listed()));
+    central.friends = [friend('ada'), friend('bo')];
+    expect(await dms.refreshLists(), isTrue);
+    expect(listed(), ['ada', 'bo']);
+    expect(seen, isNot(contains(null)));
+
+    central.friends = null;
+    expect(await dms.refreshLists(), isFalse);
+    expect(listed(), ['ada', 'bo']);
+    await sub.cancel();
+  });
+
+  test('a message sent while it is refreshed stays', () async {
+    await start();
+    await open();
+    central.pageHeld = Completer();
+    final refreshed = dms.refreshOpen();
+    await dms.sendDm('hello');
+    expect([for (final m in dms.state.messages) m.id], ['101']);
+    central.pageHeld!.complete();
+    expect(await refreshed, isTrue);
+    expect([for (final m in dms.state.messages) m.id], ['101']);
   });
 
   test('a ring while the conversation opens is read once it has', () async {

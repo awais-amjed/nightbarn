@@ -8,6 +8,7 @@ import 'package:rift/data/repositories/server_repository.dart';
 import 'package:rift/data/repositories/session_repository.dart';
 import 'package:rift/logic/cubits/channel_presence/channel_presence_cubit.dart';
 import 'package:rift/logic/cubits/livekit/livekit_cubit.dart';
+import 'package:rift/logic/services/steady_clock.dart';
 
 import 'support/fake_realtime.dart';
 
@@ -36,6 +37,10 @@ class _Rosters extends ServerRepository {
   int reads = 0;
   bool answers = true;
 
+  /// Who is in which channel, and when each call began.
+  Map<String, dynamic> roster = {};
+  Map<String, dynamic> started = {};
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 
@@ -46,7 +51,7 @@ class _Rosters extends ServerRepository {
   }) async {
     reads++;
     return answers
-        ? APIResponse.success({'roster': <String, dynamic>{}})
+        ? APIResponse.success({'roster': roster, 'started': started})
         : APIResponse.error('down');
   }
 }
@@ -105,6 +110,45 @@ void main() {
     // And at no moment were we shown as gone, or everybody.
     expect(seen.every((ids) => ids.contains('me')), isTrue);
     await sub.cancel();
+  });
+
+  test('calls going on keep their length', () async {
+    final began = DateTime.now().subtract(const Duration(minutes: 40));
+    rosters
+      ..roster = {'dave': 'c1'}
+      ..started = {'c1': began.millisecondsSinceEpoch};
+    expect(await presence.refreshVoice(), isTrue);
+    Duration length() => SteadyClock.now().difference(
+      presence.state.callStartedAt['c1'] ?? SteadyClock.now(),
+    );
+    expect(length().inMinutes, 40);
+
+    final seen = <Set<String>>[];
+    final sub = presence.stream.listen((s) => seen.add(s.onlineUserIds));
+    expect(await presence.refreshOnline(), isTrue);
+    expect(length().inMinutes, 40);
+    expect(seen.every((ids) => ids.contains('dave')), isTrue);
+    await sub.cancel();
+  });
+
+  test('nothing to report once the server is gone or refuses us', () async {
+    // Closed midway: the answer is not waited out, nor called a failure.
+    realtime.answersPresence = false;
+    final asked = presence.refreshOnline();
+    await until(() => realtime.joinsOf(_topic) == 2);
+    await presence.close();
+    expect(await asked.timeout(const Duration(seconds: 2)), isTrue);
+  });
+
+  test('a member banned here is not told the server did not answer', () async {
+    final server = _server(realtime.url);
+    session.publish(
+      servers: [server.copyWith(user: server.user!.copyWith(isBanned: true))],
+      selectedServerId: 'a',
+    );
+    await until(() => presence.state.onlineUserIds.isEmpty);
+    expect(await presence.refreshVoice(), isTrue);
+    expect(await presence.refreshOnline(), isTrue);
   });
 
   test('a second press soon after does not leave and join again', () async {

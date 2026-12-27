@@ -303,6 +303,9 @@ mixin _CentralDmHistoryMixin on Cubit<CentralDmState>, _CentralDmDecryptMixin {
     final peerId = state.openPeerId;
     if (peerId == null || state.hasNewerHistory) return true;
 
+    // What moves while the page is on its way is newer than the page.
+    final before = state.messages;
+    final savedBefore = _saved.rows;
     final response = await _repo.listDms(
       peerId: peerId,
       limit: ChatMessageOps.pageSize,
@@ -312,8 +315,17 @@ mixin _CentralDmHistoryMixin on Cubit<CentralDmState>, _CentralDmDecryptMixin {
     final data = response.data as Map<String, dynamic>;
     final rows = (data['messages'] as List).cast<Map<String, dynamic>>();
     final hasMore = data['has_more'] as bool? ?? false;
-    _saved.replace(rows);
-    final page = await _decryptRows(peerId, rows);
+    _saved.replace(rows, before: savedBefore);
+    final page = await _decryptRows(
+      peerId,
+      // Not one deleted since: search would find it again.
+      ChatMessageOps.withoutRemoved(
+        rows,
+        idOf: (row) => '${row['id']}',
+        before: before,
+        current: state.messages,
+      ),
+    );
     if (state.openPeerId != peerId || state.hasNewerHistory) return true;
 
     final stored = _outbox.retireStored(peerId, rows);
@@ -322,6 +334,7 @@ mixin _CentralDmHistoryMixin on Cubit<CentralDmState>, _CentralDmDecryptMixin {
       current = ChatMessageOps.removePending(current, pendingId);
     }
     final result = ChatMessageOps.reconcileNewest(
+      before: before,
       current: current,
       page: page.reversed.toList(),
       floor: hasMore ? ChatMessageOps.floorOf(rows) : null,

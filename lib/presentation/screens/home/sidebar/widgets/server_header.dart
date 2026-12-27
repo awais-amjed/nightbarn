@@ -79,6 +79,7 @@ class ServerHeader extends StatelessWidget {
                       when box.maxWidth >= _refreshFrom)
                     RefreshButton(
                       onRefresh: refresh,
+                      place: server.id,
                       tooltip: 'Refresh channels and voice',
                     ),
                   if (onInvite != null) _buildInviteButton(themeState),

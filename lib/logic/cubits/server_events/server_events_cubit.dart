@@ -124,8 +124,12 @@ class ServerEventsCubit extends Cubit<int> {
   }
 
   /// Read the server again, asked for by hand (#35): its channels, and our
-  /// own row on it. False when it did not answer.
-  Future<bool> refresh() => _onMembershipChanged();
+  /// own row on it, with its live connection checked, since one that died
+  /// without a word is why news stops. False when it did not answer.
+  Future<bool> refresh() {
+    _session.realtime.checkServer(_serverId);
+    return _onMembershipChanged();
+  }
 
   Future<void> _onChannelsChanged() async {
     final result = await _serverCubit.refreshServerDetails(serverId: _serverId);

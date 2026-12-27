@@ -159,6 +159,7 @@ class _MembersSheet extends StatelessWidget {
                   )
                 : PullToRefresh(
                     onRefresh: () => RefreshPlaces.members(context),
+                    place: ServerScope.idOf(context),
                     child: MembersSidebarList(
                       appState: appState,
                       roster: roster,

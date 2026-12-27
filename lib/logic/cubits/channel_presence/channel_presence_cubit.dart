@@ -249,10 +249,12 @@ class ChannelPresenceCubit extends Cubit<ChannelPresenceState>
     final topic = _session.realtime.join(
       server,
       'presence:${server.id}',
-      setUp: (channel, dispatch) => channel
-          .onPresenceSync((_) => dispatch('presence', const {}))
-          .onPresenceJoin((_) => dispatch('presence', const {}))
-          .onPresenceLeave((_) => dispatch('presence', const {})),
+      // Sync alone, which follows every full state and every change to it. A
+      // join and a leave are announced before the client has stored what they
+      // changed, so on a fresh join everybody read as gone: every channel
+      // seemed empty for a moment, and every call's timer began again.
+      setUp: (channel, dispatch) =>
+          channel.onPresenceSync((_) => dispatch('presence', const {})),
       onStatus: _onPresenceStatus,
     );
     _presenceTopic = topic?..on('presence', (_) => _syncPresence());
@@ -405,6 +407,8 @@ class ChannelPresenceCubit extends Cubit<ChannelPresenceState>
     // the channel until presence gave up on us. Said once; a place already
     // said is not said again.
     _voice?.announce(null);
+    // Nobody is left to tell whether a refresh worked.
+    _onlineAnswered();
     await _disconnectPresence();
     return super.close();
   }

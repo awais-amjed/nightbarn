@@ -27,12 +27,16 @@ class PullToRefresh extends StatefulWidget {
   /// False while there is nothing to read again from here: a conversation
   /// showing a window into its history, whose end is not the newest message.
   final bool enabled;
+
+  /// See [RefreshTurns.place].
+  final Object? place;
   final Widget child;
 
   const PullToRefresh({
     super.key,
     required this.onRefresh,
     this.enabled = true,
+    this.place,
     required this.child,
   });
 
@@ -79,6 +83,9 @@ class _PullToRefreshState extends State<PullToRefresh>
   Future<void> onRefresh() => widget.onRefresh();
 
   @override
+  Object? get place => widget.place;
+
+  @override
   void dispose() {
     _pulled.dispose();
     super.dispose();
@@ -86,7 +93,13 @@ class _PullToRefreshState extends State<PullToRefresh>
 
   bool _onScroll(ScrollNotification note) {
     if (note.depth != 0 || note.metrics.axis != Axis.vertical) return false;
-    if (!_active || refreshing) return false;
+    if (!_active || refreshing) {
+      // Started some other way under a finger already pulling (F5): that
+      // pull is over, or its arrow stays out once the refresh is done.
+      _armed = false;
+      _pulled.value = 0;
+      return false;
+    }
     final metrics = note.metrics;
     switch (note) {
       case ScrollStartNotification(:final dragDetails):

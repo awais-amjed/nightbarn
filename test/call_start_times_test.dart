@@ -36,6 +36,31 @@ void main() {
     expect(times.update({'a'}, again).started['a'], again);
   });
 
+  // Refreshing who is online takes the person who pressed out of presence for
+  // a moment (#35): alone in a channel, their call timed again from zero for
+  // everybody else.
+  test('a channel empty for a moment keeps its start', () {
+    final times = const CallStartTimes()
+        .update({'a', 'b'}, t0)
+        .withServer({'a': server}, t0)
+        .update({}, later);
+    expect(times.started, isEmpty);
+    final back = times.update({
+      'a',
+      'b',
+    }, later.add(const Duration(seconds: 2)));
+    expect(back.started, {'a': server, 'b': t0});
+    // It is one gap, not a memory of the call: gone for good is gone.
+    final over = back
+        .update({}, later.add(const Duration(minutes: 1)))
+        .update({}, later.add(const Duration(minutes: 1, seconds: 10)))
+        .update({'a'}, later.add(const Duration(minutes: 1, seconds: 20)));
+    expect(
+      over.started['a'],
+      later.add(const Duration(minutes: 1, seconds: 20)),
+    );
+  });
+
   // Seen live: an app killed mid-call was still in LiveKit's room when its
   // next session asked for the roster, and the start it got was handed to a
   // call that began minutes later.

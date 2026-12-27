@@ -308,11 +308,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: context.layoutMode.isCompact
                         ? QuickSwitcherShortcut(
                             open: openQuickSwitcher,
-                            child: RefreshShortcut(child: _buildPhone()),
+                            child: RefreshShortcut(
+                              isTaken: _isTaken,
+                              child: _buildPhone(),
+                            ),
                           )
                         : QuickSwitcherShortcut(
                             open: openQuickSwitcher,
                             child: RefreshShortcut(
+                              isTaken: _isTaken,
                               child: _buildDesktop(context),
                             ),
                           ),
@@ -340,6 +344,13 @@ class _HomeScreenState extends State<HomeScreen> {
         child: const MobileShell(),
       ),
     );
+  }
+
+  /// Whether push-to-talk or a call shortcut is on [key], as held now.
+  bool _isTaken(LogicalKeyboardKey key) {
+    final app = context.read<AppCubit>().state;
+    return (app.pushToTalkEnabled && app.pushToTalkKeyId == key.keyId) ||
+        app.callShortcuts.actionFor(key, HardwareKeyboard.instance) != null;
   }
 
   Widget _buildDesktop(BuildContext context) {

@@ -82,9 +82,17 @@ class SavedConversation {
     _schedule();
   }
 
-  /// The newest page, fresh from the server.
-  void replace(List<Map<String, dynamic>> rows) {
-    _tail.replace(rows);
+  /// What the copy holds now, for a [replace] whose page is about to be asked
+  /// for.
+  List<Map<String, dynamic>> get rows => _tail.rows;
+
+  /// The newest page, fresh from the server. [before]: see
+  /// [SavedTail.replace].
+  void replace(
+    List<Map<String, dynamic>> rows, {
+    List<Map<String, dynamic>>? before,
+  }) {
+    _tail.replace(rows, before: before);
     _schedule();
   }
 

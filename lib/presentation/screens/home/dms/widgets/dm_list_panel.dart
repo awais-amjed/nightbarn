@@ -10,6 +10,7 @@ import '../../../../common/app_button.dart';
 import '../../../../common/list_loading_footer.dart';
 import '../../../../common/refresh/pull_to_refresh.dart';
 import '../../../../common/scroll_lane.dart';
+import '../../../../common/server_scope.dart';
 import '../../../../responsive/shell_scope.dart';
 import '../../../../theme/theme_context.dart';
 import '../../channels/channel_list/widgets/section_header.dart';
@@ -123,6 +124,7 @@ class DmListPanel extends StatelessWidget {
           child: switch (onRefresh) {
             final refresh? => PullToRefresh(
               onRefresh: refresh,
+              place: ServerScope.idOf(context),
               child: _buildList(themeState, compact),
             ),
             null => _buildList(themeState, compact),

@@ -200,7 +200,8 @@ class VoiceBroadcast {
   }
 
   /// Read the roster now, asked for by hand. False when it could not be read.
-  Future<bool> refresh() => _disposed ? Future.value(false) : _snapshot();
+  /// Let go of meanwhile, there is nothing to say.
+  Future<bool> refresh() => _disposed ? Future.value(true) : _snapshot();
 
   /// Where each member is, the local user included if they've been heard about.
   Map<String, String> get locations => _locations;

@@ -114,6 +114,53 @@ void main() {
     expect(calls, 0);
   });
 
+  testWidgets('a pull another refresh overtakes takes its arrow with it', (
+    tester,
+  ) async {
+    await pump(tester);
+    double out() => tester
+        .getTopLeft(
+          find.descendant(
+            of: find.byType(PullToRefresh),
+            matching: find.byType(AnimatedContainer),
+          ),
+        )
+        .dy;
+    final hidden = out();
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byType(ListView)),
+    );
+    for (var i = 0; i < 4; i++) {
+      await finger.moveBy(const Offset(0, 20));
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.f5);
+    await finger.moveBy(const Offset(0, 5));
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    expect(out(), hidden);
+  });
+
+  testWidgets('F5 bound to something else is left to it', (tester) async {
+    LogicalKeyboardKey? bound = LogicalKeyboardKey.f5;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: [ThemeState()]),
+        home: RefreshShortcut(
+          isTaken: (key) => key == bound,
+          child: Scaffold(body: RefreshButton(onRefresh: () async => calls++)),
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.f5);
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+    bound = null;
+    await tester.sendKeyEvent(LogicalKeyboardKey.f5);
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+  });
+
   testWidgets('F5 presses every refresh button on screen', (tester) async {
     var other = 0;
     await tester.pumpWidget(

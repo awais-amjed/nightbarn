@@ -177,6 +177,7 @@ class ChatHeader extends StatelessWidget {
               if (!compact && channelId != null)
                 RefreshButton(
                   onRefresh: () => RefreshPlaces.channel(context),
+                  place: channelId,
                   tooltip: 'Refresh messages',
                 ),
               if (onSearch case final search?)

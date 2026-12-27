@@ -131,14 +131,26 @@ mixin _ChannelChatHistoryMixin
     final channelId = state.channelId;
     if (channelId == null || state.hasNewerHistory) return true;
 
+    // What moves while the page is on its way is newer than the page.
+    final before = state.messages;
+    final savedBefore = _saved.rows;
     final response = await _readLatest(channelId);
     if (state.channelId != channelId) return true;
     if (!response.success) return false;
     final data = response.data as Map<String, dynamic>;
     final rows = (data['messages'] as List).cast<Map<String, dynamic>>();
     final hasMore = data['has_more'] as bool? ?? false;
-    _saved.replace(rows);
-    final page = await _decryptRows(channelId, rows);
+    _saved.replace(rows, before: savedBefore);
+    final page = await _decryptRows(
+      channelId,
+      // Not one deleted since: search would find it again.
+      ChatMessageOps.withoutRemoved(
+        rows,
+        idOf: (row) => '${row['id']}',
+        before: before,
+        current: state.messages,
+      ),
+    );
     if (state.channelId != channelId || state.hasNewerHistory) return true;
 
     final stored = _outbox.retireStored(channelId, rows);
@@ -147,6 +159,7 @@ mixin _ChannelChatHistoryMixin
       current = ChatMessageOps.removePending(current, pendingId);
     }
     final result = ChatMessageOps.reconcileNewest(
+      before: before,
       current: current,
       page: page.reversed.toList(),
       floor: hasMore ? ChatMessageOps.floorOf(rows) : null,

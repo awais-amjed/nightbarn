@@ -34,15 +34,19 @@ mixin _PresenceRefreshMixin
   /// We are plainly here, so our own row must not blink offline.
   bool _republishing = false;
 
-  /// Reads who is in which voice channel. False when it could not be read.
+  /// Reads who is in which voice channel. False when it could not be read;
+  /// true with nothing to read, which is a server that has banned us, or one
+  /// being connected to again, whose join reads it.
   Future<bool> refreshVoice() async {
     _session.realtime.checkServer(_serverId);
-    return await _voice?.refresh() ?? false;
+    return await _voice?.refresh() ?? true;
   }
 
   /// Asks the server who is online. False when it did not answer.
   Future<bool> refreshOnline() async {
-    if (isClosed) return false;
+    final server = _server;
+    // Gone, or banned us: there is nobody to ask, and nothing went wrong.
+    if (isClosed || server == null || !server.admitsUs) return true;
     _session.realtime.checkServer(_serverId);
     // Down and waiting out its backoff: that wait is what was pressed for.
     if (_rebuildTimer != null) {
@@ -52,11 +56,9 @@ mixin _PresenceRefreshMixin
     }
     // Asked already, and between leaving and joining there is no topic.
     if (_onlineAnswer != null) return _nextAnswer();
-    final server = _server;
     final topic = _presenceTopic;
-    if (server == null || topic == null) return false;
     // Still opening: its first answer is on its way.
-    if (!_subscribed) return _nextAnswer();
+    if (topic == null || !_subscribed) return _nextAnswer();
     final askedAt = _onlineAskedAt;
     final now = DateTime.now();
     if (askedAt != null && now.difference(askedAt) < onlineAgainAfter) {

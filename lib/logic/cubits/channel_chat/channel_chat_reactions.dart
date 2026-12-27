@@ -111,17 +111,20 @@ mixin _ChannelChatReactionsMixin on Cubit<ChannelChatState> {
   /// The fallback for a doorbell that didn't name a message — a client on an
   /// older build rings without one. Costs a request that grows with how far
   /// the reader has scrolled, which is exactly why the doorbell carries the id.
-  Future<void> refreshReactions() async {
+  ///
+  /// False when they could not be read.
+  Future<bool> refreshReactions() async {
     final channelId = state.channelId;
-    if (channelId == null) return;
+    if (channelId == null) return true;
     final ids = ChatMessageOps.ackedIds(state.messages);
-    if (ids.isEmpty) return;
+    if (ids.isEmpty) return true;
 
     final response = await _reactions.listReactions(
       scope: 'channel',
       messageIds: ids,
     );
-    if (!response.success || state.channelId != channelId) return;
+    if (state.channelId != channelId) return true;
+    if (!response.success) return false;
     emit(
       state.copyWith(
         messages: ReactionOps.withReactions(
@@ -130,5 +133,6 @@ mixin _ChannelChatReactionsMixin on Cubit<ChannelChatState> {
         ),
       ),
     );
+    return true;
   }
 }

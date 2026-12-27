@@ -116,6 +116,8 @@ mixin _MembersRefreshMixin
       _rolesOn(serverId).listRoles(),
     ).wait;
     if (_stale(loadId, serverId)) return true;
+    // Never none: we are a member ourselves.
+    if (counts.people == 0) return false;
     final repaged = await _repageIfMoved(serverId, loadId, counts.people);
     if (repaged == null) return true;
 

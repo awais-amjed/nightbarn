@@ -43,8 +43,12 @@ mixin _CentralDmFriendsMixin on Cubit<CentralDmState> {
   /// keeping a page whose count has shifted is how a tab shows a request that
   /// was answered a minute ago. The open tab refetches its first page.
   ///
-  /// False when the counts could not be read.
-  Future<bool> loadFriends() async {
+  /// [byHand] is somebody pressing refresh: the open lists stay where they are
+  /// until their new pages are in, rather than going back to loading dots, and
+  /// are part of what was asked for.
+  ///
+  /// False when it could not be read.
+  Future<bool> loadFriends({bool byHand = false}) async {
     final response = await _repo.friendCounts();
     if (isClosed) return true;
     if (!response.success) return false;
@@ -53,16 +57,17 @@ mixin _CentralDmFriendsMixin on Cubit<CentralDmState> {
         friends: state.friends.withCounts(
           response.data
               as ({int friends, int incoming, int outgoing, int blocked}),
+          keep: byHand ? state.openBuckets : const [],
         ),
       ),
     );
-    for (final open in state.openBuckets) {
-      unawaited(loadBucket(open));
-    }
+    final pages = Future.wait([
+      for (final open in state.openBuckets) loadBucket(open, force: byHand),
+    ]);
     // Every change to the graph comes through here, and the open conversation
     // may be with the person it was about.
     unawaited(_refreshOpenPeerState());
-    return true;
+    return !byHand || !(await pages).contains(false);
   }
 
   /// The first page of each list a tab draws, fetched when that tab is
@@ -77,16 +82,20 @@ mixin _CentralDmFriendsMixin on Cubit<CentralDmState> {
   /// A list already loaded is left alone: opening Pending, going to Friends
   /// and coming back should not cost a round trip, and [loadFriends] is what
   /// clears a page once something has actually changed.
-  Future<void> loadBucket(FriendBucket bucket, {bool force = false}) async {
-    if (!force && state.friends.pageOf(bucket) != null) return;
+  ///
+  /// False when it could not be read.
+  Future<bool> loadBucket(FriendBucket bucket, {bool force = false}) async {
+    if (!force && state.friends.pageOf(bucket) != null) return true;
 
     final response = await _repo.friendBucket(bucket);
-    if (isClosed || !response.success) return;
+    if (isClosed) return true;
+    if (!response.success) return false;
     emit(
       state.copyWith(
         friends: state.friends.withPage(bucket, response.data as Paged<Friend>),
       ),
     );
+    return true;
   }
 
   /// Append the next page of [bucket] — what a tab asks for as it is scrolled.

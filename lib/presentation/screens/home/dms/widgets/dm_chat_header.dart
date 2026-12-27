@@ -210,6 +210,7 @@ class DmChatHeader extends StatelessWidget {
                   if (refresh != null)
                     RefreshButton(
                       onRefresh: refresh,
+                      place: peerId,
                       tooltip: 'Refresh messages',
                     ),
                   if (onCall case final call?)

@@ -99,9 +99,16 @@ class FriendBuckets extends Equatable {
   /// behind it did: somebody accepted, somebody blocked. Keeping a page whose
   /// count has moved is how a tab shows a request that was answered a minute
   /// ago.
+  ///
+  /// [keep] is what is about to be replaced and stays on screen until then:
+  /// a list read again by hand, which nobody has changed.
   FriendBuckets withCounts(
-    ({int friends, int incoming, int outgoing, int blocked}) next,
-  ) => FriendBuckets(counts: next);
+    ({int friends, int incoming, int outgoing, int blocked}) next, {
+    List<FriendBucket> keep = const [],
+  }) => keep.fold(
+    FriendBuckets(counts: next),
+    (kept, bucket) => kept.withPage(bucket, pageOf(bucket)),
+  );
 
   @override
   List<Object?> get props => [counts, friends, incoming, outgoing, blocked];

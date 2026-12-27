@@ -231,8 +231,30 @@ void main() {
   // Review of Nov 22: a reconnect read only what was newer, so a row deleted,
   // edited or reacted to while the connection was down stayed as it was.
   group('reconcileNewest', () {
+    // Nothing moved on screen while the page was read, unless [before] says.
+    ({
+      List<ChatMessage> merged,
+      List<ChatMessage> fresh,
+      List<String> retired,
+      bool replaced,
+    })
+    reconcile({
+      List<ChatMessage>? before,
+      required List<ChatMessage> current,
+      required List<ChatMessage> page,
+      required int? floor,
+    }) => ChatMessageOps.reconcileNewest(
+      before: before ?? current,
+      current: current,
+      page: page,
+      floor: floor,
+    );
+    List<String> ids(List<ChatMessage> messages) => [
+      for (final m in messages) m.id,
+    ];
+
     test('the page replaces what it covers: edits in, deletes out', () {
-      final result = ChatMessageOps.reconcileNewest(
+      final result = reconcile(
         current: [msg('3'), msg('5'), msg('7'), msg('9')],
         page: [
           msg('5', text: 'edited'),
@@ -248,7 +270,7 @@ void main() {
     });
 
     test('a page that is the whole conversation covers every row', () {
-      final result = ChatMessageOps.reconcileNewest(
+      final result = reconcile(
         current: [msg('3'), msg('5')],
         page: [msg('5')],
         floor: null,
@@ -257,7 +279,7 @@ void main() {
     });
 
     test('a reaction changed meanwhile is taken from the page', () {
-      final result = ChatMessageOps.reconcileNewest(
+      final result = reconcile(
         current: [msg('5')],
         page: [
           msg(
@@ -274,7 +296,7 @@ void main() {
     });
 
     test('pending sends stay, and one the page holds is retired', () {
-      final result = ChatMessageOps.reconcileNewest(
+      final result = reconcile(
         current: [
           msg('5'),
           msg('pending-1', text: 'out', mine: true, pending: true),
@@ -291,13 +313,80 @@ void main() {
     });
 
     test('a page above everything held replaces it outright', () {
-      final result = ChatMessageOps.reconcileNewest(
+      final result = reconcile(
         current: [msg('3'), msg('5')],
         page: [msg('60'), msg('61')],
         floor: 60,
       );
       expect([for (final m in result.merged) m.id], ['60', '61']);
       expect(result.replaced, isTrue);
+    });
+
+    // Review of #35: the page is read, then something moves, then it lands.
+    group('what moved while the page was read', () {
+      test('one sent or arrived since stays, though not on the page', () {
+        final result = reconcile(
+          before: [msg('5')],
+          current: [msg('5'), msg('6', mine: true), msg('7')],
+          page: [msg('5')],
+          floor: 5,
+        );
+        expect(ids(result.merged), ['5', '6', '7']);
+        expect(result.fresh, isEmpty);
+      });
+
+      test('one deleted since does not come back', () {
+        final result = reconcile(
+          before: [msg('5'), msg('6')],
+          current: [msg('5')],
+          page: [msg('5'), msg('6')],
+          floor: null,
+        );
+        expect(ids(result.merged), ['5']);
+        expect(result.fresh, isEmpty);
+      });
+
+      test('one edited since keeps its new words', () {
+        final result = reconcile(
+          before: [msg('5')],
+          current: [msg('5', text: 'edited')],
+          page: [msg('5')],
+          floor: null,
+        );
+        expect(result.merged.single.text, 'edited');
+      });
+
+      test('one the page knew of and we did not goes in its place', () {
+        final result = reconcile(
+          before: [msg('5')],
+          current: [msg('5'), msg('8', mine: true)],
+          page: [msg('5'), msg('7')],
+          floor: null,
+        );
+        expect(ids(result.merged), ['5', '7', '8']);
+        expect(ids(result.fresh), ['7']);
+      });
+
+      test('a send does not hide that the page left a gap', () {
+        final result = reconcile(
+          before: [msg('3'), msg('5')],
+          current: [msg('3'), msg('5'), msg('62', mine: true)],
+          page: [msg('60'), msg('61')],
+          floor: 60,
+        );
+        expect(ids(result.merged), ['60', '61', '62']);
+        expect(result.replaced, isTrue);
+      });
+
+      test('history scrolled up to since stays', () {
+        final result = reconcile(
+          before: [msg('5'), msg('6')],
+          current: [msg('3'), msg('5'), msg('6')],
+          page: [msg('5'), msg('6')],
+          floor: 5,
+        );
+        expect(ids(result.merged), ['3', '5', '6']);
+      });
     });
 
     test('the floor is the oldest id the server sent', () {
