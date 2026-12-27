@@ -2068,9 +2068,7 @@ press was heard, since Rift may be behind a game. With Rift not focused, a
 system notification says what was kept and that it is in Clips, one that
 each press replaces (`clippedBackgroundText`, added Nov 24). **Delete**, the bin beside the ✕, drops the clip from the ones kept on
 the device after a question; the trim view holds the sound, not the kept clip,
-so it finds it by the moment it was taken (`ClipLibrary.idAt`). The gear beside
-it opens Settings at Clips over the view, which is still there with its cut
-after; a view opened from Settings has none.
+so it finds it by the moment it was taken (`ClipLibrary.idAt`).
 
 The shortcut is not the only way: a scissors button in the call's control
 bar, beside the soundboard, opens a **Clips** card (`ClipsCard`) with "Clip

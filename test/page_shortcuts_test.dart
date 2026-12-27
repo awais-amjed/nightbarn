@@ -204,45 +204,23 @@ void main() {
     });
   });
 
-  group('the trim view', () {
-    final clip = CallClipAudio(
-      id: 1,
-      pcm: Int16List(48000 * 2),
-      rate: 48000,
-      channels: 2,
-      at: DateTime(2026, 12, 27),
-    );
-
-    void open() => showDialog<void>(
-      context: AppRoutes.context,
-      builder: (_) =>
-          CallClipDialog(clip: clip, fromDmCall: false, serverId: null),
-    );
-
-    testWidgets('opens the Clips page over itself, and is there after', (
+  testWidgets('the trim view has none: it is about one clip', (tester) async {
+    await _pump(
       tester,
-    ) async {
-      final router = await _pump(tester, const SizedBox());
-      open();
-      await tester.pumpAndSettle();
-      await tester.tap(_gear);
-      await tester.pumpAndSettle();
-      expect(_at(SettingsTab.clips), findsOneWidget);
-      router.pop();
-      await tester.pumpAndSettle();
-      expect(find.byType(CallClipDialog), findsOneWidget);
-      expect(_gear, findsOneWidget);
-    });
-
-    testWidgets('has no gear when opened from Settings', (tester) async {
-      await _pump(tester, const SizedBox());
-      openSettings(const SettingsTarget(SettingsTab.clips));
-      await tester.pumpAndSettle();
-      open();
-      await tester.pumpAndSettle();
-      expect(find.byType(CallClipDialog), findsOneWidget);
-      expect(_gear, findsNothing);
-    });
+      CallClipDialog(
+        clip: CallClipAudio(
+          id: 1,
+          pcm: Int16List(48000 * 2),
+          rate: 48000,
+          channels: 2,
+          at: DateTime(2026, 12, 27),
+        ),
+        fromDmCall: false,
+        serverId: null,
+      ),
+    );
+    expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
+    expect(_gear, findsNothing);
   });
 
   for (final asPage in [false, true]) {
