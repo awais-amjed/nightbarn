@@ -40,7 +40,7 @@
 //!
 //! [`Input::open`]`(device, hold)` reads a device's first channel, 16-bit, at
 //! the device's own rate ([`Input::rate`]): CoreAudio does not convert the
-//! rate of what it records. [`Resampler`] takes it to another rate.
+//! rate of what it records. `crate::resample` takes it to another rate.
 //! [`Input::read`] takes what has been recorded; [`Input::healthy`] as above.
 //! Neither stream changes anything device-wide (rate, buffer size, exclusive
 //! use), so a call's engine on the same device is not disturbed.
@@ -62,13 +62,12 @@
 //! each checked against the SDK (`layout_check.c`); add to it rather than
 //! declaring CoreAudio again elsewhere.
 //!
-//! The pure parts (`listing`, `ring`, `resample`) are compiled for the
+//! The pure parts (`listing`, `ring`) are compiled for the
 //! laptop's tests too; the rest only for the Mac.
 
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
 mod listing;
-mod resample;
 mod ring;
 
 #[cfg(target_os = "macos")]
@@ -90,7 +89,6 @@ mod unit;
 // build on it.
 #[allow(unused_imports)]
 pub(crate) use listing::{means_default, Direction, DEFAULT_ID};
-pub(crate) use resample::Resampler;
 #[allow(unused_imports)]
 pub(crate) use ring::{ring, Reader, Writer};
 

@@ -4,7 +4,9 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../data/repositories/soundboard_repository.dart';
+import '../../data/text_cut.dart';
 import 'byte_format.dart';
+import 'host_platform.dart';
 import 'soundboard_play.dart';
 
 /// Turning a picked file into a clip — or into the reason it cannot be one.
@@ -100,6 +102,14 @@ class SoundboardStaging {
         '${durationLabel(SoundboardPlay.maxPlayback)}. Trim it first.';
   }
 
+  /// What a clip from [fileName] is called until somebody says otherwise: its
+  /// name without the extension, cut to what the column takes.
+  static String nameFrom(String fileName) {
+    final dot = fileName.lastIndexOf('.');
+    final stem = dot <= 0 ? fileName : fileName.substring(0, dot);
+    return cutText(stem, maxNameLength);
+  }
+
   /// Why [name] is not a usable label, or null.
   static String? rejectionForName(String name) {
     final trimmed = name.trim();
@@ -119,11 +129,13 @@ class SoundboardStaging {
   /// back as zero — so [SoundboardPlay.maxPlayback] stays the bound that
   /// cannot be talked past.
   ///
-  /// From [path] where there is one, and only from [bytes] on the web.
-  /// `BytesSource` is not implemented by the Linux or Windows audioplayers
-  /// backends, so measuring from memory on a desktop answers nothing at all
-  /// — every clip added from one read "—" until this took the file instead.
+  /// From [path] where there is one. [bytes] alone are measured only on a
+  /// phone and the web, and a desktop answers [Duration.zero] for them: on
+  /// Linux and the Mac audioplayers writes bytes to a file in the temporary
+  /// folder and leaves it there, and these can be a sound from an encrypted
+  /// chat.
   static Future<Duration> measure(Uint8List bytes, {String? path}) async {
+    if (path == null && HostPlatform.isDesktop) return Duration.zero;
     final player = AudioPlayer();
     try {
       await player.setSource(

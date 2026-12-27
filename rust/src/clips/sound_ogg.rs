@@ -14,6 +14,7 @@
 //! plugins. The Mac's AVFoundation and Audio File Services read no Ogg
 //! either, so it takes this path too.
 
+use super::held::Held;
 use super::Pcm;
 use std::io::Cursor;
 use std::os::raw::{c_int, c_void};
@@ -74,16 +75,17 @@ fn vorbis(bytes: &[u8], max_ms: u32) -> Result<Pcm, String> {
     let channels = usize::from(reader.ident_hdr.audio_channels).max(1);
     let rate = reader.ident_hdr.audio_sample_rate;
     check_shape(channels, rate)?;
-    let kept = kept_channels(channels);
-    let most = most_frames(rate, max_ms);
-    let mut samples = Vec::new();
-    while samples.len() / kept < most {
-        match reader.read_dec_packet_itl().map_err(fail)? {
-            Some(packet) => keep(&mut samples, &packet, channels),
-            None => break,
-        }
+    let mut held = Held::new(kept_channels(channels), rate, max_ms);
+    let mut mixed = Vec::new();
+    while !held.full() {
+        let Some(packet) = reader.read_dec_packet_itl().map_err(fail)? else {
+            break;
+        };
+        mixed.clear();
+        keep(&mut mixed, &packet, channels);
+        held.add(&mixed);
     }
-    finish(samples, kept, rate, most)
+    held.finish()
 }
 
 /// The most channels a sound may say it has: RFC 7845's surround mappings
@@ -91,8 +93,9 @@ fn vorbis(bytes: &[u8], max_ms: u32) -> Result<Pcm, String> {
 /// decoded before it is mixed down.
 const MOST_CHANNELS: usize = 8;
 
-/// The sample rates a sound may say it has. Everything held is sized from
-/// the rate, so an absurd one would lift the length cap.
+/// The sample rates a sound may say it has. What is held is at 48 kHz at most
+/// (`held`), but every sample up to it is decoded, so an absurd rate would
+/// take as long as a far longer sound.
 const RATES: std::ops::RangeInclusive<u32> = 1_000..=384_000;
 
 /// Refuses a sound whose stated shape would make it cost far more to decode
@@ -393,6 +396,17 @@ mod tests {
         // Within one Vorbis block of the 2090 ms it was made from.
         assert!((2_080..=2_100).contains(&ms(&pcm)), "{} ms", ms(&pcm));
         assert!(loudest(&pcm) > 3_000);
+    }
+
+    #[test]
+    fn a_rate_above_48_khz_comes_down_as_it_decodes() {
+        // Half a second of a 1 kHz tone at 192 kHz, by FFmpeg's libvorbis.
+        const HIGH: &[u8] = include_bytes!("../../testdata/tone_192k_vorbis.ogg");
+        let pcm = decode(HIGH, 30_000).unwrap();
+        assert_eq!((pcm.channels, pcm.rate), (2, 48_000));
+        assert!((490..=510).contains(&ms(&pcm)), "{} ms", ms(&pcm));
+        assert!(loudest(&pcm) > 3_000);
+        assert_eq!(ms(&decode(HIGH, 200).unwrap()), 200);
     }
 
     #[test]

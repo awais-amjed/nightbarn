@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -81,14 +83,15 @@ class _ClipTrimHandlesState extends State<ClipTrimHandles> {
 
   void _move(double at) {
     final to = (at + _offset).clamp(0.0, 1.0);
+    // A selection as short as it may be, against an edge, can put a limit a
+    // rounding error past that edge.
     switch (_drag) {
       case _Drag.start:
-        widget.onChanged(to.clamp(0.0, widget.end - widget.minGap), widget.end);
+        final most = math.max(0.0, widget.end - widget.minGap);
+        widget.onChanged(math.min(to, most), widget.end);
       case _Drag.end:
-        widget.onChanged(
-          widget.start,
-          to.clamp(widget.start + widget.minGap, 1.0),
-        );
+        final least = math.min(1.0, widget.start + widget.minGap);
+        widget.onChanged(widget.start, math.max(to, least));
       case _Drag.scrub:
         widget.onSeek(to);
       case null:

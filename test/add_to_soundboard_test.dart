@@ -26,6 +26,7 @@ import 'package:rift/src/rust/api/clips.dart';
 import 'package:rift/src/rust/frb_generated.dart';
 import 'package:toastification/toastification.dart';
 
+import 'support/audio_player_calls.dart';
 import 'support/geist_font.dart';
 import 'support/memory_storage.dart';
 
@@ -161,6 +162,7 @@ void main() {
   late _Board here;
   late int loads;
   late int presses;
+  late List<String> played;
 
   setUpAll(() async {
     RustLib.initMock(api: rust);
@@ -172,6 +174,7 @@ void main() {
     added.clear();
     loads = 0;
     presses = 0;
+    played = recordAudioPlayerCalls();
   });
 
   /// The button in a chat on the first of [list], or in a Rift DM with that
@@ -182,7 +185,9 @@ void main() {
     bool riftDm = false,
     String name = 'horn.mp3',
     String mime = 'audio/mpeg',
-    int durationMs = 10000,
+    int? durationMs = 10000,
+    int size = 1000,
+    bool? trims,
     Uint8List? Function()? bytes,
   }) async {
     final session = SessionRepository();
@@ -215,7 +220,7 @@ void main() {
                         kind: AttachmentKind.audio,
                         name: name,
                         mime: mime,
-                        size: 1000,
+                        size: size,
                         storagePath: 'p',
                         keyB64: '',
                         nonceB64: '',
@@ -231,6 +236,7 @@ void main() {
                             throw UnimplementedError(),
                       ),
                       onPressed: () => presses++,
+                      trims: trims,
                     ),
                   ),
                 ),
@@ -391,6 +397,74 @@ void main() {
     expect(find.textContaining('a clip can be up to 30 s'), findsOneWidget);
     await toastGone(tester);
     expect(button, findsOneWidget);
+  });
+
+  testWidgets('one of no stated length is never handed to the audio player', (
+    tester,
+  ) async {
+    // On Linux and the Mac that writes what it is given to a file, and this
+    // is what somebody sent in an encrypted chat.
+    rust.unreadable = true;
+    await pump(tester, [_server('a', manages: true)], durationMs: null);
+    await press(tester);
+    expect(played, isEmpty);
+    await tester.tap(find.text('Add clip'));
+    await tester.pumpAndSettle();
+    expect(added.single.bytes, 1000);
+    await toastGone(tester);
+  });
+
+  testWidgets('nor is one of a kind no board takes, which is refused', (
+    tester,
+  ) async {
+    rust.unreadable = true;
+    await pump(
+      tester,
+      [_server('a', manages: true)],
+      name: 'old.wma',
+      mime: 'audio/x-ms-wma',
+      durationMs: null,
+    );
+    await press(tester);
+    expect(played, isEmpty);
+    expect(find.byType(ClipBoardForm), findsNothing);
+    expect(find.textContaining('old.wma is not an audio file'), findsOneWidget);
+    await toastGone(tester);
+  });
+
+  group('without a trim view, on a phone or the web,', () {
+    testWidgets('it goes straight to the form as it is', (tester) async {
+      await pump(tester, [_server('a', manages: true)], trims: false);
+      await press(tester);
+      expect(presses, 1);
+      expect(find.byType(SoundCutDialog), findsNothing);
+      await tester.tap(find.text('Add clip'));
+      await tester.pumpAndSettle();
+      expect(added.single.bytes, 1000);
+      await toastGone(tester);
+    });
+
+    for (final (what, mime, durationMs, size, why) in [
+      ('too long', 'audio/mpeg', 45000, 1000, 'a clip can be up to 30 s'),
+      ('too big', 'audio/mpeg', 10000, 6 * 1024 * 1024, 'can be up to 5 MB'),
+      ('the wrong kind', 'audio/webm', 10000, 1000, 'is not an audio file'),
+    ]) {
+      testWidgets('one $what is refused before it is fetched', (tester) async {
+        await pump(
+          tester,
+          [_server('a', manages: true)],
+          trims: false,
+          mime: mime,
+          durationMs: durationMs,
+          size: size,
+        );
+        await press(tester);
+        expect((loads, presses), (0, 0));
+        expect(find.byType(ClipBoardForm), findsNothing);
+        expect(find.textContaining(why), findsOneWidget);
+        await toastGone(tester);
+      });
+    }
   });
 
   testWidgets('one that could not be fetched says so', (tester) async {

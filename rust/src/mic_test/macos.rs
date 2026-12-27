@@ -9,8 +9,9 @@
 //! call's engine on the same microphone is not disturbed.
 
 use super::{for_playback, stopped, Cleaner, Playback, SAMPLE_RATE};
-use crate::coreaudio::{self, Direction, Format, Input, Microphone, Output, Resampler, Target};
+use crate::coreaudio::{self, Direction, Format, Input, Microphone, Output, Target};
 use crate::frb_generated::StreamSink;
+use crate::resample::Resampler;
 use std::sync::mpsc::Receiver;
 use std::thread;
 use std::time::{Duration, Instant};

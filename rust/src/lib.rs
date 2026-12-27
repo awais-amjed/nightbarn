@@ -29,6 +29,8 @@ mod logging;
 mod mic_test;
 #[cfg(target_os = "linux")]
 mod pulse;
+#[cfg(desktop)]
+mod resample;
 mod screenshare;
 mod signatures;
 #[cfg(desktop)]

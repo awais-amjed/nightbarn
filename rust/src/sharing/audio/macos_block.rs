@@ -7,7 +7,7 @@
 //! channel or more than two. So each block is read by the shape it states.
 //! Pure, so it is tested on any computer; `macos.rs` feeds it.
 use super::{NUM_CHANNELS, SAMPLE_RATE};
-use crate::coreaudio::Resampler;
+use crate::resample::Resampler;
 
 /// How one sample is stored.
 #[derive(Clone, Copy, Debug, PartialEq)]

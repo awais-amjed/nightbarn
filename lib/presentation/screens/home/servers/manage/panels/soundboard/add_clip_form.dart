@@ -113,7 +113,9 @@ class _AddClipFormState extends State<AddClipForm> {
     // A name typed in stays; one that came from the file before goes with it.
     final typed = _nameCtrl.text.trim();
     if (typed.isEmpty || typed == _suggested) {
-      _nameCtrl.text = _suggested = _defaultName(sound.fileName).trim();
+      _nameCtrl.text = _suggested = SoundboardStaging.nameFrom(
+        sound.fileName,
+      ).trim();
     }
     return null;
   }
@@ -202,15 +204,6 @@ class _AddClipFormState extends State<AddClipForm> {
     );
     if (cut == null || !mounted) return;
     _take(cut.staged, sound: sound, part: cut.part);
-  }
-
-  /// The file's name without its extension, cut to what the column takes.
-  static String _defaultName(String fileName) {
-    final dot = fileName.lastIndexOf('.');
-    final stem = dot <= 0 ? fileName : fileName.substring(0, dot);
-    return stem.length <= SoundboardStaging.maxNameLength
-        ? stem
-        : stem.substring(0, SoundboardStaging.maxNameLength);
   }
 
   Future<void> _add() async {

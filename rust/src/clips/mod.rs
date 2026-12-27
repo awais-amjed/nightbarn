@@ -22,6 +22,7 @@ use std::sync::{Arc, Mutex};
 // What AVFoundation is told a file is; pure, so tested anywhere.
 #[cfg(any(target_os = "macos", test))]
 mod content_type;
+mod held;
 pub(crate) mod source;
 
 #[cfg(target_os = "linux")]
@@ -55,7 +56,8 @@ mod macos;
 #[cfg(target_os = "macos")]
 use macos::Clip;
 
-/// A sound decoded whole: 16-bit samples, interleaved.
+/// A sound decoded whole: 16-bit samples, interleaved, at 48 kHz at most
+/// ([`held`]).
 pub(crate) struct Pcm {
     pub(crate) samples: Vec<i16>,
     pub(crate) channels: u16,

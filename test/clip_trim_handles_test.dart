@@ -70,6 +70,24 @@ void main() {
     expect(seeks.last, closeTo(0.6, 0.001));
   });
 
+  testWidgets('a selection already as short as it may be holds still', (
+    tester,
+  ) async {
+    // 0.3 - (0.3 - 0.2) and the like come out a rounding error apart, which
+    // put a limit past its end.
+    const gap = 0.1;
+    for (final end in [gap, 0.1 - 1e-17, gap - 1e-12]) {
+      await pump(tester, start: 0, end: end, minGap: gap);
+      await tester.dragFrom(at(tester, 0), const Offset(-20, 0));
+      expect(tester.takeException(), isNull);
+      expect(moves.last.$1, 0);
+    }
+    await pump(tester, start: 1 - gap + 1e-12, end: 1, minGap: gap);
+    await tester.dragFrom(at(tester, 1), const Offset(20, 0));
+    expect(tester.takeException(), isNull);
+    expect(moves.last.$2, 1);
+  });
+
   testWidgets('a drag from the end handle moves the end', (tester) async {
     await pump(tester, start: 0.1, end: 0.9);
     await tester.dragFrom(at(tester, 0.9), const Offset(-80, 0));

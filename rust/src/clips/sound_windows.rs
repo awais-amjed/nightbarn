@@ -2,11 +2,14 @@
 //! play on a device it opens (`crate::cue`): a soundboard clip, in whatever
 //! format it was uploaded. A Source Reader reads it from memory through the
 //! same stream a chat video is read through ([`super::pulled_stream`]) and
-//! hands back 16-bit PCM at the file's own rate. The cue player's stream
-//! converts the rate; more than two channels are cut to the first two here,
+//! hands back 16-bit PCM at the file's own rate, brought down to 48 kHz here
+//! where it is higher (`held`). The cue player's stream converts the rest; more
+//! than two channels are cut to the first two here,
 //! and one is widened by the player.
+use super::held::Held;
 use super::media_engine::{startup, Com};
 use super::pulled_stream::PulledStream;
+use super::sound_ogg::check_shape;
 use super::source::Source;
 use super::Pcm;
 use std::sync::Arc;
@@ -66,11 +69,12 @@ fn read(file: Arc<Source>, max_ms: u32) -> Result<Pcm, String> {
         let rate = actual
             .GetUINT32(&MF_MT_AUDIO_SAMPLES_PER_SECOND)
             .map_err(fail("No rate"))?;
+        check_shape(channels, rate)?;
         let kept = channels.min(2);
-        let most = (u64::from(rate) * u64::from(max_ms) / 1000) as usize * kept;
 
-        let mut samples: Vec<i16> = Vec::new();
-        while samples.len() < most {
+        let mut held = Held::new(kept, rate, max_ms);
+        let mut decoded: Vec<i16> = Vec::new();
+        while !held.full() {
             let mut flags = 0u32;
             let mut sample: Option<IMFSample> = None;
             reader
@@ -86,27 +90,21 @@ fn read(file: Arc<Source>, max_ms: u32) -> Result<Pcm, String> {
                     .Lock(&mut data, None, Some(&mut length))
                     .map_err(fail("The sound could not be read"))?;
                 let bytes = std::slice::from_raw_parts(data, length as usize);
+                decoded.clear();
                 let frames = bytes.chunks_exact(2 * channels);
                 for frame in frames {
                     for side in frame.chunks_exact(2).take(kept) {
-                        samples.push(i16::from_le_bytes([side[0], side[1]]));
+                        decoded.push(i16::from_le_bytes([side[0], side[1]]));
                     }
                 }
                 let _ = buffer.Unlock();
+                held.add(&decoded);
             }
             if flags & MF_SOURCE_READERF_ENDOFSTREAM.0 as u32 != 0 {
                 break;
             }
         }
-        samples.truncate(most);
-        if samples.is_empty() {
-            return Err("No sound in the file".to_string());
-        }
-        Ok(Pcm {
-            samples,
-            channels: kept as u16,
-            rate,
-        })
+        held.finish()
     }
 }
 

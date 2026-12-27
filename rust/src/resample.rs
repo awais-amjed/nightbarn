@@ -2,7 +2,8 @@
 //!
 //! A microphone is read at whatever rate its device runs at: Apple's output
 //! unit converts the rate of what it plays, but not of what it records. So
-//! what is read is resampled here to the rate the processing works in. A
+//! what is read is resampled here to the rate the processing works in. A sound
+//! file of a high rate comes down through it too (`clips/held.rs`). A
 //! windowed sinc, cut off below the lower of the two Nyquist frequencies so
 //! nothing above it folds back, read from a table of 512 fractional
 //! positions with the neighbours blended. A block's result does not depend on
@@ -14,6 +15,8 @@ use std::sync::OnceLock;
 /// millisecond at 48 kHz, which is all the delay this adds.
 const HALF: usize = 16;
 const TAPS: usize = HALF * 2;
+/// How many taps are summed side by side; [`TAPS`] is a multiple of it.
+const LANES: usize = 8;
 /// Fractional positions in the table, between which the taps are blended.
 const PHASES: usize = 512;
 /// How far below the lower Nyquist the cut-off sits, leaving the window room
@@ -67,15 +70,24 @@ impl Resampler {
                 break;
             }
             let place = (self.at % self.to) as f64 / self.to as f64 * PHASES as f64;
-            let row = place.floor() as usize;
+            let row = place as usize;
             let blend = (place - row as f64) as f32;
             let (low, high) = (&table[row], &table[row + 1]);
             let samples = &self.held[first..first + TAPS];
-            let mut sum = 0.0_f32;
-            for tap in 0..TAPS {
-                let weight = low[tap] + (high[tap] - low[tap]) * blend;
-                sum += samples[tap] * weight;
+            // Summed in eight columns, which the compiler does side by side: in
+            // one, each addition waits for the last.
+            let mut sums = [0.0_f32; LANES];
+            for ((samples, low), high) in samples
+                .chunks_exact(LANES)
+                .zip(low.chunks_exact(LANES))
+                .zip(high.chunks_exact(LANES))
+            {
+                for lane in 0..LANES {
+                    let weight = low[lane] + (high[lane] - low[lane]) * blend;
+                    sums[lane] += samples[lane] * weight;
+                }
             }
+            let sum: f32 = sums.iter().sum();
             out.push(sum.round().clamp(f32::from(i16::MIN), f32::from(i16::MAX)) as i16);
             self.at += self.from;
         }

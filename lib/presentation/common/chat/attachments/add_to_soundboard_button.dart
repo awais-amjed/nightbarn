@@ -37,12 +37,17 @@ class AddToSoundboardButton extends StatefulWidget {
   /// The press was taken: the sound playing in the chat stops for it.
   final VoidCallback onPressed;
 
-  const AddToSoundboardButton({
+  /// Whether there is a trim view to open it in: a desktop. Given only by a
+  /// test, which runs on one.
+  final bool trims;
+
+  AddToSoundboardButton({
     super.key,
     required this.attachment,
     required this.loader,
     required this.onPressed,
-  });
+    @visibleForTesting bool? trims,
+  }) : trims = trims ?? HostPlatform.isDesktop;
 
   @override
   State<AddToSoundboardButton> createState() => _AddToSoundboardButtonState();
@@ -91,7 +96,7 @@ class _AddToSoundboardButtonState extends State<AddToSoundboardButton> {
     // Where there is no trim view the sound goes on as it is, so one that
     // cannot is refused before it is fetched.
     final stated = Duration(milliseconds: widget.attachment.durationMs ?? 0);
-    if (!HostPlatform.isDesktop) {
+    if (!widget.trims) {
       final refused = _refusal(widget.attachment.size, stated);
       if (refused != null) {
         HelperMethods.showError(error: refused);
@@ -112,7 +117,7 @@ class _AddToSoundboardButtonState extends State<AddToSoundboardButton> {
       // Its card has become a video's.
       if (isoMediaHasVideo(bytes) == true) return;
       final attachment = widget.attachment;
-      if (HostPlatform.isDesktop) {
+      if (widget.trims) {
         sound = await SoundToCut.open(
           bytes: bytes,
           fileName: attachment.name,
@@ -120,10 +125,13 @@ class _AddToSoundboardButtonState extends State<AddToSoundboardButton> {
         );
       }
       if (sound == null) {
-        final duration = stated > Duration.zero
-            ? stated
-            : await SoundboardStaging.measure(bytes);
-        final refused = _refusal(bytes.length, duration);
+        // Its kind and size before its length, which may have to be measured.
+        var duration = stated;
+        var refused = _refusal(bytes.length, duration);
+        if (refused == null && duration <= Duration.zero) {
+          duration = await SoundboardStaging.measure(bytes);
+          refused = _refusal(bytes.length, duration);
+        }
         if (refused != null) {
           HelperMethods.showError(error: refused);
           return;

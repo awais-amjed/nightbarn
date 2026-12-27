@@ -2080,15 +2080,18 @@ volume until the slider is let go, then starts again from the same point.
 December 2026, #39), on Windows, Linux and the Mac; phones and the web, where
 Rift makes no MP3, add a file as it is. The file is decoded as a soundboard clip
 is for playing (`sound_to_edit`), its first ten minutes at most, since the
-samples are held in memory at about 11 MB a minute. The part picked is 30 s at
-most (`SoundPart`): a handle dragged further brings the other along. A file
-longer than a minute shows one minute in the waveform, because all of a song
-there is half a second to a pixel, and has a strip of the whole of it on top to
-move that minute along, the part with it (`SoundView`). The 30 s and 5 MB limits
-are for what comes out: a 192 kbps MP3 of the part, or the file itself when all
-of it was kept, at 0 dB, within both, so nothing is encoded twice for no change.
-The form then names it, and its Edit goes back to the same part. A file nothing
-here can decode is offered as it is, as before.
+samples are held in memory at about 11 MB a minute. A file of a higher rate than
+48 kHz is brought down to it as it decodes (`clips/held.rs`), here and wherever
+else Rift decodes a sound whole: half a megabyte of silence sent by somebody
+else, stating 384 kHz, opened at 2.4 GB before (measured December 2026). The
+part picked is 30 s at most (`SoundPart`): a handle dragged further brings the
+other along. A file longer than a minute shows one minute in the waveform,
+because all of a song there is half a second to a pixel, and has a strip of the
+whole of it on top to move that minute along, the part with it (`SoundView`).
+The 30 s and 5 MB limits are for what comes out: a 192 kbps MP3 of the part, or
+the file itself when all of it was kept, at 0 dB, within both, so nothing is
+encoded twice for no change. The form then names it, and its Edit goes back to
+the same part. A file nothing here can decode is offered as it is, as before.
 
 **A sound in a chat goes there without being saved first** (December 2026,
 #40): its card has Add to soundboard beside Save (`AddToSoundboardButton`), for
