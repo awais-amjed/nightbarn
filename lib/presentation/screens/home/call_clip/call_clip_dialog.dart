@@ -29,7 +29,6 @@ import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 import 'widgets/clip_actions.dart';
 import 'widgets/clip_board_form.dart';
-import 'widgets/clip_delete_button.dart';
 import 'widgets/clip_play_line.dart';
 import 'widgets/clip_preview_button.dart';
 import 'widgets/clip_sender.dart';
@@ -419,8 +418,6 @@ class _CallClipDialogState extends State<CallClipDialog> {
             children: [
               ClipPreviewButton(preview: _preview),
               const SizedBox(width: 10),
-              ClipDeleteButton(onPressed: busy ? null : _delete),
-              const SizedBox(width: 10),
               Expanded(
                 child: ClipActions(
                   wavBytes: ClipTrim.wavBytes(_length),
@@ -428,6 +425,7 @@ class _CallClipDialogState extends State<CallClipDialog> {
                   saving: _saving,
                   adding: _encoding,
                   sending: _encodingToSend,
+                  onDelete: _delete,
                   onSave: _save,
                   onSend: sendable ? _encodeToSend : null,
                   onAdd:

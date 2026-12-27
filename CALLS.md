@@ -2083,7 +2083,7 @@ it is in the Clips list, and nothing pops up the next time Rift is opened
 (the owner's call, Nov 29). A sound of its own (Clips, under Settings → Sounds) says the
 press was heard, since Rift may be behind a game. With Rift not focused, a
 system notification says what was kept and that it is in Clips, one that
-each press replaces (`clippedBackgroundText`, added Nov 24). **Delete**, the bin beside Play, drops the clip from the ones kept on
+each press replaces (`clippedBackgroundText`, added Nov 24). **Delete**, the bin in the row of buttons, drops the clip from the ones kept on
 the device after a question; the trim view holds the sound, not the kept clip,
 so it finds it by the moment it was taken (`ClipLibrary.idAt`).
 

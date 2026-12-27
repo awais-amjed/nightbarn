@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../data/constants.dart';
 import '../../../../theme/theme_context.dart';
 
-/// The trim view's bin, beside Play: a square the height of the buttons it
+/// The trim view's bin (`ClipActions`): a square the height of the buttons it
 /// stands with, in the look of a secondary one.
 class ClipDeleteButton extends StatelessWidget {
   /// Null while the clip is being saved or encoded.
