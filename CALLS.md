@@ -2076,6 +2076,20 @@ quieter at +1 dB than at 0. The bars are worked out from the clip's own
 (`ClipVolume.peaksAt`) so they follow a drag; a sound that is playing keeps its
 volume until the slider is let go, then starts again from the same point.
 
+**A sound file for the soundboard opens in the same view** (`SoundCutDialog`,
+December 2026, #39), on Windows, Linux and the Mac; phones and the web, where
+Rift makes no MP3, add a file as it is. The file is decoded as a soundboard clip
+is for playing (`sound_to_edit`), its first ten minutes at most, since the
+samples are held in memory at about 11 MB a minute. The part picked is 30 s at
+most (`SoundPart`): a handle dragged further brings the other along. A file
+longer than a minute shows one minute in the waveform, because all of a song
+there is half a second to a pixel, and has a strip of the whole of it on top to
+move that minute along, the part with it (`SoundView`). The 30 s and 5 MB limits
+are for what comes out: a 192 kbps MP3 of the part, or the file itself when all
+of it was kept, at 0 dB, within both, so nothing is encoded twice for no change.
+The form then names it, and its Edit goes back to the same part. A file nothing
+here can decode is offered as it is, as before.
+
 A trim view opens only while Rift is focused (`CallClipOpener`); up to five wait in turn
 (`LiveKitState.pendingClips`). A clip taken with Rift in the background opens
 if Rift is focused within 10 seconds of the press, and is otherwise let go:

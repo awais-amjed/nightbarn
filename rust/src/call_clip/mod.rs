@@ -132,6 +132,41 @@ mod tests {
         );
     }
 
+    /// A file picked for the soundboard keeps its own rate on Windows and the
+    /// Mac, and an MP3 only has nine: any other is resampled by LAME.
+    #[cfg(desktop)]
+    #[test]
+    fn mp3_takes_the_rate_a_picked_file_has() {
+        for rate in [8_000u32, 11_025, 22_050, 32_000, 44_100, 88_200, 96_000, 192_000] {
+            for channels in [1u16, 2] {
+                let pcm = tone(rate as usize * 2, rate, channels);
+                let mp3 = mp3(&pcm, rate, channels, 192)
+                    .unwrap_or_else(|e| panic!("{rate} Hz, {channels}: {e}"));
+                let decoded = nanomp3::decode_all::<i16>(&mp3);
+                let sides = match decoded.channels {
+                    Some(nanomp3::Channels::Stereo) => 2,
+                    _ => 1,
+                };
+                let seconds =
+                    decoded.samples.len() as f64 / sides as f64 / f64::from(decoded.sample_rate);
+                assert!(
+                    (1.95..=2.3).contains(&seconds),
+                    "{rate} Hz, {channels}: 2 s came back as {seconds:.2} at {}",
+                    decoded.sample_rate
+                );
+                // The middle second alone: an MP3 rings a little at its ends.
+                let second = decoded.sample_rate as usize;
+                let one_side: Vec<i16> =
+                    decoded.samples.chunks_exact(sides).map(|frame| frame[0]).collect();
+                let turns = one_side[second / 2..second * 3 / 2]
+                    .windows(2)
+                    .filter(|w| w[0] < 0 && w[1] >= 0)
+                    .count();
+                assert!((439..=441).contains(&turns), "{rate} Hz: {turns} turns, not 440");
+            }
+        }
+    }
+
     #[cfg(desktop)]
     #[test]
     fn mp3_refuses_nothing_to_encode() {

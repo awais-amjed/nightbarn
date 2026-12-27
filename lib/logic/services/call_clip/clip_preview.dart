@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../data/classes/call_clip_audio.dart';
+import '../../../data/classes/pcm_audio.dart';
 import '../../../src/rust/api/call_clip.dart';
 import '../../../src/rust/api/cue.dart';
 import '../../helper_methods.dart';
@@ -33,6 +33,10 @@ class ClipPreview extends ChangeNotifier {
   /// the usual fifteen, since this is watched as it moves.
   static const Duration _step = Duration(milliseconds: 33);
 
+  /// How far a play from past the selection goes, as a fraction of the clip:
+  /// its end, or as far as the waveform shows.
+  double last = 1;
+
   double _start = 0;
   double _end = 1;
   int? _cue;
@@ -50,7 +54,7 @@ class ClipPreview extends ChangeNotifier {
   Timer? _ended;
   Timer? _steps;
 
-  CallClipAudio get clip => volume.clip;
+  PcmAudio get clip => volume.clip;
   bool get playing => _cue != null;
   bool get starting => _starting;
 
@@ -81,6 +85,7 @@ class ClipPreview extends ChangeNotifier {
       head: head.value,
       start: _start,
       end: _end,
+      last: last,
     );
     final run = ++_run;
     _starting = true;

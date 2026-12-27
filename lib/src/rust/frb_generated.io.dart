@@ -293,6 +293,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SoundShareEvent dco_decode_sound_share_event(dynamic raw);
 
   @protected
+  SoundToEdit dco_decode_sound_to_edit(dynamic raw);
+
+  @protected
   int dco_decode_u_16(dynamic raw);
 
   @protected
@@ -621,6 +624,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SoundShareEvent sse_decode_sound_share_event(SseDeserializer deserializer);
+
+  @protected
+  SoundToEdit sse_decode_sound_to_edit(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_16(SseDeserializer deserializer);
@@ -1043,6 +1049,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     SoundShareEvent self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_sound_to_edit(SoundToEdit self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_16(int self, SseSerializer serializer);

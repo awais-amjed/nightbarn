@@ -72,17 +72,19 @@ abstract final class ClipTrim {
 
   /// What Play plays from [head], the point the line stands at, with the
   /// selection from [start] to [end] (all fractions of the clip): on to the
-  /// end of the selection, or from a point past it on to the end of the clip,
-  /// so the part left out can be heard before a handle is moved over it. From
-  /// the very end of the clip it starts the selection again.
+  /// end of the selection, or from a point past it on to the end of the clip
+  /// ([last], where less of it is shown), so the part left out can be heard
+  /// before a handle is moved over it. From the very end it starts the
+  /// selection again.
   static ({double from, double to}) playRange({
     required double head,
     required double start,
     required double end,
+    double last = 1,
   }) {
     const least = 1e-4;
-    final from = head >= 1 - least ? start : head.clamp(0.0, 1.0);
-    final to = from < end - least ? end : 1.0;
+    final from = head >= last - least ? start : head.clamp(0.0, last);
+    final to = from < end - least ? end : last;
     if (to - from < least) return (from: start, to: end);
     return (from: from, to: to);
   }

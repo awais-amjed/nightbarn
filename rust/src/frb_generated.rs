@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -569436985;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1166587057;
 
 // Section: executor
 
@@ -2440,6 +2440,44 @@ fn wire__crate__api__soundshare__sound_share_event_stream_impl(
         },
     )
 }
+fn wire__crate__api__clips__sound_to_edit_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sound_to_edit",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_bytes = <Vec<u8>>::sse_decode(&mut deserializer);
+            let api_max_ms = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, String>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::clips::sound_to_edit(api_bytes, api_max_ms).await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__logs__start_log_file_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -4390,6 +4428,22 @@ impl SseDecode for crate::api::soundshare::SoundShareEvent {
     }
 }
 
+impl SseDecode for crate::api::clips::SoundToEdit {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_pcm = <Vec<i16>>::sse_decode(deserializer);
+        let mut var_rate = <u32>::sse_decode(deserializer);
+        let mut var_channels = <u16>::sse_decode(deserializer);
+        let mut var_longer = <bool>::sse_decode(deserializer);
+        return crate::api::clips::SoundToEdit {
+            pcm: var_pcm,
+            rate: var_rate,
+            channels: var_channels,
+            longer: var_longer,
+        };
+    }
+}
+
 impl SseDecode for u16 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4709,66 +4763,67 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        67 => wire__crate__api__logs__start_log_file_impl(port, ptr, rust_vec_len, data_len),
-        68 => {
+        67 => wire__crate__api__clips__sound_to_edit_impl(port, ptr, rust_vec_len, data_len),
+        68 => wire__crate__api__logs__start_log_file_impl(port, ptr, rust_vec_len, data_len),
+        69 => {
             wire__crate__api__screenshare__start_screenshare_impl(port, ptr, rust_vec_len, data_len)
         }
-        69 => {
+        70 => {
             wire__crate__api__soundshare__start_sound_share_impl(port, ptr, rust_vec_len, data_len)
         }
-        70 => wire__crate__api__watching__start_watching_impl(port, ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__cue__stop_cue_impl(port, ptr, rust_vec_len, data_len),
-        72 => wire__crate__api__mic_test__stop_mic_test_impl(port, ptr, rust_vec_len, data_len),
-        73 => {
+        71 => wire__crate__api__watching__start_watching_impl(port, ptr, rust_vec_len, data_len),
+        72 => wire__crate__api__cue__stop_cue_impl(port, ptr, rust_vec_len, data_len),
+        73 => wire__crate__api__mic_test__stop_mic_test_impl(port, ptr, rust_vec_len, data_len),
+        74 => {
             wire__crate__api__screenshare__stop_screenshare_impl(port, ptr, rust_vec_len, data_len)
         }
-        74 => {
+        75 => {
             wire__crate__api__soundshare__stop_sound_share_impl(port, ptr, rust_vec_len, data_len)
         }
-        75 => wire__crate__api__watching__stop_watching_impl(port, ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__screenshare__switch_screenshare_impl(
+        76 => wire__crate__api__watching__stop_watching_impl(port, ptr, rust_vec_len, data_len),
+        77 => wire__crate__api__screenshare__switch_screenshare_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        79 => wire__crate__api__watching__unwatch_share_impl(port, ptr, rust_vec_len, data_len),
-        80 => wire__crate__api__screenshare__update_screenshare_impl(
+        80 => wire__crate__api__watching__unwatch_share_impl(port, ptr, rust_vec_len, data_len),
+        81 => wire__crate__api__screenshare__update_screenshare_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        81 => {
+        82 => {
             wire__crate__api__updater__updater_apply_on_exit_impl(port, ptr, rust_vec_len, data_len)
         }
-        82 => wire__crate__api__updater__updater_cancel_impl(port, ptr, rust_vec_len, data_len),
-        83 => wire__crate__api__updater__updater_check_impl(port, ptr, rust_vec_len, data_len),
-        84 => wire__crate__api__updater__updater_discard_pending_impl(
+        83 => wire__crate__api__updater__updater_cancel_impl(port, ptr, rust_vec_len, data_len),
+        84 => wire__crate__api__updater__updater_check_impl(port, ptr, rust_vec_len, data_len),
+        85 => wire__crate__api__updater__updater_discard_pending_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        85 => wire__crate__api__updater__updater_download_impl(port, ptr, rust_vec_len, data_len),
-        86 => wire__crate__api__updater__updater_pause_impl(port, ptr, rust_vec_len, data_len),
-        87 => wire__crate__api__updater__updater_pending_version_impl(
+        86 => wire__crate__api__updater__updater_download_impl(port, ptr, rust_vec_len, data_len),
+        87 => wire__crate__api__updater__updater_pause_impl(port, ptr, rust_vec_len, data_len),
+        88 => wire__crate__api__updater__updater_pending_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        88 => wire__crate__api__updater__updater_resume_impl(port, ptr, rust_vec_len, data_len),
-        89 => wire__crate__api__updater__updater_startup_impl(port, ptr, rust_vec_len, data_len),
-        90 => wire__crate__api__signatures__verify_ed25519_impl(port, ptr, rust_vec_len, data_len),
-        91 => {
+        89 => wire__crate__api__updater__updater_resume_impl(port, ptr, rust_vec_len, data_len),
+        90 => wire__crate__api__updater__updater_startup_impl(port, ptr, rust_vec_len, data_len),
+        91 => wire__crate__api__signatures__verify_ed25519_impl(port, ptr, rust_vec_len, data_len),
+        92 => {
             wire__crate__api__watching__watch_event_stream_impl(port, ptr, rust_vec_len, data_len)
         }
-        93 => wire__crate__api__watching__watch_plays_h264_impl(port, ptr, rust_vec_len, data_len),
-        94 => wire__crate__api__watching__watch_plays_h265_impl(port, ptr, rust_vec_len, data_len),
-        96 => wire__crate__api__watching__watch_share_impl(port, ptr, rust_vec_len, data_len),
-        97 => wire__crate__api__watching__watch_share_stats_impl(port, ptr, rust_vec_len, data_len),
-        98 => wire__crate__api__screenshare__window_app_impl(port, ptr, rust_vec_len, data_len),
+        94 => wire__crate__api__watching__watch_plays_h264_impl(port, ptr, rust_vec_len, data_len),
+        95 => wire__crate__api__watching__watch_plays_h265_impl(port, ptr, rust_vec_len, data_len),
+        97 => wire__crate__api__watching__watch_share_impl(port, ptr, rust_vec_len, data_len),
+        98 => wire__crate__api__watching__watch_share_stats_impl(port, ptr, rust_vec_len, data_len),
+        99 => wire__crate__api__screenshare__window_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -4792,19 +4847,19 @@ fn pde_ffi_dispatcher_sync_impl(
         55 => wire__crate__api__noise_filter__set_dpdfnet_small_impl(ptr, rust_vec_len, data_len),
         56 => wire__crate__api__noise_filter__set_dpdfnet_weights_impl(ptr, rust_vec_len, data_len),
         62 => wire__crate__api__watching__set_watch_output_impl(ptr, rust_vec_len, data_len),
-        77 => {
+        78 => {
             wire__crate__api__noise_filter__take_dpdfnet_fell_back_impl(ptr, rust_vec_len, data_len)
         }
-        78 => wire__crate__api__noise_filter__take_dpdfnet_unfiltered_impl(
+        79 => wire__crate__api__noise_filter__take_dpdfnet_unfiltered_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        92 => {
+        93 => {
             wire__crate__api__watching__watch_frame_entry_points_impl(ptr, rust_vec_len, data_len)
         }
-        95 => wire__crate__api__watching__watch_plays_sound_impl(ptr, rust_vec_len, data_len),
-        99 => wire__crate__api__logs__write_log_line_impl(ptr, rust_vec_len, data_len),
+        96 => wire__crate__api__watching__watch_plays_sound_impl(ptr, rust_vec_len, data_len),
+        100 => wire__crate__api__logs__write_log_line_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -5376,6 +5431,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::soundshare::SoundShareEvent>
     for crate::api::soundshare::SoundShareEvent
 {
     fn into_into_dart(self) -> crate::api::soundshare::SoundShareEvent {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::clips::SoundToEdit {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.pcm.into_into_dart().into_dart(),
+            self.rate.into_into_dart().into_dart(),
+            self.channels.into_into_dart().into_dart(),
+            self.longer.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::clips::SoundToEdit
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::clips::SoundToEdit>
+    for crate::api::clips::SoundToEdit
+{
+    fn into_into_dart(self) -> crate::api::clips::SoundToEdit {
         self
     }
 }
@@ -6220,6 +6298,16 @@ impl SseEncode for crate::api::soundshare::SoundShareEvent {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::api::clips::SoundToEdit {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<i16>>::sse_encode(self.pcm, serializer);
+        <u32>::sse_encode(self.rate, serializer);
+        <u16>::sse_encode(self.channels, serializer);
+        <bool>::sse_encode(self.longer, serializer);
     }
 }
 

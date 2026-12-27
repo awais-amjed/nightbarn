@@ -155,6 +155,23 @@ pub(crate) fn decode_sound(bytes: Vec<u8>, max_ms: u32) -> Result<Pcm, String> {
     }
 }
 
+/// [bytes]' sound, for somebody to cut a soundboard clip from, and whether
+/// there was more of it than [max_ms], which is all that is given.
+pub(crate) fn sound_to_edit(bytes: Vec<u8>, max_ms: u32) -> Result<(Pcm, bool), String> {
+    // A second past the most, to tell one that is longer from one that ends
+    // right there.
+    decode_sound(bytes, max_ms.saturating_add(1_000)).map(|pcm| kept_to(pcm, max_ms))
+}
+
+/// The first [max_ms] of [pcm], and whether that left any of it out.
+fn kept_to(mut pcm: Pcm, max_ms: u32) -> (Pcm, bool) {
+    let frames = u64::from(pcm.rate) * u64::from(max_ms) / 1000;
+    let most = frames as usize * usize::from(pcm.channels);
+    let longer = pcm.samples.len() > most;
+    pcm.samples.truncate(most);
+    (pcm, longer)
+}
+
 /// Whether this computer plays a chat video here: on Windows, one without
 /// Media Foundation (an N edition) does not.
 pub(crate) fn available() -> bool {
@@ -244,4 +261,39 @@ fn emit(texture: u64, kind: ClipEventKind, width: u32, height: u32, reason: Stri
         height,
         reason,
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn silence(ms: usize) -> Pcm {
+        Pcm { samples: vec![0; ms * 2 * 8], channels: 2, rate: 8_000 }
+    }
+
+    #[test]
+    fn a_sound_longer_than_the_most_is_cut_there_and_says_so() {
+        let (kept, longer) = kept_to(silence(5_001), 5_000);
+        assert_eq!((kept.ms(), longer), (5_000, true));
+        assert_eq!(kept.samples.len(), 5_000 * 2 * 8);
+    }
+
+    #[test]
+    fn one_that_ends_right_there_is_whole() {
+        let (kept, longer) = kept_to(silence(5_000), 5_000);
+        assert_eq!((kept.ms(), longer), (5_000, false));
+    }
+
+    #[test]
+    fn a_file_is_opened_to_edit() {
+        let wav = silence(300).wav();
+        #[cfg(target_os = "linux")]
+        {
+            let (pcm, longer) = sound_to_edit(wav, 10_000).expect("a WAV opens");
+            assert!(!longer);
+            assert!((299..=301).contains(&pcm.ms()), "{} ms", pcm.ms());
+        }
+        #[cfg(not(target_os = "linux"))]
+        let _ = wav;
+    }
 }

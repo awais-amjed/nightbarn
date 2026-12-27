@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import '../../../data/classes/call_clip_audio.dart';
+import '../../../data/classes/pcm_audio.dart';
 import '../../../src/rust/api/call_clip.dart';
 
 /// The trim view's volume: the clip as loud as its slider says ([db]).
@@ -12,7 +12,7 @@ import '../../../src/rust/api/call_clip.dart';
 /// back for being loud reaches a little past itself, and would come out
 /// different with a handle in another place.
 class ClipVolume {
-  final CallClipAudio clip;
+  final PcmAudio clip;
 
   /// How far it goes each way, in decibels: ten times as loud, or a tenth.
   static const double limit = 20;
@@ -21,13 +21,13 @@ class ClipVolume {
   /// a part of full scale.
   static const double ceiling = 0.79;
 
-  double db = 0;
+  double db;
 
   /// The last volume asked for, and the samples at it.
   double? _madeAt;
   Future<Int16List>? _made;
 
-  ClipVolume(this.clip);
+  ClipVolume(this.clip, {this.db = 0});
 
   /// The whole clip at [db]. As it was kept at 0.
   Future<Int16List> samples() {

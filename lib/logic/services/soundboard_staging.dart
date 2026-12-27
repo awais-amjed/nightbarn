@@ -43,16 +43,40 @@ class SoundboardStaging {
     required String mime,
     required int bytes,
   }) {
-    if (!_mimes.contains(mime.toLowerCase())) {
-      return '$fileName is not an audio file Rift can play everywhere. '
-          'Use ${extensions.join(', ')}.';
-    }
+    final refused = _rejectionForMime(fileName, mime);
+    if (refused != null) return refused;
     if (bytes > SoundboardRepository.maxBytes) {
       return '$fileName is ${humanSize(bytes)} — a clip can be up to '
           '${humanSize(SoundboardRepository.maxBytes)}.';
     }
     return null;
   }
+
+  /// The biggest file opened to cut a clip from: ten minutes of WAV
+  /// (`SoundToCut.longest`) at the highest rate one is likely to have.
+  static const int maxBytesToCut = 200 * 1024 * 1024;
+
+  /// Why [fileName] cannot be opened to cut a clip from, or null. A clip's
+  /// own limits are for the part that is picked.
+  static String? rejectionToCut({
+    required String fileName,
+    required String mime,
+    required int bytes,
+  }) {
+    final refused = _rejectionForMime(fileName, mime);
+    if (refused != null) return refused;
+    if (bytes > maxBytesToCut) {
+      return '$fileName is ${humanSize(bytes)} — a file to cut a clip from '
+          'can be up to ${humanSize(maxBytesToCut)}.';
+    }
+    return null;
+  }
+
+  static String? _rejectionForMime(String fileName, String mime) =>
+      _mimes.contains(mime.toLowerCase())
+      ? null
+      : '$fileName is not an audio file Rift can play everywhere. '
+            'Use ${extensions.join(', ')}.';
 
   /// Why a clip that plays for [duration] cannot be added, or null.
   ///

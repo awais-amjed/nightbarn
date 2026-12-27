@@ -72,6 +72,14 @@ Future<Uint8List> chatSoundAsWav({
   maxMs: maxMs,
 );
 
+/// [bytes], a sound file in any format the system or Rift decodes, for
+/// somebody to cut a soundboard clip from: the first [max_ms] of it. Fails
+/// where nothing here can decode it.
+Future<SoundToEdit> soundToEdit({
+  required List<int> bytes,
+  required int maxMs,
+}) => RustLib.instance.api.crateApiClipsSoundToEdit(bytes: bytes, maxMs: maxMs);
+
 /// The first picture of a video file of [length] bytes, its longer side at
 /// most [longest], as a JPEG: what the video's card shows before it plays.
 /// Its player reads the file by asking for it (`clip_read_stream`) under
@@ -218,4 +226,36 @@ class ClipTime {
           runtimeType == other.runtimeType &&
           positionMs == other.positionMs &&
           durationMs == other.durationMs;
+}
+
+/// A sound file decoded to be edited (`sound_to_edit`): interleaved 16-bit
+/// samples.
+class SoundToEdit {
+  final Int16List pcm;
+  final int rate;
+  final int channels;
+
+  /// Whether the file goes on past what was decoded of it.
+  final bool longer;
+
+  const SoundToEdit({
+    required this.pcm,
+    required this.rate,
+    required this.channels,
+    required this.longer,
+  });
+
+  @override
+  int get hashCode =>
+      pcm.hashCode ^ rate.hashCode ^ channels.hashCode ^ longer.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SoundToEdit &&
+          runtimeType == other.runtimeType &&
+          pcm == other.pcm &&
+          rate == other.rate &&
+          channels == other.channels &&
+          longer == other.longer;
 }

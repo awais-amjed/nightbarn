@@ -176,6 +176,40 @@ pub async fn chat_sound_as_wav(bytes: Vec<u8>, max_ms: u32) -> Result<Vec<u8>, S
     }
 }
 
+/// A sound file decoded to be edited (`sound_to_edit`): interleaved 16-bit
+/// samples.
+pub struct SoundToEdit {
+    pub pcm: Vec<i16>,
+    pub rate: u32,
+    pub channels: u16,
+    /// Whether the file goes on past what was decoded of it.
+    pub longer: bool,
+}
+
+/// [bytes], a sound file in any format the system or Rift decodes, for
+/// somebody to cut a soundboard clip from: the first [max_ms] of it. Fails
+/// where nothing here can decode it.
+pub async fn sound_to_edit(bytes: Vec<u8>, max_ms: u32) -> Result<SoundToEdit, String> {
+    #[cfg(desktop)]
+    {
+        let (pcm, longer) =
+            tokio::task::spawn_blocking(move || clips::sound_to_edit(bytes, max_ms))
+                .await
+                .map_err(|e| e.to_string())??;
+        Ok(SoundToEdit {
+            pcm: pcm.samples,
+            rate: pcm.rate,
+            channels: pcm.channels,
+            longer,
+        })
+    }
+    #[cfg(not(desktop))]
+    {
+        let _ = (bytes, max_ms);
+        Err("Sounds are edited on Windows, Linux and the Mac".to_string())
+    }
+}
+
 /// The first picture of a video file of [length] bytes, its longer side at
 /// most [longest], as a JPEG: what the video's card shows before it plays.
 /// Its player reads the file by asking for it (`clip_read_stream`) under

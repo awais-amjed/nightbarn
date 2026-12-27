@@ -1,7 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,16 +23,13 @@ import '../../../common/app_modal.dart';
 import '../../../common/chat/attachments/attachment_download.dart';
 import '../../../common/confirm_dialog.dart';
 import '../../../common/server_scope.dart';
-import '../../../theme/app_text.dart';
-import '../../../theme/theme_context.dart';
 import 'widgets/clip_actions.dart';
 import 'widgets/clip_board_form.dart';
-import 'widgets/clip_play_line.dart';
+import 'widgets/clip_play_shortcut.dart';
 import 'widgets/clip_preview_button.dart';
 import 'widgets/clip_sender.dart';
-import 'widgets/clip_trim_handles.dart';
+import 'widgets/clip_trim_board.dart';
 import 'widgets/clip_volume_row.dart';
-import 'widgets/clip_waveform.dart';
 
 /// Over the widget budget and one job: the trim view, its three endings (Save,
 /// Add to soundboard, Send) sharing the cut.
@@ -102,7 +97,6 @@ typedef _Mp3 = ({Uint8List bytes, Duration length});
 class _CallClipDialogState extends State<CallClipDialog> {
   static const int _bars = 240;
 
-  /// The shortest selection, so a handle cannot be dragged onto the other.
   static const Duration _shortest = Duration(milliseconds: 500);
 
   /// The bars of the clip as it was kept, and at the volume it is set to.
@@ -152,32 +146,12 @@ class _CallClipDialogState extends State<CallClipDialog> {
     _peaks = ClipTrim.peaks(_clip.pcm, _clip.channels, _bars);
     _heard = _peaks;
     _preview.head.value = _start;
-    // Not a focus shortcut: the app's KeyboardDismisser clears focus on every
-    // click, which would leave Space dead after the first one.
-    HardwareKeyboard.instance.addHandler(_onKey);
   }
 
   @override
   void dispose() {
-    HardwareKeyboard.instance.removeHandler(_onKey);
     _preview.dispose();
     super.dispose();
-  }
-
-  /// Space plays and pauses, while this view is the one on top: not under a
-  /// dialog it opened, and not on the soundboard's form or the send page,
-  /// which are typed into.
-  bool _onKey(KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.space ||
-        !mounted ||
-        _forBoard != null ||
-        _forSend != null ||
-        !(ModalRoute.of(context)?.isCurrent ?? false)) {
-      return false;
-    }
-    _preview.toggle();
-    return true;
   }
 
   Future<void> _save() async {
@@ -338,110 +312,74 @@ class _CallClipDialogState extends State<CallClipDialog> {
       );
     }
 
-    final theme = context.theme;
-    final meta = AppText.meta.copyWith(color: theme.textTertiary);
-    final total = _clip.duration;
     final busy = _saving || _encoding || _encodingToSend;
-    return AppModal(
-      title: 'Clip',
-      subtitle:
-          'Clipped at ${formatClock(_clip.at)} · '
-          '${ClipTrim.timeLabel(_length)} selected',
-      titleIcon: const Icon(Icons.content_cut_rounded, size: K.iconButton),
-      headerActions: [
-        ClipVolumeRow(
-          db: _volume.db,
-          onChanged: busy ? null : _setVolume,
-          onSettled: _preview.volumeSet,
-        ),
-        const SizedBox(width: 10),
-      ],
-      // Room for Soundboard, Save and Send on one line beside Play and the bin.
-      maxWidth: 620,
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            height: 96,
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              color: theme.bgTertiary,
-              borderRadius: BorderRadius.circular(K.radiusRow),
+    return ClipPlayShortcut(
+      preview: _preview,
+      child: AppModal(
+        title: 'Clip',
+        subtitle:
+            'Clipped at ${formatClock(_clip.at)} · '
+            '${ClipTrim.timeLabel(_length)} selected',
+        titleIcon: const Icon(Icons.content_cut_rounded, size: K.iconButton),
+        headerActions: [
+          ClipVolumeRow(
+            db: _volume.db,
+            onChanged: busy ? null : _setVolume,
+            onSettled: _preview.volumeSet,
+          ),
+          const SizedBox(width: 10),
+        ],
+        // Room for Soundboard, Save and Send on one line beside Play and the bin.
+        maxWidth: 620,
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipTrimBoard(
+              preview: _preview,
+              peaks: _heard,
+              start: _start,
+              end: _end,
+              shortest: _shortest,
+              onChanged: (start, end) {
+                _preview.select(start, end);
+                setState(() {
+                  _start = start;
+                  _end = end;
+                });
+              },
             ),
-            child: Stack(
-              fit: StackFit.expand,
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ClipTrimHandles.margin,
+                ClipPreviewButton(preview: _preview),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ClipActions(
+                    wavBytes: ClipTrim.wavBytes(_length),
+                    mp3Bytes: ClipTrim.mp3Bytes(_length, CallClipDialog.kbps),
+                    saving: _saving,
+                    adding: _encoding,
+                    sending: _encodingToSend,
+                    onDelete: _delete,
+                    onSave: _save,
+                    onSend: sendable ? _encodeToSend : null,
+                    onAdd:
+                        CallClipDialog.offersAdd(
+                          fromDmCall: widget.fromDmCall,
+                          clipServerId: widget.serverId,
+                          scopeServerId: serverId,
+                          canManage: canManage,
+                        )
+                        ? _encodeForBoard
+                        : null,
                   ),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ClipWaveform(peaks: _heard, start: _start, end: _end),
-                      ClipPlayLine(head: _preview.head),
-                    ],
-                  ),
-                ),
-                ClipTrimHandles(
-                  start: _start,
-                  end: _end,
-                  minGap: total > _shortest
-                      ? _shortest.inMicroseconds / total.inMicroseconds
-                      : 1,
-                  onChanged: (start, end) {
-                    _preview.select(start, end);
-                    setState(() {
-                      _start = start;
-                      _end = end;
-                    });
-                  },
-                  onSeek: _preview.seek,
-                  onScrubStart: _preview.beginScrub,
-                  onScrubEnd: _preview.endScrub,
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Text(ClipTrim.timeLabel(_at(_start)), style: meta),
-              const Spacer(),
-              Text(ClipTrim.timeLabel(_at(_end)), style: meta),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipPreviewButton(preview: _preview),
-              const SizedBox(width: 10),
-              Expanded(
-                child: ClipActions(
-                  wavBytes: ClipTrim.wavBytes(_length),
-                  mp3Bytes: ClipTrim.mp3Bytes(_length, CallClipDialog.kbps),
-                  saving: _saving,
-                  adding: _encoding,
-                  sending: _encodingToSend,
-                  onDelete: _delete,
-                  onSave: _save,
-                  onSend: sendable ? _encodeToSend : null,
-                  onAdd:
-                      CallClipDialog.offersAdd(
-                        fromDmCall: widget.fromDmCall,
-                        clipServerId: widget.serverId,
-                        scopeServerId: serverId,
-                        canManage: canManage,
-                      )
-                      ? _encodeForBoard
-                      : null,
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
