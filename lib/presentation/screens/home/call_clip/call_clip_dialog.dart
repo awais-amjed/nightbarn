@@ -404,21 +404,23 @@ class _CallClipDialogState extends State<CallClipDialog> {
               ],
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Row(
             children: [
               Text(ClipTrim.timeLabel(_at(_start)), style: meta),
-              const Spacer(),
+              Expanded(
+                child: Center(
+                  child: ClipVolumeRow(
+                    db: _volume.db,
+                    onChanged: busy ? null : _setVolume,
+                    onSettled: _preview.volumeSet,
+                  ),
+                ),
+              ),
               Text(ClipTrim.timeLabel(_at(_end)), style: meta),
             ],
           ),
-          const SizedBox(height: 10),
-          ClipVolumeRow(
-            db: _volume.db,
-            onChanged: busy ? null : _setVolume,
-            onSettled: _preview.volumeSet,
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

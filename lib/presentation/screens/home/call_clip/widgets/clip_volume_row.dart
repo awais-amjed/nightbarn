@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../data/constants.dart';
 import '../../../../../logic/services/call_clip/clip_volume.dart';
 import '../../../../common/volume_readout.dart';
 import '../../../../common/volume_slider.dart';
@@ -8,7 +9,8 @@ import '../../../../theme/theme_context.dart';
 
 /// The clip's volume, in whole decibels either side of 0 ([ClipVolume]). It
 /// is part of the clip, not of listening to it, so it reads in decibels
-/// rather than the percentages a listening volume has.
+/// rather than the percentages a listening volume has. Small, for the line
+/// between the two times: most clips never need it.
 class ClipVolumeRow extends StatelessWidget {
   final double db;
 
@@ -25,6 +27,9 @@ class ClipVolumeRow extends StatelessWidget {
     required this.onSettled,
   });
 
+  /// Three pixels a decibel, so each can still be landed on.
+  static const double _track = 132;
+
   static String figure(double db) => switch (db.round()) {
     0 => '0 dB',
     > 0 && final up => '+$up dB',
@@ -40,13 +45,19 @@ class ClipVolumeRow extends StatelessWidget {
     final change = onChanged;
     final value = 1 + db / ClipVolume.limit;
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          'Volume',
-          style: AppText.label.copyWith(color: context.theme.textSecondary),
+        Tooltip(
+          message: "The clip's volume",
+          child: Icon(
+            Icons.volume_up_rounded,
+            size: K.iconInline,
+            color: context.theme.textTertiary,
+          ),
         ),
-        const SizedBox(width: 12),
-        Expanded(
+        const SizedBox(width: 6),
+        SizedBox(
+          width: _track,
           child: VolumeSlider(
             value: value,
             max: 2,
