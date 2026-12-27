@@ -34,11 +34,13 @@ void main() {
   late List<bool> published;
   late Completer<bool>? holdPublish;
   late ClipRecorder recorder;
+  late List<bool> flags;
 
   setUp(() {
     native = _FakeNative();
     published = [];
     holdPublish = null;
+    flags = [];
     recorder = ClipRecorder(
       native,
       publish: (clipping) async {
@@ -47,6 +49,7 @@ void main() {
         final hold = holdPublish;
         return hold == null ? true : hold.future;
       },
+      flagChanged: () => flags.add(recorder.flagged),
     );
   });
 
@@ -79,6 +82,23 @@ void main() {
     holdPublish!.complete(true);
     await pending;
     expect(native.calls.last, 'writing true');
+  });
+
+  test('says when the flag changes, once it has', () async {
+    // Your own row in the call reads the flag, and was only read again while
+    // it was being sent: it showed no scissors until something else changed.
+    await update();
+    expect(flags, [true]);
+    await update();
+    expect(flags, [true]);
+    await update(enabled: false);
+    expect(flags, [true, false]);
+  });
+
+  test('a flag that failed to publish says nothing changed', () async {
+    holdPublish = Completer<bool>()..complete(false);
+    await update();
+    expect(flags, isEmpty);
   });
 
   test('a flag that failed to publish keeps writing off', () async {

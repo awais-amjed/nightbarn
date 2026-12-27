@@ -22,6 +22,10 @@ class ClipRecorder {
   /// answering whether the call has them.
   final Future<bool> Function(bool clipping) _publish;
 
+  /// Told once [flagged] has changed, which is after [_publish] is done: what
+  /// shows this client's own flag has to be read again then.
+  final void Function() _flagChanged;
+
   int _seconds = 0;
   bool _mic = false;
   String? _call;
@@ -36,7 +40,9 @@ class ClipRecorder {
   ClipRecorder(
     this._native, {
     required Future<bool> Function(bool clipping) publish,
-  }) : _publish = publish;
+    required void Function() flagChanged,
+  }) : _publish = publish,
+       _flagChanged = flagChanged;
 
   bool get available => _native.available;
 
@@ -113,6 +119,7 @@ class ClipRecorder {
       _claim = false;
       _published = false;
       if (was && connected) await _publish(false);
+      if (was) _flagChanged();
       return;
     }
     if (!_published) {
@@ -122,6 +129,7 @@ class ClipRecorder {
       if (generation != _generation) return;
       _published = told;
       if (!told) return;
+      _flagChanged();
     }
     if (_writing != true) {
       _native.setWriting(true);

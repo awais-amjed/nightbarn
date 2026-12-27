@@ -2053,7 +2053,9 @@ did not go stays ticked. A channel open behind it is told
 (`ChannelChatCubit.sentElsewhere`), because it does not listen for the
 server's ring about our own messages. A line over the waveform is where Play
 plays from (`ClipPreview`, `ClipPlayLine`): a click there moves it, a drag
-scrubs it, and only a drag that starts on a handle moves the selection. Play
+scrubs it, and only a drag that starts on a handle moves the selection (the
+drag area reaches past the waveform, or a handle at either end could be taken
+only by its inner half). Play
 runs from the line to the end of the selection, or from past it to the end of
 the clip (`ClipTrim.playRange`), the line stepped about 30 times a second, and
 back where it started when it runs out. Pause keeps the point, and Space
@@ -2174,7 +2176,9 @@ the press the same way (`ClipStore::CatchUp`).
 
 **What the others see.** A grey scissors mark, "Clipping on", by the
 clipper's name on their tile and their sidebar row, for as long as the
-attribute is set, the clipper's own included. And two notices:
+attribute is set, the clipper's own included. Their own row reads
+`ClipRecorder.flagged`, which changes only once the publish has answered, so
+the recorder says when (`flagChanged`). And two notices:
 - "Sam has clipping on", once per person per call, when you join and find
   them with it on or they turn it on. Several at once make one line ("Sam,
   Alex and 1 other have clipping on"). Leaving and joining again or turning it

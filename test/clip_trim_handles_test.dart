@@ -24,7 +24,8 @@ void main() {
         theme: ThemeData(extensions: [ThemeState()]),
         home: Center(
           child: SizedBox(
-            width: 400,
+            // The waveform itself is 400 wide, inside the margins.
+            width: 400 + 2 * ClipTrimHandles.margin,
             height: 80,
             child: ClipTrimHandles(
               start: start,
@@ -43,7 +44,10 @@ void main() {
 
   Offset at(WidgetTester tester, double fraction) {
     final box = tester.getRect(find.byType(ClipTrimHandles));
-    return Offset(box.left + box.width * fraction, box.center.dy);
+    return Offset(
+      box.left + ClipTrimHandles.margin + 400 * fraction,
+      box.center.dy,
+    );
   }
 
   testWidgets('a click puts the play line there and leaves the selection', (
@@ -82,6 +86,21 @@ void main() {
     await tester.dragFrom(grab, const Offset(40, 0));
     expect(seeks, isEmpty);
     expect(moves.last.$1, closeTo(0.25 + 40 / 400, 0.01));
+  });
+
+  testWidgets('a handle at either end is taken from its outer side too', (
+    tester,
+  ) async {
+    // Where both start. The drag area ended at the handles' own lines, so a
+    // press on the outer half of one did nothing.
+    await pump(tester);
+    final outside = Offset(ClipTrimHandles.margin - 2, 0);
+    await tester.dragFrom(at(tester, 0) - outside, const Offset(80, 0));
+    expect(moves.last.$1, closeTo(0.2, 0.01));
+    await pump(tester);
+    await tester.dragFrom(at(tester, 1) + outside, const Offset(-80, 0));
+    expect(moves.last.$2, closeTo(0.8, 0.01));
+    expect(seeks, isEmpty);
   });
 
   testWidgets('the start stops short of the end', (tester) async {

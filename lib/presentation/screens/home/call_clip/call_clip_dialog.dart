@@ -343,7 +343,7 @@ class _CallClipDialogState extends State<CallClipDialog> {
         children: [
           Container(
             height: 96,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
               color: theme.bgTertiary,
               borderRadius: BorderRadius.circular(K.radiusRow),
@@ -351,8 +351,18 @@ class _CallClipDialogState extends State<CallClipDialog> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                ClipWaveform(peaks: _peaks, start: _start, end: _end),
-                ClipPlayLine(head: _preview.head),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ClipTrimHandles.margin,
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipWaveform(peaks: _peaks, start: _start, end: _end),
+                      ClipPlayLine(head: _preview.head),
+                    ],
+                  ),
+                ),
                 ClipTrimHandles(
                   start: _start,
                   end: _end,

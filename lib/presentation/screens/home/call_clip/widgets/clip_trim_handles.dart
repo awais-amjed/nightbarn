@@ -38,6 +38,11 @@ class ClipTrimHandles extends StatefulWidget {
   /// How far from a handle's line, in pixels, a drag still takes the handle.
   static const double reach = 12;
 
+  /// How far this reaches past the waveform on each side, so a handle at
+  /// either end is taken from its outer half too. The waveform sits this far
+  /// in from the edges it is given.
+  static const double margin = 8;
+
   @override
   State<ClipTrimHandles> createState() => _ClipTrimHandlesState();
 }
@@ -101,9 +106,10 @@ class _ClipTrimHandlesState extends State<ClipTrimHandles> {
     final theme = context.theme;
     return LayoutBuilder(
       builder: (context, box) {
-        final width = box.maxWidth;
-        Widget handle(double at) => Positioned(
-          left: at * width - ClipTrimHandles.reach,
+        final width = box.maxWidth - 2 * ClipTrimHandles.margin;
+        double at(Offset p) => p.dx - ClipTrimHandles.margin;
+        Widget handle(double place) => Positioned(
+          left: ClipTrimHandles.margin + place * width - ClipTrimHandles.reach,
           top: 0,
           bottom: 0,
           width: ClipTrimHandles.reach * 2,
@@ -127,12 +133,12 @@ class _ClipTrimHandlesState extends State<ClipTrimHandles> {
             // Where the press landed decides handle or scrub, not where the
             // pointer had got to once the drag was recognised.
             dragStartBehavior: DragStartBehavior.down,
-            onHorizontalDragStart: (d) => _begin(d.localPosition.dx, width),
-            onHorizontalDragUpdate: (d) => _move(d.localPosition.dx / width),
+            onHorizontalDragStart: (d) => _begin(at(d.localPosition), width),
+            onHorizontalDragUpdate: (d) => _move(at(d.localPosition) / width),
             onHorizontalDragEnd: (_) => _finish(),
             onHorizontalDragCancel: _finish,
             onTapUp: (d) =>
-                widget.onSeek((d.localPosition.dx / width).clamp(0.0, 1.0)),
+                widget.onSeek((at(d.localPosition) / width).clamp(0.0, 1.0)),
             child: Stack(
               clipBehavior: Clip.none,
               children: [handle(widget.start), handle(widget.end)],

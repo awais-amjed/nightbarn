@@ -149,6 +149,9 @@ class LiveKitCubit extends Cubit<LiveKitState>
   late final ClipRecorder _clipRecorder = ClipRecorder(
     CallClipNative.platform(),
     publish: _publishClipping,
+    flagChanged: () {
+      if (!isClosed) _syncParticipants();
+    },
   );
   @override
   final ClipNoticeRules _clipRules = ClipNoticeRules();
