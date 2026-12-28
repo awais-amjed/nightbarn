@@ -150,6 +150,8 @@ dev_dependencies:
   # Reads the source in test/value_equality_test.dart, which fails when a
   # field is missing from a class's equality.
   analyzer: ^14.5.0
+  # Stands in for the system's save dialog in test/save_backup_file_test.dart.
+  file_selector_platform_interface: ^2.7.0
 
 dependency_overrides:
   # supabase's realtime client, kept in the repository so it can be patched.

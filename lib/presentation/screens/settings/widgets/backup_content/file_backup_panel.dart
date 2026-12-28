@@ -1,17 +1,13 @@
-import 'dart:convert';
-
-import 'package:file_selector/file_selector.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../data/constants.dart';
 import '../../../../../logic/cubits/vault/vault_cubit.dart';
-import '../../../../../logic/helper_methods.dart';
 import '../../../../common/app_button.dart';
 import '../../../../common/app_modal.dart';
 import '../../../../common/button_footer.dart';
 import '../../../../common/restore_file_dialog.dart';
+import '../../../../common/save_backup_file.dart';
 import '../../../../theme/app_text.dart';
 import '../../../../theme/theme_context.dart';
 import '../section_title.dart';
@@ -30,33 +26,7 @@ class _FileBackupPanelState extends State<FileBackupPanel> {
   Future<void> _exportToFile() async {
     setState(() => _isExporting = true);
     try {
-      final vaultCubit = context.read<VaultCubit>();
-      final export = await vaultCubit.exportBackup();
-      if (!export.success || export.content == null) {
-        HelperMethods.showError(
-          error: export.error ?? 'Failed to export backup',
-        );
-        return;
-      }
-
-      final location = await getSaveLocation(
-        suggestedName: 'nightbarn-backup.json',
-        acceptedTypeGroups: const [
-          XTypeGroup(label: 'Nightbarn backup', extensions: ['json']),
-        ],
-      );
-      if (location == null) return; // user cancelled
-
-      final file = XFile.fromData(
-        Uint8List.fromList(utf8.encode(export.content!)),
-        mimeType: 'application/json',
-      );
-      await file.saveTo(location.path);
-
-      HelperMethods.showToast(
-        title: 'Backup exported',
-        description: 'Encrypted backup saved to ${location.path}',
-      );
+      await saveBackupFile(context);
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
