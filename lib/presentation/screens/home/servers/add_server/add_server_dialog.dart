@@ -51,8 +51,14 @@ class _AddServerDialogState extends State<AddServerDialog> {
   /// has produced one.
   ResolvedInvite? _invite;
 
-  /// Whether [_invite] came from the browser, which is where Back goes then.
-  bool _fromBrowser = false;
+  /// The step Back goes to from the join step: the browser, or the link when
+  /// one was typed. Null for a tapped invite, whose Back closes this.
+  _Step? _joinedFrom;
+
+  /// The tapped invite, until the link step has been left. That step looks it
+  /// up by itself, so Back to it only came forward again, and a phone could
+  /// not leave the join page.
+  late String? _tappedLink = widget.inviteLink;
 
   void _handleSuccess() => Navigator.of(context).pop();
 
@@ -69,7 +75,9 @@ class _AddServerDialogState extends State<AddServerDialog> {
   /// has nothing left to ask — a second "list publicly" would only be
   /// refused as a duplicate.
   Future<void> _handleJoined({required bool joinedAsAdmin}) async {
-    if (!joinedAsAdmin || _fromBrowser) return _handleSuccess();
+    if (!joinedAsAdmin || _joinedFrom == _Step.browse) {
+      return _handleSuccess();
+    }
     final invite = _invite;
     if (invite != null &&
         context.read<SupabaseBackupCubit>().state.isSignedIn) {
@@ -87,7 +95,10 @@ class _AddServerDialogState extends State<AddServerDialog> {
     _go(_Step.publish);
   }
 
-  void _go(_Step step) => setState(() => _step = step);
+  void _go(_Step step) => setState(() {
+    _step = step;
+    _tappedLink = null;
+  });
 
   /// Whether the publish step follows a join rather than a create, which is
   /// all that changes what it is headed.
@@ -96,7 +107,7 @@ class _AddServerDialogState extends State<AddServerDialog> {
   /// The server the publish step is about: the one just joined or created.
   String? _newServerId;
 
-  void _join(ResolvedInvite invite, {required bool fromBrowser}) {
+  void _join(ResolvedInvite invite, {required _Step? from}) {
     final servers = context.read<ServerCubit>();
     final listed = servers.state.serverById(invite.serverId);
     if (listed != null) {
@@ -120,7 +131,7 @@ class _AddServerDialogState extends State<AddServerDialog> {
     }
     setState(() {
       _invite = invite;
-      _fromBrowser = fromBrowser;
+      _joinedFrom = from;
       _step = _Step.join;
     });
   }
@@ -148,22 +159,24 @@ class _AddServerDialogState extends State<AddServerDialog> {
         // A listing already names its server and carries a working invite,
         // so it skips the link step entirely.
         onJoin: (listing) =>
-            _join(ResolvedInvite.fromListing(listing), fromBrowser: true),
+            _join(ResolvedInvite.fromListing(listing), from: _Step.browse),
         onCancel: () => _go(_Step.pick),
       ),
       // The link on its own first, so a bad one is refused before anybody has
       // typed a name for it. A tapped invite arrives here already filled in.
       _Step.link => InviteLinkModal(
-        initialLink: widget.inviteLink,
-        onResolved: (invite) => _join(invite, fromBrowser: false),
+        initialLink: _tappedLink,
+        onResolved: (invite) =>
+            _join(invite, from: _tappedLink == null ? _Step.link : null),
         onCancel: () => _go(_Step.pick),
       ),
       _Step.join => JoinServerModal(
         invite: _invite!,
         onSuccess: _handleJoined,
-        // Back where you came from: the browser if you picked a server there,
-        // the link if you typed one.
-        onCancel: () => _go(_fromBrowser ? _Step.browse : _Step.link),
+        onCancel: () => switch (_joinedFrom) {
+          final step? => _go(step),
+          null => Navigator.of(context).pop(),
+        },
       ),
       // Creating one asks whether it should be findable, and so does joining
       // one *as its admin* — see [_handleJoined]. An ordinary joiner is not
