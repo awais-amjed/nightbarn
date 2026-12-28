@@ -17,16 +17,17 @@
 
 namespace {
 
-// Whether this copy was started to open a rift:// link — the browser's "Open
-// in Nightbarn", which runs `Nightbarn.exe "<link>"` (registerInviteScheme).
-// Only then is a link handed to the copy already running: SendAppLinkToInstance
-// raises whichever window it finds, and a plain second launch has its own way
-// to do that (SingleInstance).
+// Whether this copy was started to open a rift:// or nightbarn:// link — the
+// browser's "Open in Nightbarn", which runs `Nightbarn.exe "<link>"`
+// (registerInviteScheme). Only then is a link handed to the copy already
+// running: SendAppLinkToInstance raises whichever window it finds, and a plain
+// second launch has its own way to do that (SingleInstance).
 bool LaunchedWithLink() {
   int argc = 0;
   wchar_t** argv = ::CommandLineToArgvW(::GetCommandLineW(), &argc);
-  const bool link =
-      argv != nullptr && argc == 2 && ::_wcsnicmp(argv[1], L"rift:", 5) == 0;
+  const bool link = argv != nullptr && argc == 2 &&
+                    (::_wcsnicmp(argv[1], L"rift:", 5) == 0 ||
+                     ::_wcsnicmp(argv[1], L"nightbarn:", 10) == 0);
   ::LocalFree(argv);
   return link;
 }

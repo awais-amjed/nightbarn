@@ -50,7 +50,8 @@ std::vector<std::wstring> KeptArguments() {
     if (::wcscmp(argv[i], L"--minimized") == 0 ||
         ::wcscmp(argv[i], kAfterGpuResetFlag) == 0 ||
         StartsWith(argv[i], kAfterExitFlag) ||
-        ::_wcsnicmp(argv[i], L"rift:", 5) == 0) {
+        ::_wcsnicmp(argv[i], L"rift:", 5) == 0 ||
+        ::_wcsnicmp(argv[i], L"nightbarn:", 10) == 0) {
       continue;
     }
     kept.push_back(argv[i]);

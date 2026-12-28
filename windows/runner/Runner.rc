@@ -76,7 +76,8 @@ IDI_MIC_BADGE           ICON                    "resources\\mic_badge.ico"
 #endif
 
 // ProductName stays "Rift", the name before Dec 2026: CompanyName\ProductName is
-// the folder under %AppData% where path_provider and flutter_secure_storage keep
+// the folder under %LocalAppData% and %AppData% where path_provider and
+// flutter_secure_storage keep
 // everything a person has. Another name opens an empty one.
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION VERSION_AS_NUMBER
