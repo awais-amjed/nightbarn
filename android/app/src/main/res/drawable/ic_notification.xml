@@ -1,26 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The icon Rift's notifications carry in the status bar and the shade.
+<!-- The icon Nightbarn's notifications carry in the status bar and the shade.
 
      Android draws a notification icon from its alpha alone, so it has to be a
      flat silhouette. The launcher icon is an adaptive one with an opaque
      ground, and given that instead the call's notification showed an empty
-     circle. Same two half-discs as assets/brand/rift-mark.svg, in white,
-     scaled to the 20dp a status-bar icon fills within its 24. -->
+     circle. The path is assets/brand/nightbarn-mark-small.svg's, in white. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="100"
     android:viewportHeight="100">
-    <group
-        android:pivotX="50"
-        android:pivotY="50"
-        android:scaleX="1.04"
-        android:scaleY="1.04">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M46.5,10 A32,32 0 0,0 46.5,74 Z" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M53.5,26 A32,32 0 0,1 53.5,90 Z" />
-    </group>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6.00 13.00 A5.00 5.00 0 0 1 11.00 8.00 L27.37 8.00 A5.00 5.00 0 0 1 31.49 10.16 L65.27 59.14 A2.00 2.00 0 0 0 66.91 60.00 L89.00 60.00 A5.00 5.00 0 0 1 94.00 65.00 L94.00 89.00 A5.00 5.00 0 0 1 89.00 94.00 L72.63 94.00 A5.00 5.00 0 0 1 68.51 91.84 L31.82 38.64 A1.00 1.00 0 0 0 30.00 39.21 L30.00 89.00 A5.00 5.00 0 0 1 25.00 94.00 L11.00 94.00 A5.00 5.00 0 0 1 6.00 89.00 Z M79.66 4.31 A22 22 0 1 0 97.77 29.17 A15.4 15.4 0 0 1 79.66 4.31 Z" />
 </vector>

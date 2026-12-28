@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/brand/rift-mark.svg" width="88" alt="Rift">
+  <img src="assets/brand/nightbarn-mark.svg" width="88" alt="Nightbarn">
 </p>
 
 <h1 align="center">Rift</h1>

@@ -1,24 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme_context.dart';
-import 'rift_mark_path.dart';
+import 'nightbarn_mark_path.dart';
 
-/// Rift's brand mark, in the palette's identity gradient.
+/// Nightbarn's brand mark, in the palette's identity gradient.
 ///
-/// The mark is two half-discs with the rift as the gap between them — see
-/// [riftMarkPath]. It is a shape, not a tile: no container, no glow, and the
-/// gap is whatever ground it sits on, so it holds on the canvas, on a panel
-/// and beside a server chip without being one. It themes with the app the
-/// way it always has, through the identity gradient; outside the app —
-/// installers, favicons — it is pinned to Indigo (`assets/brand/`).
+/// An N with a moon over its short stem — see [nightbarnMarkPath]. It is a
+/// shape, not a tile: no container and no glow, so it holds on the canvas, on
+/// a panel and beside a server chip without looking like one. It themes with
+/// the app through the identity gradient; outside the app (installers,
+/// favicons) it is pinned to Indigo (`assets/brand/`).
 ///
 /// Keep 0.2× the mark's width clear around it. Do not go below
-/// [riftMarkMinimumSize].
+/// [nightbarnMarkMinimumSize].
 class AppMark extends StatelessWidget {
   final double size;
 
   const AppMark({super.key, this.size = 16})
-    : assert(size >= riftMarkMinimumSize, 'the mark closes up below 16px');
+    : assert(size >= nightbarnMarkMinimumSize, 'the mark closes up below 16px');
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +39,7 @@ class _MarkPainter extends CustomPainter {
     final paint = Paint()
       ..shader = gradient.createShader(rect)
       ..isAntiAlias = true;
-    canvas.drawPath(riftMarkPath(size.width), paint);
+    canvas.drawPath(nightbarnMarkPath(size.width), paint);
   }
 
   @override
