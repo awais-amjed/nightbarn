@@ -19,7 +19,7 @@ pub(super) fn run(
     controls: &Controls,
     opened: &Sender<Result<(), String>>,
 ) -> Result<(), String> {
-    let mut connection = Connection::open("rift-cue").ok_or("could not reach the sound server")?;
+    let mut connection = Connection::open("nightbarn-cue").ok_or("could not reach the sound server")?;
     let sink = match device_id.filter(|id| !id.starts_with(WEBRTC_DEFAULT_PREFIX)) {
         Some(id) => Some(
             pulse::sinks(&mut connection)

@@ -18,7 +18,7 @@ pub(crate) fn inputs() -> Vec<AudioEndpoint> {
 }
 
 fn list(read: fn(&mut Connection) -> Vec<Device>) -> Vec<AudioEndpoint> {
-    let Some(mut connection) = Connection::open("rift-audio-endpoints") else {
+    let Some(mut connection) = Connection::open("nightbarn-audio-endpoints") else {
         return Vec::new();
     };
     read(&mut connection).into_iter().map(endpoint).collect()

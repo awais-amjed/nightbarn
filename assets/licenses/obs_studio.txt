@@ -2,10 +2,10 @@ Licence for code from OBS Studio (https://obsproject.com), built into
 lib/librift_ffenc.so in the Linux app to read a Wayland share's PipeWire
 stream: native/ffenc/pipewire.c, from OBS's plugins/linux-pipewire/pipewire.c,
 and native/ffenc/dmabuf_caps.c, from OBS's libobs-opengl/gl-egl-common.c, both
-taken at OBS commit 1d4d119 and changed for Rift as each file's header says.
+taken at OBS commit 1d4d119 and changed for Nightbarn as each file's header says.
 
 Both are licensed under the GNU General Public License, version 2 or (at your
-option) any later version; Rift takes them under version 3, its own.
+option) any later version; Nightbarn takes them under version 3, its own.
 
 Copyright 2020 Georges Basile Stavracas Neto <georges.stavracas@gmail.com>
 

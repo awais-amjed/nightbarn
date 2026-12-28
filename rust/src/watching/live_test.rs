@@ -830,7 +830,7 @@ pub(super) fn test_output() -> String {
         Ok(output.as_str()),
         "PULSE_SINK is the test sink too, so a fallback stays in it"
     );
-    let mut connection = crate::pulse::Connection::open("rift-watch-test").expect("pulse");
+    let mut connection = crate::pulse::Connection::open("nightbarn-watch-test").expect("pulse");
     assert!(
         crate::pulse::sink_for(&mut connection, Some(&output)).is_some(),
         "the test sink is there"

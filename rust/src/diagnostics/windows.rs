@@ -55,6 +55,10 @@ fn log_gpus() {
     }
 }
 
+/// The executable while the app was called Rift, whose crashes still count
+/// after the update that renamed it.
+const OLD_EXE: &str = "RiftChat.exe";
+
 fn log_crashes() {
     let Some(exe) = std::env::current_exe().ok().and_then(|path| {
         path.file_name()
@@ -64,7 +68,8 @@ fn log_crashes() {
     };
     let query = format!(
         "*[System[Provider[@Name='Application Error'] and (EventID=1000) and \
-         TimeCreated[timediff(@SystemTime) <= {}]]] and *[EventData[Data='{exe}']]",
+         TimeCreated[timediff(@SystemTime) <= {}]]] and \
+         *[EventData[Data='{exe}' or Data='{OLD_EXE}']]",
         u64::from(CRASH_DAYS) * 24 * 60 * 60 * 1000
     );
     let crashes = match read_events(&query) {

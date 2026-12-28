@@ -40,7 +40,7 @@ class _FileBackupPanelState extends State<FileBackupPanel> {
       }
 
       final location = await getSaveLocation(
-        suggestedName: 'rift-backup.json',
+        suggestedName: 'nightbarn-backup.json',
         acceptedTypeGroups: const [
           XTypeGroup(label: 'Nightbarn backup', extensions: ['json']),
         ],

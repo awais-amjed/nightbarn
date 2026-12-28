@@ -331,6 +331,19 @@ void main() {
       );
     });
 
+    // The server froze 'Rift' on the row, and old rows keep it.
+    test('is said by the app under its own name', () {
+      expect(
+        MessageOrigin.nameFrom({'origin_name': 'Rift', 'is_system': true}),
+        'Nightbarn',
+      );
+      expect(
+        MessageOrigin.nameFrom({'origin_name': 'Rift', 'is_system': false}),
+        'Rift',
+      );
+      expect(MessageOrigin.nameFrom({'origin_name': null}), isNull);
+    });
+
     test('a row from a server too old to say is a webhook', () {
       // `is_system` arrived in 028. Absent means the row predates it, and every
       // row that predates it is a webhook's — reading absence as "system"

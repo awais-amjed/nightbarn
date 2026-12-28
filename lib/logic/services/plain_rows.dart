@@ -45,7 +45,7 @@ class PlainRows {
     // exists to replace.
     if (row['is_interaction'] == true) return null;
 
-    final originName = row['origin_name'] as String?;
+    final originName = MessageOrigin.nameFrom(row);
     if (originName != null) {
       return ChatMessage(
         id: '${row['id']}',

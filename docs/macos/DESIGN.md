@@ -147,7 +147,7 @@ decides and the owner can overrule.
   the two Flutter template files. Objective-C can be syntax-checked on the laptop
   with clang against the Mac SDK and the FlutterMacOS / WebRTC headers, so the
   parallel coders can check their native code without the Mac. Swift cannot.
-- *(proposed)* The bundle is `Rift.app`, executable `RiftChat` (Windows' name,
+- *(proposed)* The bundle is `Nightbarn.app`, executable `Nightbarn` (Windows' name,
   for RivaTuner-style per-exe rules), bundle id `com.codingfries.rift`, Velopack
   id `CodingFries.Rift`, channel `osx`.
 - *(proposed)* Mac conventions over Windows ones: closing the window keeps Rift

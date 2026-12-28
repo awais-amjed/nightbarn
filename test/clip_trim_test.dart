@@ -198,7 +198,7 @@ void main() {
     test('the file is named for when it was clipped', () {
       expect(
         ClipTrim.fileName(DateTime(2026, 11, 21, 9, 5, 7), 'wav'),
-        'rift-clip-20261121-090507.wav',
+        'nightbarn-clip-20261121-090507.wav',
       );
     });
   });
@@ -215,7 +215,7 @@ void main() {
                 full: false,
                 initial: (
                   bytes: Uint8List(1000),
-                  fileName: 'rift-clip-20261121-090507.mp3',
+                  fileName: 'nightbarn-clip-20261121-090507.mp3',
                   mime: 'audio/mpeg',
                   duration: duration,
                 ),
@@ -244,7 +244,7 @@ void main() {
       await pump(tester, const Duration(seconds: 12));
       expect(find.textContaining('Trim it first.'), findsNothing);
       expect(find.text('Add clip'), findsOneWidget);
-      expect(find.text('rift-clip-20261121-090507'), findsOneWidget);
+      expect(find.text('nightbarn-clip-20261121-090507'), findsOneWidget);
     });
   });
 

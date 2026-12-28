@@ -136,17 +136,23 @@ class ScreenShareSources {
   ///
   /// Matched on the executable's file name, case-insensitively, since that is
   /// what both platforms report: `Nightbarn.exe` on Windows, `nightbarn` on Linux.
+  /// A copy from before the rename ([_oldBinaries]) can still run on another
+  /// profile, so it is left out too.
   static List<AudioSource> withoutRift(
     List<AudioSource> sources, {
     required String ownBinary,
   }) {
     final own = ownBinary.split(RegExp(r'[\\/]')).last.toLowerCase();
     if (own.isEmpty) return sources;
+    final copies = {own, ..._oldBinaries};
     return [
       for (final source in sources)
-        if (source.binary.trim().toLowerCase() != own) source,
+        if (!copies.contains(source.binary.trim().toLowerCase())) source,
     ];
   }
+
+  /// The executable while the app was called Rift. `linux_all.rs` has the same.
+  static const _oldBinaries = {'riftchat', 'riftchat.exe'};
 
   /// What to call an application: its own name, or the binary behind it, and
   /// an empty string when it offered neither. The *media* name is deliberately

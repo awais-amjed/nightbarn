@@ -371,7 +371,7 @@ impl Picture for GstPicture {
 fn sound(output: Option<String>) -> Result<gst::Element, String> {
     if let Ok(pulse) = gst::ElementFactory::make("pulsesink").build() {
         let sink = output.filter(|d| !d.is_empty()).and_then(|id| {
-            let mut connection = crate::pulse::Connection::open("rift-clip")?;
+            let mut connection = crate::pulse::Connection::open("nightbarn-clip")?;
             crate::pulse::sink_for(&mut connection, Some(&id))
         });
         if let Some(sink) = sink {

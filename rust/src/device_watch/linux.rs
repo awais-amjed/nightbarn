@@ -27,7 +27,7 @@ pub(crate) fn start(sink: StreamSink<()>) {
     thread::spawn(move || {
         let mut reconnecting = false;
         loop {
-            match Connection::open("rift-device-watch") {
+            match Connection::open("nightbarn-device-watch") {
                 Some(connection) => {
                     if reconnecting && sink.add(()).is_err() {
                         return;

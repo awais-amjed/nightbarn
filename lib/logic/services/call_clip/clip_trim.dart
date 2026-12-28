@@ -97,10 +97,10 @@ abstract final class ClipTrim {
         '.${tenths % 10}';
   }
 
-  /// `rift-clip-<yyyyMMdd-HHmmss>.<extension>`, from when it was clipped.
+  /// `nightbarn-clip-<yyyyMMdd-HHmmss>.<extension>`, from when it was clipped.
   static String fileName(DateTime at, String extension) {
     String two(int n) => n.toString().padLeft(2, '0');
-    return 'rift-clip-${at.year}${two(at.month)}${two(at.day)}-'
+    return 'nightbarn-clip-${at.year}${two(at.month)}${two(at.day)}-'
         '${two(at.hour)}${two(at.minute)}${two(at.second)}.$extension';
   }
 }

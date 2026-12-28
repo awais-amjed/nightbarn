@@ -196,7 +196,7 @@ mixin _WakeChannelsMixin on _WakeChannelKeysMixin {
   }) async {
     final raw = row['ciphertext'] as String?;
     if (raw == null) return null;
-    var author = row['origin_name'] as String?;
+    var author = MessageOrigin.nameFrom(row);
     var text = raw;
     if (author == null) {
       final senderKey = row['sender_public_key'] as String?;

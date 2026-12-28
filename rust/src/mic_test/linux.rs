@@ -38,7 +38,7 @@ pub(super) fn run(
     stop: &Receiver<()>,
 ) -> Result<(), String> {
     let mut connection =
-        Connection::open("rift-mic-test").ok_or("could not reach the sound server")?;
+        Connection::open("nightbarn-mic-test").ok_or("could not reach the sound server")?;
     let source = match device_id.filter(|id| !id.starts_with(WEBRTC_DEFAULT_PREFIX)) {
         Some(id) => Some(
             source_described(&mut connection, id)

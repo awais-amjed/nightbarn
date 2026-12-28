@@ -78,7 +78,7 @@ const WAIT: Duration = Duration::from_millis(20);
 
 pub(super) fn run(frames: Receiver<Vec<i16>>, gain: &Gain) -> Result<(), String> {
     let mut connection =
-        Connection::open("rift-watch").ok_or("could not reach the sound server")?;
+        Connection::open("nightbarn-watch").ok_or("could not reach the sound server")?;
     let mut output: Option<Output> = None;
     let ended = play_until_fed(&frames, gain, &mut connection, &mut output);
     if let Some(mut output) = output {

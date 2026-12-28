@@ -2,7 +2,7 @@ Licence for code from gpu-screen-recorder (https://git.dec05eba.com/gpu-screen-r
 built into lib/librift_ffenc.so in the Linux app to take a Wayland share's picture
 into NVENC on the GPU: native/ffenc/nvenc_gl.c, adapted from its src/cuda.c,
 src/egl.c, src/pipewire_video.c and src/encoder/video/nvenc.c at commit 099a55b, and
-changed for Rift as that file's header says. Copyright dec05eba.
+changed for Nightbarn as that file's header says. Copyright dec05eba.
 
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

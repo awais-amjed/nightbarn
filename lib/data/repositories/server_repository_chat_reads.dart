@@ -98,7 +98,7 @@ mixin _ChatReadApiMixin {
     // than in each cubit keeps every reader on the same answer, and keeps the
     // 'Unknown' fallback for what it is actually for: a member whose row is
     // gone.
-    final originName = row['origin_name'] as String?;
+    final originName = MessageOrigin.nameFrom(row);
     return {
       ...row
         ..remove('sender')

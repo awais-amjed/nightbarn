@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 /// Every application stream currently playing. Empty if the server does not
 /// answer.
 pub(crate) fn list_sink_inputs() -> Vec<AudioSource> {
-    let Some(mut connection) = Connection::open("rift-audio-list") else {
+    let Some(mut connection) = Connection::open("nightbarn-audio-list") else {
         return Vec::new();
     };
     let entries: Arc<Mutex<Vec<AudioSource>>> = Arc::new(Mutex::new(Vec::new()));

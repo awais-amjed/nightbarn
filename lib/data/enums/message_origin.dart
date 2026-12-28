@@ -41,5 +41,14 @@ enum MessageOrigin {
         : MessageOrigin.webhook;
   }
 
+  /// Who a row with an origin is said to be from, or null for a member's.
+  ///
+  /// A webhook's name is its own. The server's is not read from the row: it
+  /// froze 'Rift' there, which the rename would leave on every old message.
+  static String? nameFrom(Map<String, dynamic> row) =>
+      fromRow(row) == MessageOrigin.system
+      ? 'Nightbarn'
+      : row['origin_name'] as String?;
+
   bool get isMember => this == MessageOrigin.member;
 }

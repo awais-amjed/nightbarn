@@ -74,7 +74,7 @@ fn run_capture(
     frames: FrameSender<Pcm>,
     opened: Opened,
 ) {
-    let Some(mut connection) = Connection::open("rift-screenshare-audio") else {
+    let Some(mut connection) = Connection::open("nightbarn-screenshare-audio") else {
         return;
     };
     opened.say();
@@ -296,7 +296,8 @@ fn read(stream: &mut Stream, index: u32, mixer: &mut Mixer) -> bool {
 }
 
 /// How to tell Nightbarn's own streams apart: this process, and any other copy of
-/// Nightbarn on the machine — a second profile is a call too.
+/// Nightbarn on the machine — a second profile is a call too, and may still
+/// be a copy from before the rename ([OLD_BINARY]).
 struct Rift {
     pid: u32,
     binary: String,
@@ -315,7 +316,44 @@ impl Rift {
     }
 
     fn plays(&self, input: &AudioSource) -> bool {
+        let binary = input.binary.trim().to_lowercase();
         input.pid == Some(self.pid)
-            || (!self.binary.is_empty() && input.binary.trim().to_lowercase() == self.binary)
+            || binary == OLD_BINARY
+            || (!self.binary.is_empty() && binary == self.binary)
+    }
+}
+
+/// The executable while the app was called Rift.
+const OLD_BINARY: &str = "riftchat";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn playing(pid: u32, binary: &str) -> AudioSource {
+        AudioSource {
+            index: 1,
+            sink: 0,
+            app_name: String::new(),
+            binary: binary.to_string(),
+            media_name: String::new(),
+            app_id: String::new(),
+            pid: Some(pid),
+            playing: true,
+        }
+    }
+
+    // A second profile, and an old copy that has not updated yet, are calls
+    // too: neither goes into a share of every program's sound.
+    #[test]
+    fn every_copy_of_the_app_is_told_apart_by_either_name() {
+        let own = Rift {
+            pid: 7,
+            binary: "nightbarn".to_string(),
+        };
+        assert!(own.plays(&playing(7, "")));
+        assert!(own.plays(&playing(8, "nightbarn")));
+        assert!(own.plays(&playing(8, "riftchat")));
+        assert!(!own.plays(&playing(8, "firefox")));
     }
 }

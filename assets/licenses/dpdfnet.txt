@@ -7,7 +7,7 @@ And for Ceva's own runtime for those models, with their weights (the same
 repository, branch optimized-inference, folder optimized_inference), built into
 librift_dpdfnet.so in the Linux app and rift_dpdfnet.dll in the Windows app.
 Modified: the prototypes of its assembly kernels are marked as System V's
-calling convention, so that it builds for Windows (third_party/dpdfnet in Rift's source).
+calling convention, so that it builds for Windows (third_party/dpdfnet in Nightbarn's source).
 
                                  Apache License
                            Version 2.0, January 2004

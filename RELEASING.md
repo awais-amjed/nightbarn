@@ -328,7 +328,7 @@ RIFT_UPDATE_FEED=http://127.0.0.1:8765 ./Nightbarn.AppImage
 
 ## The move from the old installer
 
-Releases before Velopack were Inno Setup installers into `C:\Program Files\Nightbarn`,
+Releases before Velopack were Inno Setup installers into `C:\Program Files\Rift`,
 which cannot update themselves: each person installs the first Velopack
 release by hand. Its first start finds the old copy (its uninstall key,
 `919df387-…_is1`) and runs the old uninstaller behind one administrator

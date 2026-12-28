@@ -192,6 +192,16 @@ void main() {
       expect(kept.map((s) => s.appName), ['Firefox']);
     });
 
+    // An old copy on another profile can run beside this one after the rename.
+    test('drops a copy from before the rename', () {
+      final kept = ScreenShareSources.withoutRift([
+        audio('rift', 'riftchat'),
+        audio('Rift', 'RiftChat.exe'),
+        audio('Firefox', 'firefox'),
+      ], ownBinary: '/opt/nightbarn/nightbarn');
+      expect(kept.map((s) => s.appName), ['Firefox']);
+    });
+
     test('keeps a different program that merely says rift', () {
       final kept = ScreenShareSources.withoutRift([
         audio('rift', 'rift-player'),
