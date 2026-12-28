@@ -340,6 +340,22 @@ prompt, before it registers the `rift://` scheme and notifications again. A
 refused prompt is remembered and not asked again. Settings and servers live in
 `%AppData%`, which neither install owns, so they carry over.
 
+## With 2.6.0: the rest of the new name
+
+The app is Nightbarn from 2.6.0-beta.1. Everything people on an older Rift see
+changes with the first full release instead, in this order:
+
+1. Before the tag: `rift-website`'s `production` finds files named
+   `nightbarn-…` (`functions/download`), or every download from joinrift.app
+   is a missing page the moment the release is out.
+2. The release, signed as usual.
+3. `rift-website`: `nightbarn` into `production`, and nightbarn.app's own
+   projects moved to that branch (its README, *Deploying*).
+4. `rift-central`: the emails, with the new sender address once it is verified,
+   and the monitor. Then `rift-admin`.
+5. The forwards from joinrift.app, last, and only once web.joinrift.app tells
+   people their account stays at that address.
+
 ## The web app
 
 The web app is on Cloudflare Pages, on the nightbarn.app account: a release at
