@@ -77,7 +77,8 @@ class ClipSendList extends StatelessWidget {
       for (final person in people ?? const <ClipPerson>[]) _person(person),
     ];
     return SizedBox(
-      // Held still while a search changes how much there is to show.
+      // Held still while a search changes how much there is to show. Less where
+      // the window has no room for it.
       height: _height,
       child: rows.isEmpty
           ? Center(

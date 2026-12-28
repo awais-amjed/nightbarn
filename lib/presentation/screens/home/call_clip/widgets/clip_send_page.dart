@@ -201,58 +201,65 @@ class _ClipSendPageState extends State<ClipSendPage> {
       title: 'Send clip',
       subtitle: '${widget.length} · ${widget.server.name}',
       maxWidth: K.dialogWidth,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SearchPill(
-            controller: _search,
-            focusNode: _searchFocus,
-            hint: dms ? 'Search channels and members' : 'Search channels',
-            autofocus: true,
-            onChanged: _typed,
-          ),
-          const SizedBox(height: 6),
-          ClipSendList(
-            channels: ClipTargets.channels(widget.server, _search.text),
-            people: dms ? _people : const [],
-            server: widget.server,
-            held: widget.held,
-            picked: _picked.keys.toSet(),
-            onToggle: _toggle,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _text,
-            hint: 'Add a message (optional)',
-            enabled: !_sending,
-            maxLines: 2,
-            minLines: 1,
-            maxLength: 500,
-          ),
-          if (timedOut) ...[
-            const SizedBox(height: 8),
-            HintCard(
-              icon: Icons.timer_outlined,
-              text:
-                  "You're timed out until "
-                  '${timeOutEndLabel(widget.server.user!.timedOutUntil!)}, so '
-                  "you can't send this yet.",
+      // A body, not a form: in a short window the list gives way, rather than
+      // the page scrolling with the message box half under the buttons.
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SearchPill(
+              controller: _search,
+              focusNode: _searchFocus,
+              hint: dms ? 'Search channels and members' : 'Search channels',
+              autofocus: true,
+              onChanged: _typed,
             ),
-          ] else if (_tooBig) ...[
-            const SizedBox(height: 8),
-            HintCard(
-              icon: Icons.info_outlined,
-              text:
-                  'This part is ${humanSize(widget.bytes)}. '
-                  '${widget.server.name} takes files up to '
-                  '${humanSize(widget.server.limits.maxAttachmentBytes)}.',
+            const SizedBox(height: 6),
+            Flexible(
+              child: ClipSendList(
+                channels: ClipTargets.channels(widget.server, _search.text),
+                people: dms ? _people : const [],
+                server: widget.server,
+                held: widget.held,
+                picked: _picked.keys.toSet(),
+                onToggle: _toggle,
+              ),
             ),
-          ] else if (_plainWarning case final warning?) ...[
-            const SizedBox(height: 8),
-            HintCard(icon: Icons.lock_open_rounded, text: warning),
+            const SizedBox(height: 12),
+            AppTextField(
+              controller: _text,
+              hint: 'Add a message (optional)',
+              enabled: !_sending,
+              maxLines: 2,
+              minLines: 1,
+              maxLength: 500,
+            ),
+            if (timedOut) ...[
+              const SizedBox(height: 8),
+              HintCard(
+                icon: Icons.timer_outlined,
+                text:
+                    "You're timed out until "
+                    '${timeOutEndLabel(widget.server.user!.timedOutUntil!)}, so '
+                    "you can't send this yet.",
+              ),
+            ] else if (_tooBig) ...[
+              const SizedBox(height: 8),
+              HintCard(
+                icon: Icons.info_outlined,
+                text:
+                    'This part is ${humanSize(widget.bytes)}. '
+                    '${widget.server.name} takes files up to '
+                    '${humanSize(widget.server.limits.maxAttachmentBytes)}.',
+              ),
+            ] else if (_plainWarning case final warning?) ...[
+              const SizedBox(height: 8),
+              HintCard(icon: Icons.lock_open_rounded, text: warning),
+            ],
           ],
-        ],
+        ),
       ),
       actions: [
         AppButton(

@@ -79,9 +79,10 @@ void main() {
     Future<List<ClipPerson>> Function(String query)? find,
     Server? on,
     Set<String> held = const {},
+    double height = 900,
   }) async {
     tester.view
-      ..physicalSize = const Size(1200, 900)
+      ..physicalSize = Size(1200, height)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -217,6 +218,24 @@ void main() {
     await tester.pump();
     expect(find.text(warning), findsOneWidget);
   });
+
+  for (final height in [728.0, K.windowMinHeight]) {
+    testWidgets('$height high, the list gives way, not what is under it', (
+      tester,
+    ) async {
+      await pump(tester, height: height);
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      // The rule over the buttons, which used to cut the counter.
+      final rule = tester.getTopLeft(find.byType(Divider).last).dy;
+      for (final under in [
+        find.text('0/500'),
+        find.textContaining('is not encrypted'),
+      ]) {
+        expect(tester.getBottomLeft(under).dy, lessThan(rule));
+      }
+    });
+  }
 
   testWidgets('more than the server takes is said, not tried', (tester) async {
     await pump(tester, bytes: 2000);
