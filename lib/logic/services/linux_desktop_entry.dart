@@ -19,6 +19,10 @@ import 'storage_namespace.dart';
 /// checks, and refuses with "An app id is required" — so push-to-talk asks
 /// for one whatever the build.
 ///
+/// It is also what makes `rift://` and `nightbarn://` links, the invite page's
+/// "Open in Nightbarn", open Nightbarn: the entry claims both and the desktop
+/// passes the link as an argument (`linux/runner/single_instance.cc`).
+///
 /// Not hidden. GNOME Settings lists only visible entries, and its page for
 /// Nightbarn is the one place the push-to-talk key can be changed once the
 /// desktop owns it — a `NoDisplay` entry made that page unreachable.
@@ -117,6 +121,7 @@ class LinuxDesktopEntry {
         if (!replace &&
             appImage == null &&
             named != null &&
+            named != program &&
             File(named).existsSync()) {
           return;
         }
@@ -129,10 +134,22 @@ class LinuxDesktopEntry {
     try {
       await own.parent.create(recursive: true);
       await own.writeAsString(wanted);
+      await _indexSchemes(own.parent.path);
     } catch (e) {
       HelperMethods.printDebug(
         'LinuxDesktopEntry: could not write $fileName – $e',
       );
+    }
+  }
+
+  /// Rebuilds the list GNOME looks a link's scheme up in, which it does not
+  /// do itself when an entry changes. Without the tool (`desktop-file-utils`,
+  /// which most desktops have) the links open nothing; the menu still works.
+  static Future<void> _indexSchemes(String applications) async {
+    try {
+      await Process.run('update-desktop-database', [applications]);
+    } catch (e) {
+      HelperMethods.printDebug('LinuxDesktopEntry: link schemes – $e');
     }
   }
 
@@ -169,10 +186,11 @@ class LinuxDesktopEntry {
       'Type=Application\n'
       'Name=Nightbarn\n'
       'Comment=Voice, video and chat\n'
-      'Exec=${quoteExec(executable)}\n'
+      'Exec=${quoteExec(executable)} %u\n'
       '${withIcon ? 'Icon=$appId\n' : ''}'
       'Terminal=false\n'
       'Categories=Network;InstantMessaging;Chat;\n'
+      'MimeType=x-scheme-handler/rift;x-scheme-handler/nightbarn;\n'
       'StartupWMClass=$appId\n'
       '$_marker\n';
 

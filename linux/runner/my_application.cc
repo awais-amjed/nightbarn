@@ -130,7 +130,7 @@ static void my_application_activate(GApplication* application) {
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
   rift::WatchSeen(window, view);
-  rift::ListenForLaunches(window, view);
+  rift::ListenForLaunches(window, view, self->dart_entrypoint_arguments);
   rift::InstallNoiseFilter();
   rift::InstallCallClip();
   rift::InstallStreamTextures(view);

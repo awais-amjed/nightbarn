@@ -492,6 +492,18 @@ void main() {
       );
     });
 
+    test('opens invite links, and still names its program', () {
+      final entry = LinuxDesktopEntry.entry('/a/Nightbarn.AppImage');
+      expect(entry, contains('\nExec=/a/Nightbarn.AppImage %u\n'));
+      expect(
+        entry,
+        contains(
+          '\nMimeType=x-scheme-handler/rift;x-scheme-handler/nightbarn;\n',
+        ),
+      );
+      expect(LinuxDesktopEntry.execOf(entry), '/a/Nightbarn.AppImage');
+    });
+
     test('quotes a path with spaces, and reads it back', () {
       const path = r'/home/a/My Apps/Nightbarn "beta" $1.AppImage';
       final entry = LinuxDesktopEntry.entry(path);

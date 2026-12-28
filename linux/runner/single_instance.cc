@@ -16,6 +16,9 @@ namespace {
 // The longest activation token taken from a later launch.
 constexpr gsize kTokenMax = 512;
 
+// The longest invite link taken from one: a server's address and a code.
+constexpr gsize kLinkMax = 2048;
+
 // What a launch's first byte asks for: the window shown, or left as it is
 // (the autostart entry's `--minimized`, firing after Nightbarn was opened by
 // hand).
@@ -89,6 +92,33 @@ const gchar* LaunchToken() {
   return token != nullptr ? token : "";
 }
 
+// The invite link a launch was asked to open, or null. The app-menu entry
+// claims both schemes (LinuxDesktopEntry) and passes the link as an argument.
+const gchar* LinkIn(gchar** arguments) {
+  for (gchar** arg = arguments; arg && *arg; arg++) {
+    if (g_ascii_strncasecmp(*arg, "rift:", 5) == 0 ||
+        g_ascii_strncasecmp(*arg, "nightbarn:", 10) == 0) {
+      return strlen(*arg) <= kLinkMax ? *arg : nullptr;
+    }
+  }
+  return nullptr;
+}
+
+// Gives |link| to app_links, which reads links only from the application's
+// `command-line` signal. The runner never raises that one: it handles its
+// own command line, to be one copy per profile (AcquireSingleInstance).
+void DeliverLink(const gchar* link) {
+  GApplication* application = g_application_get_default();
+  if (application == nullptr) return;
+  const gchar* arguments[] = {APPLICATION_ID, link};
+  g_autoptr(GApplicationCommandLine) command_line =
+      G_APPLICATION_COMMAND_LINE(g_object_new(
+          G_TYPE_APPLICATION_COMMAND_LINE, "arguments",
+          g_variant_new_bytestring_array(arguments, 2), nullptr));
+  int status = 0;
+  g_signal_emit_by_name(application, "command-line", command_line, &status);
+}
+
 enum class Answer {
   kHandedOver,
   // On its way out, or not answering yet: ask again.
@@ -98,8 +128,8 @@ enum class Answer {
 };
 
 // Asks the copy listening at |address| to show itself, or only whether there
-// is one for a minimised launch.
-Answer HandOver(GSocketAddress* address, bool minimized) {
+// is one for a minimised launch, and gives it |link| when there is one.
+Answer HandOver(GSocketAddress* address, bool minimized, const gchar* link) {
   g_autoptr(GSocketClient) client = g_socket_client_new();
   g_socket_client_set_timeout(client, 2);
   g_autoptr(GError) error = nullptr;
@@ -117,8 +147,14 @@ Answer HandOver(GSocketAddress* address, bool minimized) {
   const char ask = minimized ? kStayHidden : kShow;
   GOutputStream* out = g_io_stream_get_output_stream(G_IO_STREAM(connection));
   g_output_stream_write_all(out, &ask, 1, nullptr, nullptr, nullptr);
-  g_output_stream_write_all(out, token, strlen(token), nullptr, nullptr,
-                            nullptr);
+  g_output_stream_write_all(out, token, strnlen(token, kTokenMax), nullptr,
+                            nullptr, nullptr);
+  if (link != nullptr) {
+    // After the token's own end, where a copy from before links stops reading.
+    g_output_stream_write_all(out, "\0", 1, nullptr, nullptr, nullptr);
+    g_output_stream_write_all(out, link, strlen(link), nullptr, nullptr,
+                              nullptr);
+  }
   // The end of the request, which the running copy reads up to.
   GSocket* socket = g_socket_connection_get_socket(connection);
   g_socket_shutdown(socket, FALSE, TRUE, nullptr);
@@ -171,16 +207,19 @@ gboolean OnLaunch(GSocketService* /*service*/, GSocketConnection* connection,
   // The launch writes its request and ends it at once; one that does not is
   // given up on rather than left holding the UI thread.
   g_socket_set_timeout(g_socket_connection_get_socket(connection), 1);
-  gchar request[kTokenMax + 2];
+  gchar request[1 + kTokenMax + 1 + kLinkMax + 1];
   gsize length = 0;
   g_input_stream_read_all(g_io_stream_get_input_stream(G_IO_STREAM(connection)),
-                          request, kTokenMax + 1, &length, nullptr, nullptr);
+                          request, sizeof request - 1, &length, nullptr, nullptr);
   request[length] = '\0';
   const bool shown = !quitting && listening_window != nullptr;
   if (shown && length > 0 && request[0] != kStayHidden) {
     // A request from before the first byte is the token alone.
     const gchar* token = request[0] == kShow ? request + 1 : request;
     Show(listening_window, token);
+    // What follows the token's end, if anything does.
+    const gchar* link = request + strlen(request) + 1;
+    if (link < request + length) DeliverLink(link);
   }
   const char answer = shown ? kDone : kQuitting;
   g_output_stream_write_all(
@@ -211,9 +250,10 @@ bool AcquireSingleInstance(gchar** arguments) {
   g_autofree gchar* path = SocketPath(arguments);
   g_autoptr(GSocketAddress) address = g_unix_socket_address_new(path);
   const bool minimized = StartedMinimized(arguments);
+  const gchar* link = LinkIn(arguments);
   const gint64 give_up = g_get_monotonic_time() + kWaitForQuitUs;
   while (true) {
-    const Answer answer = HandOver(address, minimized);
+    const Answer answer = HandOver(address, minimized, link);
     if (answer == Answer::kHandedOver) return false;
     // Nobody listens and nobody else is taking the name: this copy takes it.
     // A copy holding the lock is starting, and is listening in a moment.
@@ -242,8 +282,11 @@ bool AcquireSingleInstance(gchar** arguments) {
   return true;
 }
 
-void ListenForLaunches(GtkWindow* window, FlView* view) {
+void ListenForLaunches(GtkWindow* window, FlView* view, gchar** arguments) {
   listening_window = window;
+  const gchar* link = LinkIn(arguments);
+  // Held by app_links until Dart asks for it.
+  if (link != nullptr) DeliverLink(link);
   g_signal_connect(window, "destroy", G_CALLBACK(OnWindowDestroyed), nullptr);
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   FlMethodChannel* channel = fl_method_channel_new(

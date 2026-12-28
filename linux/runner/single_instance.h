@@ -11,7 +11,9 @@
 // or a search starts a second copy. That copy cannot have the profile the first
 // one holds (Hive locks hydrated_box.lock), so it stops before its window is
 // shown, and nothing appears. So a second launch hands over to the running
-// copy, which shows its window, and exits.
+// copy, which shows its window, and exits. A launch that opens an invite link
+// (`rift://` or `nightbarn://`, the invite page's "Open in Nightbarn") hands
+// the link over too.
 //
 // The running copy listens on a socket in the user's runtime directory, named
 // for the profile Dart resolves (StorageNamespace): RIFT_PROFILE when set,
@@ -31,8 +33,9 @@ namespace rift {
 bool AcquireSingleInstance(gchar** arguments);
 
 // Shows |window| each time a later launch asks for it, and hears from Dart
-// on |view|'s engine when Nightbarn starts to quit.
-void ListenForLaunches(GtkWindow* window, FlView* view);
+// on |view|'s engine when Nightbarn starts to quit. Call it once the plugins
+// are registered: the link this copy was started with goes to app_links here.
+void ListenForLaunches(GtkWindow* window, FlView* view, gchar** arguments);
 
 }  // namespace rift
 
