@@ -356,7 +356,14 @@ changes with the first full release instead, in this order:
    image stays `rift-console`: a console up to 1.9.7 updates by that name alone.
 5. `rift-central`: the emails, with the new sender address once it is verified,
    and the monitor. Then `rift-admin`.
-6. The forwards from joinrift.app, last. Never one for web.joinrift.app: the keys
+6. The bot SDKs, from their `nightbarn` branches. npm: `@nightbarn/rtc-node` first
+   (`node-sdks`, its `RIFT.md`), then `npm install` in `rift-bot-sdk-node`, whose
+   lock file cannot name a package before it exists, then `@nightbarn/bot-sdk`.
+   crates.io: `nightbarn-bot`. After that `npm deprecate` on `@joinrift/bot-sdk`
+   and `@joinrift/rtc-node`, and a last `rift-bot` whose README names the new
+   crate, since crates.io has no such mark. `@joinrift/rtc-ffi-bindings`, its
+   platform packages and `joinrift-livekit` stay: the new ones depend on them.
+7. The forwards from joinrift.app, last. Never one for web.joinrift.app: the keys
    of whoever uses it are in the browser under that address, and the app served
    there says how to take them along (`webAppMovedTo`).
 
