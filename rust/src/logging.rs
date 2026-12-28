@@ -336,8 +336,9 @@ pub(crate) fn load_failure(what: &str, path: &Path, error: &str) -> String {
 }
 
 /// `message` with token-shaped values replaced by `[redacted]`: anything that
-/// looks like a JWT, the word after `Bearer`, and the value of a parameter in
-/// [SECRET_NAMES] (`name=value`, `name: value` or JSON's `"name":"value"`).
+/// looks like a JWT, the word after `Bearer`, the server and code of an invite
+/// link, and the value of a parameter in [SECRET_NAMES] (`name=value`,
+/// `name: value` or JSON's `"name":"value"`).
 ///
 /// A safety net, not a licence: a log line should still never be written with
 /// a secret in it. This catches the ones a library or an error message adds.
@@ -355,6 +356,16 @@ pub(crate) fn redact(message: &str) -> String {
             out.push_str(&message[i..i + 7]);
             let end = value_end(bytes, i + 7);
             if end > i + 7 {
+                out.push_str("[redacted]");
+            }
+            i = end;
+            continue;
+        }
+        // An invite: `rift://join#<server>#<code>`, or the same on a website.
+        if i > 0 && bytes[i - 1] == b'/' && starts_word(bytes, i, b"join#") {
+            out.push_str(&message[i..i + 5]);
+            let end = value_end(bytes, i + 5);
+            if end > i + 5 {
                 out.push_str("[redacted]");
             }
             i = end;
@@ -506,6 +517,20 @@ mod tests {
             "ws://h/realtime/v1/websocket?apikey=[redacted]&vsn=1.0.0"
         );
         assert_eq!(redact("password: hunter2"), "password: [redacted]");
+    }
+
+    #[test]
+    fn redacts_invites() {
+        // Velopack writes the launch's arguments, a tapped invite among them.
+        assert_eq!(
+            redact(r#"Running with args: ["rift://join#https://a.example#ab12"]"#),
+            r#"Running with args: ["rift://join#[redacted]"]"#
+        );
+        assert_eq!(
+            redact("https://nightbarn.app/join#https://a.example%23ab12 failed"),
+            "https://nightbarn.app/join#[redacted] failed"
+        );
+        assert_eq!(redact("rejoin#4 and /join"), "rejoin#4 and /join");
     }
 
     #[test]

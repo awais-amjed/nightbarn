@@ -1622,8 +1622,9 @@ chip's name and its working set, seen on an M2 Mac mini Dec 1 2026).
 send. So a line never carries a secret or anything from a sealed message — a
 link preview's failure names only the host. As a safety net, every line
 passes through `redact` before it is written: anything shaped like a JWT, the
-word after `Bearer`, and the value of `access_token`, `apikey`, `token`,
-`password` and the like become `[redacted]`. What it does carry: the version
+word after `Bearer`, the server and code in an invite link (Velopack logs the
+arguments of a launch, and a tapped invite is one), and the value of
+`access_token`, `apikey`, `token`, `password` and the like become `[redacted]`. What it does carry: the version
 and system, the GPUs and their drivers, recent crashes and how
 Android ended the runs before (library paths and offsets, no memory contents), server and room ids, error text, device
 names, and the title of a window being shared.
