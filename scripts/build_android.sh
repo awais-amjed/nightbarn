@@ -51,7 +51,7 @@ cp -f "$apk" "build/release/nightbarn-$version-android.apk"
 
 flutter build appbundle --release
 cp -f build/app/outputs/bundle/release/app-release.aab "build/release/nightbarn-$version-android.aab"
-ls -l build/release/rift-"$version"-android*
+ls -l build/release/nightbarn-"$version"-android*
 
 # Each APK must hold exactly the ABIs it is named for, or a device can choose
 # one it has no Flutter library for.
