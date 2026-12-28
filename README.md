@@ -33,7 +33,7 @@
 <br>
 
 <p align="center">
-  <img src=".github/assets/app-channels.png" width="880" alt="A Nightbarn server: channels on the left, an encrypted conversation in the middle, members on the right">
+  <img src=".github/assets/app-channels.webp" width="880" alt="A Nightbarn server: channels on the left, an encrypted conversation in the middle, members on the right">
 </p>
 
 <br>
@@ -359,7 +359,7 @@ chats. Nothing here sits behind a subscription.
 </table>
 
 <p align="center">
-  <img src=".github/assets/app-voice.png" width="880" alt="A Nightbarn voice channel with three people in the call">
+  <img src=".github/assets/app-voice.webp" width="880" alt="A Nightbarn voice channel: five people in the call, one of them sharing a game">
 </p>
 
 ## Feature support by platform
