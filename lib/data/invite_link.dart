@@ -103,17 +103,20 @@ class InviteLink {
   /// which is not legal inside a fragment, comes back escaped as `%23`: the
   /// separator between the server's address and the code. Put back after the
   /// first `#` only; nothing an invite carries has a `#` of its own.
+  ///
+  /// The server is always written out in one of these, `http` and all. A link
+  /// without one is something else, which [parse] would read as an invite to
+  /// a server called `nightbarn://join`.
   static InviteLink? fromOpened(String link) {
     final fragment = link.indexOf('#');
-    if (fragment < 0 || link.indexOf('#', fragment + 1) >= 0) {
-      return parse(link);
-    }
-    return parse(
-      link.substring(0, fragment + 1) +
-          link
-              .substring(fragment + 1)
-              .replaceAll(RegExp('%23', caseSensitive: false), '#'),
-    );
+    final whole = fragment >= 0 && link.indexOf('#', fragment + 1) < 0
+        ? link.substring(0, fragment + 1) +
+              link
+                  .substring(fragment + 1)
+                  .replaceAll(RegExp('%23', caseSensitive: false), '#')
+        : link;
+    final invite = parse(whole);
+    return invite != null && _looksLikeUrl(invite.serverUrl) ? invite : null;
   }
 
   static InviteLink? _make(String serverUrl, String inviteCode) {

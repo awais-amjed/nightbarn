@@ -151,6 +151,16 @@ void main() {
       expect(link?.inviteCode, code);
     });
 
+    test('is not an invite with no server in it', () {
+      for (final link in [
+        'nightbarn://join#access_token=a.b.c&token_type=bearer',
+        'rift://join#ab12',
+        'nightbarn://join',
+      ]) {
+        expect(InviteLink.fromOpened(link), isNull, reason: link);
+      }
+    });
+
     test('leaves a %23 before the fragment alone', () {
       final link = InviteLink.fromOpened(
         'https://rift.example/a%23b/join#$server#$code',

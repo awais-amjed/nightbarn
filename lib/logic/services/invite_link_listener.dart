@@ -18,11 +18,22 @@ import '../helper_methods.dart';
 /// app *is* how a cold-start link is delivered, so the first one is held and
 /// handed to the first listener; that is [_pending].
 class InviteLinkListener {
-  InviteLinkListener._();
+  static final InviteLinkListener instance = InviteLinkListener.reading(
+    links: () => AppLinks().stringLinkStream,
+    launchLink: () => AppLinks().getInitialLinkString(),
+  );
 
-  static final InviteLinkListener instance = InviteLinkListener._();
+  /// The platform's two ways of handing over a link: as it arrives, and the
+  /// one the app was started with, on request.
+  final Stream<String> Function() _links;
+  final Future<String?> Function() _launchLink;
 
-  final AppLinks _appLinks = AppLinks();
+  @visibleForTesting
+  InviteLinkListener.reading({
+    required Stream<String> Function() links,
+    required Future<String?> Function() launchLink,
+  }) : _links = links,
+       _launchLink = launchLink;
 
   // Lives as long as the process: this is the one listener for links
   // arriving from outside, and there is no moment to stop wanting them.
@@ -38,7 +49,11 @@ class InviteLinkListener {
   /// not change, and handling it twice would open the join dialog twice.
   bool _initialConsumed = false;
 
-  /// A link just handled, briefly, so a duplicate delivery is not acted on.
+  /// What the stream brought before the launch link was known, which is often
+  /// that same link.
+  List<String>? _early = [];
+
+  /// The launch link just handled, briefly, for a stream that brings it after.
   String? _echo;
 
   /// Starts listening, and replays a cold-start invite to [onInvite].
@@ -68,8 +83,11 @@ class InviteLinkListener {
         // it to `%23` and the two halves come back glued together. The
         // platform hands over the text exactly as it arrived; that is what to
         // read.
-        _subscription = _appLinks.stringLinkStream.listen(
-          _handle,
+        _subscription = _links().listen(
+          (link) {
+            _early?.add(link);
+            _handle(link);
+          },
           onError: (Object e) =>
               HelperMethods.printDebug('InviteLinkListener: stream – $e'),
         );
@@ -80,31 +98,27 @@ class InviteLinkListener {
       }
     }
 
-    // The link that launched the app has to be *asked* for; it will not come
-    // down the stream.
-    //
-    // `AppLinks` is a singleton with one broadcast controller behind one
-    // platform channel, and supabase_flutter — which uses the same package to
-    // catch OAuth callbacks — subscribes during `Supabase.initialize`, long
-    // before this does. The native side replays the launch link to the first
-    // listener only, and a broadcast stream has nothing to replay to the
-    // second. So an invite that started the app went to a listener looking for
-    // an auth callback and was dropped, in complete silence.
+    // The link that launched the app is *asked* for as well. The platforms
+    // replay it to the stream's first listener, and that was once another
+    // package's: an invite that started the app was dropped in complete
+    // silence. Whichever way it comes first is the one acted on.
     if (_initialConsumed) return;
     _initialConsumed = true;
     try {
-      final initial = await _appLinks.getInitialLinkString();
-      if (initial == null) return;
+      final initial = await _launchLink();
+      final heard = _early?.contains(initial) ?? false;
+      if (initial == null || initial.isEmpty || heard) return;
       _handle(initial);
-      // Belt and braces: if the ordering above ever changes and the stream
-      // does deliver it, the same invite must not open two dialogs. A repeat
-      // this soon is an echo; the same link tapped again later is not.
+      // A repeat this soon is an echo; the same link tapped again later is
+      // not.
       _echo = initial;
       Timer(const Duration(seconds: 3), () => _echo = null);
     } catch (e) {
       HelperMethods.printDebug(
         'InviteLinkListener: could not read the launch link – $e',
       );
+    } finally {
+      _early = null;
     }
   }
 
@@ -121,7 +135,9 @@ class InviteLinkListener {
     if (invite == null) {
       // Not the link itself: it came from outside, and a mistyped invite
       // still holds a server's address and code. The log goes in bug reports.
-      HelperMethods.printDebug('InviteLinkListener: a link that is not an invite');
+      HelperMethods.printDebug(
+        'InviteLinkListener: a link that is not an invite',
+      );
       return;
     }
     final receiver = _onInvite;

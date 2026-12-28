@@ -1194,6 +1194,14 @@ the Mac app is not hardened (§8), so `DYLD_INSERT_LIBRARIES` gives such a
 program the same, and hashing the library before each load would not close
 it alone (review, Dec 5 2026).
 
+A link is something anybody can offer: any web page can open Nightbarn with a
+`nightbarn://` or `rift://` of its own making. All one can do is open the
+Join window filled in, which asks the server it names about the invite;
+joining is still the person's to press. It never signs anybody in to a
+central account (`centralAuthOptions`): an `access_token` in a link would be
+its author's, and the person's backups would go to that author's account
+without their noticing.
+
 CS2's dead reports (§5) are a claim each person's Nightbarn makes about
 themselves. A report counts only from the connection that sent it and only
 about that person (`DeadSignal`, `deadReportOf`), so a member can lower or

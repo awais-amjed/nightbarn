@@ -21,6 +21,7 @@ import 'logic/services/app_log.dart';
 import 'logic/services/app_window.dart';
 import 'logic/services/browser_apis.dart';
 import 'logic/services/call_foreground_service.dart';
+import 'logic/services/central_auth_options.dart';
 import 'logic/services/chat_clip/chat_clip.dart';
 import 'logic/services/file_save/save_target.dart';
 import 'logic/services/gpu_codecs.dart';
@@ -222,14 +223,14 @@ class AppBootstrap {
         File('$directory/central_auth.json'),
         legacySessionKey: legacyKey,
       );
-      authOptions = FlutterAuthClientOptions(
+      authOptions = centralAuthOptions(
         localStorage: storage,
         pkceAsyncStorage: storage,
       );
     } else if (storageSuffix.isEmpty) {
-      authOptions = const FlutterAuthClientOptions();
+      authOptions = centralAuthOptions();
     } else {
-      authOptions = FlutterAuthClientOptions(
+      authOptions = centralAuthOptions(
         localStorage: SharedPreferencesLocalStorage(
           persistSessionKey: legacyKey,
         ),
