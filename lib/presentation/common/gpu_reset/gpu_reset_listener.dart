@@ -11,8 +11,8 @@ import '../../../logic/services/gpu_reset.dart';
 import '../../../logic/services/host_platform.dart';
 import '../../../logic/services/tray_service/tray_service.dart';
 
-/// Restarts Rift when the runner says the GPU its window draws with was lost,
-/// back into the call it was in, as Restart to update does ([GpuReset]).
+/// Restarts Nightbarn when the runner says the GPU its window draws with was
+/// lost, back into the call it was in, as Restart to update does ([GpuReset]).
 ///
 /// Nothing is asked: the window is white and cannot draw a question, and
 /// what the restart takes, a few seconds of the call, is less than the
@@ -24,7 +24,7 @@ class GpuResetListener extends StatefulWidget {
   const GpuResetListener({super.key, required this.child});
 
   /// A loss this soon after a restart for one is not followed by another: a
-  /// GPU that keeps going would restart Rift over and over.
+  /// GPU that keeps going would restart Nightbarn over and over.
   static const settleTime = Duration(minutes: 1);
 
   @override
@@ -42,8 +42,8 @@ class _GpuResetListenerState extends State<GpuResetListener> {
     if (GpuReset.startedAfterReset) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => HelperMethods.showToast(
-          title: 'Rift restarted',
-          description: 'Your graphics driver restarted, so Rift did too.',
+          title: 'Nightbarn restarted',
+          description: 'Your graphics driver restarted, so Nightbarn did too.',
           autoCloseDuration: const Duration(seconds: 8),
         ),
       );
@@ -75,7 +75,7 @@ class _GpuResetListenerState extends State<GpuResetListener> {
     final app = context.read<AppCubit>();
     final call = context.read<LiveKitCubit>().state.toResume(DateTime.now());
     HelperMethods.printDebug(
-      '[GPU] the window can no longer be drawn; restarting Rift'
+      '[GPU] the window can no longer be drawn; restarting Nightbarn'
       '${call == null ? '' : ' to rejoin the call'}',
     );
     if (!await GpuReset.relaunch()) {

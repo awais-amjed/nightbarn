@@ -57,7 +57,7 @@ class _StubNotificationsCubit extends Cubit<NotificationsState>
 
 Server _server([String id = 'srv-1']) => Server(
   id: id,
-  name: 'Rift HQ',
+  name: 'Nightbarn HQ',
   supabaseUrl: 'https://hq.example.co',
   token: 't',
 );

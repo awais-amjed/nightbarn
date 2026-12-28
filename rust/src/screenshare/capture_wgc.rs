@@ -1,9 +1,9 @@
-//! A Windows share on Rift's own Windows Graphics Capture session
+//! A Windows share on Nightbarn's own Windows Graphics Capture session
 //! (`docs/gpu-codecs/STEP1_WINDOWS.md`): each picture stays on the GPU and goes
 //! to NVENC on the same device, drawn into NV12 by ffenc. A whole screen on
 //! Windows 10, where that session would draw a yellow border, is duplicated with
 //! DXGI on the same device instead ([`dxgi`]). When any of it refuses, the share
-//! runs on libwebrtc's capturer as before, with no second picker, since Rift's
+//! runs on libwebrtc's capturer as before, with no second picker, since Nightbarn's
 //! own list chose the source.
 //!
 //! Read from OBS's `libobs-winrt/winrt-capture.cpp`, FFmpeg's
@@ -184,7 +184,7 @@ pub(crate) fn share_device() -> Option<ID3D11Device> {
 /// It outlives the session when a feed reading memory took the share to
 /// libwebrtc's capturer ([`Handoff::ReadsMemory`]): an encoder opened while it
 /// runs there, as for a move from VP9 back to H265, then opens on this device,
-/// and the share comes back to Rift's session on it (`capture::spawn`). Cleared
+/// and the share comes back to Nightbarn's session on it (`capture::spawn`). Cleared
 /// with it, as before, the encoder opened without the device and the share
 /// stayed on libwebrtc's capturer, its pictures through memory, to the end
 /// (Nov 8 2026, `STEP4_AMD_WINDOWS.md`).
@@ -211,7 +211,7 @@ impl Drop for HeldDevice {
     }
 }
 
-/// How a share went on Rift's own capture.
+/// How a share went on Nightbarn's own capture.
 pub(super) enum Handoff {
     /// It ran, and is over.
     Done,
@@ -223,7 +223,7 @@ pub(super) enum Handoff {
     ReadsMemory(CaptureRequest, HeldDevice),
 }
 
-/// Whether a share goes on Rift's own capture: with the switch on, in a codec the
+/// Whether a share goes on Nightbarn's own capture: with the switch on, in a codec the
 /// GPU makes, to an encoder that takes the picture on the GPU. A screen where
 /// Windows Graphics Capture would draw its border is duplicated instead
 /// ([`Target::Duplicated`]).
@@ -955,7 +955,7 @@ impl Recapture for Running<'_> {
     }
 }
 
-/// Runs the share on Rift's own capture until a stop, the source's end, or a feed
+/// Runs the share on Nightbarn's own capture until a stop, the source's end, or a feed
 /// that needs pictures in memory, which hands over to libwebrtc's capturer.
 /// `held` is the device of a share coming back from there, opened on again.
 pub(super) fn run(
@@ -1028,7 +1028,7 @@ pub(super) fn run(
         return Handoff::Fallback(request);
     };
     // libwebrtc's DXGI capturer holds every output duplicated while it lives,
-    // and an output is duplicated once per process: it goes before Rift's
+    // and an output is duplicated once per process: it goes before Nightbarn's
     // duplication opens.
     let capturer = (!matches!(target, Target::Duplicated(_))).then_some(capturer);
 
@@ -1049,12 +1049,12 @@ pub(super) fn run(
     let session = match open_session(&winrt_device, target, cursor, &flow, &mut hdr) {
         Ok(session) => session,
         Err(e) => {
-            log::warn!("capture: Rift's capture did not open ({e}); libwebrtc's capturer");
+            log::warn!("capture: Nightbarn's capture did not open ({e}); libwebrtc's capturer");
             return Handoff::Fallback(request);
         }
     };
     log::info!(
-        "capture: on Rift's {}",
+        "capture: on Nightbarn's {}",
         match target {
             Target::Duplicated(_) => "DXGI duplication",
             _ => "Windows Graphics Capture session",
@@ -1221,7 +1221,7 @@ pub(super) fn run(
     }
 }
 
-/// Why a share on Rift's session stopped there.
+/// Why a share on Nightbarn's session stopped there.
 #[derive(PartialEq)]
 enum Ending {
     /// A stop, or the source's end.
@@ -1307,7 +1307,7 @@ pub(super) mod counts {
 
     /// D3D11 devices opened for a share.
     pub(in super::super) static DEVICES: AtomicU32 = AtomicU32::new(0);
-    /// Shares that ran on Rift's own session.
+    /// Shares that ran on Nightbarn's own session.
     pub(in super::super) static SESSIONS: AtomicU32 = AtomicU32::new(0);
     /// Encoders handed a picture on the GPU, each counted once: one opened on
     /// the share's device, which FFmpeg's AMF logs as "AMF via D3D11.".

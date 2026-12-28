@@ -212,7 +212,7 @@ class DmCallCubit extends Cubit<DmCallState>
       for (final entry in folded.ringing)
         IncomingDmCall(
           serverId: entry.serverId,
-          serverName: names[entry.serverId] ?? 'Rift',
+          serverName: names[entry.serverId] ?? 'Nightbarn',
           call: entry.call,
           seenAt: entry.seenAt,
         ),

@@ -44,7 +44,7 @@ class _Servers extends Cubit<ServerState> implements ServerCubit {
           servers: [
             Server(
               id: 's1',
-              name: 'Rift Test',
+              name: 'Nightbarn Test',
               supabaseUrl: 'http://localhost',
               token: 't',
               channels: [
@@ -86,7 +86,7 @@ class _Notifications extends Cubit<NotificationsState>
 
 /// A phone's bar is a thumb's width per control, and the channel's name has
 /// to share it: with search, pins, members and the menu each in a 44 box and
-/// 10 between them, the server's name under the channel's was cut to "Rift
+/// 10 between them, the server's name under the channel's was cut to "Nightbarn
 /// Te…" on a 384-wide phone (Dec 12 2026).
 void main() {
   setUpAll(() => HydratedBloc.storage = _MemoryStorage());

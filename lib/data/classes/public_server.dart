@@ -42,7 +42,7 @@ class PublicServer extends Equatable {
   final bool isListed;
   final DateTime updatedAt;
 
-  /// Set when a Rift moderator took the listing out of the directory. Only
+  /// Set when a Nightbarn moderator took the listing out of the directory. Only
   /// its owner (and moderators) ever read a hidden row, so this is how the
   /// publish dialog can say what happened and why.
   final DateTime? hiddenAt;

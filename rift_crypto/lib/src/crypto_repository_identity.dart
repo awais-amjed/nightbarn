@@ -118,11 +118,11 @@ mixin _IdentityCryptoMixin {
   /// `192.168.1.6` is rejected outright — and anything other than `localhost`
   /// additionally has to be **https**, be listed in the stack's `SITE_URL` /
   /// `URI_ALLOW_LIST`, and repeat its port in the domain. Signing the real
-  /// address would mean a Rift server could only be reached over HTTPS at a
-  /// name its operator had also configured GoTrue to expect.
+  /// address would mean a Nightbarn server could only be reached over HTTPS at
+  /// a name its operator had also configured GoTrue to expect.
   ///
   /// Nothing is lost by faking it. These two fields exist so a *wallet* can
-  /// tell you which site is asking you to sign; Rift has no wallet and no
+  /// tell you which site is asking you to sign; Nightbarn has no wallet and no
   /// third-party sites — the key is derived per `(host, serverId)`, the message
   /// is posted only to the host it was derived for, and GoTrue identifies the
   /// caller by the signing key, never by this text.

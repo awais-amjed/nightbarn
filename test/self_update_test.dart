@@ -419,29 +419,29 @@ void main() {
   group('Linux desktop entry', () {
     test('counts as an AppImage only when run from its folder', () {
       const env = {
-        'APPIMAGE': '/home/a/Rift.AppImage',
+        'APPIMAGE': '/home/a/Nightbarn.AppImage',
         'APPDIR': '/tmp/.mount_rift-abc',
       };
       expect(
         LinuxDesktopEntry.appImageOf(
           env,
-          '/tmp/.mount_rift-abc/usr/bin/riftchat',
+          '/tmp/.mount_rift-abc/usr/bin/nightbarn',
         ),
-        '/home/a/Rift.AppImage',
+        '/home/a/Nightbarn.AppImage',
       );
       // Started from a terminal that is itself an AppImage.
       expect(
-        LinuxDesktopEntry.appImageOf(env, '/home/a/dev/build/riftchat'),
+        LinuxDesktopEntry.appImageOf(env, '/home/a/dev/build/nightbarn'),
         isNull,
       );
       expect(
         LinuxDesktopEntry.appImageOf(const {
-          'APPIMAGE': '/home/a/Rift.AppImage',
-        }, '/tmp/.mount_rift-abc/usr/bin/riftchat'),
+          'APPIMAGE': '/home/a/Nightbarn.AppImage',
+        }, '/tmp/.mount_rift-abc/usr/bin/nightbarn'),
         isNull,
       );
       expect(
-        LinuxDesktopEntry.appImageOf(const {}, '/opt/rift/riftchat'),
+        LinuxDesktopEntry.appImageOf(const {}, '/opt/rift/nightbarn'),
         isNull,
       );
     });
@@ -449,7 +449,7 @@ void main() {
     test('recognises its own entry, for any program', () {
       expect(
         LinuxDesktopEntry.isOwnEntry(
-          LinuxDesktopEntry.entry('/home/a/Rift.AppImage', withIcon: true),
+          LinuxDesktopEntry.entry('/home/a/Nightbarn.AppImage', withIcon: true),
         ),
         isTrue,
       );
@@ -483,21 +483,21 @@ void main() {
 
     test('names its icon only when it has one', () {
       expect(
-        LinuxDesktopEntry.entry('/a/Rift.AppImage', withIcon: true),
+        LinuxDesktopEntry.entry('/a/Nightbarn.AppImage', withIcon: true),
         contains('\nIcon=com.codingfries.rift\n'),
       );
       expect(
-        LinuxDesktopEntry.entry('/a/Rift.AppImage'),
+        LinuxDesktopEntry.entry('/a/Nightbarn.AppImage'),
         isNot(contains('Icon=')),
       );
     });
 
     test('quotes a path with spaces, and reads it back', () {
-      const path = r'/home/a/My Apps/Rift "beta" $1.AppImage';
+      const path = r'/home/a/My Apps/Nightbarn "beta" $1.AppImage';
       final entry = LinuxDesktopEntry.entry(path);
       expect(
         entry,
-        contains(r'Exec="/home/a/My Apps/Rift \"beta\" \$1.AppImage"'),
+        contains(r'Exec="/home/a/My Apps/Nightbarn \"beta\" \$1.AppImage"'),
       );
       expect(LinuxDesktopEntry.execOf(entry), path);
       expect(

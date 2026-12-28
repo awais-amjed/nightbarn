@@ -27,7 +27,7 @@ pub(super) fn installs(roots: &[PathBuf]) -> Vec<Install> {
     installs
 }
 
-/// The game a shortcut names, unless what it runs is a launcher (Rift would
+/// The game a shortcut names, unless what it runs is a launcher (Nightbarn would
 /// say you were playing Battle.net all evening), or something that runs
 /// other programs (`flatpak run …`, a script), whose folder holds the whole
 /// system's programs.

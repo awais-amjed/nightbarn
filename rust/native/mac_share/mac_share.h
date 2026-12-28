@@ -1,8 +1,9 @@
-// A Mac share on Rift's own encoder: VideoToolbox's (vt_encoder.c), fed from a
-// ScreenCaptureKit stream of what Apple's picker chose (sck_capture.m). Built
-// into the Rust library by rust/build.rs for the Mac only, and driven from
-// rust/src/screenshare/encoder/videotoolbox.rs and capture_sck.rs; the logic
-// stays in Rust, this is only what the system's own headers have to check.
+// A Mac share on Nightbarn's own encoder: VideoToolbox's (vt_encoder.c), fed
+// from a ScreenCaptureKit stream of what Apple's picker chose (sck_capture.m).
+// Built into the Rust library by rust/build.rs for the Mac only, and driven
+// from rust/src/screenshare/encoder/videotoolbox.rs and capture_sck.rs; the
+// logic stays in Rust, this is only what the system's own headers have to
+// check.
 #ifndef RIFT_MAC_SHARE_H
 #define RIFT_MAC_SHARE_H
 
@@ -114,7 +115,7 @@ typedef void (*RiftSckPickDone)(void *ctx, RiftSckPicked *picked, const char *er
 /// Non-zero when it could not be put up (before macOS 14).
 int32_t rift_sck_pick(int32_t windows, RiftSckPickDone done, void *ctx);
 /// Takes the picker down without an answer, if it is still up (not yet driven
-/// on a Mac: a share stopped while Rift's picker is up).
+/// on a Mac: a share stopped while Nightbarn's picker is up).
 void rift_sck_pick_end(void);
 /// The chosen content's size in pixels.
 void rift_sck_picked_size(const RiftSckPicked *picked, uint32_t *width, uint32_t *height);

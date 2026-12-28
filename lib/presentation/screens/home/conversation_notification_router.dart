@@ -46,7 +46,7 @@ class _ConversationNotificationRouterState
     );
   }
 
-  /// A press that started Rift (Windows starts it to deliver one, and on a
+  /// A press that started Nightbarn (Windows starts it to deliver one, and on a
   /// phone it is the launch's own) lands before the vault has opened, and a channel opened then fails as locked:
   /// its key cannot be unwrapped without the seed. So that one waits for it.
   Future<void> _handleOnceUnlocked(

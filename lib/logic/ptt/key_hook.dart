@@ -36,8 +36,8 @@ abstract final class KeyHook {
 
   /// Input Monitoring given or taken away, as the Mac runner finds it: it
   /// looks every few seconds while a hook is wanted, since the switch is in
-  /// System Settings, with Rift in the background.
-  /// On macOS 27.2 a running Rift's answer did not change until it
+  /// System Settings, with Nightbarn in the background.
+  /// On macOS 27.2 a running Nightbarn's answer did not change until it
   /// restarted (Dec 2 2026), so in practice this reports the start.
   static final Stream<bool> accessChanges = _events
       .where((event) => event is Map && event['access'] is bool)
@@ -52,7 +52,7 @@ abstract final class KeyHook {
 
   // ── Input Monitoring (macOS) ─────────────────────────────
 
-  /// Whether the user has let Rift hear keys in other apps.
+  /// Whether the user has let Nightbarn hear keys in other apps.
   static Future<bool> access() async =>
       await _hooks.invokeMethod<bool>('access') ?? false;
 

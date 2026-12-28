@@ -1,6 +1,6 @@
 import '../classes/participant_setting.dart';
 
-/// The sounds Rift plays on this device. The call's come in the pairs a
+/// The sounds Nightbarn plays on this device. The call's come in the pairs a
 /// person thinks of them in — nobody wants the join tone and not the leave
 /// tone — and a new message is the one that stands alone.
 ///
@@ -70,7 +70,7 @@ enum AppSound {
     startAsset: 'audio/clip.mp3',
   ),
 
-  /// Rising E5–A5 pairs, the brightest thing Rift plays: a call is the one
+  /// Rising E5–A5 pairs, the brightest thing Nightbarn plays: a call is the one
   /// sound that has to be heard from across the room. Loops until answered.
   ringtone(
     label: 'Incoming calls',

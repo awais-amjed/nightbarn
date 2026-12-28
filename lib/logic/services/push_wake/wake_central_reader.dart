@@ -64,7 +64,7 @@ class WakeCentralReader {
   }) async {
     final session = await _session(storageSuffix);
     // A ring forwarded for a server says nothing about central, so an expired
-    // session there is nothing to report. Central's own ring is a Rift DM
+    // session there is nothing to report. Central's own ring is a Nightbarn DM
     // that arrived: silence about it was the bug (review, Nov 23).
     if (session == null) return aboutCentral ? failedHarvest : emptyHarvest;
 

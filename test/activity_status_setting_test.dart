@@ -20,7 +20,7 @@ class _StubServerCubit extends Cubit<ServerState> implements ServerCubit {
 }
 
 /// The setting that shows what you are playing (#25): off until turned on,
-/// kept, and what it makes Rift look for.
+/// kept, and what it makes Nightbarn look for.
 void main() {
   setUp(() => HydratedBloc.storage = MemoryStorage());
 
@@ -36,7 +36,7 @@ void main() {
     });
   });
 
-  group('what Rift looks for', () {
+  group('what Nightbarn looks for', () {
     test('games while in a call, or while the setting is on', () {
       expect(GameWatchListener.wants(inCall: false, reaches: false), isFalse);
       expect(GameWatchListener.wants(inCall: true, reaches: false), isTrue);

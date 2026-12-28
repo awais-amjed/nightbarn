@@ -13,9 +13,9 @@ import 'package:rift/presentation/screens/home/servers/add_server/publish_new_se
 
 /// The add-server dialog is opened over whichever server is on screen, and
 /// carries that server's scope. Joining moves the selection to the new
-/// server, but not the scope: the last step, read from it, said "Rift Test
+/// server, but not the scope: the last step, read from it, said "Nightbarn Test
 /// is invite-only" over Lighthouse's questions, and its Publish would have
-/// listed Rift Test.
+/// listed Nightbarn Test.
 
 class _MemoryStorage implements Storage {
   final Map<String, dynamic> _data = {};
@@ -68,7 +68,7 @@ void main() {
             create: (_) => _StubServerCubit(
               ServerState(
                 servers: [
-                  _server('rift-test', 'Rift Test'),
+                  _server('rift-test', 'Nightbarn Test'),
                   _server('lighthouse', 'Lighthouse'),
                 ],
                 selectedServerId: 'lighthouse',
@@ -94,6 +94,6 @@ void main() {
     await tester.pump();
 
     expect(find.text('Lighthouse is invite-only'), findsOneWidget);
-    expect(find.textContaining('Rift Test'), findsNothing);
+    expect(find.textContaining('Nightbarn Test'), findsNothing);
   });
 }

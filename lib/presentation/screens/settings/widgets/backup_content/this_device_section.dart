@@ -68,7 +68,7 @@ class ThisDeviceSection extends StatelessWidget {
         context: context,
         title: "Your backup isn't confirmed",
         message:
-            "Rift couldn't confirm that your cloud backup holds this vault. "
+            "Nightbarn couldn't confirm that your cloud backup holds this vault. "
             'If you sign out now and it does not, this identity and your '
             'servers are lost for good. Save a backup file first, or try '
             'again when you are online.',

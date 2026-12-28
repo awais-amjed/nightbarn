@@ -10,9 +10,9 @@ import 'panel_select.dart';
 /// The pressable half of a panel: a row of buttons, or a menu.
 ///
 /// A bot picks the *weight* of an action and not its colour, so a panel cannot
-/// paint itself into looking like part of Rift's own chrome — a fake "Sign in"
-/// in the app's accent is exactly the thing a declarative block set exists to
-/// make impossible.
+/// paint itself into looking like part of Nightbarn's own chrome — a fake "Sign
+/// in" in the app's accent is exactly the thing a declarative block set exists
+/// to make impossible.
 ///
 /// Buttons wrap rather than scroll. A bot that offers nine of them has made a
 /// menu, and a horizontal scroller would hide the ninth on a phone with no

@@ -8,7 +8,7 @@
 
 #include <crt_externs.h>
 
-// Rift's log, in the Rust library.
+// Nightbarn's log, in the Rust library.
 extern void rift_runner_log(const char *line);
 
 // Waits for the pid in $1 to go, at most 30 s, then runs the rest of its
@@ -60,7 +60,7 @@ static NSArray<NSString *> *OpenCommand(void) {
   return command;
 }
 
-/// Starts the helper in a session of its own, holding none of Rift's files
+/// Starts the helper in a session of its own, holding none of Nightbarn's files
 /// (the single-instance lock among them), so it outlives this copy.
 static BOOL StartHelper(void) {
   NSMutableArray<NSString *> *args = [NSMutableArray

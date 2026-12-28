@@ -9,9 +9,9 @@ import 'app_text_field.dart';
 /// blank will do.
 ///
 /// That sentence is the whole reason this isn't just an [AppTextField]. Every
-/// limit in Rift treats an empty box as a meaningful answer — "no limit" on a
-/// server, "inherit the server's" on a channel — and a bare number field gives
-/// no hint which of those an admin is choosing.
+/// limit in Nightbarn treats an empty box as a meaningful answer — "no limit"
+/// on a server, "inherit the server's" on a channel — and a bare number field
+/// gives no hint which of those an admin is choosing.
 class LimitField extends StatelessWidget {
   final TextEditingController controller;
   final String label;

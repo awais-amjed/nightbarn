@@ -75,7 +75,7 @@ mixin _SupabaseBackupDeleteMixin on Cubit<SupabaseBackupState> {
       SupabaseBackupState(
         notice: Notice.success(
           'Account deleted',
-          'Your Rift account and everything on it is gone. Your servers stay '
+          'Your Nightbarn account and everything on it is gone. Your servers stay '
               'on this device.',
         ),
       ),

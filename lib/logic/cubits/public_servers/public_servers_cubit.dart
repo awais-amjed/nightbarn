@@ -50,8 +50,8 @@ class PublicServersCubit extends Cubit<PublicServersState>
   /// Report button on it.
   String? get currentUserId => _repo.currentUserId;
 
-  /// Report one of the listings on screen to Rift's moderators. Handed back
-  /// rather than emitted: the dialog that asked is the one place that says
+  /// Report one of the listings on screen to Nightbarn's moderators. Handed
+  /// back rather than emitted: the dialog that asked is the one place that says
   /// whether it worked, and nothing in the list changes.
   Future<APIResponse> report(
     String listingId,

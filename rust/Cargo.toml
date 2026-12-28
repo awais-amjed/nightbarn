@@ -63,22 +63,22 @@ serde_json = "1"
 # on Android, iOS and macOS, but none on Linux or Windows, and on macOS one
 # that reaches only the unified log, never the app's log file.
 env_logger = { version = "0.11", default-features = false }
-# Velopack installs Rift and replaces it with a newer release (src/updater),
-# on every desktop, the Mac's `Rift.app` included; `public-utils` opens its
-# modules, `bundle`'s manifest among them, to the update source there. ring
-# checks the release key's signature on each release feed (Ed25519), and is
-# already in the build through rustls. ureq is Velopack's own HTTP client,
-# which the update source reads the releases with and the update's pausable
-# download (src/updater/transfer.rs) its packages; semver is Velopack's
-# version type, for leaving out releases not newer.
+# Velopack installs Nightbarn and replaces it with a newer release
+# (src/updater), on every desktop, the Mac's `Nightbarn.app` included;
+# `public-utils` opens its modules, `bundle`'s manifest among them, to the
+# update source there. ring checks the release key's signature on each release
+# feed (Ed25519), and is already in the build through rustls. ureq is Velopack's
+# own HTTP client, which the update source reads the releases with and the
+# update's pausable download (src/updater/transfer.rs) its packages; semver is
+# Velopack's version type, for leaving out releases not newer.
 velopack = { version = "=1.2.161", features = ["public-utils"] }
 ureq = "3.4"
 semver = "1"
 ring = "0.17"
 base64 = "0.23"
-# nanomp3 decodes Rift's own sounds for the cue player (src/cue), which opens
-# the output device chosen in settings. Pure Rust, no unsafe code; it matched
-# ffmpeg's decode of every cue to within one step of 32768.
+# nanomp3 decodes Nightbarn's own sounds for the cue player (src/cue), which
+# opens the output device chosen in settings. Pure Rust, no unsafe code; it
+# matched ffmpeg's decode of every cue to within one step of 32768.
 nanomp3 = "0.2.0"
 # A call clip added to the soundboard is MP3 (src/call_clip): LAME, LGPL, built
 # from source by its -sys crate.
@@ -90,7 +90,7 @@ mp3lame-encoder = "0.3.0"
 lewton = "0.10"
 ogg = "0.8"
 # deep_filter is DeepFilterNet's libDF, for the spectrum DPDFNet works on
-# (DFState in src/dpdfnet): no model and no tract, which Rift dropped with
+# (DFState in src/dpdfnet): no model and no tract, which Nightbarn dropped with
 # DeepFilterNet itself. Pinned to the commit it was used at.
 deep_filter = { git = "https://github.com/Rikorose/DeepFilterNet", rev = "d375b2d8309e0935d165700c91da9de862a99c31", default-features = false }
 # ONNX Runtime, for DPDFNet, the noise model in this library, on a computer
@@ -102,7 +102,7 @@ deep_filter = { git = "https://github.com/Rikorose/DeepFilterNet", rev = "d375b2
 ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "load-dynamic"] }
 
 [target.'cfg(any(target_os = "linux", target_os = "windows"))'.dependencies]
-# Opens Rift's FFmpeg library (native/ffenc) for a share's H264 on the GPU
+# Opens Nightbarn's FFmpeg library (native/ffenc) for a share's H264 on the GPU
 # (src/screenshare/encoder/ffmpeg.rs), so a computer it cannot load on still
 # runs the app.
 libloading = "0.9"
@@ -118,13 +118,13 @@ libc = "0.2"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libpulse-binding = "2.30.1"
-# The ScreenCast portal for a Wayland share run on Rift's own PipeWire stream
-# (src/screenshare/portal.rs): D-Bus through zbus, pure Rust, no system
+# The ScreenCast portal for a Wayland share run on Nightbarn's own PipeWire
+# stream (src/screenshare/portal.rs): D-Bus through zbus, pure Rust, no system
 # library.
 ashpd = { version = "0.13", default-features = false, features = ["tokio", "screencast"] }
 # A video in the chat, played by the system's GStreamer (src/clips/linux.rs),
 # which the app already needs for its sound (audioplayers). Its decoders are
-# whatever the system has: Rift ships none.
+# whatever the system has: Nightbarn ships none.
 gstreamer = "0.25"
 gstreamer-app = "0.25"
 gstreamer-video = "0.25"
@@ -151,12 +151,12 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
 
 # LiveKit's Rust SDKs from our fork's `rift` branch, which changes these:
 # livekit publishes a share's two-channel sound in stereo; a desktop capture
-# can start from a ScreenCast pick Rift already made (Linux, so the window's
-# sound can be matched before sharing); a Windows screen can be captured
-# without Windows Graphics Capture's yellow border; a pre-encoded H264 track
-# can go out in High profile; an H265 track gets the start bitrate hint the
-# server leaves out; a participant can read the codecs its server takes;
-# received video can be read still encoded, for Rift to decode on the GPU
+# can start from a ScreenCast pick Nightbarn already made (Linux, so the
+# window's sound can be matched before sharing); a Windows screen can be
+# captured without Windows Graphics Capture's yellow border; a pre-encoded H264
+# track can go out in High profile; an H265 track gets the start bitrate hint
+# the server leaves out; a participant can read the codecs its server takes;
+# received video can be read still encoded, for Nightbarn to decode on the GPU
 # (src/watching/decode); a room can ask its publishing connection to probe
 # its path (src/screenshare/first_probe.rs); an offer cut off by a room's
 # close is not logged as an error; a published video track offers RTX, so

@@ -3,11 +3,11 @@ import 'package:flutter/foundation.dart';
 import '../../logic/helper_methods.dart';
 import '../../src/rust/api/updater.dart' as rust;
 
-/// Rift replacing itself with a newer release, through the Rust side's
+/// Nightbarn replacing itself with a newer release, through the Rust side's
 /// Velopack (`rust/src/updater`).
 ///
-/// Only a copy Rift's own installer (Windows), AppImage (Linux) or
-/// `Rift.app` from joinrift.app (macOS) put in place can do this: anything
+/// Only a copy Nightbarn's own installer (Windows), AppImage (Linux) or
+/// `Nightbarn.app` from nightbarn.app (macOS) put in place can do this: anything
 /// else — a build run from its folder, the `.tar.gz`, the old Windows
 /// installer's copy, a Mac dev build, a Mac copy opened where it was unzipped,
 /// which macOS runs from a read-only place — has [installedVersion] null.
@@ -61,6 +61,6 @@ class UpdateRepository {
   Future<void> discardPending() => rust.updaterDiscardPending();
 
   /// Hands the downloaded update to the updater, which waits for this
-  /// process to end, puts the update in place and starts Rift again.
+  /// process to end, puts the update in place and starts Nightbarn again.
   Future<void> applyOnExit() => rust.updaterApplyOnExit();
 }

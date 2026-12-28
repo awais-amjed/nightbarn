@@ -112,8 +112,8 @@ mixin _LiveKitLeaveMixin on Cubit<LiveKitState>, _E2EEMixin {
 
   /// Takes the room down, for a leave and for a rejoin alike. Not the call's
   /// foreground service: a rejoin keeps it, since Android refuses to start
-  /// one again while Rift is out of sight. A leave ends it ([disconnect]), as
-  /// does a join that failed (`_failJoin`).
+  /// one again while Nightbarn is out of sight. A leave ends it ([disconnect]),
+  /// as does a join that failed (`_failJoin`).
   Future<void> _cleanupRoom() async {
     NoiseFilter.callEnded();
 

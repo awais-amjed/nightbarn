@@ -12,11 +12,11 @@ import '../app/app_cubit.dart';
 
 part 'update_state.dart';
 
-/// Whether a newer Rift is out, and getting it ready.
+/// Whether a newer Nightbarn is out, and getting it ready.
 ///
 /// Looks shortly after start and every [checkEvery] after that, downloads
-/// what it finds straight away, and then waits: nothing restarts Rift but the
-/// person, from the title bar or Settings. An update left waiting is put in
+/// what it finds straight away, and then waits: nothing restarts Nightbarn but
+/// the person, from the title bar or Settings. An update left waiting is put in
 /// place at the next start anyway (see [UpdateRepository.startup]).
 ///
 /// A check the person makes ([checkNow]) only finds: the download waits for
@@ -282,8 +282,8 @@ class UpdateCubit extends Cubit<UpdateState> {
     unawaited(_repository.cancel());
   }
 
-  /// Quits Rift for the updater, which starts the new version once it is in
-  /// place. Quitting leaves a call, as Quit in the tray does; [call] is the
+  /// Quits Nightbarn for the updater, which starts the new version once it is
+  /// in place. Quitting leaves a call, as Quit in the tray does; [call] is the
   /// one to rejoin when the new version starts.
   Future<void> restartToUpdate({CallToResume? call}) async {
     if (state.status != UpdateStatus.ready) return;
@@ -303,7 +303,7 @@ class UpdateCubit extends Cubit<UpdateState> {
       }
       return;
     }
-    // Only once the update is sure to run: a failed apply keeps Rift open,
+    // Only once the update is sure to run: a failed apply keeps Nightbarn open,
     // and the call with it.
     if (call != null) _appCubit.rememberCallToResume(call);
     await TrayService.instance.quit();

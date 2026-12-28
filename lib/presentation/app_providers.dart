@@ -162,8 +162,8 @@ class AppProviders extends StatelessWidget {
         // publishes never contacts central for this at all.
         BlocProvider(create: (_) => PublicServersCubit()),
         BlocProvider(
-          // Not lazy: it looks for a newer Rift in the background, whether or
-          // not anything on screen shows it yet.
+          // Not lazy: it looks for a newer Nightbarn in the background, whether
+          // or not anything on screen shows it yet.
           lazy: false,
           create: (_) => UpdateCubit(appCubit: appCubit),
         ),

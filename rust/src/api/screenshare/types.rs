@@ -15,7 +15,7 @@ pub enum VideoCodec {
 /// WebRTC's degradation preference, which LiveKit passes on as it is.
 ///
 /// LiveKit's default for a screen share keeps the picture sharp and drops
-/// frames, which suits text and slides and makes a game stutter. Rift starts
+/// frames, which suits text and slides and makes a game stutter. Nightbarn starts
 /// on [`SharePriority::Smoothness`], since a stream is usually something moving.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SharePriority {
@@ -50,11 +50,11 @@ pub struct ScreenShareConfig {
     pub capture_full_screen: bool,
     /// Index into `list_capture_sources` for the same `capture_full_screen`.
     pub selected_video_source_index: Option<u32>,
-    /// Linux under Wayland: the restore token of a window Rift already had
+    /// Linux under Wayland: the restore token of a window Nightbarn already had
     /// the user pick in the desktop's own picker, so the capture opens it
     /// without asking again. None asks.
     pub portal_choice: Option<String>,
-    /// Linux under Wayland, Windows and the Mac: capture on Rift's own stream,
+    /// Linux under Wayland, Windows and the Mac: capture on Nightbarn's own stream,
     /// the picture staying on the GPU where the encoder can take it. Off,
     /// libwebrtc's capturer runs.
     pub gpu_capture: bool,
@@ -62,9 +62,9 @@ pub struct ScreenShareConfig {
     pub priority: SharePriority,
     pub cursor: ShareCursor,
     /// Linux: the application picked, as it was listed, which names the
-    /// program whose streams to capture; none means everything but Rift.
+    /// program whose streams to capture; none means everything but Nightbarn.
     pub selected_audio_source: Option<AudioSource>,
-    /// Windows: the process whose audio to capture; none means everything but Rift.
+    /// Windows: the process whose audio to capture; none means everything but Nightbarn.
     pub selected_audio_source_pid: Option<u32>,
     /// The channel key this call is encrypted with, and the LiveKit key-ring
     /// slot it occupies (ARCHITECTURE.md §5).

@@ -74,7 +74,7 @@ class ScreenShareSources {
   /// Applications playing sound: PulseAudio sink inputs on Linux (for a
   /// screen share of either kind, beside "All apps"), processes on Windows
   /// (for a sound share; a screen share finds a window's audio by its
-  /// process, and a whole screen takes every app's but Rift's).
+  /// process, and a whole screen takes every app's but Nightbarn's).
   ///
   /// On Linux, then the programs [app] heard before that are running but
   /// playing nothing (`playing` false), and what plays now is noted for next
@@ -128,14 +128,14 @@ class ScreenShareSources {
     ].take(maxAppsHeard).toList(growable: false);
   }
 
-  /// [sources] minus every copy of Rift, this one and any other running on
-  /// the same machine. What Rift plays is a call, so sharing it puts the call
-  /// back into a call: this one's is an echo, and another instance's (a second
-  /// profile, a test setup) is no better. Windows already left out this
+  /// [sources] minus every copy of Nightbarn, this one and any other running on
+  /// the same machine. What Nightbarn plays is a call, so sharing it puts the
+  /// call back into a call: this one's is an echo, and another instance's (a
+  /// second profile, a test setup) is no better. Windows already left out this
   /// process alone, and Linux left out nothing (F-10).
   ///
   /// Matched on the executable's file name, case-insensitively, since that is
-  /// what both platforms report: `RiftChat.exe` on Windows, `riftchat` on Linux.
+  /// what both platforms report: `Nightbarn.exe` on Windows, `nightbarn` on Linux.
   static List<AudioSource> withoutRift(
     List<AudioSource> sources, {
     required String ownBinary,
@@ -204,7 +204,7 @@ class ScreenShareSources {
   ) => _find(sources, previous) ?? sources.firstOrNull;
 
   /// The same for a screen share on Linux, where no app means every app but
-  /// Rift: that is where it starts, and where it goes back to when the app
+  /// Nightbarn: that is where it starts, and where it goes back to when the app
   /// picked stops playing, rather than to whichever app is listed first.
   static AudioSource? keepAudioSource(
     List<AudioSource> sources,

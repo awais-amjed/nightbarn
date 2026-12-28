@@ -283,7 +283,7 @@ mixin _SilentVoicesMixin on Cubit<LiveKitState> {
       state.copyWith(
         notice: Notice.info(
           'Reconnected',
-          "You couldn't hear ${_nameOf(participant)}, so Rift reconnected "
+          "You couldn't hear ${_nameOf(participant)}, so Nightbarn reconnected "
               'the call.',
           duration: K.silentVoiceNoticeTime,
           action: NoticeAction.report,

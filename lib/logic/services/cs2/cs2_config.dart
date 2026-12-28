@@ -6,12 +6,13 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/secure_storage_repository.dart';
 import '../running_games.dart';
 
-/// The Game State Integration file that has CS2 tell this Rift about your
+/// The Game State Integration file that has CS2 tell this Nightbarn about your
 /// own player (#27). CS2 reads every `gamestate_integration_*.cfg` in its
 /// `cfg` folder when it starts, and then posts to the address in it.
 ///
-/// Each Rift profile has a file and a port of its own, so Rift and Rift Dev
-/// on one computer each hear CS2 rather than one taking the other's posts.
+/// Each Nightbarn profile has a file and a port of its own, so Nightbarn and
+/// Nightbarn Dev on one computer each hear CS2 rather than one taking the other's
+/// posts.
 class Cs2Config {
   const Cs2Config._();
 
@@ -22,7 +23,7 @@ class Cs2Config {
   /// The default profile's port. Others are just above it.
   static const int basePort = 47290;
 
-  /// The profile this Rift runs as: `''` for the default, else its name.
+  /// The profile this Nightbarn runs as: `''` for the default, else its name.
   static String get profileSuffix {
     final prefix = SecureStorageRepository.namespacePrefix;
     return prefix.endsWith('.')
@@ -30,7 +31,7 @@ class Cs2Config {
         : prefix;
   }
 
-  /// The port [suffix]'s Rift listens on.
+  /// The port [suffix]'s Nightbarn listens on.
   static int portFor(String suffix) {
     if (suffix.isEmpty) return basePort;
     // FNV-1a, so the same profile gets the same port on every run.
@@ -41,7 +42,7 @@ class Cs2Config {
     return basePort + 1 + hash % 200;
   }
 
-  /// The file name [suffix]'s Rift writes, with nothing in it that could
+  /// The file name [suffix]'s Nightbarn writes, with nothing in it that could
   /// leave the folder.
   static String fileNameFor(String suffix) {
     if (suffix.isEmpty) return 'gamestate_integration_rift.cfg';

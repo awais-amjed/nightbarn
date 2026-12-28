@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Packs a built Rift with Velopack: the installer (Windows) or AppImage
+# Packs a built Nightbarn with Velopack: the installer (Windows) or AppImage
 # (Linux), the full update package, a delta from the release before when
 # there is one, and the feed installed copies read. Everything lands in
 # build/release, named for the release.
 #
 #   scripts/vpk_pack.sh win   build/windows/x64/runner/Release
 #   scripts/vpk_pack.sh linux build/linux/x64/release/bundle
-#   scripts/vpk_pack.sh osx   build/macos/Build/Products/Release/Rift.app
+#   scripts/vpk_pack.sh osx   build/macos/Build/Products/Release/Nightbarn.app
 #
 # osx runs on a Mac (vpk packs for it nowhere else) and packs the app as it
 # is, unsigned: CI holds no certificate. So it makes the full package and the
@@ -66,29 +66,29 @@ if [[ -n ${GH_TOKEN:-} && $channel != osx ]]; then
 fi
 
 common=(-u CodingFries.Rift -v "$version" -p "$from" --channel "$channel"
-  --packTitle Rift --packAuthors "Coding Fries" --releaseNotes "$notes" -o "$work")
+  --packTitle Nightbarn --packAuthors "Coding Fries" --releaseNotes "$notes" -o "$work")
 case $channel in
   win)
-    # The hooks are answered by the runner, not a VelopackApp in RiftChat.exe
+    # The hooks are answered by the runner, not a VelopackApp in Nightbarn.exe
     # (windows/runner/velopack_hooks.cpp), which vpk cannot see. The AUMID is
     # the one notifications are posted under (ToastIdentity).
-    vpk "[win]" pack "${common[@]}" -e RiftChat.exe \
+    vpk "[win]" pack "${common[@]}" -e Nightbarn.exe \
       -i windows/runner/resources/app_icon.ico \
       --aumid CodingFries.Rift --skipVeloAppCheck --noPortable
     mv "$work/CodingFries.Rift-win-Setup.exe" \
-      "build/release/Rift-$version-windows-x64-setup.exe"
+      "build/release/Nightbarn-$version-windows-x64-setup.exe"
     ;;
   linux)
-    vpk "[linux]" pack "${common[@]}" -e riftchat -i linux/packaging/rift.png \
+    vpk "[linux]" pack "${common[@]}" -e nightbarn -i linux/packaging/nightbarn.png \
       --categories "Network;InstantMessaging;Chat;"
-    mv "$work/CodingFries.Rift.AppImage" "build/release/rift-$version-linux-x64.AppImage"
+    mv "$work/CodingFries.Rift.AppImage" "build/release/nightbarn-$version-linux-x64.AppImage"
     ;;
   osx)
-    # Velopack's UpdateMac goes into the app beside RiftChat, with its
+    # Velopack's UpdateMac goes into the app beside Nightbarn, with its
     # sq.version. No .pkg installer: it would hold the unsigned app. The
     # portable zip vpk makes instead is the unsigned app the workflow starts
     # on each macOS it supports; the published download is made after signing.
-    vpk "[osx]" pack "${common[@]}" -e RiftChat --noInst --delta none
+    vpk "[osx]" pack "${common[@]}" -e Nightbarn --noInst --delta none
     ;;
   *)
     echo "Unknown channel: $channel" >&2

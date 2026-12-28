@@ -95,7 +95,7 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<rift::StreamTextures> stream_textures_;
 
   // MethodChannel between Dart and the watch on Flutter's GPU: the runner
-  // says it was lost, and Dart asks for Rift to be started again.
+  // says it was lost, and Dart asks for Nightbarn to be started again.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> gpu_channel_;
   std::unique_ptr<GpuWatch> gpu_watch_;
   // Said once: a lost device stays lost.

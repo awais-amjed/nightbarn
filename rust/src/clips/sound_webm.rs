@@ -250,7 +250,7 @@ fn frames_in(ns: i64) -> usize {
 mod tests {
     use super::*;
 
-    // Rift's join sound (2.09 s, 44.1 kHz stereo) in WebM: by FFmpeg (libopus
+    // Nightbarn's join sound (2.09 s, 44.1 kHz stereo) in WebM: by FFmpeg (libopus
     // at 48 kbps stereo, with its warm-up and last padding said), and by
     // Chrome's MediaRecorder from the sound played into it, the way the web
     // app records a voice message.

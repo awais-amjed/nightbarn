@@ -1,8 +1,8 @@
-// A Mac share on Rift's own stream: Apple's picker (SCContentSharingPicker)
-// for what to share, then a ScreenCaptureKit stream of it whose pictures stay
-// on IOSurfaces for VideoToolbox (vt_encoder.c). Driven from
-// rust/src/screenshare/capture_sck.rs, which decides when a share runs here
-// and when on libwebrtc's own capturer.
+// A Mac share on Nightbarn's own stream: Apple's picker
+// (SCContentSharingPicker) for what to share, then a ScreenCaptureKit stream of
+// it whose pictures stay on IOSurfaces for VideoToolbox (vt_encoder.c). Driven
+// from rust/src/screenshare/capture_sck.rs, which decides when a share runs
+// here and when on libwebrtc's own capturer.
 #include "mac_share.h"
 
 #import <CoreMedia/CoreMedia.h>
@@ -108,9 +108,9 @@ API_AVAILABLE(macos(14.0))
 
 /// The picker's observer while it is up; touched on the main queue only.
 static id rift_sck_observer;
-/// Whether the picker was already on when Rift's was put up. Its `active` is
-/// the whole app's switch, and libwebrtc's capturer keeps it on while one of
-/// its own is running, so Rift turns it off only if it turned it on.
+/// Whether the picker was already on when Nightbarn's was put up. Its `active`
+/// is the whole app's switch, and libwebrtc's capturer keeps it on while one of
+/// its own is running, so Nightbarn turns it off only if it turned it on.
 static BOOL rift_sck_was_active;
 
 /// Lets go of `observer`'s picker. Main queue only.
@@ -128,7 +128,8 @@ int32_t rift_sck_pick(int32_t windows, RiftSckPickDone done, void *ctx) {
     dispatch_async(dispatch_get_main_queue(), ^{
       SCContentSharingPicker *picker = SCContentSharingPicker.sharedPicker;
       if (rift_sck_observer) {
-        // Rift's own, still up: what the switch was before it stays the answer.
+        // Nightbarn's own, still up: what the switch was before it stays the
+        // answer.
         [rift_sck_observer abandon];
         [picker removeObserver:rift_sck_observer];
       } else {
@@ -138,8 +139,8 @@ int32_t rift_sck_pick(int32_t windows, RiftSckPickDone done, void *ctx) {
       SCContentSharingPickerConfiguration *config = [[SCContentSharingPickerConfiguration alloc] init];
       config.allowedPickerModes = windows ? SCContentSharingPickerModeSingleWindow
                                           : SCContentSharingPickerModeSingleDisplay;
-      // What is shared changes through Rift's own switch, which starts a new
-      // capture, not under the running stream.
+      // What is shared changes through Nightbarn's own switch, which starts a
+      // new capture, not under the running stream.
       config.allowsChangingSelectedContent = NO;
       picker.defaultConfiguration = config;
       [picker addObserver:observer];
@@ -383,7 +384,7 @@ RiftSckStream *rift_sck_start(const RiftSckPicked *picked, int32_t max_fps, int3
       return NULL;
     }
     BOOL timed_out = NO;
-    // A start that answers after Rift gave up on it is stopped there: it
+    // A start that answers after Nightbarn gave up on it is stopped there: it
     // would capture, with the sharing indicator on, beside the capturer Rust
     // falls back to. The handler holds the stream till then.
     __block BOOL gave_up = NO;
@@ -420,7 +421,7 @@ RiftSckStream *rift_sck_start(const RiftSckPicked *picked, int32_t max_fps, int3
     rift_mac_share_log(0, "ScreenCaptureKit: %ux%u at most %d fps", width, height, (int)max_fps);
     return (RiftSckStream *)CFBridgingRetain(box);
   }
-  snprintf(error, error_len, "Rift's own capture needs macOS 14");
+  snprintf(error, error_len, "Nightbarn's own capture needs macOS 14");
   return NULL;
 }
 

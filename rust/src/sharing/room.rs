@@ -32,7 +32,7 @@ pub(crate) async fn connect(
     // went still, or whose estimate fell, climbed back only as fast as it sent.
     // And with no ceiling of the connection's own it never probes above
     // 5 Mbps, so this one is as high as any share's cap: the probes then stop
-    // at twice what the share may send (Rift's fork, RIFT.md). Not while
+    // at twice what the share may send (Nightbarn's fork, RIFT.md). Not while
     // nobody watches and the stream is stopped: a probe queued then goes out
     // with the next viewer's first picture, at twice the estimate. A ceiling
     // set from the share's cap would hold back a share whose cap was raised,
@@ -71,7 +71,7 @@ pub(crate) fn encrypted_options(e2ee_key: &[u8], e2ee_key_index: i32) -> RoomOpt
 /// one is made.
 ///
 /// The Rust SDK creates a sender's frame cryptor and never sets its key index,
-/// so it encrypts into libwebrtc's default slot 0 — while every Rift client
+/// so it encrypts into libwebrtc's default slot 0 — while every Nightbarn client
 /// looks this identity up at `keyVersion % 16`. The share then publishes
 /// happily and decrypts for nobody: the sharer sees "sharing", the room sees a
 /// black tile or silence, and nothing anywhere reports an error.

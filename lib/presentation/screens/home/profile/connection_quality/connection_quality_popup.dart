@@ -21,7 +21,7 @@ import 'ping_graph.dart';
 /// **region** the call is on, when the server has more than one. Without it a
 /// number is a number: a ping of 240 ms means something quite different
 /// depending on whether you are in the region next door or the one across an
-/// ocean, and until now nothing in Rift said which.
+/// ocean, and until now nothing in Nightbarn said which.
 ///
 /// Matched by address rather than by name, because the address is what the
 /// token carried. An operator renaming a region mid-call then shows the new

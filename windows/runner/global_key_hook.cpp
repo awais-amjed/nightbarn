@@ -77,7 +77,7 @@ static UINT_PTR g_held_check_timer = 0;
 // When the hook last heard anything, as GetTickCount. Windows takes a
 // low-level hook out without a word when it is slow to answer
 // (LowLevelHooksTimeout), as it can be with a game holding every core, and
-// push-to-talk was then dead until a keybind changed or Rift restarted. So
+// push-to-talk was then dead until a keybind changed or Nightbarn restarted. So
 // while a hook is in, a timer compares this with the last input Windows saw,
 // and puts the hooks in again when input has gone by without them.
 static std::atomic<DWORD> g_last_heard{0};
@@ -93,7 +93,7 @@ static void PostKey(UINT vk, bool is_down, bool by_check = false) {
   const HWND target = g_target_hwnd.load();
   if (target == nullptr) return;
   // WPARAM carries the virtual-key code, LPARAM carries the direction, and
-  // for a release whether the check below made it, which Rift's log names.
+  // for a release whether the check below made it, which Nightbarn's log names.
   PostMessage(target, kWmPttKeyEvent, static_cast<WPARAM>(vk),
               static_cast<LPARAM>(is_down ? 1 : by_check ? 2 : 0));
 }
@@ -193,8 +193,9 @@ static void ReportKey(UINT vk, bool is_down, bool from_keyboard) {
     return;
   }
   // Only a new press goes to Dart. Every auto-repeat of whatever key is held
-  // in any app was a message on Rift's main thread, about 30 a second through
-  // a whole game, which Dart threw away. A release the check made clears
+  // in any app was a message on Nightbarn's main thread, about 30 a second
+  // through a whole game, which Dart threw away. A release the check made
+  // clears
   // |g_down_since|, so the next repeat is a new press again.
   if (g_down_since[vk] == 0) PostKey(vk, true);
   const ULONGLONG now = GetTickCount64();

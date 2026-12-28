@@ -9,8 +9,8 @@ import 'share_about_describe.dart';
 /// (#24): what a shared window says it is, by the id the desktop gave it
 /// (`SharedWindow.appId`: a desktop file id on Wayland, `WM_CLASS` on X11).
 ///
-/// Icons are read as PNG only. Many themes ship SVG, which Rift has nothing
-/// to turn into a picture; such an app is named without its icon.
+/// Icons are read as PNG only. Many themes ship SVG, which Nightbarn has
+/// nothing to turn into a picture; such an app is named without its icon.
 class LinuxAppIdentity {
   const LinuxAppIdentity._();
 

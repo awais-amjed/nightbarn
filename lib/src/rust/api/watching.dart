@@ -71,7 +71,7 @@ Future<void> setWatchKey({
   e2EeKeyIndex: e2EeKeyIndex,
 );
 
-/// Turn every watched picture off while nobody can see Rift, and on again,
+/// Turn every watched picture off while nobody can see Nightbarn, and on again,
 /// without unwatching: the share stays watched and its sound plays on.
 Future<void> setWatchPicturesOn({required bool picturesOn}) => RustLib
     .instance

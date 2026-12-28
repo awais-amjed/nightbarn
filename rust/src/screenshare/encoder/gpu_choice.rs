@@ -43,7 +43,7 @@ pub(crate) fn target_for(
 }
 
 /// The device an encoder opens on. A render node is what opens NVENC's GL side,
-/// which only a share on Rift's stream reads: with GPU capture off in settings
+/// which only a share on Nightbarn's stream reads: with GPU capture off in settings
 /// NVENC gets none, so that switch keeps a share out of EGL and CUDA's GL interop
 /// altogether, and the first look at what the GPU encodes stays out too. VAAPI
 /// always needs its node.

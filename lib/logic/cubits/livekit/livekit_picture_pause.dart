@@ -2,7 +2,7 @@ part of 'livekit_cubit.dart';
 
 /// Stream pictures, held off unless somebody is looking: an unwatched stream's
 /// always, a stream the Rust watch connection holds always, and a watched one
-/// while nobody can see Rift: minimised, hidden to the tray, or covered by
+/// while nobody can see Nightbarn: minimised, hidden to the tray, or covered by
 /// another app's window (`AppSeenListener` says which).
 ///
 /// Held, never unsubscribed. Subscribing to a picture again opens a second
@@ -12,23 +12,23 @@ part of 'livekit_cubit.dart';
 ///
 /// Every decoded frame redraws the whole window, whether or not it is on
 /// screen. On a laptop's Windows, watching cost 117% of a core in front and
-/// as much minimised or behind a game (`CALLS.md`, *Watching while Rift
+/// as much minimised or behind a game (`CALLS.md`, *Watching while Nightbarn
 /// cannot be seen*). The stream stays watched: the picture is turned off as
 /// a deafen turns off a voice, so the server stops sending it and there is
 /// nothing to decode or draw, and the sound plays on. Stopping watching
 /// instead would drop the sound and tell the sharer you left.
 mixin _PicturePauseMixin on Cubit<LiveKitState> {
-  /// Whether Rift can be seen, as last told by [setAppSeen].
+  /// Whether Nightbarn can be seen, as last told by [setAppSeen].
   bool _appSeen = true;
 
-  /// Rift can or cannot be seen now; pictures pause and come back with it.
+  /// Nightbarn can or cannot be seen now; pictures pause and come back with it.
   void setAppSeen(bool seen) {
     if (_appSeen == seen) return;
     _appSeen = seen;
     HelperMethods.printDebug(
       seen
-          ? '[LiveKit] Rift can be seen; stream pictures back on'
-          : '[LiveKit] Rift cannot be seen; stream pictures off',
+          ? '[LiveKit] Nightbarn can be seen; stream pictures back on'
+          : '[LiveKit] Nightbarn cannot be seen; stream pictures off',
     );
     _syncPictureReception();
     // The watch connection's pictures, the same way.
@@ -63,7 +63,8 @@ mixin _PicturePauseMixin on Cubit<LiveKitState> {
     } finally {
       _renewing.remove(sid);
       if (pub.source == TrackSource.screenShareVideo) {
-        // Back to whatever it should be now; Rift may have gone out of sight.
+        // Back to whatever it should be now; Nightbarn may have gone out of
+        // sight.
         _syncPictureReception();
       } else {
         // A camera is no stream: nothing here holds it, and the sync above
@@ -107,9 +108,9 @@ mixin _PicturePauseMixin on Cubit<LiveKitState> {
   void markPictureClean(VideoTrack track) => _clean[track] = true;
 
   /// Brings every stream's picture in line with who is looking. It runs with
-  /// every roster sync, so a picture that arrives unwatched, or while Rift is
-  /// hidden, starts off. Cheap when nothing changed: both calls return at once
-  /// then.
+  /// every roster sync, so a picture that arrives unwatched, or while Nightbarn
+  /// is hidden, starts off. Cheap when nothing changed: both calls return at
+  /// once then.
   void _syncPictureReception() {
     final room = state.room;
     if (room == null) return;

@@ -55,7 +55,7 @@ class AppState extends Equatable {
   /// the people left behind hear you leave whether or not you meant to.
   final bool askBeforeVoiceSwitch;
 
-  /// Whether Rift says so when Windows turns other apps down for a call
+  /// Whether Nightbarn says so when Windows turns other apps down for a call
   /// (`DuckingChip`). On until the person turns it off in Settings.
   final bool showDuckingHint;
 
@@ -110,7 +110,7 @@ class AppState extends Equatable {
   @JsonKey(fromJson: SearchLevel.fromJson)
   final SearchLevel searchLevel;
 
-  /// Whether search's background download waits out a call. Off: Rift is
+  /// Whether search's background download waits out a call. Off: Nightbarn is
   /// mostly open during calls, and someone who only opens it then would
   /// otherwise find no history when they come to search.
   final bool searchPausesInCalls;
@@ -124,7 +124,7 @@ class AppState extends Equatable {
 
   /// Whether the title bar says "No internet". On by default; a machine whose
   /// platform keeps doubting a connection that works can turn it off. A
-  /// server that can't be reached is still shown — that one is about Rift.
+  /// server that can't be reached is still shown — that one is about Nightbarn.
   final bool showOfflineChip;
 
   /// Whether a share under Wayland is captured on the GPU. On by default; a
@@ -139,18 +139,18 @@ class AppState extends Equatable {
   /// See [wantsBetaUpdates].
   final bool? betaUpdates;
 
-  /// A Linux folder copy (the `.tar.gz`)'s answer to "Add Rift to your app
+  /// A Linux folder copy (the `.tar.gz`)'s answer to "Add Nightbarn to your app
   /// menu?": null until asked, then whether it was added. Asked once; Settings
   /// has the button for a later change of mind.
   final bool? addToAppMenu;
 
-  /// Whether the computer starts Rift when the person signs in. Unset until
-  /// they choose, and then [LoginLaunch.onByDefault] decides: on for their own
-  /// installed copy. See [AppCubit.launchesAtLogin].
+  /// Whether the computer starts Nightbarn when the person signs in. Unset
+  /// until they choose, and then [LoginLaunch.onByDefault] decides: on for
+  /// their own installed copy. See [AppCubit.launchesAtLogin].
   final bool? launchAtLogin;
 
   /// Whether a start at sign-in stays in the tray rather than opening the
-  /// window. Starting Rift by hand always opens it.
+  /// window. Starting Nightbarn by hand always opens it.
   final bool startMinimized;
 
   /// [betaUpdates], or when unset, whether [installedVersion] is itself a
@@ -198,11 +198,11 @@ class AppState extends Equatable {
   String? get callOutputId =>
       soundOutputs.deviceFor(SoundKind.calls, outputDeviceId);
 
-  /// Where a share Rift plays itself plays (`RustWatch.playsSound`).
+  /// Where a share Nightbarn plays itself plays (`RustWatch.playsSound`).
   String? get streamOutputId =>
       soundOutputs.deviceFor(SoundKind.streams, outputDeviceId);
 
-  /// Where Rift's own cues play (`SoundService`).
+  /// Where Nightbarn's own cues play (`SoundService`).
   String? get dingOutputId =>
       soundOutputs.deviceFor(SoundKind.dings, outputDeviceId);
 
@@ -250,7 +250,7 @@ class AppState extends Equatable {
   final double chatVideoVolume;
   final bool chatVideoMuted;
 
-  // ── Rift's own sounds, as this device hears them ──────────
+  // ── Nightbarn's own sounds, as this device hears them ──────────
   /// Mute and volume for each [AppSound], keyed by its name. Absent
   /// until somebody moves one, so [AppSound.settingIn] supplies the default.
   final Map<String, ParticipantSetting> appSounds;
@@ -345,7 +345,7 @@ class AppState extends Equatable {
   @JsonKey(includeFromJson: false, includeToJson: false)
   final String? desktopPushToTalkKey;
 
-  /// Rift is waiting on the desktop for the push-to-talk key — binding, or
+  /// Nightbarn is waiting on the desktop for the push-to-talk key — binding, or
   /// the user looking at the desktop's dialog. Settings holds its controls
   /// until the answer arrives, because a key picked meanwhile is replaced by
   /// whatever the desktop says.
@@ -362,7 +362,7 @@ class AppState extends Equatable {
   /// Whether the runner's key hook may hear other apps. Only macOS asks
   /// (Input Monitoring, `HostPlatform.hookNeedsPermission`); true elsewhere.
   /// While it is false, push-to-talk and the call shortcuts work only in
-  /// Rift's window, and Settings says how to allow it.
+  /// Nightbarn's window, and Settings says how to allow it.
   @JsonKey(includeFromJson: false, includeToJson: false)
   final bool keyHookAllowed;
 

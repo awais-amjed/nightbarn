@@ -5,7 +5,7 @@ import 'package:rift_crypto/rift_crypto.dart';
 import '../../data/classes/share_about.dart';
 import 'share_about_seal.dart';
 
-/// What a sharer's Rift puts on its share's connection as `about` (#24).
+/// What a sharer's Nightbarn puts on its share's connection as `about` (#24).
 class ShareAboutSend {
   const ShareAboutSend._();
 

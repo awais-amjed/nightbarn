@@ -194,7 +194,7 @@ class LiveKitState extends Equatable {
   /// In a call of either kind, connected or on the way.
   bool get inCall => currentChannelId != null || dmCall != null;
 
-  /// The call to rejoin if Rift restarts itself at [now]: a channel's,
+  /// The call to rejoin if Nightbarn restarts itself at [now]: a channel's,
   /// never a direct call, which rang somebody and has nothing to go back to.
   CallToResume? toResume(DateTime now) => currentChannelId == null
       ? null

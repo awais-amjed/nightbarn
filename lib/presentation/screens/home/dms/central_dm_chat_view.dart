@@ -136,7 +136,7 @@ class _CentralDmChatViewState extends State<CentralDmChatView>
           children: [
             DmChatHeader(
               tierIcon: Icons.public,
-              tierLabel: 'Rift',
+              tierLabel: 'Nightbarn',
               title: '@${state.openPeerHandle ?? ''}',
               peerId: state.openPeerId,
               onOpenProfile: state.openPeerId == null
@@ -342,7 +342,7 @@ class _CentralDmChatViewState extends State<CentralDmChatView>
           icon: Icons.cloud_off_rounded,
           title: "Couldn't load this conversation",
           message:
-              'Your Rift account server did not answer. Check your '
+              'Your Nightbarn account server did not answer. Check your '
               'connection and try again.',
           showRetry: true,
           onRetry: context.read<CentralDmCubit>().retryOpen,

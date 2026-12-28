@@ -5,7 +5,7 @@ import '../../../../theme/theme_context.dart';
 
 /// Stands in for the picture of a minimised window, which has none until it
 /// is back on screen — and says when its share will start: once the user
-/// opens it, which Rift leaves to them.
+/// opens it, which Nightbarn leaves to them.
 ///
 /// Three window tiles to a row leave the preview about 40 px tall in the share
 /// dialog, less than the icon and both lines need (the overflow stripe on

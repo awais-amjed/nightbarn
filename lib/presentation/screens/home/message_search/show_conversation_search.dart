@@ -12,11 +12,11 @@ import 'open_search_hit.dart';
 /// [label] what its chip says (the person's name; a channel's `#name` is
 /// looked up when none is given).
 ///
-/// It widens to the conversation's server, or for a Rift DM to every Rift
-/// DM, and then to everything this device keeps.
+/// It widens to the conversation's server, or for a Nightbarn DM to every
+/// Nightbarn DM, and then to everything this device keeps.
 ///
 /// A result is opened from the app's navigator, not from the conversation:
-/// one in another kind of conversation (a channel's search finding a Rift
+/// one in another kind of conversation (a channel's search finding a Nightbarn
 /// DM) swaps this conversation's view out while it opens.
 Future<void> showConversationSearch(
   BuildContext context,
@@ -39,7 +39,7 @@ Future<void> showConversationSearch(
       ),
     if (slot.isCentral)
       (
-        label: 'Rift DMs',
+        label: 'Nightbarn DMs',
         scope: const SearchScope.scopes([MessageCacheSlot.centralScope]),
       ),
     (label: 'Everywhere', scope: const SearchScope.everything()),

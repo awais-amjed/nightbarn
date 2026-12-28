@@ -8,8 +8,8 @@ import '../../../../../logic/cubits/central_dm/central_dm_cubit.dart';
 import '../../../../common/squircle_avatar.dart';
 import '../../dms/widgets/account/show_central_account.dart';
 
-/// Your Rift account on a phone's Rift DMs: your avatar at the end of the
-/// top bar, opening the account as a sheet. A desktop has it at the top of
+/// Your Nightbarn account on a phone's Nightbarn DMs: your avatar at the end of
+/// the top bar, opening the account as a sheet. A desktop has it at the top of
 /// the Friends page instead (`MyAccountBanner`).
 class HomeAccountButton extends StatelessWidget {
   const HomeAccountButton({super.key});
@@ -24,7 +24,7 @@ class HomeAccountButton extends StatelessWidget {
     return SizedBox.square(
       dimension: K.touchTargetMin,
       child: IconButton(
-        tooltip: 'Your Rift account',
+        tooltip: 'Your Nightbarn account',
         padding: EdgeInsets.zero,
         onPressed: () => unawaited(showCentralAccount(context)),
         icon: SquircleAvatar(name: handle, seed: me.id, size: 28),

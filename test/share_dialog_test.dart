@@ -438,7 +438,7 @@ void main() {
       expect(across(units: 6, columns: 6), 3);
     });
 
-    group('in Rift\'s own font', () {
+    group('in Nightbarn\'s own font', () {
       setUpAll(() async {
         final loader = FontLoader('Geist');
         for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {

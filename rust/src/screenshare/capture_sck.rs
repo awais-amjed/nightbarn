@@ -1,4 +1,4 @@
-//! A Mac share on Rift's own ScreenCaptureKit stream
+//! A Mac share on Nightbarn's own ScreenCaptureKit stream
 //! (`native/mac_share/sck_capture.m`): Apple's picker for what to share, then
 //! each picture to VideoToolbox as ScreenCaptureKit's IOSurface, never coming
 //! to the CPU (`encoder/videotoolbox.rs`). A raw feed (VP8 or VP9 after a fall
@@ -41,15 +41,15 @@ use tokio::sync::mpsc::UnboundedSender;
 const POLL: Duration = Duration::from_millis(100);
 
 
-/// How a share went on Rift's stream.
+/// How a share went on Nightbarn's stream.
 pub(super) enum Handoff {
     /// It ran, or the picker was closed, and is over.
     Done,
-    /// Not on Rift's stream: libwebrtc's capturer takes the request.
+    /// Not on Nightbarn's stream: libwebrtc's capturer takes the request.
     Fallback(CaptureRequest),
 }
 
-/// Runs the share on Rift's stream until a stop or until the stream ends.
+/// Runs the share on Nightbarn's stream until a stop or until the stream ends.
 pub(super) fn run(
     request: CaptureRequest,
     fps: &AtomicU32,
@@ -100,7 +100,7 @@ pub(super) fn run(
     let stream = match Stream::start(&picked, rate, request.capture_cursor, &shared) {
         Ok(stream) => stream,
         Err(reason) => {
-            log::warn!("capture: Rift's ScreenCaptureKit stream did not start ({reason}); libwebrtc's capturer");
+            log::warn!("capture: Nightbarn's ScreenCaptureKit stream did not start ({reason}); libwebrtc's capturer");
             // Whose own picker comes up again, which waits on the person.
             let _ = progress.send(Progress::Picking);
             return Handoff::Fallback(request);
@@ -108,7 +108,7 @@ pub(super) fn run(
     };
     let size = picked.size();
     log::info!(
-        "capture: on Rift's ScreenCaptureKit stream, {}x{}, the {}",
+        "capture: on Nightbarn's ScreenCaptureKit stream, {}x{}, the {}",
         size.width,
         size.height,
         if windows { "window" } else { "screen" }

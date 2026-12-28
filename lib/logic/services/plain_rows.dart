@@ -20,7 +20,7 @@ class PlainRows {
   /// whole point:
   ///
   ///   * **A webhook's message** (`origin_name`) has no signer — GitHub holds
-  ///     no Rift key — so there is nothing to verify. It is safe *because* it
+  ///     no Nightbarn key — so there is nothing to verify. It is safe *because* it
   ///     is never attributed to a person: the badge says an integration posted
   ///     it, and no name in the room is put behind it.
   ///   * **A member's `/` command** (`to_bot`) is attributed to somebody, in a

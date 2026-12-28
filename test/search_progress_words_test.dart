@@ -70,7 +70,7 @@ void main() {
       ));
       expect(
         _status(_at(BackfillActivity.retrying, refusedKey: _dms)).title,
-        "Rift's account service didn't answer",
+        "Nightbarn's account service didn't answer",
       );
       expect(
         _status(_at(BackfillActivity.retrying)).title,

@@ -89,7 +89,7 @@ fn open(connection: &mut Connection, sink: Option<&str>, cue: &Cue) -> Result<St
     if !spec.is_valid() {
         return Err(format!("not a playable format: {spec:?}"));
     }
-    let mut stream = Stream::new(&mut connection.context, "Rift", &spec, None)
+    let mut stream = Stream::new(&mut connection.context, "Nightbarn", &spec, None)
         .ok_or("could not make a playback stream")?;
     stream
         .connect_playback(sink, None, FlagSet::NOFLAGS, None, None)

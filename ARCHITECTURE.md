@@ -1,4 +1,4 @@
-# Rift Architecture
+# Nightbarn Architecture
 
 How the pieces fit and why they were chosen that way. **An overview, not a
 reference** — this used to be the document the project was built from, and grew
@@ -108,7 +108,7 @@ These properties are load-bearing:
   alike that neither open are DPAPI refusing them (an admin's password reset,
   a domain key out of reach), not damage: they stay in place and the vault
   says it cannot read its keys, below. On the Mac it is the login keychain; the Mac's dev build
-  (Rift Dev) keeps its own in a plain file in its folder instead, since without
+  (Nightbarn Dev) keeps its own in a plain file in its folder instead, since without
   an Apple Team ID the keychain asks for the password after every rebuild, and
   a release build never keeps them unsealed
   (`StorageNamespace.secretsPlaceFor`).
@@ -154,7 +154,7 @@ functions only where a secret or a pre-membership step is genuinely involved.
 
 The SIWS message names `localhost` as its domain and URI on **every** server.
 That is a constant, not a placeholder: GoTrue refuses most real addresses, and
-those two fields exist so a *wallet* can say which site is asking. Rift has no
+those two fields exist so a *wallet* can say which site is asking. Nightbarn has no
 wallet, and the key is derived per `(host, server_id)` and posted only to the
 host it was derived for. `WIRE.md` §4 freezes the template.
 
@@ -181,13 +181,13 @@ password. And a device signing in to a backup of its own vault — the same seed
 combines the two rather than asking which identity to keep.
 
 A device whose vault is *another* identity's waits for the answer. Until the
-person picks one, Rift DMs publish nothing and read nothing: the account's
+person picks one, Nightbarn DMs publish nothing and read nothing: the account's
 directory row keeps the keys of the vault its backup holds, and the device says
 "Choose which vault to keep" (`CentralDmStatus.otherVault`). Signing in used to
 write this device's keys over them at once, before the question was answered, and
 friends sealed to a vault that restoring the backup then threw away (found in
 review, Nov 21 2026). Keeping this device's vault replaces the backup, and the keys
-go up after it; restoring the backup replaces the seed in place, and Rift DMs set
+go up after it; restoring the backup replaces the seed in place, and Nightbarn DMs set
 themselves up again under it.
 
 **Another identity's backup is overwritten only by that answer.** Every other
@@ -241,7 +241,7 @@ wake its own members' phones. Relaying teaches central a device token and a
 moment: not the sender, not the text, not the server or the channel. The push
 says one thing, to Google as well: whether central rang it for one of its own
 DMs (`central`) or forwarded it for a server (`wake`), so a phone whose central
-session has expired can still say that a Rift DM arrived. A token stays
+session has expired can still say that a Nightbarn DM arrived. A token stays
 with the account that registered it (`device_tokens_own`), so signing out deletes
 this device's first; left behind, it went on ringing the phone for the account that
 had left, and the next account signed in there was never rung.
@@ -358,7 +358,7 @@ Same Design-1 crypto in both; different hosts, different policies. Central is a
 has to stay flat. People meet there and move real conversations to a server they
 share.
 
-On screen the central tier is "Rift DMs", under the rail's Home, and a
+On screen the central tier is "Nightbarn DMs", under the rail's Home, and a
 server's tier is that server's **Inbox**, a button above its channels: one name
 each, so the two are never confused. Its column searches your own friends
 (central's `search_friends`, never anybody else's account) and the chats
@@ -370,7 +370,7 @@ already loaded, and your account sits at the top of its Friends page.
 | Storage       | central Supabase                       | a self-hosted server both users are members of |
 | Identity keys | X25519 derived for the central host    | X25519 derived for that server's host          |
 | Delivery      | GoTrue RLS + native Realtime           | Edge Functions + Realtime Broadcast            |
-| Limits        | per-sender daily quota; 30-day TTL; per-conversation history cap (oldest trimmed first) — fixed, Rift's call | no message quota, but a cap on *new* conversations an hour (10 by default); a TTL and a history cap the admin sets, **off by default** |
+| Limits        | per-sender daily quota; 30-day TTL; per-conversation history cap (oldest trimmed first) — fixed, Nightbarn's call | no message quota, but a cap on *new* conversations an hour (10 by default); a TTL and a history cap the admin sets, **off by default** |
 | Media         | allowed; counts against quota, per-file size cap | allowed; per-file size cap the admin sets, and blobs swept with their messages |
 | Unread badges | `read_state` cursors + `unread_counts()` | the same, for channels and DMs alike |
 
@@ -420,7 +420,7 @@ uploaded; another device of yours keeps its own.
 A server DM hears a new key while it is open. The `users` row moving rings
 `members` on the server topic, and `DmCubit` reads its conversation list again,
 which carries each peer's key; a changed one is derived anew and the open page read
-again under it, so what was sealed to the old key shows as locked at once. A Rift
+again under it, so what was sealed to the old key shows as locked at once. A Nightbarn
 DM notices at its next list read — an arriving message or a launch — because
 central rings nothing when a profile's key changes. Either way a derived DM key is
 only reused while the peer key it came from is still the one listed.
@@ -467,7 +467,7 @@ The same holds when the key this device has is the wrong one: a DM key derived f
 that has since changed, a channel key wrapped wrong. The signature is checked first and covers the
 ciphertext, so a row that verifies and then fails to open is genuine and simply unreadable here —
 locked, not dropped (`openSealed`). Dropping those was what emptied a DM the moment the other
-person's key changed. Channels, server DMs and Rift DMs all take this path, and a DM with no key
+person's key changed. Channels, server DMs and Nightbarn DMs all take this path, and a DM with no key
 at all shows its rows locked too.
 
 The rule lives in one place per kind, `ChannelRows` and `DmRows`, which the chats and message
@@ -659,7 +659,7 @@ DMs; signing out of central removes central's; a vault reset removes everything;
 a channel the server stops listing is pruned. File operations run in the order
 asked, and a wipe refuses writes asked for after it, because leaving a server is
 exactly what makes the chat cubits save the conversation that is closing. Not on
-the web, whose storage is the browser's. Android backs up nothing of Rift's and
+the web, whose storage is the browser's. Android backs up nothing of Nightbarn's and
 moves nothing to a new phone (`res/xml/data_extraction_rules.xml`): the seed's
 Keystore key cannot go with it, and without the key the restored copy of secure
 storage could not be read at all. On the desktops it stays out of the
@@ -699,7 +699,7 @@ On Linux it says its own volume as it opens, since the system keeps one for all 
 app's sounds, and a muted video left the next sound silent. A
 chat video never leaves memory: the system's own player
 (GStreamer on Linux, the Media Engine on Windows, AVFoundation on the Mac, with whatever
-decoders the system has: Rift ships none) asks Rust for it a block at a time, Rust asks the
+decoders the system has: Nightbarn ships none) asks Rust for it a block at a time, Rust asks the
 app, which fetches it as it plays (above, *Played as it downloads*), and Rust
 draws its pictures into a runner texture, as a
 watched share's are (on Windows on the runner's own GPU device, where it decodes video)
@@ -709,8 +709,8 @@ bytes, having no name to go by; its pictures stay on the GPU as IOSurface pixel 
 (driven on a Mac Dec 1 2026). It asks only as far ahead as it plays: a 600 MB video
 was fetched at about twice its playing rate, and not at all while paused (Dec 5 2026). On Android ExoPlayer plays it with the phone's own
 decoders into a Flutter texture, asking the app for each 512 KB block over a channel and
-keeping the last few (`ChatClips.kt`, `AndroidChatClip`). While a playing video waits for the file — most often a seek past what has been fetched — the card shows the loading dots: ExoPlayer says so as it starts waiting (`ChatClip.waiting`), and elsewhere the card takes a clock that stands still for half a second as the sign. On a phone a playing video pauses when Rift goes out of sight (Home, another app, the screen off), as other chat apps' do; on a desktop or the web it plays on. Starting one never pauses other apps' sound. On the web the browser's own `<video>` plays it from a
-URL the page itself answers, through Rift's service worker (`web/clip-sw.js`,
+keeping the last few (`ChatClips.kt`, `AndroidChatClip`). While a playing video waits for the file — most often a seek past what has been fetched — the card shows the loading dots: ExoPlayer says so as it starts waiting (`ChatClip.waiting`), and elsewhere the card takes a clock that stands still for half a second as the sign. On a phone a playing video pauses when Nightbarn goes out of sight (Home, another app, the screen off), as other chat apps' do; on a desktop or the web it plays on. Starting one never pauses other apps' sound. On the web the browser's own `<video>` plays it from a
+URL the page itself answers, through Nightbarn's service worker (`web/clip-sw.js`,
 `WebClipStream`): the worker answers each range the player asks for by asking the page
 that made the request, which reads it from the same reader, so a big video plays as it
 downloads there too. The bytes go page to worker in memory, under `no-store`, and a page
@@ -772,7 +772,7 @@ pause between pages, a stop and a later retry on any refusal. Only text is kept;
 fetched. It always waits on a phone's low battery; a call, a game on a computer
 and a phone's mobile data it waits out as the person chooses, by default the
 game and the mobile data but not the call (`BackfillHolds`, Settings → Search).
-It runs only while Rift runs.
+It runs only while Nightbarn runs.
 
 **Deletes and edits reach it however long a device was away.** A delete used to
 leave no trace, so each server now logs it (`message_tombstones`, written by a
@@ -816,9 +816,9 @@ comes back. Refresh is a phone's pull (`PullToRefresh`; a wide window has none),
 when neither happened. Each place reads what its catch-up reads (`RefreshPlaces`): the server's
 details and `voice_roster` for the channels; `members_refresh` for the members; the newest page,
 folded into what is loaded, for a conversation. It also has the server's socket checked
-(`ServerRealtime.checkServer`), since one that died without a word is why news stops; Rift DMs,
+(`ServerRealtime.checkServer`), since one that died without a word is why news stops; Nightbarn DMs,
 on central's own connection, wait for that connection's heartbeat to notice. A conversation
-scrolled into its history is left there, with its reactions read again (Rift DMs have none).
+scrolled into its history is left there, with its reactions read again (Nightbarn DMs have none).
 
 A page says nothing about what moved while it was on its way, and people press refresh when a
 server is slow. So a message sent, arrived or changed since the page was asked for is kept, and
@@ -880,8 +880,8 @@ voice roster.
   possible; ratcheting would destroy that. This is a product choice, not an oversight.
 - Search is a client-side index; automod is metadata-only; link previews are generated by
   the sender's client; mobile push is data-only + on-device decryption.
-- **Deletes and "remove with the server" bind Rift's own apps only** [December 2026]. A device
-  that read a message can keep it. Rift's apps drop a deleted message from search, and drop what
+- **Deletes and "remove with the server" bind Nightbarn's own apps only** [December 2026]. A device
+  that read a message can keep it. Nightbarn's apps drop a deleted message from search, and drop what
   retention removed where the server's owner asks (§4, *Searching messages*), but a modified app
   can ignore both. The server can only stop serving what it removed.
 - **A Realtime ring is a claim, not a fact.** Members send on `server:<id>` (the `changed` and
@@ -953,7 +953,7 @@ client keeps the last stretch of what the call played to it, for a clip saved as
 added to a soundboard, or sent to channels and members of the call's server; the newest ten clips stay on the device, sealed like the saved
 conversations. It keeps nothing until the call has its `clipping` attribute,
 which every client shows as a mark by the name, with a notice when someone has it on and
-when they clip. No permission forbids it, and Rift versions from before it show nothing
+when they clip. No permission forbids it, and Nightbarn versions from before it show nothing
 (`CALLS.md`, *Clipping a call*).
 
 ### Hiding your voice from somebody — [Implemented October 2026]
@@ -977,7 +977,7 @@ local counterpart.
 A share's picture is encoded on the GPU wherever it can be, because a game is
 using the CPU. LiveKit's Rust SDK has no hardware encoder on Windows, and the
 NVENC encoder it has on Linux is built from NVIDIA's samples, under a licence
-the GPL client cannot carry. So Rift encodes H264 itself and hands LiveKit the
+the GPL client cannot carry. So Nightbarn encodes H264 itself and hands LiveKit the
 finished frames (`rust/src/screenshare/encoder/`): through FFmpeg's GPU
 encoders — NVENC, AMF and Quick Sync on Windows, NVENC and VAAPI on Linux —
 built into a library of its own (`native/ffenc`), since libwebrtc carries
@@ -987,7 +987,7 @@ the Mac the same path runs on VideoToolbox's hardware encoder, its pictures
 taken on the GPU from ScreenCaptureKit (`encoder/videotoolbox.rs`,
 `capture_sck.rs`); built, not yet driven on a Mac (`CALLS.md`, *On the Mac*).
 
-- **H264 is only ever encoded by the GPU, never by Rift.**
+- **H264 is only ever encoded by the GPU, never by Nightbarn.**
   The reason is patents: H264 is licensed through a pool the GPU makers belong
   to. VP8 and VP9 are royalty-free and stay on the CPU. Without a hardware
   encoder, or if one fails mid-share, the share goes out as VP9 and the user
@@ -1078,7 +1078,7 @@ choice to make, as it is when they save the file and upload it.
 
 ### The game you are playing — [In progress December 2026]
 
-Rift can tell which game is running on the computer, and what it is called
+Nightbarn can tell which game is running on the computer, and what it is called
 (`rust/src/games`, `RunningGameCubit`): a Steam game by the library folder it
 runs from, named by the library's app manifest; another launcher's game by the
 folder that launcher records for it (on Windows Epic's manifests, and Windows'
@@ -1127,12 +1127,12 @@ two clients: a real game showed on both, and an entry another member tracked wit
 game and signature showed none (`TESTING.md`).
 
 **CS2's dead players** (Windows and Linux). With "Know when players die"
-on (Settings → Activity, apart from "Show what I'm playing"), Rift writes a Game State Integration file into CS2's `cfg` folder, and
-CS2 then posts the state of the player on your screen to Rift, on this computer
+on (Settings → Activity, apart from "Show what I'm playing"), Nightbarn writes a Game State Integration file into CS2's `cfg` folder, and
+CS2 then posts the state of the player on your screen to Nightbarn, on this computer
 only (`Cs2Receiver`, which listens only while you are in a call with CS2
-running). Rift turns that into dead or alive (`Cs2DeathWatch`) and tells the
+running). Nightbarn turns that into dead or alive (`Cs2DeathWatch`) and tells the
 call in a sealed data packet; nothing else from the game leaves the computer.
-Each listener's Rift lowers or mutes dead players by its own choice and the
+Each listener's Nightbarn lowers or mutes dead players by its own choice and the
 sender's (`deadVolume`): a choice for one person, from their menu or profile,
 is what that person is heard at, and the one for everyone meets the sender's
 with the quieter winning. Only a listener playing CS2 beside the call
@@ -1171,15 +1171,15 @@ turning other apps down, and the speaking indicator.
 | Self-hosted server's hosting provider | safe | n/a | safe (E2E) | safe | safe (E2E) |
 | Self-hosted server admin | safe | n/a | readable (they're a member anyway); in a channel with encryption off, readable without joining, which every member is shown | **safe** | channel calls: accessible · DM calls: **safe** |
 | A member, later banned | safe | n/a | what they read while a member; nothing the server sends after the ban, and nothing under the next key, which a ban brings within the hour (§4, *The key chain*). A bad key link they mint costs newcomers the history below it (§4, *The key chain*) | safe | ends at the ban |
-| Central server / its host, for a link that needs a Rift account | — | — | sees that an account asked to join that server (the request; nothing kept) | n/a | n/a |
+| Central server / its host, for a link that needs a Nightbarn account | — | — | sees that an account asked to join that server (the request; nothing kept) | n/a | n/a |
 | Two self-hosted servers comparing members | each identity is per server | n/a | an account's tag differs on every server, so tags cannot be matched | n/a | n/a |
 | Device thief (no password) | Argon2id + secure storage | — | newest page of each channel opened, sealed under the seed (§4, *Saved on the device*); the text kept for search — by default the newest 50 messages of every conversation this device can read, up to all of it, including what servers have since removed — sealed the same way (§4, *Searching messages*); the newest ten call clips, sealed the same way (`CALLS.md`, *Clipping a call*); the avatars and icons drawn in the last month, in the clear | same | — |
 
 An update is code that runs with everything above, so it has its own guard
 (§8): the GitHub releases it comes from are not trusted, only the release
 key's signature. On the Mac the release certificate is a second key of the
-same weight: whoever holds it can sign an app macOS gives Rift's microphone,
-camera and screen-recording permissions, and whose keychain prompt for Rift's
+same weight: whoever holds it can sign an app macOS gives Nightbarn's microphone,
+camera and screen-recording permissions, and whose keychain prompt for Nightbarn's
 seed looks like the one after any update, so it is kept like the release key,
 and a release signed with any other is refused (§8, *The Mac app's signature
 is its identity*). A downloaded model is pinned by its SHA-256 in
@@ -1187,20 +1187,20 @@ the app instead (§8, *Downloaded models*), so it is exactly as trusted as the
 app that asked for it when it lands. After that a file already on the device
 is checked by its length only (`ModelRepository.present`), and ONNX Runtime
 is code: another program of the same account could put a library of the
-same length in its place and run inside Rift. On Linux and Windows that
-program could already read what Rift can. On the Mac it could not, since the
-microphone, camera, Input Monitoring and keychain grants are Rift's own; but
+same length in its place and run inside Nightbarn. On Linux and Windows that
+program could already read what Nightbarn can. On the Mac it could not, since the
+microphone, camera, Input Monitoring and keychain grants are Nightbarn's own; but
 the Mac app is not hardened (§8), so `DYLD_INSERT_LIBRARIES` gives such a
 program the same, and hashing the library before each load would not close
 it alone (review, Dec 5 2026).
 
-CS2's dead reports (§5) are a claim each person's Rift makes about
+CS2's dead reports (§5) are a claim each person's Nightbarn makes about
 themselves. A report counts only from the connection that sent it and only
 about that person (`DeadSignal`, `deadReportOf`), so a member can lower or
 mute nobody but themselves, and only for listeners who chose to. CS2 posts to
 a port on the loopback address alone, and a post counts only with the token in
-the file Rift wrote; another program of the same account could read that file
-and have your own Rift say you are dead, which only makes you quieter to
+the file Nightbarn wrote; another program of the same account could read that file
+and have your own Nightbarn say you are dead, which only makes you quieter to
 others, as you could yourself. What the call learns is when you die and come
 back; the game, the map and everything else CS2 sends stay on the computer.
 
@@ -1331,10 +1331,10 @@ shut. A report about you then says you left, and is never closed as a kick
 (`resolve_report` checks, from console 1.9.0); a reviewer bans you or dismisses it. The owner cannot leave without handing the server on; for them, and on a
 server too old to ask, leaving only forgets the server on the device.
 
-**A link that needs a Rift account** [Built November 2026, driven live Nov 16 2026: see `TESTING.md`].
+**A link that needs a Nightbarn account** [Built November 2026, driven live Nov 16 2026: see `TESTING.md`].
 A privacy-mode identity is a fresh seed, which costs nothing, so a ban alone stops
 one identity and none of the next. An admin can mark a link — the directory
-listing's, or one they mean to post — as needing a Rift account
+listing's, or one they mean to post — as needing a Nightbarn account
 (`invites.needs_account`; only an admin, and the database enforces it). Joining
 through it, the app asks central for a **pass** (`server_pass` on central): five
 minutes long, signed by central's Ed25519 key, naming the server and the identity
@@ -1379,7 +1379,7 @@ rules are enforced by the database, so a modified client cannot step round them;
 servers and bots are reviewed on a separate site with its own accounts and
 two-factor sign-in (`rift-admin`). Admin tools never ship in the app: a client
 anyone can download is the wrong place for a door only moderators should see.
-The same site lists every Rift account, for the same moderators: handle, the
+The same site lists every Nightbarn account, for the same moderators: handle, the
 sign-up email, when it signed up and was last active (a sign-in or a session
 refresh), and what it lists in the directory (`moderation_accounts_page`). That is
 what central already holds about an account; nothing is collected for it.
@@ -1390,8 +1390,8 @@ what central already holds about an account; nothing is collected for it.
 
 The Windows, Linux and Mac apps replace themselves with a newer release
 through Velopack (`rust/src/updater`). The release workflow packs each
-platform with `vpk`: an installer that puts Rift in the person's own folder
-(no administrator prompt to install or update), an AppImage, a `Rift.app`
+platform with `vpk`: an installer that puts Nightbarn in the person's own folder
+(no administrator prompt to install or update), an AppImage, a `Nightbarn.app`
 carrying Velopack's `UpdateMac`, and for each a full package, a delta from the
 release before, and a feed, `releases.<channel>.json`, listing every package
 with its size and SHA-256 (the Mac's driven on a Mac Dec 2 2026, from a
@@ -1405,7 +1405,7 @@ a newer one out (verified Nov 10 2026: local slow and failing servers in the
 tests, and one real check from 2.0.0 that found 2.1.0-beta.1 in 3 s). Copies
 download the newest in the background, and
 replace themselves when the person restarts, or at the next start. A check
-the person makes in Settings only finds: the download waits for them. Rift
+the person makes in Settings only finds: the download waits for them. Nightbarn
 fetches the packages itself (`rust/src/updater/transfer.rs`) rather than
 through Velopack's download, so the person can pause one — the connection is
 let go and the rest asked for with a `Range` request — resume it, or cancel
@@ -1441,17 +1441,17 @@ A copy not installed by Velopack — a build run from its folder, the
 `.tar.gz`, the Program Files copy the old Inno Setup installer made, a Mac dev
 build — cannot update itself and says so in Settings. Neither can a Mac copy
 opened where it was unzipped from a browser's download: macOS runs it from a
-read-only copy at a new path each time (App Translocation), so Rift asks for it
+read-only copy at a new path each time (App Translocation), so Nightbarn asks for it
 to be moved into Applications first (`rust/src/updater/mac.rs`). On the Mac the
 packages are Velopack's own `~/Library/Caches/velopack/<id>/packages`, the
 person's own. On Windows the first start of a
 Velopack copy offers to remove that old copy, behind one administrator
 prompt (`windows/runner/velopack_hooks.cpp`).
 
-**The Mac app's signature is its identity.** macOS ties Rift's keychain items
+**The Mac app's signature is its identity.** macOS ties Nightbarn's keychain items
 and its microphone, camera and screen-recording permissions to the app's
 designated requirement, so every Mac release is signed with the same
-certificate of Rift's own (`scripts/mac_release_cert.sh`), kept in the release
+certificate of Nightbarn's own (`scripts/mac_release_cert.sh`), kept in the release
 manager's keyring beside the release key, never in CI, and its requirement
 names that certificate: `identifier "com.codingfries.rift" and certificate
 leaf = H"<its SHA-1>"`. Signed with another, an update would be a new app to
@@ -1459,11 +1459,11 @@ macOS, without the permissions and unable to read the seed. So the
 certificate's SHA-256 is pinned in the repository
 (`macos/release_certificate.sha256`), and `scripts/sign_release.sh` refuses
 to sign a release's Mac app with any other, as it does for the release key.
-Whoever holds the certificate can make an app macOS treats as Rift, so it is
+Whoever holds the certificate can make an app macOS treats as Nightbarn, so it is
 a secret like the release key. CI packs the app unsigned and the release
 manager's machine signs it, then makes its package, delta and feed
 (`RELEASING.md`, *The Mac app*). The certificate is not Apple's: Gatekeeper
-warns on first open, and joinrift.app says how to open it anyway.
+warns on first open, and nightbarn.app says how to open it anyway.
 
 ### Downloaded models — [Implemented November 2026]
 
@@ -1561,17 +1561,17 @@ session after it, so the one before has to survive a restart. A file past
 latest lines. The web has no file: its last lines stay in memory for the tab.
 Rust's own lines on Android go to logcat only, because flutter_rust_bridge's
 logger there is not ours to tee. On macOS its logger reached only the unified
-log, so Rift's own takes its place there, as on Linux and Windows (not yet
+log, so Nightbarn's own takes its place there, as on Linux and Windows (not yet
 driven on a Mac).
 
-**A native crash writes nothing of its own, so Rift writes it down**
+**A native crash writes nothing of its own, so Nightbarn writes it down**
 (`rust/src/diagnostics/`). A crash in a GPU driver, FFmpeg or libwebrtc ends
 the process mid-line, and its log just stops; what tells a driver's crash from
-Rift's is the module it died in, and finding that used to mean asking the
+Nightbarn's is the module it died in, and finding that used to mean asking the
 person to dig it out.
 
 - **Windows** keeps its own record. Each session, as it starts, reads the
-  Application log, which needs no elevation, for Rift crashing
+  Application log, which needs no elevation, for Nightbarn crashing
   (`Application Error`, event 1000) over the last 14 days, and writes the
   newest five into its log: the faulting module and its version, the
   exception, the offset, and the process id, which names the crashed
@@ -1602,7 +1602,7 @@ person to dig it out.
   stack, not an alternate one: those are a few kilobytes, and formatting a
   line overflowed one. So a stack overflow still ends the process unwritten.
 
-An offset in Rift's own Rust library is read back with `addr2line` (Linux) or
+An offset in Nightbarn's own Rust library is read back with `addr2line` (Linux) or
 its PDB (Windows) from the same build. FFmpeg is built without debug
 information, so `native/ffenc/build.sh` writes a linker map beside its library,
 naming the function at each offset, as `native/dpdfnet/build.sh` does for
@@ -1644,7 +1644,7 @@ there, but no key lines). iOS and macOS are not checked.
 
 **Report a bug** (Settings → Help) sends it. The person writes what
 happened; `BugReportRepository` files it on central (`submit_bug_report`, ten
-a day per account, a Rift account required), then uploads the newest four log
+a day per account, a Nightbarn account required), then uploads the newest four log
 files, gzipped, into `bug-reports/<uid>/<report id>/`. The bucket takes a file
 only under the uploader's own report, within an hour of filing it and four
 files to a report, so a report id is not somewhere to keep putting bytes. Only

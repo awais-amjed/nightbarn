@@ -4,7 +4,7 @@ import '../../data/classes/screen_share_settings.dart';
 import '../../data/classes/share_about.dart';
 import '../../data/classes/shared_window.dart';
 
-/// An app as Rift can name it: its display name and its icon (PNG), either
+/// An app as Nightbarn can name it: its display name and its icon (PNG), either
 /// of which may be missing.
 typedef AppIdentity = ({String? name, Uint8List? icon});
 
@@ -30,10 +30,10 @@ class ShareAboutDescribe {
       );
 
   /// Which window a window share shows: what the desktop said about it
-  /// ([window]: GNOME and KDE under Wayland, X11), or the source Rift listed
-  /// and saved in [settings] where Rift lists them ([picksInApp]). Where the
-  /// system's picker chose and said nothing, the saved fields are an earlier
-  /// pick's, so the window is unknown.
+  /// ([window]: GNOME and KDE under Wayland, X11), or the source Nightbarn
+  /// listed and saved in [settings] where Nightbarn lists them ([picksInApp]).
+  /// Where the system's picker chose and said nothing, the saved fields are an
+  /// earlier pick's, so the window is unknown.
   static ({String appId, int? pid, String? title}) pickedWindow({
     required ScreenShareSettings settings,
     SharedWindow? window,

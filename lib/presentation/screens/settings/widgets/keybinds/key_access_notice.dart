@@ -15,18 +15,18 @@ import '../../../../theme/app_text.dart';
 import '../../../../theme/theme_context.dart';
 
 /// What the Keybinds tab says on a Mac while Input Monitoring is off for
-/// Rift ([HostPlatform.hookNeedsPermission]): the keys work only in Rift's
-/// window until it is allowed, and the button opens the pane where it is.
-/// macOS asks once by itself; after a no, this is the only way back.
+/// Nightbarn ([HostPlatform.hookNeedsPermission]): the keys work only in
+/// Nightbarn's window until it is allowed, and the button opens the pane where
+/// it is. macOS asks once by itself; after a no, this is the only way back.
 ///
 /// The button asks macOS first, since the pane lists only an app that has
-/// asked. Rift asks by itself only when it starts wanting a hook, so a Mac
+/// asked. Nightbarn asks by itself only when it starts wanting a hook, so a Mac
 /// whose keys were already set when the permission was reset never asked,
-/// and Rift was missing from the pane it opened (Dec 4 2026).
+/// and Nightbarn was missing from the pane it opened (Dec 4 2026).
 ///
-/// A running Rift never learns the switch was turned on: macOS answers as it
-/// did when Rift started (Dec 2 2026). So Restart Rift is beside it, and
-/// brings Rift back into the call it was in.
+/// A running Nightbarn never learns the switch was turned on: macOS answers as
+/// it did when Nightbarn started (Dec 2 2026). So Restart Nightbarn is beside
+/// it, and brings Nightbarn back into the call it was in.
 class KeyAccessNotice extends StatefulWidget {
   final String message;
 
@@ -56,7 +56,8 @@ class _KeyAccessNoticeState extends State<KeyAccessNotice> {
     if (!await AppRestart.relaunch()) {
       if (mounted) setState(() => _restarting = false);
       HelperMethods.showError(
-        error: 'Rift could not restart itself. Quit Rift and open it again.',
+        error:
+            'Nightbarn could not restart itself. Quit Nightbarn and open it again.',
       );
       return;
     }
@@ -85,7 +86,7 @@ class _KeyAccessNoticeState extends State<KeyAccessNotice> {
               variant: AppButtonVariant.secondary,
             ),
             AppButton(
-              label: 'Restart Rift',
+              label: 'Restart Nightbarn',
               onPressed: () => unawaited(_restart()),
               isLoading: _restarting,
               variant: AppButtonVariant.secondary,

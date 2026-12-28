@@ -55,7 +55,7 @@ rm -rf "$tmp"
 # The tray and a browser tab show theirs at 16 to 24px, so both are the small
 # drawing at a sharper size.
 render "$tile_small" 72 assets/images/tray_icon.png
-render "$tile" 256 linux/packaging/rift.png
+render "$tile" 256 linux/packaging/nightbarn.png
 render "$tile_small" 72 web/favicon.png
 render "$tile" 192 web/icons/icon.png
 # The Mac's menu bar tints this one itself.

@@ -175,7 +175,7 @@ class PublicServerRepository {
   /// Through the **edge function**, not the RPC, and that is the whole
   /// security of the directory. Central cannot tell who administers a
   /// self-hosted server: it has never heard of that database, and a member's
-  /// identity there is unrelated to their Rift account. So the RPC used to
+  /// identity there is unrelated to their Nightbarn account. So the RPC used to
   /// check only that the caller was signed in here — and every *member* of a
   /// server holds its URL, its id and an invite code, which was everything
   /// needed to list somebody else's server, permanently, with a working join
@@ -262,11 +262,11 @@ class PublicServerRepository {
         if (row == null) return APIResponse.success(null);
         if (row['hidden_at'] != null) {
           return APIResponse.error(
-            'Rift moderators hid this listing, so it cannot be removed.',
+            'Nightbarn moderators hid this listing, so it cannot be removed.',
           );
         }
         return APIResponse.error(
-          'Another Rift account publishes this listing now. Ask them, or '
+          'Another Nightbarn account publishes this listing now. Ask them, or '
           'save it from Discovery to make it yours.',
         );
       }
@@ -319,7 +319,7 @@ class PublicServerRepository {
   }
 
   static const _likeNeedsProfile =
-      'Claim a handle on your Rift account before liking a server.';
+      'Claim a handle on your Nightbarn account before liking a server.';
 
   /// How many servers one account may list (`max_public_servers()`).
   Future<APIResponse> cap() async {
@@ -338,15 +338,15 @@ class PublicServerRepository {
 
   static const _messages = {
     'owner_has_no_profile':
-        'Claim a handle on your Rift account before publishing a server.',
+        'Claim a handle on your Nightbarn account before publishing a server.',
     'listing_owned_by_another_account':
         'This server is already listed by another account. Ask whoever '
         'published it to update or remove the listing.',
     'publisher_banned':
-        'Rift moderators have stopped this account listing servers in the '
+        'Nightbarn moderators have stopped this account listing servers in the '
         'directory.',
     'server_banned':
-        'Rift moderators have stopped this server being listed in the '
+        'Nightbarn moderators have stopped this server being listed in the '
         'directory.',
     'listing_cap_reached':
         'You have listed as many servers as one account may. Remove one first.',

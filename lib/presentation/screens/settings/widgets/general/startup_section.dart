@@ -5,7 +5,7 @@ import '../../../../../logic/cubits/app/app_cubit.dart';
 import '../section_title.dart';
 import '../setting_toggle_row.dart';
 
-/// Settings' Startup section: whether the computer starts Rift at sign-in,
+/// Settings' Startup section: whether the computer starts Nightbarn at sign-in,
 /// and whether that start stays in the tray. See `LoginLaunch`.
 class StartupSection extends StatelessWidget {
   const StartupSection({super.key});
@@ -20,7 +20,7 @@ class StartupSection extends StatelessWidget {
         const SectionTitle(label: 'Startup'),
         const SizedBox(height: 12),
         SettingToggleRow(
-          title: 'Open Rift when your computer starts',
+          title: 'Open Nightbarn when your computer starts',
           description: 'Best for catching calls and messages as they come.',
           value: atLogin,
           onChanged: app.setLaunchAtLogin,
@@ -29,9 +29,9 @@ class StartupSection extends StatelessWidget {
         SettingToggleRow(
           title: 'Start minimized',
           description:
-              'Best for keeping Rift out of the way until you need it.',
+              'Best for keeping Nightbarn out of the way until you need it.',
           value: context.select<AppCubit, bool>((c) => c.state.startMinimized),
-          // Only a start at sign-in is minimized; opening Rift by hand
+          // Only a start at sign-in is minimized; opening Nightbarn by hand
           // always shows it.
           onChanged: atLogin ? app.setStartMinimized : null,
         ),

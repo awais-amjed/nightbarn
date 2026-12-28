@@ -74,11 +74,12 @@ class ScreenshareCubit extends Cubit<ScreenshareState>
   /// Looks out for a phone's share that viewers cannot see.
   PhoneEncoderWatch? _encoderWatch;
 
-  /// Whether anybody can see Rift, as `AppSeenListener` says ([setAppSeen]).
+  /// Whether anybody can see Nightbarn, as `AppSeenListener` says
+  /// ([setAppSeen]).
   bool _appSeen = true;
 
-  /// The exclusive-full-screen notice, held while Rift cannot be seen. It is
-  /// found only while the game covers the screen, so shown at once it came
+  /// The exclusive-full-screen notice, held while Nightbarn cannot be seen. It
+  /// is found only while the game covers the screen, so shown at once it came
   /// and went behind the game.
   Notice? _heldNotice;
 

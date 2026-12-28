@@ -112,7 +112,7 @@ class _AddFriendFieldState extends State<AddFriendField> {
           ),
         const SizedBox(height: 7),
         Text(
-          'Type their handle exactly. Rift never lists or suggests people, '
+          'Type their handle exactly. Nightbarn never lists or suggests people, '
           'and nobody can message you until you accept.',
           style: AppText.secondary.copyWith(color: themeState.textTertiary),
         ),

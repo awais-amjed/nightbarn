@@ -1,4 +1,4 @@
-//! The Mac: Rift has no GPU decoder of its own here, because libwebrtc's is
+//! The Mac: Nightbarn has no GPU decoder of its own here, because libwebrtc's is
 //! the GPU's. LiveKit's libwebrtc decodes H264 and H265 with VideoToolbox
 //! (its default decoder factory, which the Mac build carries both into), into
 //! pixel buffers the runner hands Flutter as they are (`watching::decoded`).

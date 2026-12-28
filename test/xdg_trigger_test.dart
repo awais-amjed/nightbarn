@@ -59,7 +59,7 @@ void main() {
       );
     });
 
-    test('round-trips what Rift suggests', () {
+    test('round-trips what Nightbarn suggests', () {
       for (final key in [
         LogicalKeyboardKey.f1,
         LogicalKeyboardKey.keyV,

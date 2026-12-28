@@ -15,14 +15,10 @@ void main() {
   // A Mac encodes H264 and H265 on VideoToolbox, from pictures it captures
   // on the GPU, so the codec is offered only where that encoder opens and the
   // switch to capture from memory is there.
-  test(
-    'a Mac encodes H264 on the GPU only and offers GPU capture',
-    () {
-      expect(HostPlatform.encodesH264OnGpuOnly, isTrue);
-      expect(HostPlatform.capturesShareOnGpu, isTrue);
-    },
-    skip: !Platform.isMacOS,
-  );
+  test('a Mac encodes H264 on the GPU only and offers GPU capture', () {
+    expect(HostPlatform.encodesH264OnGpuOnly, isTrue);
+    expect(HostPlatform.capturesShareOnGpu, isTrue);
+  }, skip: !Platform.isMacOS);
 
   // ScreenCaptureKit lists a picker's placeholder, not the Mac's screens, so
   // the share is picked in Apple's own picker (owner, Dec 1 2026).
@@ -53,14 +49,14 @@ void main() {
     () => expect(HostPlatform.playsSoundboardOnlyThroughRust, Platform.isMacOS),
   );
 
-  // A Mac app runs on with its window closed, so Rift's own quit ends the
+  // A Mac app runs on with its window closed, so Nightbarn's own quit ends the
   // app there; elsewhere closing the window is what ends it.
   test(
     'only a Mac keeps running with the window closed',
     () => expect(HostPlatform.keepsRunningWithWindowClosed, Platform.isMacOS),
   );
 
-  // Mac users reach for the traffic lights; Rift draws its own elsewhere.
+  // Mac users reach for the traffic lights; Nightbarn draws its own elsewhere.
   test(
     'only a Mac keeps the system\'s window buttons',
     () => expect(HostPlatform.drawsSystemWindowButtons, Platform.isMacOS),

@@ -46,7 +46,7 @@ class ChatFailure {
   const ChatFailure.vaultLocked()
     : title = 'Your vault is locked',
       message =
-          'Rift needs the vault open to unwrap this channel\'s encryption '
+          'Nightbarn needs the vault open to unwrap this channel\'s encryption '
           'key. Unlock it and try again.',
       offline = false;
 

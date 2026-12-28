@@ -49,21 +49,21 @@ void ExplainRivaTuner() {
   wchar_t exe[MAX_PATH];
   const DWORD length = ::GetModuleFileNameW(nullptr, exe, MAX_PATH);
   const std::wstring path =
-      length > 0 && length < MAX_PATH ? exe : L"RiftChat.exe";
+      length > 0 && length < MAX_PATH ? exe : L"Nightbarn.exe";
   const std::wstring message =
-      L"Rift closed while starting last time, and RivaTuner Statistics "
+      L"Nightbarn closed while starting last time, and RivaTuner Statistics "
       L"Server is running.\n\n"
       L"RivaTuner (part of MSI Afterburner) hooks into apps to draw its "
       L"overlay, and after some Windows updates that hook makes them crash "
       L"as they open.\n\n"
-      L"To fix it, close RivaTuner, or leave Rift out of it: in RivaTuner "
+      L"To fix it, close RivaTuner, or leave Nightbarn out of it: in RivaTuner "
       L"press Add, choose\n\n" +
       path +
       L"\n\nand set Application detection level to None.\n\n"
-      L"Press OK to start Rift.";
+      L"Press OK to start Nightbarn.";
   // On top: Windows may refuse this process the foreground, and a message
-  // that only flashes on the taskbar looks like Rift hanging.
-  ::MessageBoxW(nullptr, message.c_str(), L"Rift",
+  // that only flashes on the taskbar looks like Nightbarn hanging.
+  ::MessageBoxW(nullptr, message.c_str(), L"Nightbarn",
                 MB_OK | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST);
 }
 

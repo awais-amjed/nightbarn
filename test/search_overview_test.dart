@@ -49,7 +49,7 @@ void main() {
     expect(rows.single.messages, 42);
   });
 
-  test('Rift DMs are a row once central has answered', () {
+  test('Nightbarn DMs are a row once central has answered', () {
     List<SearchServerRow> rows(bool? central) => SearchOverview.rows(
       servers: [a],
       counts: const {MessageCacheSlot.centralScope: 7},

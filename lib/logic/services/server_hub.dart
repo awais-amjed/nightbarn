@@ -9,9 +9,9 @@ import 'server_context.dart';
 /// Holds every server on the list itself, so who is online and who is in
 /// which call are already drawn when the rail moves to a server, instead of
 /// joined and read again over that server's round trips on every switch —
-/// and so a member with Rift open counts as online on each of their servers,
-/// not only on the one they happen to be reading. It costs each server its
-/// own members' presence and call moves, which its socket was open for
+/// and so a member with Nightbarn open counts as online on each of their
+/// servers, not only on the one they happen to be reading. It costs each server
+/// its own members' presence and call moves, which its socket was open for
 /// anyway. It also holds the selected server's and the call's, for the
 /// moment one is named before the list has it or after it has gone. A page
 /// about a server takes a [hold] of its own (`ServerContextScope`) for as

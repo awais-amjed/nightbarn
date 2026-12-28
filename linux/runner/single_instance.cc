@@ -17,7 +17,8 @@ namespace {
 constexpr gsize kTokenMax = 512;
 
 // What a launch's first byte asks for: the window shown, or left as it is
-// (the autostart entry's `--minimized`, firing after Rift was opened by hand).
+// (the autostart entry's `--minimized`, firing after Nightbarn was opened by
+// hand).
 constexpr char kShow = 's';
 constexpr char kStayHidden = 'm';
 
@@ -218,7 +219,7 @@ bool AcquireSingleInstance(gchar** arguments) {
     // A copy holding the lock is starting, and is listening in a moment.
     if (answer == Answer::kNobody && TakeLock(path)) break;
     if (g_get_monotonic_time() > give_up) {
-      g_warning("Another Rift on this profile is running and does not answer");
+      g_warning("Another Nightbarn on this profile is running and does not answer");
       return false;
     }
     g_usleep(kRetryUs);

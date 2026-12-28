@@ -1,4 +1,4 @@
-//! Whether Rift may record the microphone, as macOS's privacy settings have
+//! Whether Nightbarn may record the microphone, as macOS's privacy settings have
 //! it. A process that may not still opens the device and is handed silence,
 //! so it has to be asked first to say why.
 

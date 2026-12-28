@@ -56,22 +56,26 @@ void main() {
   });
 
   test('a server answering with the id of one on the list is not added', () {
-    cubit.addServer(_here, 'jwt-a', _joined('s1', 'Rift HQ'));
+    cubit.addServer(_here, 'jwt-a', _joined('s1', 'Nightbarn HQ'));
 
     final added = cubit.addServer(_elsewhere, 'jwt-b', _joined('s1', 'Evil'));
 
     expect(added, isNull);
-    expect(cubit.state.servers.map((s) => s.name), ['Rift HQ']);
+    expect(cubit.state.servers.map((s) => s.name), ['Nightbarn HQ']);
     expect(cubit.state.servers.single.token, 'jwt-a');
     expect(cubit.state.notice?.message, contains('rift.example'));
   });
 
   test('joining a server already on the list takes its place', () {
-    cubit.addServer(_here, 'jwt-a', _joined('s1', 'Rift HQ'));
+    cubit.addServer(_here, 'jwt-a', _joined('s1', 'Nightbarn HQ'));
     cubit.addServer(_here, 'jwt-x', _joined('s2', 'Other'));
 
     // An invite tapped again, pasted with a trailing slash.
-    final added = cubit.addServer('$_here/', 'jwt-b', _joined('s1', 'Rift'));
+    final added = cubit.addServer(
+      '$_here/',
+      'jwt-b',
+      _joined('s1', 'Nightbarn'),
+    );
 
     expect(added, isNotNull);
     expect(cubit.state.servers.map((s) => s.id), ['s1', 's2']);
@@ -81,7 +85,7 @@ void main() {
   });
 
   test('a cloud copy of an id held at another address is not added', () {
-    cubit.addServer(_here, 'jwt-a', _joined('s1', 'Rift HQ'));
+    cubit.addServer(_here, 'jwt-a', _joined('s1', 'Nightbarn HQ'));
 
     cubit.mergeCloudManifest(
       const ServerManifest(

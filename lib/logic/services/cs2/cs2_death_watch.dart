@@ -5,7 +5,7 @@
 /// alive, and once you die the one you are spectating. So "your own player"
 /// is the one whose Steam ID is the provider's, and spectating somebody else
 /// is dead only once you were seen alive in this round: joining a match as a
-/// spectator, or Rift starting after you already died, is not mistaken for
+/// spectator, or Nightbarn starting after you already died, is not mistaken for
 /// a death that would mute you to everyone.
 ///
 /// A death counts only while the round is being played. Freezetime, the

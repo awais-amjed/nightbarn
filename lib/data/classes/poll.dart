@@ -99,7 +99,7 @@ class Poll extends Equatable {
   /// poll.
   ///
   /// A mismatch is a sender whose sealed words and posted rules disagree —
-  /// which no Rift client produces — and counting votes against option
+  /// which no Nightbarn client produces — and counting votes against option
   /// numbers that point at different words than the reader sees would be
   /// counting the wrong thing. So it is not a poll, and the message's text is
   /// all that is drawn.

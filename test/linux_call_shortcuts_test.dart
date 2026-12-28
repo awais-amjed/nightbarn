@@ -5,7 +5,7 @@ import 'package:rift/data/classes/key_shortcut.dart';
 import 'package:rift/logic/ptt/global_shortcuts_portal.dart';
 import 'package:rift/logic/shortcuts/linux_call_shortcuts.dart';
 
-/// What Rift asks the Linux desktop for, and what it keeps of the answer.
+/// What Nightbarn asks the Linux desktop for, and what it keeps of the answer.
 void main() {
   final ctrlShiftM = KeyShortcut(
     keyId: LogicalKeyboardKey.keyM.keyId,

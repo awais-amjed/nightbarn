@@ -81,7 +81,7 @@ void main() {
     });
 
     test(
-      'a profile named on the command line counts, for a press that starts Rift',
+      'a profile named on the command line counts, for a press that starts Nightbarn',
       () {
         StorageNamespace.readArguments(['-Embedding']);
         expect(StorageNamespace.explicitProfile, isNull);
@@ -126,7 +126,7 @@ void main() {
 
     test('a Mac keeps the keychain unless the dev build asks for a file', () {
       // Without an Apple Team ID every rebuild asks for the login password
-      // before the keychain answers (Dec 1 2026), so Rift Dev keeps a file.
+      // before the keychain answers (Dec 1 2026), so Nightbarn Dev keeps a file.
       expect(
         StorageNamespace.secretsPlaceFor(
           TargetPlatform.macOS,

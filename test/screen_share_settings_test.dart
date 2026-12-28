@@ -28,7 +28,7 @@ void main() {
   group('ScreenShareSettings.listedSourceIndex', () {
     const picked = ScreenShareSettings(selectedVideoSourceIndex: 0);
 
-    test('names the source picked from Rift\'s list', () {
+    test('names the source picked from Nightbarn\'s list', () {
       expect(picked.listedSourceIndex(picksInApp: true), 0);
     });
 

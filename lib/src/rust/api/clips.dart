@@ -72,7 +72,7 @@ Future<Uint8List> chatSoundAsWav({
   maxMs: maxMs,
 );
 
-/// [bytes], a sound file in any format the system or Rift decodes, for
+/// [bytes], a sound file in any format the system or Nightbarn decodes, for
 /// somebody to cut a soundboard clip from: the first [max_ms] of it. Fails
 /// where nothing here can decode it.
 Future<SoundToEdit> soundToEdit({

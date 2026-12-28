@@ -26,15 +26,15 @@ String? xdgTriggerForKeyId(int keyId) {
   return null;
 }
 
-/// The keybind a desktop's description of a key names, if it is one Rift
+/// The keybind a desktop's description of a key names, if it is one Nightbarn
 /// can store — the other direction of [xdgTriggerForKeyId].
 ///
-/// The desktop owns the key once it has been granted, so Rift keeps its own
-/// keybind in step with what the desktop reports; otherwise turning
+/// The desktop owns the key once it has been granted, so Nightbarn keeps its
+/// own keybind in step with what the desktop reports; otherwise turning
 /// push-to-talk off shows a stale key. Descriptions are the desktop's own
 /// wording ("Press F8"), so this is forgiving about case, spacing and the
 /// "Press " prefix, and gives up on combinations: those stay the desktop's
-/// to show, not Rift's to store.
+/// to show, not Nightbarn's to store.
 ({int keyId, String label})? keybindForTriggerDescription(String description) {
   final name = description
       .replaceFirst(RegExp('^Press ', caseSensitive: false), '')
@@ -79,11 +79,11 @@ String? xdgTriggerForShortcut(KeyShortcut keys) {
 }
 
 /// The shortcut a desktop's description of its key names, modifiers
-/// included, or null when it names something Rift cannot store.
+/// included, or null when it names something Nightbarn cannot store.
 ///
-/// The desktop has the last word on the key, so what it reports is what Rift
-/// keeps. Desktops word it their own way: "Press Ctrl+Shift+M", "Shift+Ctrl+M"
-/// or GTK's `<Control><Shift>m`, in any order.
+/// The desktop has the last word on the key, so what it reports is what
+/// Nightbarn keeps. Desktops word it their own way: "Press Ctrl+Shift+M",
+/// "Shift+Ctrl+M" or GTK's `<Control><Shift>m`, in any order.
 KeyShortcut? shortcutForTriggerDescription(String description) {
   var rest = description
       .replaceFirst(RegExp('^Press ', caseSensitive: false), '')
@@ -151,8 +151,8 @@ final _named = <int, String>{
   LogicalKeyboardKey.tab.keyId: 'Tab',
 };
 
-/// [keys] as a person reads them: Rift's own words for them, unless the
-/// desktop holds a key ([desktop], its description) that Rift cannot read,
+/// [keys] as a person reads them: Nightbarn's own words for them, unless the
+/// desktop holds a key ([desktop], its description) that Nightbarn cannot read,
 /// since then the stored keys are not the ones that work, and the desktop's
 /// words are.
 String shownShortcutKeys(KeyShortcut keys, String? desktop) {

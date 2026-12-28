@@ -134,7 +134,7 @@ mixin _DeliveryMixin
       final server = _serverById(serverId);
       final channelName = _channelName(server, channelId);
       await NotificationService.instance.showMessage(
-        title: server?.name ?? 'Rift',
+        title: server?.name ?? 'Nightbarn',
         body: channelName != null
             ? 'New message in #$channelName'
             : 'New message',
@@ -328,7 +328,7 @@ mixin _DeliveryMixin
     final name = await _peerDisplayName(serverId, peerId);
     if (isClosed || WindowFocusService.instance.isFocused) return;
     await NotificationService.instance.showMessage(
-      title: _serverById(serverId)?.name ?? 'Rift',
+      title: _serverById(serverId)?.name ?? 'Nightbarn',
       body: name != null ? '$name sent you a message' : 'New direct message',
       target: ConversationNotificationPayload.serverDm(serverId, peerId),
       messageId: messageId,

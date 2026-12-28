@@ -10,8 +10,8 @@ import 'package:web/web.dart' as web;
 import '../helper_methods.dart';
 
 /// The mic test's track playing in an audio element of its own, so you hear
-/// what Rift hears. Not attached to the page: an element plays whether or not
-/// it is in the document, and one left behind there would outlive the test.
+/// what Nightbarn hears. Not attached to the page: an element plays whether or
+/// not it is in the document, and one left behind there would outlive the test.
 class MicPlayback {
   MicPlayback._(this._audio);
 

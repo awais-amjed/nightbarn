@@ -31,8 +31,8 @@ void main() {
         isNull,
       );
       // Seen on Windows: a laptop's stereo speakers reported an 8 channel mix
-      // inside Rift's process while WebRTC played through them. Refusing on
-      // the mix format made "System default" impossible to go back to.
+      // inside Nightbarn's process while WebRTC played through them. Refusing
+      // on the mix format made "System default" impossible to go back to.
       expect(
         AudioDevices.unusableFormat(
           endpoint(channels: 8, sampleRate: 48000, opens: true),

@@ -126,7 +126,7 @@ mixin _AuthApiMixin {
       'stable_id': stableId,
       'username': username,
       'display_name': displayName,
-      // Central's pass, for a link that needs a Rift account.
+      // Central's pass, for a link that needs a Nightbarn account.
       'pass': ?pass,
       'context': false,
     }, bearerToken: bearerToken);
@@ -181,7 +181,7 @@ mixin _AuthApiMixin {
     });
   }
 
-  /// Mark or unmark one of this server's links as needing a Rift account.
+  /// Mark or unmark one of this server's links as needing a Nightbarn account.
   /// Admins only (`set_invite_needs_account`), which answers `not_admin` or
   /// `not_found` otherwise.
   Future<APIResponse> setInviteNeedsAccount(

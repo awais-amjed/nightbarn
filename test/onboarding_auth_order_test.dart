@@ -84,7 +84,7 @@ void main() {
   testWidgets('the form opens on sign in', (tester) async {
     await pump(tester);
 
-    expect(find.text('Sign in to Rift'), findsOneWidget);
+    expect(find.text('Sign in to Nightbarn'), findsOneWidget);
     // The segment and the primary button both say it.
     expect(find.text('Sign in'), findsNWidgets(2));
     expect(find.text('Create your account'), findsNothing);

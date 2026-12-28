@@ -6,7 +6,7 @@ import '../../../../../logic/cubits/central_dm/central_dm_cubit.dart';
 import '../../../../theme/app_text.dart';
 import '../../../../theme/theme_context.dart';
 
-/// Home's second line on a phone: what Rift DMs are, as the desktop
+/// Home's second line on a phone: what Nightbarn DMs are, as the desktop
 /// column's header says it, or that there is no account signed in. Your
 /// handle is on the account button at the end of the bar
 /// (`HomeAccountButton`).

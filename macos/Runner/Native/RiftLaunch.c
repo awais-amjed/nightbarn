@@ -7,7 +7,21 @@
 
 static const char kProfileFlag[] = "--rift-profile=";
 static const char kMinimizedFlag[] = "--minimized";
-static const char kWebLink[] = "https://joinrift.app/join";
+// The app's own schemes, and the invite page's address now and before the app
+// was renamed.
+static const char *const kSchemes[] = {"nightbarn:", "rift:"};
+static const char *const kWebLinks[] = {"https://nightbarn.app/join",
+                                        "https://joinrift.app/join"};
+
+static int is_link(const char *text) {
+  for (size_t i = 0; i < sizeof kSchemes / sizeof *kSchemes; i++) {
+    if (strncasecmp(text, kSchemes[i], strlen(kSchemes[i])) == 0) return 1;
+  }
+  for (size_t i = 0; i < sizeof kWebLinks / sizeof *kWebLinks; i++) {
+    if (strncmp(text, kWebLinks[i], strlen(kWebLinks[i])) == 0) return 1;
+  }
+  return 0;
+}
 
 const char *rift_launch_profile(int argc, const char *const *argv,
                                 const char *env, int debug_build) {
@@ -32,10 +46,7 @@ int rift_launch_minimized(int argc, const char *const *argv) {
 
 const char *rift_launch_link(int argc, const char *const *argv) {
   for (int i = 1; i < argc; i++) {
-    if (strncasecmp(argv[i], "rift:", 5) == 0 ||
-        strncmp(argv[i], kWebLink, sizeof kWebLink - 1) == 0) {
-      return argv[i];
-    }
+    if (is_link(argv[i])) return argv[i];
   }
   return NULL;
 }

@@ -24,7 +24,7 @@ final konsole = bytes(
 const countAt = 120;
 const titleAt = 158;
 
-/// The same for Firefox, picked from Rift.
+/// The same for Firefox, picked from Nightbarn.
 final firefox = bytes(
   '000000030000000e006f0075007400700075007400730000000900000000000000000c00'
   '72006500670069006f006e00000013000000000000000000ffffffffffffffff0000000e'

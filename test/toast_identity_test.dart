@@ -9,7 +9,7 @@ void main() {
     final release = ToastIdentity.forSuffix('');
     expect(release.appUserModelId, 'CodingFries.Rift');
     expect(release.guid, '919df387-f79b-5d74-bee3-b08f176b2a14');
-    expect(release.appName, 'Rift');
+    expect(release.appName, 'Nightbarn');
   });
 
   test('each namespace gets an identity of its own, the same every run', () {
@@ -31,8 +31,8 @@ void main() {
     }
   });
 
-  test('a press that starts Rift starts the profile it was for', () {
-    const exe = r'C:\Program Files\Rift\rift.exe';
+  test('a press that starts Nightbarn starts the profile it was for', () {
+    const exe = r'C:\Program Files\Nightbarn\rift.exe';
     expect(ToastIdentity.launchCommand(exe), '"$exe"');
     expect(
       ToastIdentity.launchCommand(exe, profile: 'wa'),

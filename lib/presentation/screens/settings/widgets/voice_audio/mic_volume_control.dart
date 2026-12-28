@@ -9,7 +9,7 @@ import 'volume_row.dart';
 
 /// How loud this microphone is sent, in calls and in the mic test. It sits
 /// right above the mic test, so it can be set while hearing the result.
-/// Shown only where Rift can set it ([MicVolume.adjustable]).
+/// Shown only where Nightbarn can set it ([MicVolume.adjustable]).
 class MicVolumeControl extends StatelessWidget {
   const MicVolumeControl({super.key});
 

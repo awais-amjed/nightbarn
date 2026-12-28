@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
-/// Rift starting itself again after the GPU its window draws with was reset.
+/// Nightbarn starting itself again after the GPU its window draws with was
+/// reset.
 ///
 /// A game that crashes the graphics driver, or closes badly enough that
 /// Windows resets it, takes every Direct3D device on that GPU with it.

@@ -28,9 +28,9 @@ typedef WindowShare = ({
 
 /// Linux: what starting a window share with sound asks after the share
 /// dialog. First the window — on GNOME and KDE the desktop's own picker, run
-/// here rather than by the capture, so Rift learns whose window it is — then
-/// the sound popup, starting on the sound remembered for the window's app, or
-/// else a guess.
+/// here rather than by the capture, so Nightbarn learns whose window it is —
+/// then the sound popup, starting on the sound remembered for the window's app,
+/// or else a guess.
 class WindowSoundStep {
   const WindowSoundStep._();
 

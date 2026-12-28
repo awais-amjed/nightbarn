@@ -12,7 +12,7 @@ import '../../services/windows_ducking.dart';
 
 part 'ducking_state.dart';
 
-/// Windows turning other apps down while Rift is in a call ("ducking").
+/// Windows turning other apps down while Nightbarn is in a call ("ducking").
 ///
 /// Holds what Windows is set to do, read again whenever the window comes
 /// back into focus — the person changes it in Windows' own Sound window,

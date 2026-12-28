@@ -15,7 +15,7 @@ enum SearchServerState {
   searchable,
 }
 
-/// One row of settings' list: a server, or Rift DMs when [server] is null.
+/// One row of settings' list: a server, or Nightbarn DMs when [server] is null.
 class SearchServerRow {
   final Server? server;
   final SearchServerState state;
@@ -57,7 +57,7 @@ abstract final class SearchOverview {
 
   /// Those needing an update first, as the ones to act on, then those not
   /// asked yet, then the rest; each group in the server list's order. A
-  /// server you are banned from is left out. Rift
+  /// server you are banned from is left out. Nightbarn
   /// DMs come last among theirs, and only once central has answered: its
   /// answer goes with the account, so a sign-out takes the row too.
   static List<SearchServerRow> rows({

@@ -15,7 +15,7 @@ import 'composer_menu_row_visible.dart';
 /// Sits where the `/` menu sits and looks like it, since it is the same menu
 /// one step on: that one finishes the verb, this one the rest of the line.
 /// The bot's name stays on screen, because these rows are the bot's words, not
-/// Rift's.
+/// Nightbarn's.
 class ComposerBotSuggestions extends StatelessWidget {
   final ServerMember bot;
   final List<BotSuggestion> suggestions;

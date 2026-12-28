@@ -38,7 +38,7 @@ class VaultUnreadableScreen extends StatelessWidget {
               children: [
                 const FeatureHeader(
                   icon: Icons.lock_outline_rounded,
-                  title: "Rift can't read your keys",
+                  title: "Nightbarn can't read your keys",
                   subtitle:
                       "This device's secure storage did not answer. Your "
                       'vault has not been changed.',

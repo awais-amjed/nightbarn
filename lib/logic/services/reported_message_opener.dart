@@ -16,7 +16,7 @@ enum ReportedContent {
   verified,
 
   /// A webhook's, sent in the clear and signed by nobody, since GitHub holds
-  /// no Rift key. Safe to show because no person's name is put behind it.
+  /// no Nightbarn key. Safe to show because no person's name is put behind it.
   plain,
 
   /// Sent in the clear by a member — a command, or a channel with encryption

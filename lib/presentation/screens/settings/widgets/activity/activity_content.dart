@@ -30,7 +30,7 @@ class ActivityContent extends StatelessWidget {
       children: [
         const SectionTitle(label: 'What others see'),
         const SizedBox(height: 12),
-        // Only where Rift can tell a game is running (#23).
+        // Only where Nightbarn can tell a game is running (#23).
         if (RunningGames.supported) ...[
           SettingToggleRow(
             title: "Show what I'm playing",

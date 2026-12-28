@@ -9,8 +9,9 @@ import '../../logic/services/app_log.dart';
 import '../central_failure.dart';
 import '../classes/api_response.dart';
 
-/// Sending a bug report to Rift's team — central's `submit_bug_report`, then
-/// the app's log files into the report's folder in the `bug-reports` bucket.
+/// Sending a bug report to Nightbarn's team — central's `submit_bug_report`,
+/// then the app's log files into the report's folder in the `bug-reports`
+/// bucket.
 ///
 /// Like a listing report, this is the only part the app holds: reports are
 /// read on the admin site, by moderator accounts.
@@ -123,9 +124,9 @@ class BugReportRepository {
 
   // Central raises bare identifiers; these are the ones a person can act on.
   static const _messages = {
-    'not_authenticated': 'Sign in to your Rift account to send a report.',
+    'not_authenticated': 'Sign in to your Nightbarn account to send a report.',
     'reporter_has_no_profile':
-        'Claim a handle on your Rift account before sending a report.',
+        'Claim a handle on your Nightbarn account before sending a report.',
     'bug_report_limit_reached':
         'You have sent as many reports as one account may in a day. Try '
         'again tomorrow.',

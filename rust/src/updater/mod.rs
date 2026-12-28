@@ -1,12 +1,12 @@
-//! Rift updating itself, through Velopack.
+//! Nightbarn updating itself, through Velopack.
 //!
 //! A release is packed by `vpk` (`.github/workflows/release.yml`): on Windows
-//! into an installer that puts Rift in the user's own folder, on Linux into an
-//! AppImage, on macOS into `Rift.app` with Velopack's `UpdateMac` inside it
+//! into an installer that puts Nightbarn in the user's own folder, on Linux into an
+//! AppImage, on macOS into `Nightbarn.app` with Velopack's `UpdateMac` inside it
 //! (signed afterwards on the release manager's machine, `RELEASING.md`). A
 //! copy installed any of these ways finds newer releases, downloads one (a
 //! download the person can pause, resume and cancel), and replaces itself
-//! when Rift quits for it. A copy that was not installed by Velopack — a build
+//! when Nightbarn quits for it. A copy that was not installed by Velopack — a build
 //! run from its folder, the old installer's, the `.tar.gz`, a Mac dev build —
 //! has nothing to replace and reports that, as does a Mac copy macOS runs
 //! from a read-only place of its own, or one on another drive (`mac`).
@@ -69,7 +69,7 @@ pub(crate) fn startup() -> Option<String> {
     let mut app = VelopackApp::build();
     #[cfg(target_os = "windows")]
     {
-        // The id Rift's notifications are posted under (ToastIdentity), and
+        // The id Nightbarn's notifications are posted under (ToastIdentity), and
         // the one `vpk pack --aumid` gives the shortcuts.
         app = app.set_app_user_model_id("CodingFries.Rift");
     }
@@ -88,14 +88,14 @@ fn may_replace_itself() -> Result<(), String> {
     #[cfg(target_os = "macos")]
     if let Ok(exe) = std::env::current_exe() {
         if mac::translocated(&exe) {
-            return Err("Rift runs from a read-only copy macOS made: move it \
+            return Err("Nightbarn runs from a read-only copy macOS made: move it \
                         into Applications and open it from there"
                 .to_string());
         }
         let caches = std::env::var_os("HOME")
             .map(|home| std::path::PathBuf::from(home).join("Library/Caches"));
         if caches.is_some_and(|caches| mac::on_another_drive(&exe, &caches)) {
-            return Err("Rift is on another drive than the home folder, where \
+            return Err("Nightbarn is on another drive than the home folder, where \
                         updates are unpacked: move it into Applications and \
                         open it from there"
                 .to_string());
@@ -121,7 +121,7 @@ fn installed_manager(
 /// since nothing checks a package already on disk. `None` elsewhere: on
 /// Windows the packages already sit in the person's own `%LocalAppData%`, and
 /// on macOS in their own `~/Library/Caches/velopack/<id>/packages`, beside an
-/// app Velopack finds above the executable (`Rift.app/Contents/MacOS`).
+/// app Velopack finds above the executable (`Nightbarn.app/Contents/MacOS`).
 #[cfg(target_os = "linux")]
 fn locator() -> Option<VelopackLocatorConfig> {
     use std::os::unix::fs::DirBuilderExt;
@@ -268,7 +268,7 @@ fn with_transfer(act: impl FnOnce(&Transfer)) {
 
 /// Hands a downloaded update to Velopack's updater, which waits for this
 /// process to exit, puts the new version in place and starts it. The caller
-/// quits Rift straight after; the updater gives up if that takes over a
+/// quits Nightbarn straight after; the updater gives up if that takes over a
 /// minute.
 pub(crate) fn apply_on_exit() -> Result<(), String> {
     let manager = installed_manager(false, Arc::new(Transfer::new()))?;

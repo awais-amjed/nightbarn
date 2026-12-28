@@ -9,7 +9,7 @@ import 'app_text.dart';
 import 'custom_colors.dart';
 
 /// Builds Material's [ThemeData] from a palette. It covers what the framework
-/// draws by itself; Rift's own widgets read `context.theme` instead.
+/// draws by itself; Nightbarn's own widgets read `context.theme` instead.
 class AppTheme {
   static const _clickable = ButtonStyle(
     mouseCursor: WidgetStateMouseCursor.clickable,
@@ -56,9 +56,9 @@ class AppTheme {
       //
       // The look is set here rather than left to Material, which paints a
       // light pill with dark text — correct for a light app and glaringly
-      // wrong in this one, which is why every tooltip in Rift looked like it
-      // belonged to a different program. These match [PopoverSurface], because
-      // a tooltip is the smallest thing in that family.
+      // wrong in this one, which is why every tooltip in Nightbarn looked like
+      // it belonged to a different program. These match [PopoverSurface],
+      // because a tooltip is the smallest thing in that family.
       //
       // `waitDuration` is short on purpose: a small target with a long delay
       // is indistinguishable from one that has no tooltip at all.
@@ -82,12 +82,13 @@ class AppTheme {
         textStyle: AppText.meta.copyWith(color: colors.textSecondary),
       ),
       // Flutter 3.41 made buttons show the plain arrow on desktop, following
-      // native desktop apps; only the web kept the hand. Rift is a chat app
-      // people come to from Discord and the browser, where everything you can
-      // click says so, so the hand comes back here for every Material control
-      // it uses. `InkWell` has no theme to set this on, so each one passes
-      // [WidgetStateMouseCursor.clickable] itself — which, unlike a plain
-      // `click`, still falls back to the arrow while a control is disabled.
+      // native desktop apps; only the web kept the hand. Nightbarn is a chat
+      // app people come to from Discord and the browser, where everything you
+      // can click says so, so the hand comes back here for every Material
+      // control it uses. `InkWell` has no theme to set this on, so each one
+      // passes [WidgetStateMouseCursor.clickable] itself — which, unlike a
+      // plain `click`, still falls back to the arrow while a control is
+      // disabled.
       iconButtonTheme: const IconButtonThemeData(style: _clickable),
       textButtonTheme: const TextButtonThemeData(style: _clickable),
       filledButtonTheme: const FilledButtonThemeData(style: _clickable),

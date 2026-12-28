@@ -69,7 +69,7 @@ class BotCommandSpec extends Equatable {
 
   /// Whether sending this command should call the bot into the sender's call.
   ///
-  /// **Rift knows no verb names.** `/play` is not special and neither is
+  /// **Nightbarn knows no verb names.** `/play` is not special and neither is
   /// `/disconnect`; the bot's author says which of its commands mean this, and
   /// a bot with none is simply never summoned by typing. That is what keeps
   /// every command from dragging a program into whatever call the sender

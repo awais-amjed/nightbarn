@@ -39,7 +39,7 @@ import 'notification_service.dart';
 /// service *may* be, and each start says which of them it actually is — see
 /// `CallServiceKeeper._types`. The service is restarted rather than amended
 /// when that set changes, because the type is fixed at `startForeground`, and
-/// only while Rift can be seen, since Android refuses a start from the
+/// only while Nightbarn can be seen, since Android refuses a start from the
 /// background: [CallServiceKeeper] holds those rules.
 ///
 /// A type left out is not cosmetic: Android cuts off the hardware it names
@@ -64,7 +64,7 @@ class CallForegroundService {
     log: HelperMethods.printDebug,
   );
 
-  /// Rift's window can be seen: resumed, or under Android's own sheet (the
+  /// Nightbarn's window can be seen: resumed, or under Android's own sheet (the
   /// share's consent), which reports it inactive. Not yet known counts as
   /// seen, as nothing asks before the first frame.
   static bool _inFront() => switch (WidgetsBinding.instance.lifecycleState) {
@@ -112,7 +112,7 @@ class CallForegroundService {
         allowWakeLock: true,
       ),
     );
-    // What waited for Rift to be seen is done when it is.
+    // What waited for Nightbarn to be seen is done when it is.
     _lifecycle = AppLifecycleListener(
       onResume: () => unawaited(_keeper.cameIntoView()),
     );
@@ -196,7 +196,7 @@ class CallForegroundService {
   /// Viewers cannot see the running share. The notification says so until the
   /// share ends; a new one starts clean ([screenShareStarting]).
   ///
-  /// [alert] is for someone not looking at Rift. This notification changes
+  /// [alert] is for someone not looking at Nightbarn. This notification changes
   /// without a sound or a pop-up, so only a person opening the shade would
   /// ever read it.
   static Future<void> shareNotSeen({required bool alert}) async {

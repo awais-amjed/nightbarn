@@ -16,7 +16,7 @@ Future<void> offerAppMenuEntry(BuildContext context) async {
   if (!context.mounted) return;
   final add = await showConfirmDialog(
     context: context,
-    title: 'Add Rift to your app menu?',
+    title: 'Add Nightbarn to your app menu?',
     message: 'Open it from your apps like anything else, with its icon.',
     confirmLabel: 'Add',
     cancelLabel: 'Not now',

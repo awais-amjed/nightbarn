@@ -81,8 +81,8 @@ class _CallShortcutListenerState extends State<CallShortcutListener> {
       HardwareKeyboard.instance,
     );
     if (action == null) return false;
-    // The hook has it, Rift in front or not, unless it cannot report the key
-    // or leaves the window's presses here.
+    // The hook has it, Nightbarn in front or not, unless it cannot report the
+    // key or leaves the window's presses here.
     if (_hook != null &&
         !_hook!.leavesFrontToWindow &&
         HookKeyState.hears(state.callShortcuts[action]!)) {

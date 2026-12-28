@@ -33,8 +33,8 @@
   return nil;
 }
 
-// The occlusion state covers each way Rift goes out of sight; the others are
-// heard too, since a window ordered out or minimised says so before its
+// The occlusion state covers each way Nightbarn goes out of sight; the others
+// are heard too, since a window ordered out or minimised says so before its
 // occlusion changes, and the answer is the same either way. Each is read a
 // turn later: a window about to close is still visible while it says so.
 - (void)watch {

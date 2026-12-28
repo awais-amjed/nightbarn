@@ -96,9 +96,9 @@ class AppLog {
   static Future<void> writeHeader() async {
     try {
       final about = await AppLog.about();
-      write('Rift ${about.version} on ${about.system}');
+      write('Nightbarn ${about.version} on ${about.system}');
     } catch (e) {
-      write('Rift, version unknown: $e');
+      write('Nightbarn, version unknown: $e');
     }
   }
 

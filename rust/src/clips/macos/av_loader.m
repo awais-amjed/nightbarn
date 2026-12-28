@@ -6,7 +6,7 @@
 // (source.rs), so each is one ask of the app.
 static const uint64_t kChunk = 512 * 1024;
 
-// A scheme of Rift's own: AVFoundation hands a URL it cannot load to the
+// A scheme of Nightbarn's own: AVFoundation hands a URL it cannot load to the
 // resource loader.
 static NSString *const kUrl = @"rift-clip://memory/file";
 

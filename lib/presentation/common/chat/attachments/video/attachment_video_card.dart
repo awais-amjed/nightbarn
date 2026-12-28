@@ -64,7 +64,7 @@ class _AttachmentVideoCardState extends State<AttachmentVideoCard>
     super.initState();
     _wantPoster();
     _volumeFrom(context.read<AppCubit>().state);
-    // On a phone a video stops when Rift goes out of sight (Home, another
+    // On a phone a video stops when Nightbarn goes out of sight (Home, another
     // app, the screen off) and waits there, as other chat apps do; on a
     // desktop or in a browser it plays on behind other windows.
     if (HostPlatform.isMobile) {

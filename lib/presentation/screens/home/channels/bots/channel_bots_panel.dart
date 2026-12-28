@@ -13,10 +13,10 @@ import 'widgets/bot_grant_panel.dart';
 
 /// Which bots hold the key to this channel.
 ///
-/// This is the one screen in Rift that gives something away permanently. Every
-/// other bot capability was arranged so a bot never needs a channel key — it
-/// hears what it is told and nothing else — and a key is not a rule that can be
-/// taken back, it is arithmetic. Revoking stops the server serving anything
+/// This is the one screen in Nightbarn that gives something away permanently.
+/// Every other bot capability was arranged so a bot never needs a channel key —
+/// it hears what it is told and nothing else — and a key is not a rule that can
+/// be taken back, it is arithmetic. Revoking stops the server serving anything
 /// more; it cannot unread what has been read.
 ///
 /// So the confirm says that in as many words, and it is shown on the way *in*

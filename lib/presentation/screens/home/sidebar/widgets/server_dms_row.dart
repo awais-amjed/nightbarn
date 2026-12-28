@@ -17,7 +17,7 @@ import 'server_dms_context_menu.dart';
 /// which follow you everywhere, titled "Direct messages" — so this one is
 /// called Inbox, not the same name twice.
 ///
-/// A [NavButton], as Rift DMs' Friends is.
+/// A [NavButton], as Nightbarn DMs' Friends is.
 class ServerDmsRow extends StatelessWidget {
   const ServerDmsRow({super.key});
 

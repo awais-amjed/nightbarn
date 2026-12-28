@@ -1,13 +1,13 @@
 """The Mac release's files, rebuilt around an app signed on the laptop.
 
-CI's Mac packs Rift with vpk unsigned, since it holds no certificate
+CI's Mac packs Nightbarn with vpk unsigned, since it holds no certificate
 (RELEASING.md). scripts/sign_release.sh then signs the app inside that package
 with the release certificate (scripts/mac_release_cert.sh) and needs, around
 the signed app, what vpk would have made from it. This makes those:
 
   unpack NUPKG APP VERSION    the app inside a vpk full package, checked
   pack NUPKG APP OUT          that package again, around a signed APP
-  zip APP OUT                 the download: Rift.app in a zip
+  zip APP OUT                 the download: Nightbarn.app in a zip
   feed FEED VERSION FULL [DELTA]   the feed's entries for this version
   base LISTING TAG            the release to make the delta from, if any
   requirement ID SHA1 OUT     a designated requirement, compiled
@@ -33,7 +33,7 @@ import zipfile
 
 PACKAGE_ID = "CodingFries.Rift"
 BUNDLE_ID = "com.codingfries.rift"
-EXECUTABLE = "RiftChat"
+EXECUTABLE = "Nightbarn"
 # What vpk names as the package's program: the executable's path in the app
 # (Velopack 1.2.161 on macOS 27.2, Dec 2 2026).
 MAIN_EXE = "Contents/MacOS/" + EXECUTABLE
@@ -62,7 +62,7 @@ def is_macho(path):
 
 def unpack(nupkg, app, version):
     """Rebuilds the app vpk packed, real symlinks and all, and checks it is a
-    release of Rift for this version: never a dev build, never another app."""
+    release of Nightbarn for this version: never a dev build, never another app."""
     if os.path.exists(app):
         fail(f"{app} is already there")
     links = []
@@ -186,7 +186,7 @@ def pack(nupkg, app, out):
 
 
 def zip_app(app, out):
-    """The download: Rift.app at the top, symlinks kept as symlinks, which
+    """The download: Nightbarn.app at the top, symlinks kept as symlinks, which
     Archive Utility and ditto restore. A copy in their place would break the
     signature of every framework."""
     top = os.path.basename(os.path.normpath(app))

@@ -1,5 +1,5 @@
 //! One `desktop` cfg instead of `any(windows, linux, macos)` on every item,
-//! and one `gpu_encoder` where Rift encodes on the GPU (the same three systems).
+//! and one `gpu_encoder` where Nightbarn encodes on the GPU (the same three systems).
 //!
 //! libwebrtc's desktop capturer exists on exactly those three targets, and so
 //! does everything in this crate that touches LiveKit (see Cargo.toml). The
@@ -11,7 +11,7 @@ fn main() {
     if matches!(os.as_str(), "windows" | "linux" | "macos") {
         println!("cargo:rustc-cfg=desktop");
     }
-    // Where Rift encodes a share's H264 on the GPU itself and hands LiveKit
+    // Where Nightbarn encodes a share's H264 on the GPU itself and hands LiveKit
     // the frames (`src/screenshare/encoder/`): through FFmpeg on Windows and
     // Linux, through VideoToolbox on the Mac.
     if matches!(os.as_str(), "windows" | "linux" | "macos") {

@@ -6,7 +6,7 @@ import '../../services/audio_devices.dart';
 
 part 'audio_device_list_state.dart';
 
-/// The audio devices the settings pickers last read, kept while Rift runs.
+/// The audio devices the settings pickers last read, kept while Nightbarn runs.
 ///
 /// Each open of Voice & audio used to start from nothing, so both pickers read
 /// "Loading devices…" for a moment and everything under them moved down when

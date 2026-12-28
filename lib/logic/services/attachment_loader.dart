@@ -40,7 +40,7 @@ class AttachmentLoader {
   /// verdicts are kept under it ([keyOf]).
   final String origin;
 
-  /// [origin] for Rift DMs, whose files are on central.
+  /// [origin] for Nightbarn DMs, whose files are on central.
   static const String central = 'central';
 
   const AttachmentLoader({

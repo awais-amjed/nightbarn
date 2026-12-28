@@ -50,7 +50,7 @@ class LinkPreviewFetcher {
   static const int thumbnailEdge = 480;
 
   static const String _userAgent =
-      'Mozilla/5.0 (compatible; Rift/1.0; +https://joinrift.app)';
+      'Mozilla/5.0 (compatible; Nightbarn/1.0; +https://nightbarn.app)';
 
   static bool get isSupported => !kIsWeb;
 

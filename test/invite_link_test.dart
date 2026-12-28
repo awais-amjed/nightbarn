@@ -115,7 +115,7 @@ void main() {
 
     test('the payload rides in the fragment, where the host cannot see it', () {
       // The whole reason a third-party domain is acceptable in the middle of
-      // an invite: browsers never put a fragment on the wire, so joinrift.app
+      // an invite: browsers never put a fragment on the wire, so nightbarn.app
       // learns neither which server the invite is for nor its code.
       final uri = Uri.parse(InviteLink.build(server, code));
 

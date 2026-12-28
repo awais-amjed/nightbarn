@@ -14,7 +14,7 @@ abstract interface class SecretCodec {
   Uint8List open(Uint8List sealed);
 }
 
-/// Leaves bytes as they are: Rift Dev on the Mac, whose file sits in its
+/// Leaves bytes as they are: Nightbarn Dev on the Mac, whose file sits in its
 /// own folder under `~/Library`, which only its user can open
 /// (`StorageNamespace.secretsPlaceFor`). Never for a build people use.
 class UnsealedCodec implements SecretCodec {
@@ -27,16 +27,16 @@ class UnsealedCodec implements SecretCodec {
   Uint8List open(Uint8List sealed) => sealed;
 }
 
-/// Rift's secure storage on Windows: one profile's keys, sealed for the
+/// Nightbarn's secure storage on Windows: one profile's keys, sealed for the
 /// signed-in Windows user, in a file in that profile's own folder under Local
-/// AppData. Rift Dev on the Mac keeps its keys this way too, unsealed
+/// AppData. Nightbarn Dev on the Mac keeps its keys this way too, unsealed
 /// ([UnsealedCodec]).
 ///
 /// flutter_secure_storage keeps every app's values in one DPAPI file in the
 /// *Roaming* AppData folder, and the place is fixed. Roaming AppData is copied
 /// to every PC the person signs in to on a domain — the master seed with it —
-/// which is the kind of syncing Rift's files were moved to Local AppData to
-/// avoid. It was also one file for every profile, each rewriting the whole
+/// which is the kind of syncing Nightbarn's files were moved to Local AppData
+/// to avoid. It was also one file for every profile, each rewriting the whole
 /// thing. This keeps the same encryption and moves the file.
 ///
 /// The first time a profile runs with this, it takes its own keys

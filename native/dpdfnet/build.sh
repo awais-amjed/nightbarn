@@ -134,8 +134,8 @@ done
 quietly "$cc" "${flags[@]}" -c "$src/src/runtime.c" -o "$out/obj/runtime.o"
 quietly "$cc" "${flags[@]}" -I"$here" -c "$here/rift_dpdfnet.c" -o "$out/obj/rift_dpdfnet.o"
 
-# Only Rift's own functions leave the library (rift_dpdfnet.h). The linker's
-# map, beside it, names the function at each offset, for a crash's log.
+# Only Nightbarn's own functions leave the library (rift_dpdfnet.h). The
+# linker's map, beside it, names the function at each offset, for a crash's log.
 if [[ $os == linux ]]; then
   quietly "$cc" -shared "$out"/obj/*.o -o "$library.part" -lm \
     -Wl,--version-script="$here/exports.map" -Wl,-Bsymbolic -Wl,-z,defs \

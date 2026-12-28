@@ -137,7 +137,7 @@ class _Paging extends CentralDmRepository {
   }
 }
 
-/// The Rift DMs column: what it is called, and finding a friend or a chat.
+/// The Nightbarn DMs column: what it is called, and finding a friend or a chat.
 /// It replaced a header that said "Direct
 /// messages" over a handle with a pencil, and a column that could add a
 /// friend but not find one you already had.
@@ -174,7 +174,7 @@ void main() {
 
   testWidgets('says what the column is for', (tester) async {
     await pump(tester);
-    expect(find.text('Rift DMs'), findsOneWidget);
+    expect(find.text('Nightbarn DMs'), findsOneWidget);
     expect(
       find.text('Private chats with friends, across every server'),
       findsOneWidget,

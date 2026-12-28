@@ -1,4 +1,4 @@
-//! Windows: the GPUs from DXGI, and Rift's crashes from the Application log.
+//! Windows: the GPUs from DXGI, and Nightbarn's crashes from the Application log.
 use windows::core::{Interface, HSTRING};
 use windows::Win32::Graphics::Dxgi::{
     CreateDXGIFactory1, IDXGIDevice, IDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE,
@@ -78,11 +78,11 @@ fn log_crashes() {
         }
     };
     if crashes.is_empty() {
-        log::info!("crash: Windows saw no crash of Rift in the last {CRASH_DAYS} days");
+        log::info!("crash: Windows saw no crash of Nightbarn in the last {CRASH_DAYS} days");
         return;
     }
     log::info!(
-        "crash: Windows saw Rift crash {} time(s) in the last {CRASH_DAYS} days{}",
+        "crash: Windows saw Nightbarn crash {} time(s) in the last {CRASH_DAYS} days{}",
         crashes.len(),
         if crashes.len() == CRASHES {
             " (or more)"

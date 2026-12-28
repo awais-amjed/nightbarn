@@ -15,9 +15,9 @@ import 'widgets/webhook_secret_card.dart';
 
 /// Manage the webhooks that post into one channel (BOTS.md §7).
 ///
-/// A webhook is the only way something with no Rift identity can put a message
-/// in a channel, so this says plainly what that costs: these messages are not
-/// encrypted, and they are badged in the channel to match.
+/// A webhook is the only way something with no Nightbarn identity can put a
+/// message in a channel, so this says plainly what that costs: these messages
+/// are not encrypted, and they are badged in the channel to match.
 ///
 /// The body only — it is the same list whether it opens from a channel's menu
 /// (the Webhooks page of its settings) or on the webhooks page of the manage-server

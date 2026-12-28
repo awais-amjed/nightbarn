@@ -2,7 +2,7 @@
 //! threads at the Mac's top quality of service.
 //!
 //! Windows runs a game's GPU work and threads ahead of a background process's
-//! at the same priority, and Rift is a background process while the game it
+//! at the same priority, and Nightbarn is a background process while the game it
 //! shares is in front. Its capture, the conversion draw and NVENC's submit
 //! then wait their turn: a friend's share beside a game logged NVENC's send
 //! at 5 to 7 ms a picture but up to 86 ms at worst, five pictures' time, and
@@ -10,7 +10,7 @@
 //! review, A4). OBS and Sunshine raise the same things for the same reason.
 //!
 //! macOS schedules a thread by its quality-of-service class, and a thread
-//! Rift starts runs at the default class, behind the user-initiated and
+//! Nightbarn starts runs at the default class, behind the user-initiated and
 //! user-interactive work of whatever app is in front. A share is work the
 //! viewers are waiting on while it is not in front, so its threads ask for
 //! user-interactive.
@@ -70,7 +70,7 @@ mod qos {
 }
 
 /// The GPU scheduling priority class of the whole process, which every
-/// device in it takes: Rift's own, FFmpeg's encoder's and libwebrtc's DXGI
+/// device in it takes: Nightbarn's own, FFmpeg's encoder's and libwebrtc's DXGI
 /// duplication's alike.
 #[cfg(target_os = "windows")]
 mod process_class {
@@ -83,7 +83,7 @@ mod process_class {
 
     #[link(name = "gdi32")]
     extern "system" {
-        // In gdi32 on every Windows Rift runs on (from Vista); declared here
+        // In gdi32 on every Windows Nightbarn runs on (from Vista); declared here
         // rather than taking the Windows Driver Kit's bindings for one call.
         fn D3DKMTSetProcessSchedulingPriorityClass(process: HANDLE, priority: i32) -> i32;
     }
@@ -107,7 +107,7 @@ mod process_class {
 
 /// Holds the process's GPU work at high priority while a share runs, and puts
 /// it back to normal when the last holder drops: a share handing over from
-/// libwebrtc's capture to Rift's holds one in each for a moment.
+/// libwebrtc's capture to Nightbarn's holds one in each for a moment.
 #[cfg(target_os = "windows")]
 pub(crate) struct GpuPriority(());
 

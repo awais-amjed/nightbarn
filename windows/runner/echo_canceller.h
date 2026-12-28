@@ -17,7 +17,7 @@
 // process with a factory that refuses to make one. The audio device then
 // finds none and libwebrtc cancels echo itself, at 48 kHz, as it does on
 // Linux. The registration is visible to every apartment, since the audio
-// device is made on a thread of libwebrtc's. Nothing else in Rift uses the
+// device is made on a thread of libwebrtc's. Nothing else in Nightbarn uses the
 // DMO. If registering fails, the DMO is used as before.
 
 // Call once on the main thread, after COM is initialised and before any

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Signs a release's update feeds, which is what lets installed copies of Rift
-# update to it.
+# Signs a release's update feeds, which is what lets installed copies of
+# Nightbarn update to it.
 #
 #   scripts/sign_release.sh v1.5.0         # the GitHub release of that tag
 #   scripts/sign_release.sh v1.5.0 --play-notes FILE   # ...and its bundle to Google Play
@@ -12,7 +12,7 @@
 #                                       (rift, lobby or discord)
 #
 # The release workflow publishes each feed (releases.win.json and
-# releases.linux.json) without a signature, and Rift skips a feed it cannot
+# releases.linux.json) without a signature, and Nightbarn skips a feed it cannot
 # verify — so until this runs, nobody is offered the release. It shows what
 # each feed offers, signs it with the release key from the keyring
 # (scripts/release_key.sh), checks the signature, and uploads
@@ -21,9 +21,9 @@
 # The message signed is "rift-update-feed-v1\n<channel>\n" followed by the
 # feed's bytes, as rust/src/updater/signature.rs checks it.
 #
-# Once both are signed it posts the release's notes to a Rift channel through
-# a webhook, betas included: signing, not publishing, is when people can have
-# it. The webhook's URL holds its secret, so it lives in the keyring
+# Once both are signed it posts the release's notes to a Nightbarn channel
+# through a webhook, betas included: signing, not publishing, is when people can
+# have it. The webhook's URL holds its secret, so it lives in the keyring
 # (`secret-tool store --label='Rift release webhook' service
 # rift-release-webhook`), and without one nothing is posted. The same notes go
 # to the Rift Lobby's #announcements (`service rift-lobby-webhook`) and to a
@@ -129,7 +129,7 @@ fetch_kept() {
 }
 
 # Whether every macos-smoke job of the release's run passed: a Mac build that
-# would not start on a macOS Rift supports is never signed.
+# would not start on a macOS Nightbarn supports is never signed.
 mac_smoke_passed() {
   local verdict
   verdict=$(gh run view "$release_run" -R "$repo" --json jobs --jq '
@@ -224,10 +224,10 @@ sign_android() {
   gh release upload "$tag" -R "$repo" --clobber "$work"/android/*.apk
   echo "android: APKs uploaded"
   mkdir -p build/release
-  cp -f "$work/android/rift-$version-android.aab" build/release/
-  echo "android: bundle for Google Play in build/release/rift-$version-android.aab"
+  cp -f "$work/android/nightbarn-$version-android.aab" build/release/
+  echo "android: bundle for Google Play in build/release/nightbarn-$version-android.aab"
   [[ -n $play_notes ]] || return 0
-  scripts/play_upload.sh "build/release/rift-$version-android.aab" "$play_notes" ||
+  scripts/play_upload.sh "build/release/nightbarn-$version-android.aab" "$play_notes" ||
     echo "play: not uploaded; the bundle waits in build/release for a manual upload"
 }
 
@@ -240,8 +240,8 @@ pinned_mac_certs() {
 
 # Stops before anything is signed for [tag] unless the certificate in the
 # keyring is the one the release pins: a Mac release signed with another is,
-# to macOS, a different app, which can read none of Rift's keychain items and
-# has none of its permissions. A certificate file named in
+# to macOS, a different app, which can read none of Nightbarn's keychain items
+# and has none of its permissions. A certificate file named in
 # RIFT_MAC_SIGNING_FILE is a test rig's, never a release's.
 check_mac_cert() {
   local tag=$1 pinned
@@ -295,13 +295,13 @@ sign_mac_dir() {
     { echo "mac: no single full package of $version in $dir" >&2; exit 1; }
   [[ -f $dir/releases.osx.json ]] || { echo "mac: no releases.osx.json in $dir" >&2; exit 1; }
   rm -rf "$work/mac-app" && mkdir -p "$work/mac-app"
-  python3 -I scripts/mac_package.py unpack "$full" "$work/mac-app/Rift.app" "$version"
-  scripts/mac_release_cert.sh sign "$work/mac-app/Rift.app" "$entitlements"
+  python3 -I scripts/mac_package.py unpack "$full" "$work/mac-app/Nightbarn.app" "$version"
+  scripts/mac_release_cert.sh sign "$work/mac-app/Nightbarn.app" "$entitlements"
   rm -f "$work/mac-signed.nupkg"
-  python3 -I scripts/mac_package.py pack "$full" "$work/mac-app/Rift.app" "$work/mac-signed.nupkg"
+  python3 -I scripts/mac_package.py pack "$full" "$work/mac-app/Nightbarn.app" "$work/mac-signed.nupkg"
   mv -f "$work/mac-signed.nupkg" "$full"
-  rm -f "$dir/rift-$version-macos-arm64.zip"
-  python3 -I scripts/mac_package.py zip "$work/mac-app/Rift.app" "$dir/rift-$version-macos-arm64.zip"
+  rm -f "$dir/nightbarn-$version-macos-arm64.zip"
+  python3 -I scripts/mac_package.py zip "$work/mac-app/Nightbarn.app" "$dir/nightbarn-$version-macos-arm64.zip"
   if [[ -n $base ]]; then
     vpk_env
     delta=${full%-full.nupkg}-delta.nupkg
@@ -327,7 +327,7 @@ sign_mac() {
   if [[ -z $base ]]; then echo "mac: no earlier Mac release; the full package only"; fi
   git show "$tag:macos/Runner/Release.entitlements" >"$work/Release.entitlements"
   sign_mac_dir "$dir" "$version" "$base" "$work/Release.entitlements"
-  gh release upload "$tag" -R "$repo" --clobber "$dir"/*.nupkg "$dir/rift-$version-macos-arm64.zip" \
+  gh release upload "$tag" -R "$repo" --clobber "$dir"/*.nupkg "$dir/nightbarn-$version-macos-arm64.zip" \
     "$dir/releases.osx.json"
   sign_feed osx "$dir/releases.osx.json"
   gh release upload "$tag" -R "$repo" --clobber "$dir/releases.osx.json.sig"
@@ -364,7 +364,7 @@ post_to() {
 
 # The notes as plain text, since a chat message draws no markdown, then the
 # Windows installer, which most people want, the Mac app, the APK and the
-# release's page. To a Rift channel's webhook, kept in the keyring under
+# release's page. To a Nightbarn channel's webhook, kept in the keyring under
 # `service`; `label` starts the lines it prints.
 announce_rift() {
   local service=$1 label=$2 url

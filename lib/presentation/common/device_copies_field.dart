@@ -7,8 +7,8 @@ import 'app_dropdown.dart';
 /// Whether members' devices keep their copies of messages this server's
 /// retention or history cap removed, or remove them too.
 ///
-/// Rift's own apps follow it; how far that goes is in `ARCHITECTURE.md`, and
-/// deliberately not here.
+/// Nightbarn's own apps follow it; how far that goes is in `ARCHITECTURE.md`,
+/// and deliberately not here.
 ///
 /// On a channel the setting can also follow the server's, which is what null
 /// means there: [serverValue] is given, and the extra choice names what the

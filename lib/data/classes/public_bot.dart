@@ -58,7 +58,7 @@ class PublicBot extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  /// Set when a Rift moderator took the listing out of the directory, and
+  /// Set when a Nightbarn moderator took the listing out of the directory, and
   /// read only by its owner — see `PublicServer.hiddenAt`.
   final DateTime? hiddenAt;
   final String? hiddenReason;

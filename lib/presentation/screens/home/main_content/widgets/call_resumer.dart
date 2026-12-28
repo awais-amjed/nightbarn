@@ -11,7 +11,7 @@ import '../../../../../logic/cubits/server/server_cubit.dart';
 import '../../../../../logic/cubits/vault/vault_cubit.dart';
 import '../../../../../logic/helper_methods.dart';
 
-/// Rejoins the call Rift left to restart itself, for an update or after a
+/// Rejoins the call Nightbarn left to restart itself, for an update or after a
 /// GPU reset, once this start has unlocked — see `CallToResume`.
 ///
 /// Waits for the vault, not the first frame: the home screen is built while

@@ -1,4 +1,4 @@
-# Building Rift for the Mac
+# Building Nightbarn for the Mac
 
 Day-to-day Mac builds are split in two (docs/macos/DESIGN.md): the Rust library is
 cross-compiled on Linux, and the Mac only runs Flutter and Xcode. Releases are
@@ -11,7 +11,7 @@ built by CI's Mac instead, which runs `build_rust.sh` natively
 | `build_rust.sh [release\|debug\|check]` | Linux (and CI's Mac) | Builds `librust_lib_rift.a` for `aarch64-apple-darwin`, writes the libraries it must be linked with to `macos-link-libs.txt` in the build folder (`rust/target`, or `CARGO_TARGET_DIR`), and prints the library's path last. `check` only runs `cargo check` for the Mac. |
 | `check_native.sh [file...]` | Linux | Syntax-checks the runner's Objective-C and C++ against the Mac SDK and the FlutterMacOS and WebRTC headers (`RIFT_MACOS_FRAMEWORKS`). Every file under `macos/Runner` when none is named. |
 | `xcrun` | Linux | Stands in for Apple's `xcrun` during that build: answers the SDK's path and version. |
-| `dylib_linker.sh` | Linux | The Mac linker during that build, for the throwaway dylib a dependency links on the way (deep_filter's): rustup's `rust-lld`, with system libraries left to run time. Rift's own library is static and needs none. |
+| `dylib_linker.sh` | Linux | The Mac linker during that build, for the throwaway dylib a dependency links on the way (deep_filter's): rustup's `rust-lld`, with system libraries left to run time. Nightbarn's own library is static and needs none. |
 | `push.sh [release\|debug]` | Linux | `build_rust.sh`, then mirrors this working tree to the Mac and puts the library in `rust_builder/macos/rust_lib_rift/Frameworks/`. |
 | `run.sh build\|run` | Mac | Writes `macos/Runner/Configs/Local.xcconfig` for a dev build, opens the signing keychain, then `flutter build macos --debug` or `flutter run -d macos`. |
 | `dev_cert.sh` | Mac, once | Makes the "Rift Dev" code-signing certificate in a keychain of its own. |
@@ -38,15 +38,15 @@ built by CI's Mac instead, which runs `build_rust.sh` natively
   `signing/`. Put it on a disk with room: the library alone is about 800 MB.
 - `FLUTTER` (Mac, optional): the `flutter` command, when it is not on `PATH`.
 
-## A dev build is not Rift
+## A dev build is not Nightbarn
 
-It is "Rift Dev", bundle id `com.codingfries.rift.dev`, signed with the dev
+It is "Nightbarn Dev", bundle id `com.codingfries.rift.dev`, signed with the dev
 certificate, its secrets kept in a file in its own folder
 (`~/Library/Application Support/com.codingfries.rift.dev/rift_<profile>/secure_storage.dat`,
 `RIFT_MAC_SECRETS_IN_FILE`), not in the keychain. Without an Apple Team ID the
 keychain asks for the login password after every rebuild (seen Dec 1 2026); a
-real Rift accepts that once per update, a dev build cannot. So it never reads a
-real Rift's keychain items, and keeps its own data and privacy permissions.
+real Nightbarn accepts that once per update, a dev build cannot. So it never reads a
+real Nightbarn's keychain items, and keeps its own data and privacy permissions.
 Signing with the same certificate every time is what keeps those permissions
 across rebuilds: an ad hoc signature would look like a new app after every change.
 

@@ -19,9 +19,9 @@ class ResolvedInvite extends Equatable {
   /// Null from a listing, whose picture is central's copy, not the server's.
   final String? iconPath;
 
-  /// Joining needs a Rift account: an admin marked this link, and the server
-  /// wants central to vouch for whoever comes through it. Unknown (false)
-  /// from a listing until its invite has been read.
+  /// Joining needs a Nightbarn account: an admin marked this link, and the
+  /// server wants central to vouch for whoever comes through it. Unknown
+  /// (false) from a listing until its invite has been read.
   final bool needsAccount;
 
   /// Whether the server has answered for this invite (`resolve_invite`).
@@ -30,7 +30,7 @@ class ResolvedInvite extends Equatable {
   final bool asked;
 
   /// The address a join through this link goes to: the link's own, or for
-  /// one that needs a Rift account the server's own (`joinAddress`). Null
+  /// one that needs a Nightbarn account the server's own (`joinAddress`). Null
   /// until [asked].
   final String? joinUrl;
 
@@ -76,7 +76,7 @@ class ResolvedInvite extends Equatable {
   ];
 }
 
-/// Whether a server's `resolve_invite` answer says the link needs a Rift
+/// Whether a server's `resolve_invite` answer says the link needs a Nightbarn
 /// account. A server from before the switch does not say, which is no.
 bool needsAccountIn(Map<dynamic, dynamic> data) =>
     data['needs_account'] == true;

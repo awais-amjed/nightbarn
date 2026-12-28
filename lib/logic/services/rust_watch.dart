@@ -175,7 +175,7 @@ class RustWatch {
     );
   }
 
-  /// Pictures off while nobody can see Rift, as the call's are.
+  /// Pictures off while nobody can see Nightbarn, as the call's are.
   static Future<void> setPicturesOn(bool on) async {
     try {
       await setWatchPicturesOn(picturesOn: on);

@@ -97,9 +97,9 @@ mixin _CentralDmReadyMixin
   /// so that pass correctly decides there is no user and settles on
   /// `signedOut`. The restore then lands *during* it, the guard turned that
   /// event away, and nothing ever asked again: Cloud Backup showed the account
-  /// signed in while central DMs showed "sign in to your Rift account", until
-  /// some unrelated vault change happened to re-trigger a pass. Whether it
-  /// broke came down to which finished first, which is why it only bit
+  /// signed in while central DMs showed "sign in to your Nightbarn account",
+  /// until some unrelated vault change happened to re-trigger a pass. Whether
+  /// it broke came down to which finished first, which is why it only bit
   /// sometimes.
   bool _setupRequested = false;
 
@@ -259,7 +259,7 @@ mixin _CentralDmReadyMixin
     if (!response.success) {
       // Most often the token is still another account's: one that used this
       // phone and never signed out. Central keeps it with them, so this
-      // device is not rung for Rift DMs until that account lets it go.
+      // device is not rung for Nightbarn DMs until that account lets it go.
       HelperMethods.printDebug(
         '[CentralDm] push registration refused: ${response.error}',
       );

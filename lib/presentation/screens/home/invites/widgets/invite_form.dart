@@ -34,8 +34,8 @@ class InviteForm extends StatelessWidget {
   /// offered the choice at all: `invites_insert` refuses it.
   final ValueChanged<bool>? onIsBotChanged;
 
-  /// Whether joining through this link needs a Rift account. Null hides the
-  /// choice: only an admin may make such a link, and a bot has no account.
+  /// Whether joining through this link needs a Nightbarn account. Null hides
+  /// the choice: only an admin may make such a link, and a bot has no account.
   final bool? needsAccount;
   final ValueChanged<bool> onNeedsAccountChanged;
 
@@ -140,7 +140,7 @@ class InviteForm extends StatelessWidget {
         // again. Links made for people you know can stay open to privacy mode.
         if (needsAccount case final on?) ...[
           CheckboxRow(
-            label: 'Needs a Rift account',
+            label: 'Needs a Nightbarn account',
             value: on,
             onChanged: onNeedsAccountChanged,
           ),

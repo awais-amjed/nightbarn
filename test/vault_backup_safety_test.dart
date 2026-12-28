@@ -270,7 +270,7 @@ void main() {
       await fresh.close();
     });
 
-    test('from a newer Rift is refused, not misread', () async {
+    test('from a newer Nightbarn is refused, not misread', () async {
       final (device, _) = await _newDevice();
       final newer = jsonDecode(await _export(device)) as Map<String, dynamic>;
       newer['version'] = BackupFile.currentVersion + 1;

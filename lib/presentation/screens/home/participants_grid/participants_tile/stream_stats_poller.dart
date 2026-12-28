@@ -18,9 +18,9 @@ import '../../../../../logic/visibility/app_seen_listener.dart';
 /// yet watched — nothing is polled and [builder] gets null.
 ///
 /// Nor while nothing would show the numbers ([active] false: the stats card
-/// is off and the sharer says what it sends), or while nobody can see Rift.
-/// The picture is held then, not unsubscribed, so the track is still there,
-/// and a poll a second went on asking WebRTC and redrawing the stage for
+/// is off and the sharer says what it sends), or while nobody can see
+/// Nightbarn. The picture is held then, not unsubscribed, so the track is still
+/// there, and a poll a second went on asking WebRTC and redrawing the stage for
 /// nobody.
 class StreamStatsPoller extends StatefulWidget {
   final VideoTrack? track;
@@ -49,7 +49,8 @@ class _StreamStatsPollerState extends State<StreamStatsPoller> {
   Timer? _timer;
   VideoStreamStats? _stats;
 
-  /// Whether anybody can see Rift, as last read; null before the first read.
+  /// Whether anybody can see Nightbarn, as last read; null before the first
+  /// read.
   bool? _seen;
 
   @override

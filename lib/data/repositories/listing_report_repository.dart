@@ -5,7 +5,7 @@ import '../classes/api_response.dart';
 import '../enums/listing_kind.dart';
 import '../enums/report_reason.dart';
 
-/// Reporting a directory listing to Rift's moderators — central's
+/// Reporting a directory listing to Nightbarn's moderators — central's
 /// `report_listing`.
 ///
 /// The only part of moderation the app holds. Moderators work on their own
@@ -52,9 +52,10 @@ class ListingReportRepository {
 
   // Central raises bare identifiers; these are the ones a person can act on.
   static const _messages = {
-    'not_authenticated': 'Sign in to your Rift account to report a listing.',
+    'not_authenticated':
+        'Sign in to your Nightbarn account to report a listing.',
     'reporter_has_no_profile':
-        'Claim a handle on your Rift account before reporting a listing.',
+        'Claim a handle on your Nightbarn account before reporting a listing.',
     'listing_not_found': 'That listing is no longer in the directory.',
     'cannot_report_own_listing':
         'This is your own listing. Remove it instead of reporting it.',

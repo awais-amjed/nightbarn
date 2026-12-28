@@ -122,7 +122,7 @@ class ClipLibrary {
       try {
         final json = jsonDecode(utf8.decode(await _open(sealed, key)));
         final version = json is Map<String, dynamic> ? json['v'] : null;
-        // Kept by a newer Rift, which this one cannot read but must not
+        // Kept by a newer Nightbarn, which this one cannot read but must not
         // throw away: going back a version would lose them.
         if (version is int && version > _version) continue;
         if (version != _version) throw const FormatException('not a clip');
@@ -231,7 +231,7 @@ class ClipLibrary {
 
   /// Every clip's id, newest first. A clip is there when its small file is;
   /// samples without one, and a half-written file, were left by a write cut
-  /// short (Rift quit mid-save), and go. Run in turn, so no write is under
+  /// short (Nightbarn quit mid-save), and go. Run in turn, so no write is under
   /// way.
   List<String> _ids(Directory dir) {
     final metas = <String>{};

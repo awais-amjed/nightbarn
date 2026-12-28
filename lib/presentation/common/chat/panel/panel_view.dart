@@ -10,9 +10,9 @@ import '../link_preview/link_preview_card.dart';
 import 'panel_actions.dart';
 import 'panel_fields.dart';
 
-/// A bot's panel, drawn with Rift's own widgets from a fixed vocabulary.
+/// A bot's panel, drawn with Nightbarn's own widgets from a fixed vocabulary.
 ///
-/// The bot supplies structure and never a pixel. Everything here is Rift's
+/// The bot supplies structure and never a pixel. Everything here is Nightbarn's
 /// theme, so a panel keeps working when the accent palette changes and looks
 /// the same on a phone as on a desktop — and, more to the point, cannot be made
 /// to look like part of the app's own chrome.

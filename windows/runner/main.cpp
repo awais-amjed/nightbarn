@@ -18,8 +18,8 @@
 namespace {
 
 // Whether this copy was started to open a rift:// link — the browser's "Open
-// in Rift", which runs `RiftChat.exe "<link>"` (registerInviteScheme). Only
-// then is a link handed to the copy already running: SendAppLinkToInstance
+// in Nightbarn", which runs `Nightbarn.exe "<link>"` (registerInviteScheme).
+// Only then is a link handed to the copy already running: SendAppLinkToInstance
 // raises whichever window it finds, and a plain second launch has its own way
 // to do that (SingleInstance).
 bool LaunchedWithLink() {
@@ -35,8 +35,8 @@ bool LaunchedWithLink() {
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
-  // Before the single-instance check: Velopack runs these while Rift may be
-  // open, and they must not be taken for a second launch.
+  // Before the single-instance check: Velopack runs these while Nightbarn may
+  // be open, and they must not be taken for a second launch.
   if (HandleVelopackHook()) return EXIT_SUCCESS;
   // A copy restarting itself started this one, which takes over once it has
   // gone (relaunch.h).
@@ -77,8 +77,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   // Dart on this thread, the window's, as Flutter runs it by default
-  // (CALLS.md, "Rift beside a game"). Rift ran it on a thread of its own
-  // from Oct to Nov 2026, when Dart here woke this thread 1,000 times a
+  // (CALLS.md, "Nightbarn beside a game"). Nightbarn ran it on a thread of its
+  // own from Oct to Nov 2026, when Dart here woke this thread 1,000 times a
   // second; Flutter 3.50 no longer does, and AppWindow drives the window
   // over FFI, which needs Dart on the window's thread.
   project.set_ui_thread_policy(flutter::UIThreadPolicy::RunOnPlatformThread);
@@ -86,7 +86,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project, &single_instance);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
-  if (!window.Create(L"Rift", origin, size)) {
+  if (!window.Create(L"Nightbarn", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

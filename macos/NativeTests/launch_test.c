@@ -25,12 +25,12 @@ static int same(const char *a, const char *b) {
 }
 
 static void profile(void) {
-  const char *none[] = {"RiftChat"};
+  const char *none[] = {"Nightbarn"};
   CHECK(same(rift_launch_profile(1, none, NULL, 0), ""));
   CHECK(same(rift_launch_profile(1, none, NULL, 1), "dev"));
   CHECK(same(rift_launch_profile(1, none, "", 1), "dev"));
 
-  const char *two[] = {"RiftChat", "--rift-profile=lana", "--minimized",
+  const char *two[] = {"Nightbarn", "--rift-profile=lana", "--minimized",
                        "--rift-profile=cara"};
   // The last one, as Dart reads them.
   CHECK(same(rift_launch_profile(4, two, NULL, 0), "cara"));
@@ -38,28 +38,32 @@ static void profile(void) {
   CHECK(same(rift_launch_profile(4, two, "dave", 0), "dave"));
 
   // An empty value names nothing.
-  const char *empty[] = {"RiftChat", "--rift-profile="};
+  const char *empty[] = {"Nightbarn", "--rift-profile="};
   CHECK(same(rift_launch_profile(2, empty, NULL, 0), ""));
 }
 
 static void minimized(void) {
-  const char *hidden[] = {"RiftChat", "--rift-profile=x", "--minimized"};
+  const char *hidden[] = {"Nightbarn", "--rift-profile=x", "--minimized"};
   CHECK(rift_launch_minimized(3, hidden));
-  const char *shown[] = {"RiftChat", "--minimizedx"};
+  const char *shown[] = {"Nightbarn", "--minimizedx"};
   CHECK(!rift_launch_minimized(2, shown));
 }
 
 static void link(void) {
-  const char *scheme[] = {"RiftChat", "--rift-profile=x",
+  const char *scheme[] = {"Nightbarn", "--rift-profile=x",
                           "rift://join#https://a.example#c0de"};
   CHECK(same(rift_launch_link(3, scheme),
              "rift://join#https://a.example#c0de"));
-  const char *upper[] = {"RiftChat", "RIFT://join#https://a#1"};
+  const char *upper[] = {"Nightbarn", "RIFT://join#https://a#1"};
   CHECK(same(rift_launch_link(2, upper), "RIFT://join#https://a#1"));
-  const char *web[] = {"RiftChat", "https://joinrift.app/join#https://a#1"};
+  const char *web[] = {"Nightbarn", "https://joinrift.app/join#https://a#1"};
   CHECK(same(rift_launch_link(2, web), "https://joinrift.app/join#https://a#1"));
+  const char *new_scheme[] = {"Nightbarn", "nightbarn://join#https://a#1"};
+  CHECK(same(rift_launch_link(2, new_scheme), new_scheme[1]));
+  const char *new_web[] = {"Nightbarn", "https://nightbarn.app/join#https://a#1"};
+  CHECK(same(rift_launch_link(2, new_web), new_web[1]));
   // Another site's page, and an argument that only mentions the scheme.
-  const char *other[] = {"RiftChat", "https://example.com/join#x#1",
+  const char *other[] = {"Nightbarn", "https://example.com/join#x#1",
                          "--rift-profile=rift:x", "-NSDocumentRevisionsDebugMode"};
   CHECK(rift_launch_link(4, other) == NULL);
 }

@@ -33,10 +33,10 @@ class PassProgress extends Equatable {
   List<Object?> get props => [done, total];
 }
 
-/// The download's progress since Rift started, reported by `SearchBackfill`
-/// as it goes (`docs/message-search/SETTINGS_TAB.md`, *Download progress*).
-/// Kept in memory only: a server no pass has reached this run has no entry
-/// in [passes].
+/// The download's progress since Nightbarn started, reported by
+/// `SearchBackfill` as it goes (`docs/message-search/SETTINGS_TAB.md`,
+/// *Download progress*). Kept in memory only: a server no pass has reached this
+/// run has no entry in [passes].
 class BackfillProgress extends Equatable {
   final BackfillActivity activity;
 

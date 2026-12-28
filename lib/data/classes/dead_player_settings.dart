@@ -6,8 +6,8 @@ export '../enums/dead_hearing.dart';
 
 /// What to do about CS2 deaths in a call (#27), kept in `AppState`.
 ///
-/// [report] and [token] are this computer's part: whether Rift wrote its file
-/// into CS2's `cfg` folder, and the token in it. [hearing] is what you do
+/// [report] and [token] are this computer's part: whether Nightbarn wrote its
+/// file into CS2's `cfg` folder, and the token in it. [hearing] is what you do
 /// with others while they are dead; [mine] is what you ask the living to do
 /// with you, sent along with your death ([lowerMineTo]). Your mic is never
 /// turned down: dead players still hear each other at full volume.

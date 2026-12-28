@@ -2,7 +2,7 @@
 # The Mac linker for the cross-build on Linux (build_rust.sh; a Mac uses its
 # own): links the throwaway aarch64-apple-darwin dylibs a dependency asks for
 # on the way (deep_filter's cdylib) with the rust-lld rustup ships, which
-# rustc drives as ld64 (its linker flavor, set beside this). Rift's own
+# rustc drives as ld64 (its linker flavor, set beside this). Nightbarn's own
 # library is a static one, which needs no linker; the app's link on the Mac
 # is the real one. The SDK's .tbd stubs name targets this lld cannot read, so
 # system libraries are left out and their symbols left to run time: nothing

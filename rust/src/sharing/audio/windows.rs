@@ -1,4 +1,4 @@
-//! Windows: WASAPI loopback, of one process or of everything but Rift.
+//! Windows: WASAPI loopback, of one process or of everything but Nightbarn.
 use super::{
     samples_from_le_bytes, AudioCapture, AudioCaptureHandle, Command, Opened, Pcm, NUM_CHANNELS,
     SAMPLE_RATE,
@@ -36,7 +36,7 @@ pub(crate) async fn start(room: &Room, request: AudioCapture) -> Option<AudioCap
     let pid = request.selection.pid;
     match pid {
         Some(pid) => log::info!("audio: capturing process {pid}"),
-        None => log::info!("audio: capturing everything but Rift"),
+        None => log::info!("audio: capturing everything but Nightbarn"),
     }
     super::publish_and_feed(
         room,
@@ -153,16 +153,16 @@ fn open_capture(pid: Option<u32>) -> Option<(AudioClient, wasapi::AudioCaptureCl
             .map_err(|e| log::warn!("audio: no loopback client for process {pid}: {e:?}"))
             .ok()
             .and_then(started),
-        // Everything playing but Rift: the call, the soundboard and Rift's
+        // Everything playing but Nightbarn: the call, the soundboard and Nightbarn's
         // own sounds, recorded into a share, play everyone's voices back to
         // them. Windows 10 2004 and newer can leave a process tree out; an
         // older one records the whole default output, as before.
         None => AudioClient::new_application_loopback_client(std::process::id(), false)
-            .map_err(|e| log::warn!("audio: no loopback client leaving Rift out: {e:?}"))
+            .map_err(|e| log::warn!("audio: no loopback client leaving Nightbarn out: {e:?}"))
             .ok()
             .and_then(started)
             .or_else(|| {
-                log::warn!("audio: recording the whole default output, Rift included");
+                log::warn!("audio: recording the whole default output, Nightbarn included");
                 default_output_client().and_then(started)
             }),
     }
@@ -217,7 +217,7 @@ fn start_capture(client: &mut AudioClient) -> Option<(wasapi::AudioCaptureClient
 ///
 /// Windows has no sink inputs to list, so the entry's `index` carries the
 /// **process id** — the thing a Windows capture is opened by — and `sink` is
-/// always 0. Rift itself is left out: its session is the call, and offering
+/// always 0. Nightbarn itself is left out: its session is the call, and offering
 /// the call back into the call is an echo. So is the system-sounds session
 /// (process 0), which belongs to nobody.
 ///
@@ -307,7 +307,7 @@ pub(crate) fn list_sources() -> Vec<AudioSource> {
 /// Every running process's executable file name, by process id.
 ///
 /// From a process snapshot rather than by opening each process: opening one
-/// that runs with more rights than Rift — a remote-desktop service, anything
+/// that runs with more rights than Nightbarn — a remote-desktop service, anything
 /// started as administrator — is refused, and its entry came out as "Unknown
 /// application". The snapshot names every process without asking any of them.
 fn executable_names() -> HashMap<u32, String> {

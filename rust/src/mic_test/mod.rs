@@ -40,7 +40,7 @@ use clean::{Cleaner, SAMPLE_RATE};
 #[cfg(target_os = "linux")]
 const PLAYBACK_SAMPLES: usize = SAMPLE_RATE as usize * 60 / 1000;
 
-/// Where the test plays the microphone back, so you hear what Rift hears.
+/// Where the test plays the microphone back, so you hear what Nightbarn hears.
 pub(crate) struct Playback {
     /// The id WebRTC lists the output under, or None for the default — as
     /// the cues take it.

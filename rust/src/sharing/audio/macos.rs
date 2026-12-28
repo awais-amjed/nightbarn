@@ -1,8 +1,8 @@
 //! macOS: the sound of what Apple's share picker chose, through
-//! ScreenCaptureKit, with Rift's own sound left out.
+//! ScreenCaptureKit, with Nightbarn's own sound left out.
 //!
 //! A Mac share is picked in Apple's picker (`HostPlatform.picksShareSourceInApp`
-//! is false), on libwebrtc's capturer and on Rift's own stream alike, and the
+//! is false), on libwebrtc's capturer and on Nightbarn's own stream alike, and the
 //! picker is one for the whole app that tells every listener what was picked.
 //! So the sound needs no list and no second picker: [`picking`] starts
 //! listening before a capture opens, the pick lands here ([`newest_pick`]), the
@@ -140,7 +140,7 @@ pub(crate) async fn start(room: &Room, request: AudioCapture) -> Option<AudioCap
         log::warn!("audio: nothing was heard from Apple's share picker, so there is no sound");
         return None;
     };
-    log::info!("audio: capturing the sound of what was picked, Rift's own left out");
+    log::info!("audio: capturing the sound of what was picked, Nightbarn's own left out");
     super::publish_and_feed(
         room,
         Box::new(move |commands, frames, opened| {
@@ -229,7 +229,7 @@ extern "C" fn heard(ctx: *mut c_void, block: *const Block) {
         INT32 => Sample::I32,
         _ => {
             if !feed.told_unreadable.swap(true, Ordering::Relaxed) {
-                log::warn!("audio: ScreenCaptureKit sent sound in a shape Rift cannot read");
+                log::warn!("audio: ScreenCaptureKit sent sound in a shape Nightbarn cannot read");
             }
             return;
         }

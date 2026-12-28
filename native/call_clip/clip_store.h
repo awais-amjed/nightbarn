@@ -30,7 +30,7 @@ class ClipStore {
   // seconds 0 frees everything. A shorter length keeps the newest audio.
   void Configure(int seconds, bool include_mic);
 
-  // Whether blocks are kept. Off while Rift rejoins a call; on again once
+  // Whether blocks are kept. Off while Nightbarn rejoins a call; on again once
   // the call has been told (the `clipping` attribute). The pause is not
   // filled with silence: the clip simply jumps over it. A quiet stretch on
   // either side of it, when libwebrtc handed over no blocks, is still the

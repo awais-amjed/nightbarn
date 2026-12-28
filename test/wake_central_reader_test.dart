@@ -6,8 +6,8 @@ import 'package:rift/logic/services/push_wake/wake_marks.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A wake with no usable central session: silent for a ring a server
-/// forwarded, and "could not read it" for central's own, so a Rift DM that
-/// arrived an hour after Rift was last open is not passed over in silence.
+/// forwarded, and "could not read it" for central's own, so a Nightbarn DM that
+/// arrived an hour after Nightbarn was last open is not passed over in silence.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));

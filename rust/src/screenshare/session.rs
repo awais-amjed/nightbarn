@@ -33,12 +33,12 @@ use tokio::task::JoinHandle;
 
 /// How long the selected source gets to deliver its first frame, or to say
 /// it is waiting for a minimised window. A Wayland portal the user dismissed
-/// never does either, under libwebrtc's capturer. On Rift's own stream, and
+/// never does either, under libwebrtc's capturer. On Nightbarn's own stream, and
 /// under Apple's picker on a Mac, the time starts once the picker has its
 /// answer.
 pub(super) const FIRST_FRAME_TIMEOUT: Duration = Duration::from_secs(10);
 
-/// How long the desktop's picker is left up on Rift's own stream, as long
+/// How long the desktop's picker is left up on Nightbarn's own stream, as long
 /// as Dart leaves its window picker (`WindowSharePortal`), and Apple's.
 const PICKER_TIMEOUT: Duration = Duration::from_secs(600);
 
@@ -64,7 +64,7 @@ const ABOUT_ATTRIBUTE: &str = "about";
 
 /// Where LiveKit starts WebRTC's estimate for a new track at most
 /// (`x-google-start-bitrate`), for every codec, and lower after a slow
-/// connection setup. Rift's fork caps a share's as a camera's (its `RIFT.md`):
+/// connection setup. Nightbarn's fork caps a share's as a camera's (its `RIFT.md`):
 /// one opened near its cap probed above it, and a slower upload lost its first
 /// seconds. A new GPU encoder starts here too: one that started at the share's
 /// cap made frames WebRTC judged to overshoot, and
@@ -527,7 +527,7 @@ async fn unless_stopped<T>(work: impl std::future::Future<Output = T>) -> Option
 ///
 /// On Windows it has to: a share holds one GPU device, which its encoder opens
 /// on (`capture_wgc::SHARE_DEVICE`), and Windows 10 duplicates a screen only
-/// once a process. The pick was made in Rift's own list there, so the gap is
+/// once a process. The pick was made in Nightbarn's own list there, so the gap is
 /// only the new capture's start. Elsewhere the new capture starts beside the
 /// old: under Wayland the desktop's picker comes up for it, and viewers keep
 /// the old picture while it is open, or for good if it is cancelled.
@@ -962,12 +962,12 @@ async fn bring_up(
 /// ScreenCaptureKit stream of its own, which the system's sharing menu lists
 /// beside the picture's and can stop alone (verified Dec 1 2026): that is the
 /// person ending the share, so it ends whole, as stopping the picture there
-/// does. Left running, the share went on silent while Rift still showed its
+/// does. Left running, the share went on silent while Nightbarn still showed its
 /// sound on.
 fn share_sound_on_ended() -> Option<audio::OnEnded> {
     #[cfg(target_os = "macos")]
     return Some(Box::new(|| {
-        log::info!("screenshare: the sound was stopped outside Rift, ending the share");
+        log::info!("screenshare: the sound was stopped outside Nightbarn, ending the share");
         crate::api::screenshare::emit_screenshare_event(
             crate::api::screenshare::types::ScreenshareEvent::SourceClosed,
         );
@@ -1342,7 +1342,7 @@ impl Video {
         );
 
         // H264 comes from the GPU or not at all (ARCHITECTURE.md, "Encoding a
-        // share on the GPU"): from Rift's own encoder, and as VP9 if it will
+        // share on the GPU"): from Nightbarn's own encoder, and as VP9 if it will
         // not open.
         #[cfg(gpu_encoder)]
         while let Some(codec) = GpuCodec::for_share(settings.codec) {

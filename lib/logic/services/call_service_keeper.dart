@@ -31,7 +31,7 @@ abstract interface class CallServiceBackend {
 /// one, and is free to end it.
 ///
 /// Its types are fixed when it starts, so a change of types is a restart. Out
-/// of sight that restart waits ([_behind]) for Rift to be seen again: a
+/// of sight that restart waits ([_behind]) for Nightbarn to be seen again: a
 /// share ending in the background keeps `mediaProjection` on a service that
 /// says the share is over, rather than lose the service.
 ///
@@ -44,7 +44,7 @@ abstract interface class CallServiceBackend {
 class CallServiceKeeper {
   final CallServiceBackend backend;
 
-  /// Whether Rift can be seen, which is when Android allows a start.
+  /// Whether Nightbarn can be seen, which is when Android allows a start.
   final bool Function() inFront;
 
   final void Function(String line) log;
@@ -82,7 +82,7 @@ class CallServiceKeeper {
   /// The types the running service was started with.
   List<ForegroundServiceTypes>? _applied;
 
-  /// A start or a change of types is waiting for Rift to be seen.
+  /// A start or a change of types is waiting for Nightbarn to be seen.
   bool _behind = false;
 
   Future<void> _tail = Future.value();
@@ -100,8 +100,8 @@ class CallServiceKeeper {
   /// `microphone` once RECORD_AUDIO is granted. Without it a call is listened
   /// to, and `mediaPlayback` holds it up instead: claimed regardless, the
   /// start was refused, and someone who only listens lost the call whenever
-  /// Rift was put away. `camera` once CAMERA is granted, not only while the
-  /// camera is on.
+  /// Nightbarn was put away. `camera` once CAMERA is granted, not only while
+  /// the camera is on.
   Future<List<ForegroundServiceTypes>> _types() async => [
     if (await backend.micGranted)
       ForegroundServiceTypes.microphone
@@ -119,9 +119,9 @@ class CallServiceKeeper {
   /// Brings the service in line with what the call needs. Returns whether it
   /// now runs with those types.
   ///
-  /// [evenBehind] for a share starting: it is always pressed in Rift, and the
-  /// answer to Android's consent sheet can arrive before Rift reports itself
-  /// in front again.
+  /// [evenBehind] for a share starting: it is always pressed in Nightbarn, and
+  /// the answer to Android's consent sheet can arrive before Nightbarn reports
+  /// itself in front again.
   Future<bool> _apply({bool evenBehind = false}) async {
     final types = await _types();
     final running = await backend.isRunning;
@@ -131,7 +131,7 @@ class CallServiceKeeper {
     }
     if (running && !evenBehind && !inFront()) {
       // A restart here would be refused, leaving none at all. What runs
-      // stays, saying what is true, until Rift is seen again.
+      // stays, saying what is true, until Nightbarn is seen again.
       _behind = true;
       await _refresh();
       return false;
@@ -215,15 +215,15 @@ class CallServiceKeeper {
   /// person swiped it away (Android 14 lets them), which brings it back.
   Future<void> refresh() => _inTurn(_refresh);
 
-  /// Rift can be seen again: a start or a change of types that waited, or a
-  /// service Android ended, is made now.
+  /// Nightbarn can be seen again: a start or a change of types that waited, or
+  /// a service Android ended, is made now.
   Future<void> cameIntoView() => _inTurn(() async {
     if (!_callOn) return;
     if (_behind || !await backend.isRunning) await _apply();
   });
 
   /// The call is over. Also the service a finished activity left behind,
-  /// found when Rift starts again with no call.
+  /// found when Nightbarn starts again with no call.
   Future<void> callEnded() => _inTurn(() async {
     _callOn = false;
     _behind = false;

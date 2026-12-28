@@ -10,7 +10,7 @@ import '../../../../theme/theme_context.dart';
 /// Which LiveKit a voice channel's calls are held on.
 ///
 /// **Shown even when a server has only one node**, where it can change
-/// nothing. It is the only place in Rift that says where a call actually
+/// nothing. It is the only place in Nightbarn that says where a call actually
 /// runs, and a manager wanting to know that should not have to add a second
 /// node to find out. So the automatic entry names the node it resolves to —
 /// "Automatic (Frankfurt)" — which reads as information at one node and as a
@@ -101,7 +101,7 @@ class VoiceRegionField extends StatelessWidget {
     if (nodes.length <= 1) {
       return 'This server has one voice region.';
     }
-    return 'Rift picks the region closest to whoever starts the call. '
+    return 'Nightbarn picks the region closest to whoever starts the call. '
         'Everyone who joins connects there.';
   }
 

@@ -136,12 +136,12 @@ class ScreenShareConfig {
   /// Index into `list_capture_sources` for the same `capture_full_screen`.
   final int? selectedVideoSourceIndex;
 
-  /// Linux under Wayland: the restore token of a window Rift already had
+  /// Linux under Wayland: the restore token of a window Nightbarn already had
   /// the user pick in the desktop's own picker, so the capture opens it
   /// without asking again. None asks.
   final String? portalChoice;
 
-  /// Linux under Wayland, Windows and the Mac: capture on Rift's own stream,
+  /// Linux under Wayland, Windows and the Mac: capture on Nightbarn's own stream,
   /// the picture staying on the GPU where the encoder can take it. Off,
   /// libwebrtc's capturer runs.
   final bool gpuCapture;
@@ -150,10 +150,10 @@ class ScreenShareConfig {
   final ShareCursor cursor;
 
   /// Linux: the application picked, as it was listed, which names the
-  /// program whose streams to capture; none means everything but Rift.
+  /// program whose streams to capture; none means everything but Nightbarn.
   final AudioSource? selectedAudioSource;
 
-  /// Windows: the process whose audio to capture; none means everything but Rift.
+  /// Windows: the process whose audio to capture; none means everything but Nightbarn.
   final int? selectedAudioSourcePid;
 
   /// The channel key this call is encrypted with, and the LiveKit key-ring
@@ -264,7 +264,7 @@ enum ShareCursor {
 /// WebRTC's degradation preference, which LiveKit passes on as it is.
 ///
 /// LiveKit's default for a screen share keeps the picture sharp and drops
-/// frames, which suits text and slides and makes a game stutter. Rift starts
+/// frames, which suits text and slides and makes a game stutter. Nightbarn starts
 /// on [`SharePriority::Smoothness`], since a stream is usually something moving.
 enum SharePriority {
   /// Keep the frame rate; the picture softens instead.

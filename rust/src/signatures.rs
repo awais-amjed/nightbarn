@@ -3,7 +3,7 @@
 //! The `cryptography` package checks them in Dart, on the UI isolate, at a
 //! few milliseconds each on a phone, and opening a channel checks a page of
 //! them: about 210 ms of a 0.33 s open on an Exynos phone (Nov 12 2026), and
-//! long enough in a debug build for Android to say Rift was not responding.
+//! long enough in a debug build for Android to say Nightbarn was not responding.
 //! Here one costs tens of microseconds, on one of the bridge's worker threads.
 //!
 //! [verify] is strict: besides the signature equation it refuses a key or an

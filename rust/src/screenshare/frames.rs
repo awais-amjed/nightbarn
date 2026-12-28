@@ -154,7 +154,7 @@ impl Converter {
     }
 
     /// The size of the picture kept to send again, if there is one.
-    // Only a share on Rift's Wayland or Mac stream repeats a picture
+    // Only a share on Nightbarn's Wayland or Mac stream repeats a picture
     // (`capture_pw.rs`, `capture_sck.rs`).
     #[cfg_attr(not(any(target_os = "linux", target_os = "macos")), allow(dead_code))]
     pub(crate) fn kept(&self) -> Option<Size> {
@@ -162,7 +162,7 @@ impl Converter {
     }
 
     /// No picture is kept: a newer one went to the feed another way.
-    // Only a share on Rift's Wayland or Mac stream repeats a picture
+    // Only a share on Nightbarn's Wayland or Mac stream repeats a picture
     // (`capture_pw.rs`, `capture_sck.rs`).
     #[cfg_attr(not(any(target_os = "linux", target_os = "macos")), allow(dead_code))]
     pub(crate) fn forget(&mut self) {
@@ -170,7 +170,7 @@ impl Converter {
     }
 
     /// Sends the last picture converted again; false with none kept.
-    // Only a share on Rift's Wayland or Mac stream repeats a picture
+    // Only a share on Nightbarn's Wayland or Mac stream repeats a picture
     // (`capture_pw.rs`, `capture_sck.rs`).
     #[cfg_attr(not(any(target_os = "linux", target_os = "macos")), allow(dead_code))]
     pub(crate) fn send_kept(&mut self, feed: Feed, target: Size) -> bool {

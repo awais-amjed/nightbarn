@@ -18,11 +18,12 @@ import 'package:rift/presentation/screens/home/call_clip/call_clip_opener.dart';
 
 import 'support/memory_storage.dart';
 
-/// A trim view opens only while Rift is focused. A clip taken in the
-/// background opens if Rift is focused within `CallClipOpener.openWithin` of
-/// the press, and is let go otherwise, so nothing pops up the next time Rift
-/// is opened (the owner's call, Nov 29). Opening from the focus change must
-/// not push a route from inside a build, which a debug build refuses.
+/// A trim view opens only while Nightbarn is focused. A clip taken in the
+/// background opens if Nightbarn is focused within `CallClipOpener.openWithin`
+/// of the press, and is let go otherwise, so nothing pops up the next time
+/// Nightbarn is opened (the owner's call, Nov 29). Opening from the focus
+/// change must not push a route from inside a build, which a debug build
+/// refuses.
 
 class _StubLiveKitCubit extends Cubit<LiveKitState> implements LiveKitCubit {
   _StubLiveKitCubit() : super(const LiveKitState());
@@ -112,7 +113,9 @@ void main() {
   });
   tearDown(() => focus.setFocused(true));
 
-  testWidgets('a clip taken with Rift focused opens at once', (tester) async {
+  testWidgets('a clip taken with Nightbarn focused opens at once', (
+    tester,
+  ) async {
     final livekit = await _pumpOpener(tester);
     livekit.clipped(_clip(1));
     await tester.pump();
@@ -121,7 +124,7 @@ void main() {
     expect(livekit.state.pendingClips, isEmpty);
   });
 
-  testWidgets('a clip taken in the background opens if Rift is focused in '
+  testWidgets('a clip taken in the background opens if Nightbarn is focused in '
       'time', (tester) async {
     final livekit = await _pumpOpener(tester);
     focus.setFocused(false);

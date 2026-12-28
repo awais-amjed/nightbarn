@@ -35,10 +35,10 @@ class SoundShareConfig {
   final String livekitToken;
 
   /// Linux: the application picked, as it was listed, which names the
-  /// program whose streams to capture; none means everything but Rift.
+  /// program whose streams to capture; none means everything but Nightbarn.
   final AudioSource? selectedAudioSource;
 
-  /// Windows: the process whose audio to capture; none means everything but Rift.
+  /// Windows: the process whose audio to capture; none means everything but Nightbarn.
   final int? selectedAudioSourcePid;
 
   /// What the application calls itself, published as the track's name so

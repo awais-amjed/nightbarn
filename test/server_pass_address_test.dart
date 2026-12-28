@@ -399,7 +399,7 @@ class _Servers {
         } else if (!members.contains(origin) && needsAccount && pass == null) {
           answer = {
             'success': false,
-            'error': 'This link needs a Rift account.',
+            'error': 'This link needs a Nightbarn account.',
             'code': 'account_required',
           };
         } else if (bare.contains(origin) && body['context'] == false) {

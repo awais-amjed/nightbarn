@@ -3,8 +3,8 @@
 # Android APK and app bundle and the Mac app too, but keeps those with the
 # run until scripts/sign_release.sh signs them; the Mac app is started on
 # each macOS it supports first. Once the release is published it puts
-# the web app on Cloudflare Pages: web.joinrift.app for a release,
-# beta-web.joinrift.app for a pre-release.
+# the web app on Cloudflare Pages: web.nightbarn.app for a release,
+# beta-web.nightbarn.app for a pre-release.
 #
 # A version tag starts it: scripts/release.sh makes one (v1.0.3, or
 # v1.1.0-beta.1 for a pre-release; any tag with a `-` is one). The tag must
@@ -295,7 +295,7 @@ jobs:
       - name: Pack with Velopack
         env:
           VERSION: ${{ needs.version.outputs.version }}
-        run: scripts/vpk_pack.sh osx build/macos/Build/Products/Release/Rift.app
+        run: scripts/vpk_pack.sh osx build/macos/Build/Products/Release/Nightbarn.app
       - uses: actions/upload-artifact@v7
         with:
           name: macos
@@ -312,7 +312,7 @@ jobs:
   # Opens the packed app on the oldest and newest macOS GitHub runs, and
   # fails if it quits within 20 s or has not opened its log by then. It
   # cannot sign in; this catches an app that will not start there at all (a
-  # missing symbol, a framework too new). The oldest, 15, is also Rift's
+  # missing symbol, a framework too new). The oldest, 15, is also Nightbarn's
   # (docs/macos/DESIGN.md), raised from 14 when GitHub stopped running 14.
   macos-smoke:
     needs: macos
@@ -326,7 +326,7 @@ jobs:
         with:
           name: macos-unsigned
           path: unsigned
-      - name: Start Rift
+      - name: Start Nightbarn
         run: |
           ditto -x -k unsigned/*-Portable.zip "$RUNNER_TEMP/rift"
           app=$(find "$RUNNER_TEMP/rift" -maxdepth 1 -name '*.app' | head -n 1)
@@ -336,21 +336,21 @@ jobs:
           pid=$!
           sleep 20
           if ! kill -0 "$pid" 2>/dev/null; then
-            echo "::error::Rift quit within 20 s on $(sw_vers -productVersion)"
+            echo "::error::Nightbarn quit within 20 s on $(sw_vers -productVersion)"
             tail -n 80 "$RUNNER_TEMP/rift.log"
             exit 1
           fi
-          # Rift's own log opens only once the Rust library has loaded. An app
-          # that lost the library's symbols stayed up, a black window.
+          # Nightbarn's own log opens only once the Rust library has loaded. An
+          # app that lost the library's symbols stayed up, a black window.
           logs="$HOME/Library/Application Support/com.codingfries.rift/rift_smoke/logs"
           if ! ls "$logs"/rift-*.log >/dev/null 2>&1; then
-            echo "::error::Rift started but never opened its log on $(sw_vers -productVersion)"
+            echo "::error::Nightbarn started but never opened its log on $(sw_vers -productVersion)"
             tail -n 80 "$RUNNER_TEMP/rift.log"
             kill "$pid"
             exit 1
           fi
           kill "$pid"
-          echo "Rift stayed up for 20 s on $(sw_vers -productVersion)"
+          echo "Nightbarn stayed up for 20 s on $(sw_vers -productVersion)"
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -377,7 +377,7 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           mkdir -p build/release
-          (cd build/web && zip -qr "../release/rift-$VERSION-web.zip" .)
+          (cd build/web && zip -qr "../release/nightbarn-$VERSION-web.zip" .)
       - uses: actions/upload-artifact@v7
         with:
           name: web
@@ -416,11 +416,11 @@ jobs:
           pre=()
           [[ $VERSION == *-* ]] && pre=(--prerelease)
           gh release create "$GITHUB_REF_NAME" release/* --verify-tag \
-            --title "Rift $VERSION" --notes-file notes.md "${pre[@]}"
+            --title "Nightbarn $VERSION" --notes-file notes.md "${pre[@]}"
 
   # After publish, so the site never runs a version with no release behind
   # it. A pre-release goes to its own Pages project, so betas never reach the
-  # people on web.joinrift.app. The token may edit Pages and nothing else.
+  # people on web.nightbarn.app. The token may edit Pages and nothing else.
   deploy-web:
     needs: [version, publish]
     if: github.ref_type == 'tag'
@@ -443,10 +443,10 @@ jobs:
           project=rift-web
           [[ $VERSION == *-* ]] && project=rift-web-beta
           mkdir site
-          unzip -q "release/rift-$VERSION-web.zip" -d site
+          unzip -q "release/nightbarn-$VERSION-web.zip" -d site
           npx --yes wrangler@4.151.3 pages deploy site --project-name "$project" \
             --branch production --commit-hash "$GITHUB_SHA" \
-            --commit-message "Rift $VERSION" --commit-dirty=false
+            --commit-message "Nightbarn $VERSION" --commit-dirty=false
       # Flutter's file names carry no version, so every file must be asked
       # for again or a deploy reaches browsers half at a time. The zone's
       # Browser Cache TTL overrides web/_headers on .js and .wasm, and a
@@ -456,8 +456,8 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          host=web.joinrift.app
-          [[ $VERSION == *-* ]] && host=beta-web.joinrift.app
+          host=web.nightbarn.app
+          [[ $VERSION == *-* ]] && host=beta-web.nightbarn.app
           header=$(curl -fsSI "https://$host/main.dart.js" | grep -i '^cache-control:' || true)
           echo "$header"
           if [[ $header != *no-cache* ]]; then

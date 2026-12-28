@@ -38,8 +38,8 @@ class StorageNamespace {
 
   /// The profile this process was told to be: `RIFT_PROFILE`, or failing that
   /// `--rift-profile=<name>` on the command line. The argument exists for
-  /// Windows starting Rift to deliver a notification press, which passes no
-  /// environment (`ToastIdentity.launchCommand`). Null for the default.
+  /// Windows starting Nightbarn to deliver a notification press, which passes
+  /// no environment (`ToastIdentity.launchCommand`). Null for the default.
   static String? get explicitProfile {
     if (kIsWeb) return null;
     final env = Platform.environment['RIFT_PROFILE'];
@@ -62,14 +62,14 @@ class StorageNamespace {
 
   /// Where this identity's secrets go ([secretsPlaceFor]): on Windows, sealed
   /// in a file in its own folder under Local AppData rather than the plugin's
-  /// one file in Roaming AppData (see [ProfileSecureStorage]); in Rift Dev on
+  /// one file in Roaming AppData (see [ProfileSecureStorage]); in Nightbarn Dev on
   /// the Mac, a plain file in its folder; elsewhere the plugin's own storage.
   /// Call after [apply] and before anything reads secure storage.
   static Future<void> useProfileSecureStorage(String suffix) async {
     if (kIsWeb) return;
     final place = secretsPlaceFor(
       _host,
-      // A debug build only: Rift Dev's. A release build never keeps its
+      // A debug build only: Nightbarn Dev's. A release build never keeps its
       // secrets unsealed, whatever it was built with.
       macDevFile:
           !kReleaseMode &&
@@ -99,7 +99,7 @@ class StorageNamespace {
   /// Where [platform] keeps the secrets. A Mac's are in the login keychain,
   /// which without an Apple Team ID asks for the login password after every
   /// update (Dec 1 2026). People accept that once per update; a developer
-  /// rebuilding all day cannot, so Rift Dev (`scripts/macos/run.sh`, which
+  /// rebuilding all day cannot, so Nightbarn Dev (`scripts/macos/run.sh`, which
   /// sets `RIFT_MAC_SECRETS_IN_FILE`) keeps them in a file only its user can
   /// reach, as Linux's keyring and Windows' DPAPI file also allow.
   static SecretsPlace secretsPlaceFor(
@@ -123,21 +123,22 @@ class StorageNamespace {
   static Future<String> sharedDirectory() async =>
       (await _baseDirectory()).path;
 
-  /// Which folder holds Rift's files on [platform].
+  /// Which folder holds Nightbarn's files on [platform].
   ///
   /// On phones, the app's own documents folder, which is the app's by
   /// construction (sandboxed). On a desktop, "documents" is the person's own
   /// Documents folder: a release build would scatter its files among theirs,
-  /// on Windows it is often synced to OneDrive, which would upload Rift's state
-  /// and saved conversations, and on the Mac, where Rift is not sandboxed,
-  /// macOS asked the person to let Rift into it on the first start.
+  /// on Windows it is often synced to OneDrive, which would upload Nightbarn's
+  /// state and saved conversations, and on the Mac, where Nightbarn is not
+  /// sandboxed, macOS asked the person to let Nightbarn into it on the first
+  /// start.
   ///
   /// So Windows uses Local AppData (`%LOCALAPPDATA%\com.codingfries\rift`),
   /// which never roams or syncs (path_provider calls it the cache directory,
   /// but Windows does not clear it); Linux the XDG data directory
   /// (`~/.local/share/com.codingfries.rift`); the Mac Application Support
   /// (`~/Library/Application Support/<bundle id>`, so a dev build's files are
-  /// apart from a real Rift's).
+  /// apart from a real Nightbarn's).
   static AppFolder baseFolderFor(TargetPlatform platform) => switch (platform) {
     TargetPlatform.windows => AppFolder.cache,
     TargetPlatform.linux || TargetPlatform.macOS => AppFolder.support,
@@ -163,11 +164,11 @@ TargetPlatform get _host {
   return TargetPlatform.android;
 }
 
-/// The path_provider folder a platform keeps Rift's files in
+/// The path_provider folder a platform keeps Nightbarn's files in
 /// ([StorageNamespace.baseFolderFor]).
 enum AppFolder { documents, support, cache }
 
-/// Where a platform keeps Rift's secrets ([StorageNamespace.secretsPlaceFor]):
-/// flutter_secure_storage's own store, a file sealed for the user, or a plain
-/// file (Rift Dev on the Mac only).
+/// Where a platform keeps Nightbarn's secrets
+/// ([StorageNamespace.secretsPlaceFor]): flutter_secure_storage's own store, a
+/// file sealed for the user, or a plain file (Nightbarn Dev on the Mac only).
 enum SecretsPlace { plugin, sealedFile, plainFile }

@@ -22,8 +22,8 @@ class _MemoryStorage implements Storage {
   Future<void> close() async {}
 }
 
-/// Restart to update quits Rift in the middle of a call; the next start puts
-/// the person back in it, once, and only straight after the restart.
+/// Restart to update quits Nightbarn in the middle of a call; the next start
+/// puts the person back in it, once, and only straight after the restart.
 void main() {
   final savedAt = DateTime.utc(2026, 10, 17, 12);
   final call = CallToResume(channelId: 'c1', savedAt: savedAt, deafened: true);

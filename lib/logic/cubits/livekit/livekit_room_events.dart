@@ -383,7 +383,7 @@ mixin _RoomEventsMixin
           return;
         }
 
-        // Somebody's own Rift saying they died in CS2, or are alive again
+        // Somebody's own Nightbarn saying they died in CS2, or are alive again
         // (#27). Only a person can say it, and only of themselves.
         final dead = DeadSignal.read(
           data: e.data,
@@ -460,8 +460,8 @@ mixin _RoomEventsMixin
   /// move, and joins the call again from the start if it makes none.
   ///
   /// LiveKit's reconnect is a chain of tries, each ending in the next, a
-  /// call that is back, or one given up on, which Rift joins again. One try
-  /// that never ended stopped the chain: a friend's call sat half-connected
+  /// call that is back, or one given up on, which Nightbarn joins again. One
+  /// try that never ended stopped the chain: a friend's call sat half-connected
   /// for an hour, unable to publish their mic, while the room went on saying
   /// it was reconnecting (report 7b46f54f, Dec 3 2026; the hang itself is
   /// `third_party/livekit_client` patch 17). This catches any other wait

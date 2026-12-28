@@ -128,9 +128,9 @@ mixin _ServerApiMixin {
   ///
   /// Central owns the public directory and cannot tell who administers a
   /// server here — it has never heard of this database, and a member's
-  /// identity here is unrelated to their Rift account. So the proof comes from
-  /// the server itself: this returns a token that central redeems against this
-  /// server's own domain before it will write a listing.
+  /// identity here is unrelated to their Nightbarn account. So the proof comes
+  /// from the server itself: this returns a token that central redeems against
+  /// this server's own domain before it will write a listing.
   ///
   /// Admin-gated by `my_listing_token` (self-host 080), or the
   /// `listing_token` edge function on a server from before it. A member who

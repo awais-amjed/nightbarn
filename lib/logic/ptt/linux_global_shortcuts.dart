@@ -29,7 +29,7 @@ import 'xdg_trigger.dart';
 /// the desktop grabs the keys from every other app while a session is open,
 /// so leaving one behind would break those keys everywhere. Any change binds
 /// the whole list again, suggesting the keys picked; the desktop keeps the
-/// keys it already granted, and Rift stores those back as its own.
+/// keys it already granted, and Nightbarn stores those back as its own.
 ///
 /// A mouse button is never offered for push-to-talk: the portal only takes
 /// keys, and binding with no suggestion would have the desktop ask for one.
@@ -212,7 +212,7 @@ class LinuxGlobalShortcuts {
     },
   );
 
-  /// The keys stopped coming without Rift closing the session. Until it is
+  /// The keys stopped coming without Nightbarn closing the session. Until it is
   /// bound again the window hears them, as during a bind.
   void _afterLoss() {
     _setPushToTalkKey(null);
@@ -245,9 +245,9 @@ class LinuxGlobalShortcuts {
     return action == null ? null : _calls[action];
   }
 
-  /// Takes what the desktop says into Rift: which keys it delivers, and those
-  /// keys as the stored ones. [_applied] moves first, so storing them does
-  /// not look like a change and bind all over again.
+  /// Takes what the desktop says into Nightbarn: which keys it delivers, and
+  /// those keys as the stored ones. [_applied] moves first, so storing them
+  /// does not look like a change and bind all over again.
   void _adopt(Map<String, String> triggers) {
     final state = _app.state;
     final pushToTalk = triggers[GlobalShortcutsPortal.pushToTalkId];
@@ -382,10 +382,10 @@ Map<CallShortcut, String> callKeysWhileBinding({
 
 /// What a person saying no to [declined] in the desktop's dialog leaves: the
 /// call shortcuts among them lose their keys, since Settings says those work
-/// from anywhere and a key that only works in Rift's window is not that one
-/// (Nov 16). Setting keys again is a new question. Push-to-talk keeps its key,
-/// which works in the window on its own, and is remembered as [refused] so the
-/// dialog does not come back each launch.
+/// from anywhere and a key that only works in Nightbarn's window is not that
+/// one (Nov 16). Setting keys again is a new question. Push-to-talk keeps its
+/// key, which works in the window on its own, and is remembered as [refused] so
+/// the dialog does not come back each launch.
 ({CallShortcuts calls, List<String> refused}) afterDecline({
   required CallShortcuts calls,
   required List<String> refused,
@@ -422,8 +422,8 @@ List<PortalShortcut> notRefused(
     if (!refused.contains(refusalKey(shortcut))) shortcut,
 ];
 
-/// A refused shortcut as it is kept: its id and the key Rift suggested, so a
-/// new key asks again.
+/// A refused shortcut as it is kept: its id and the key Nightbarn suggested, so
+/// a new key asks again.
 String refusalKey(PortalShortcut shortcut) =>
     '${shortcut.id}=${shortcut.preferredTrigger ?? ''}';
 

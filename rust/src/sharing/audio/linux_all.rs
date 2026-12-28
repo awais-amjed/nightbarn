@@ -1,8 +1,8 @@
-//! Linux: every application's sound but Rift's, the way a whole-screen share
+//! Linux: every application's sound but Nightbarn's, the way a whole-screen share
 //! takes it on Windows — or every stream of one application ([`App`]).
 //!
 //! PulseAudio has no "everything but this process". A sink's monitor carries
-//! what the sink plays, Rift's call included, and a call that hears itself
+//! what the sink plays, Nightbarn's call included, and a call that hears itself
 //! echoes. So each application's stream is recorded on its own, through a
 //! monitor narrowed to it, as a single-application share does, and the
 //! streams are mixed here. Applications that start playing after the share
@@ -42,7 +42,7 @@ const CHECK_APP_EVERY: Duration = Duration::from_secs(1);
 
 /// Whose streams a capture follows.
 pub(super) enum Wanted {
-    /// Everything but Rift's own.
+    /// Everything but Nightbarn's own.
     AllButRift,
     /// One application's, until it is gone.
     App(App),
@@ -89,7 +89,7 @@ fn run_capture(
     let mut heard_at = Instant::now();
     let mut checked_at = Instant::now();
     match &wanted {
-        Wanted::AllButRift => log::info!("audio: capturing everything but Rift"),
+        Wanted::AllButRift => log::info!("audio: capturing everything but Nightbarn"),
         Wanted::App(app) => log::info!("audio: capturing {}", app.describe()),
     }
     'capture: loop {
@@ -295,8 +295,8 @@ fn read(stream: &mut Stream, index: u32, mixer: &mut Mixer) -> bool {
     }
 }
 
-/// How to tell Rift's own streams apart: this process, and any other copy of
-/// Rift on the machine — a second profile is a call too.
+/// How to tell Nightbarn's own streams apart: this process, and any other copy of
+/// Nightbarn on the machine — a second profile is a call too.
 struct Rift {
     pid: u32,
     binary: String,

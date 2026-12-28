@@ -1,6 +1,6 @@
 //! Linux: record applications' streams, each through the monitor of the sink
 //! it plays to: every stream of the application picked (`linux_app`), or
-//! with none picked every application's but Rift's (`linux_all`).
+//! with none picked every application's but Nightbarn's (`linux_all`).
 use super::linux_all::{self, Wanted};
 use super::linux_app::App;
 use super::{AudioCapture, AudioCaptureHandle, NUM_CHANNELS, SAMPLE_RATE};

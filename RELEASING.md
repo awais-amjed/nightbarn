@@ -20,19 +20,19 @@ The tag, pushed to Forgejo, reaches the GitHub mirror, where
 GitHub Release (a pre-release is not marked latest). Velopack's `vpk` packs
 each platform (`scripts/vpk_pack.sh`):
 
-- `Rift-<version>-windows-x64-setup.exe`, the installer. It puts Rift in the
+- `Nightbarn-<version>-windows-x64-setup.exe`, the installer. It puts Nightbarn in the
   person's own folder (`%LocalAppData%\CodingFries.Rift`), with no
   administrator prompt. It is not signed yet, so SmartScreen warns before it
-  runs — once: an update is downloaded by Rift, not a browser, and is not
+  runs — once: an update is downloaded by Nightbarn, not a browser, and is not
   checked.
-- `rift-<version>-linux-x64.AppImage`, the one file to download and run. Its
+- `nightbarn-<version>-linux-x64.AppImage`, the one file to download and run. Its
   runtime carries its own FUSE, so it needs only `fusermount`, which nearly
   every system has.
 - `CodingFries.Rift-<version>[-linux]-full.nupkg` and `-delta.nupkg`, the
   update packages, and `releases.win.json` / `releases.linux.json`, the feeds
   installed copies read. The delta is made against the newest release of the
   same kind (a pre-release for a pre-release), fetched first.
-- `rift-<version>-linux-x64.tar.gz`, the bundle to unpack and run, which
+- `nightbarn-<version>-linux-x64.tar.gz`, the bundle to unpack and run, which
   cannot update itself. It is built
   on Ubuntu 24.04 and needs that system's glibc, 2.39, or newer: Debian 13,
   Fedora 40, Mint 22 and the rolling distributions. It cannot be built lower:
@@ -40,10 +40,10 @@ each platform (`scripts/vpk_pack.sh`):
   system would start the app and lose the sensitive-image check without
   saying so. It uses GTK 3, libsecret, GStreamer, PulseAudio (PipeWire's
   stands in) and Ayatana AppIndicator from the system.
-- `rift-<version>-android.apk`, the APK the website offers, holding both ARM
-  ABIs so nobody has to pick one; `rift-<version>-android-<abi>.apk` for
+- `nightbarn-<version>-android.apk`, the APK the website offers, holding both ARM
+  ABIs so nobody has to pick one; `nightbarn-<version>-android-<abi>.apk` for
   arm64-v8a, armeabi-v7a and x86_64, for whoever knows which they need; and
-  `rift-<version>-android.aab`, the app bundle Google Play takes, with all
+  `nightbarn-<version>-android.aab`, the app bundle Google Play takes, with all
   three. Built by `scripts/build_android.sh`, every APK with the same
   versionCode, so any of them updates any other and Play's build updates
   them all. These are not published by the workflow: it has no keystore, so
@@ -54,7 +54,7 @@ each platform (`scripts/vpk_pack.sh`):
   (the file, base64), since the file is gitignored and the Google services
   plugin will not build without it.
 
-- `rift-<version>-macos-arm64.zip`, `Rift.app` for Apple Silicon Macs on
+- `nightbarn-<version>-macos-arm64.zip`, `Nightbarn.app` for Apple Silicon Macs on
   macOS 15 or newer, and its update packages and feed
   (`CodingFries.Rift-<version>-osx-full.nupkg`, `-osx-delta.nupkg`,
   `releases.osx.json`). Not published by the workflow either: CI's Mac
@@ -62,7 +62,7 @@ each platform (`scripts/vpk_pack.sh`):
   osx`) but holds no certificate, so the app waits with the run, unsigned,
   until `scripts/sign_release.sh` signs it and publishes all four (*The Mac
   app*, below). Before that the workflow starts the packed app on macOS 15
-  and 26 (`macos-smoke`; 15 is Rift's oldest) and fails if it quits within 20 seconds or has not
+  and 26 (`macos-smoke`; 15 is Nightbarn's oldest) and fails if it quits within 20 seconds or has not
   opened its log by then. Publishing does not wait for the Mac's two jobs, so
   a Mac that fails holds back no other platform; `scripts/sign_release.sh`
   signs the Mac build only once both have passed.
@@ -123,7 +123,7 @@ scripts/sign_release.sh v1.0.3 --play-notes play-notes.txt
 ```
 
 It signs in as a Google service account invited in Play Console's Users and
-permissions with leave to release Rift, whose JSON key is kept in the keyring:
+permissions with leave to release Nightbarn, whose JSON key is kept in the keyring:
 
 ```bash
 secret-tool store --label='Rift Play upload' service rift-play-upload < key.json
@@ -143,7 +143,7 @@ same names (`rcodesign` stamps a new time), and a Mac that took the first
 copy would be offered a delta made from the second. To sign it again anyway,
 delete `releases.osx.json.sig` from the release first.
 
-Then it posts the release notes, betas too, to a Rift channel through a
+Then it posts the release notes, betas too, to a Nightbarn channel through a
 webhook, since signing is when people can have the release. The webhook's URL
 is kept in the keyring, as it holds the webhook's secret:
 
@@ -179,9 +179,9 @@ passphrase, and `import` puts it back in a keyring.
 
 ## The Mac app
 
-A Mac release is signed with Rift's own certificate, never Apple's (there is
+A Mac release is signed with Nightbarn's own certificate, never Apple's (there is
 no Apple account) and never ad hoc. macOS ties the keychain items holding a
-person's seed, and Rift's microphone, camera and screen-recording
+person's seed, and Nightbarn's microphone, camera and screen-recording
 permissions, to the certificate an app is signed with, so every release must
 be signed with the same one, or an update would come up without either. The
 certificate is the release manager's alone, kept in the keyring beside the
@@ -189,12 +189,12 @@ release key (`scripts/mac_release_cert.sh`); CI never sees it. So:
 
 1. The workflow's `macos` job builds the Rust library natively on CI's Mac
    (through `scripts/macos/build_rust.sh`, which checks the library as it
-   does on Linux), builds `Rift.app` (bundle id `com.codingfries.rift`,
+   does on Linux), builds `Nightbarn.app` (bundle id `com.codingfries.rift`,
    signed ad hoc), and packs it with `vpk` unsigned: Velopack's `UpdateMac`
    and `sq.version` go into the app, and out come a full package and the
    feed. No delta, since one made here would rebuild the unsigned app.
 2. `macos-smoke` opens that app on macOS 15 and 26. It cannot sign in; it
-   catches an app that will not start there. 15 is the oldest macOS Rift
+   catches an app that will not start there. 15 is the oldest macOS Nightbarn
    supports.
 3. `scripts/sign_release.sh` downloads the package and feed from the run,
    checks that the certificate in the keyring is one the release pins in
@@ -215,7 +215,7 @@ delta, the zip and the feed's digests made. `vpk` cannot pack for the Mac on
 Linux (with `[osx]` it offers only `bundle`, `download`, `upload` and
 `delta`), which is why the first half runs on CI's Mac.
 
-A dev build never reaches a feed: it is Rift Dev (`com.codingfries.rift.dev`,
+A dev build never reaches a feed: it is Nightbarn Dev (`com.codingfries.rift.dev`,
 `scripts/macos/README.md`), signed with the dev certificate on the Mac. CI's
 build stops unless it built `com.codingfries.rift`, `scripts/mac_package.py`
 refuses a package whose app is anything else or lacks vpk's files, and
@@ -228,16 +228,16 @@ release.yml>`). `rcodesign` stamps each signature with Apple's public
 timestamp server.
 
 The download is a zip, not a `.pkg` or `.dmg`: a `.pkg` would have to be
-rebuilt after signing, which needs Apple's own tools. joinrift.app says how to
+rebuilt after signing, which needs Apple's own tools. nightbarn.app says how to
 open it the first time: macOS warns about any app Apple has not notarized,
 and **Open Anyway** in System Settings → Privacy & Security lets it in once.
-Rift must be moved into Applications before it is opened, or macOS runs it
+Nightbarn must be moved into Applications before it is opened, or macOS runs it
 from a read-only copy that cannot update itself (Settings says so). An update
-is downloaded by Rift, not a browser, so Gatekeeper does not ask again; with
+is downloaded by Nightbarn, not a browser, so Gatekeeper does not ask again; with
 no Apple team the keychain asks for the login password after each update,
-once for each item Rift reads: at the start, for the seed, and again the first
+once for each item Nightbarn reads: at the start, for the seed, and again the first
 time it reads another, as a backup export does (seen Dec 7 2026;
-`docs/macos/DESIGN.md`). Cancelled, Rift says it needs the password.
+`docs/macos/DESIGN.md`). Cancelled, Nightbarn says it needs the password.
 
 Tried on Linux (Dec 1 2026): the signing, repacking, zip, delta and feed, on
 a throwaway app holding a framework with its symlinks and a throwaway
@@ -253,7 +253,7 @@ certificate.
 
 Applications means the one on the startup disk: Velopack moves the new
 version in from its cache in the home folder, and a rename cannot cross
-drives. A Rift kept on another drive failed to update and opened the old
+drives. A Nightbarn kept on another drive failed to update and opened the old
 version again (seen Dec 2 2026), so it no longer tries, nor applies a package
 another copy left at its start: Settings says to move it into Applications,
 as for the read-only copy. A copy the account cannot replace (put in
@@ -273,9 +273,9 @@ updated in place, full then delta, with no password asked (Dec 5 2026,
   then back it up: `scripts/mac_release_cert.sh export <file>` seals the key
   with a passphrase (`import` puts it back). Lost, it means every Mac copy
   must be reinstalled and asks for its permissions again; leaked, it lets
-  anyone make an app macOS treats as Rift: it has Rift's microphone, camera
+  anyone make an app macOS treats as Nightbarn: it has Nightbarn's microphone, camera
   and screen-recording permissions, and the keychain's password prompt for
-  Rift's seed looks like the one after any update. Made, pinned and backed
+  Nightbarn's seed looks like the one after any update. Made, pinned and backed
   up Dec 7 2026.
 - **LiveKit's WebRTC for the Mac.** CI builds the Rust library on LiveKit's
   WebRTC with its Objective-C classes prefixed `LK` (`scripts/macos/README.md`).
@@ -289,7 +289,7 @@ updated in place, full then delta, with no password asked (Dec 5 2026,
   and set both again. A workflow artifact would expire; a release's file does
   not.
 - **ONNX Runtime for the Mac.** DPDFNet, the default noise model, runs on the
-  Mac only on ONNX Runtime, which Rift downloads from the `models` release
+  Mac only on ONNX Runtime, which Nightbarn downloads from the `models` release
   (`ModelCatalog.onnxRuntime`). `scripts/upload_models.sh --upload` adds
   `libonnxruntime.osx-arm64.<version>.dylib` there (1.28.0 went up Dec 5
   2026; again only for a new version). Missed, every Mac says "Model didn't
@@ -319,16 +319,16 @@ over HTTP, whose feeds must be signed all the same:
 
 ```bash
 VERSION=1.5.0-test.1 scripts/vpk_pack.sh linux build/linux/x64/release/bundle
-# install build/release/rift-1.5.0-test.1-linux-x64.AppImage, then pack a
+# install build/release/nightbarn-1.5.0-test.1-linux-x64.AppImage, then pack a
 # newer version into a folder, sign it, serve it:
 scripts/sign_release.sh --dir <folder>
 python3 -m http.server -d <folder> 8765
-RIFT_UPDATE_FEED=http://127.0.0.1:8765 ./Rift.AppImage
+RIFT_UPDATE_FEED=http://127.0.0.1:8765 ./Nightbarn.AppImage
 ```
 
 ## The move from the old installer
 
-Releases before Velopack were Inno Setup installers into `C:\Program Files\Rift`,
+Releases before Velopack were Inno Setup installers into `C:\Program Files\Nightbarn`,
 which cannot update themselves: each person installs the first Velopack
 release by hand. Its first start finds the old copy (its uninstall key,
 `919df387-…_is1`) and runs the old uninstaller behind one administrator
@@ -338,11 +338,11 @@ refused prompt is remembered and not asked again. Settings and servers live in
 
 ## The web app
 
-The web app is on Cloudflare Pages, on the joinrift.app account: a release at
-`web.joinrift.app` (the Pages project `rift-web`), a pre-release at
-`beta-web.joinrift.app` (`rift-web-beta`), so a beta never reaches the people
+The web app is on Cloudflare Pages, on the nightbarn.app account: a release at
+`web.nightbarn.app` (the Pages project `rift-web`), a pre-release at
+`beta-web.nightbarn.app` (`rift-web-beta`), so a beta never reaches the people
 using the web app. Pages cannot build Flutter, so `release.yml` builds it
-(`scripts/build_web.sh`), attaches `rift-<version>-web.zip` to the release for
+(`scripts/build_web.sh`), attaches `nightbarn-<version>-web.zip` to the release for
 whoever hosts their own copy, and once the release is published deploys it to
 the project its version belongs to. It needs two secrets on the GitHub mirror:
 `CLOUDFLARE_API_TOKEN`, a token that may edit Pages and nothing else, and
@@ -361,7 +361,7 @@ with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set.
 
 Flutter's file names carry no version, so browsers must ask for each file
 again or a deploy reaches them half at a time. `web/_headers` (copied into the
-build) says so, but on the joinrift.app zone the Browser Cache TTL replaces it
+build) says so, but on the nightbarn.app zone the Browser Cache TTL replaces it
 with four hours for `.js` and `.wasm`. A response-header Transform Rule on the
 zone, "web app: revalidate every file", sets `Cache-Control: no-cache` for
 both hosts after it. The workflow checks it after each deploy, and fails if

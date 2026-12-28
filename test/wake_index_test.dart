@@ -8,7 +8,7 @@ import 'package:rift/logic/services/push_wake/wake_index.dart';
 /// rows is the whole contract.
 WakeServer server({
   String id = 's1',
-  String name = 'Rift HQ',
+  String name = 'Nightbarn HQ',
   String url = 'https://example.supabase.co',
   String user = 'u1',
   String username = 'noor',
@@ -29,7 +29,7 @@ void main() {
   test('a server round-trips through json', () {
     final restored = WakeServer.fromJson(server().toJson())!;
     expect(restored.id, 's1');
-    expect(restored.name, 'Rift HQ');
+    expect(restored.name, 'Nightbarn HQ');
     expect(restored.supabaseUrl, 'https://example.supabase.co');
     expect(restored.anonKey, 'anon');
     expect(restored.userId, 'u1');
@@ -39,7 +39,7 @@ void main() {
   });
 
   test('a row without the fields a wake needs is dropped, not guessed', () {
-    expect(WakeServer.fromJson({'name': 'Rift HQ'}), isNull);
+    expect(WakeServer.fromJson({'name': 'Nightbarn HQ'}), isNull);
     expect(WakeServer.fromJson({'id': 's1', 'url': 'x'}), isNull);
   });
 
@@ -49,7 +49,7 @@ void main() {
       'url': 'https://example.supabase.co',
       'user': 'u1',
     })!;
-    expect(restored.name, 'Rift');
+    expect(restored.name, 'Nightbarn');
     expect(restored.username, '');
     expect(restored.keyVersion, 'v1');
     expect(restored.channels, isEmpty);

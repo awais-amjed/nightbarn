@@ -52,8 +52,8 @@ RIFT_CALL_CLIP_EXPORT int32_t rift_call_clip_available(void);
 RIFT_CALL_CLIP_EXPORT void rift_call_clip_configure(int32_t seconds,
                                                     int32_t include_mic);
 
-// 1 keeps blocks from the next 10 ms, 0 stops (Rift rejoining). Dart turns it
-// on only once the call has been told that clipping is on.
+// 1 keeps blocks from the next 10 ms, 0 stops (Nightbarn rejoining). Dart turns
+// it on only once the call has been told that clipping is on.
 RIFT_CALL_CLIP_EXPORT void rift_call_clip_set_writing(int32_t on);
 
 // Frames a snapshot would hold now, at 48 kHz, the quiet since the call's

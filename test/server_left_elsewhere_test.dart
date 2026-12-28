@@ -44,7 +44,7 @@ void main() {
     final cubit = ServerCubit(session: session);
     cubit.addServer('https://server.invalid', 'jwt', {
       'server_id': 'srv-1',
-      'name': 'Rift HQ',
+      'name': 'Nightbarn HQ',
       'supabase_key': 'anon-key',
       'user': _me,
       'channels': <Map<String, dynamic>>[],
@@ -68,7 +68,7 @@ void main() {
       cubit.isServerGone(supabaseUrl: 'https://server.invalid', id: 'srv-1'),
       isTrue,
     );
-    expect(cubit.state.notice?.title, 'You left Rift HQ');
+    expect(cubit.state.notice?.title, 'You left Nightbarn HQ');
 
     await cubit.close();
     await session.dispose();
@@ -79,7 +79,7 @@ void main() {
     final cubit = ServerCubit(session: session);
     cubit.addServer('https://server.invalid', 'jwt', {
       'server_id': 'srv-1',
-      'name': 'Rift HQ',
+      'name': 'Nightbarn HQ',
       'supabase_key': 'anon-key',
       'user': _me,
       'channels': <Map<String, dynamic>>[],

@@ -85,7 +85,7 @@ class ErrorCode {
   static const String identityTaken = 'identity_taken';
   static const String usernameTaken = 'username_taken';
 
-  /// The link needs a Rift account and nobody vouched for the caller, who
+  /// The link needs a Nightbarn account and nobody vouched for the caller, who
   /// has no profile on the server either (a member comes back without one).
   static const String accountRequired = 'account_required';
 
@@ -133,8 +133,8 @@ class ErrorCode {
   static const String serverTimeout = 'server_timeout';
 
   // ── Central account (GoTrue) ─────────────────────────────────────────────────
-  // Not Rift's codes and not in `_shared/error_codes.ts`: these are Supabase's
-  // own auth service speaking, passed through by
+  // Not Nightbarn's codes and not in `_shared/error_codes.ts`: these are
+  // Supabase's own auth service speaking, passed through by
   // `SupabaseBackupRepository` so the cubit can act on them without matching
   // substrings of an English sentence that Supabase is free to reword.
 

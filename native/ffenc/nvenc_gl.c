@@ -3,11 +3,11 @@
  * Adapted from gpu-screen-recorder (at 099a55b, Copyright dec05eba, GPL-3.0):
  * the CUDA device by PCI bus id (src/cuda.c), the EGL display on a render node
  * (src/egl.c), the import (gsr_pipewire_video_create_egl_image) and FFmpeg's
- * CUDA device on our own context (src/encoder/video/nvenc.c). Changed for Rift:
+ * CUDA device on our own context (src/encoder/video/nvenc.c). Changed for Nightbarn:
  * one shader program for every import, the textures mapped for each picture as
  * Sunshine (at a679b05, GPL-3.0) maps them, since drawing into a mapped resource
  * is undefined; GL's functions asked of EGL, so the library needs no new one to
- * load; and Rift's turn, crop and letterbox.
+ * load; and Nightbarn's turn, crop and letterbox.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

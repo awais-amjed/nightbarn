@@ -11,7 +11,7 @@
 # APK installs, but it cannot update a release-signed one or open invite links
 # (App Links verify the signature), so it is not something to hand out.
 #
-# rift-<version>-android.apk holds both ARM ABIs, and is the one the website
+# nightbarn-<version>-android.apk holds both ARM ABIs, and is the one the website
 # offers: a person choosing between arm64-v8a and armeabi-v7a picks wrong.
 # x86_64 is left out of it, since phones are ARM and it added 66 MB of
 # libraries for emulators and a few Chromebooks. Beside it is one APK per ABI,
@@ -42,15 +42,15 @@ apk=build/app/outputs/flutter-apk/app-release.apk
 # joined with "+": Flutter splits a -P value at its commas.
 for abi in arm64-v8a:android-arm64 armeabi-v7a:android-arm x86_64:android-x64; do
   flutter build apk --release --target-platform "${abi#*:}" -P "riftAbis=${abi%%:*}"
-  cp -f "$apk" "build/release/rift-$version-android-${abi%%:*}.apk"
+  cp -f "$apk" "build/release/nightbarn-$version-android-${abi%%:*}.apk"
 done
 
 flutter build apk --release --target-platform android-arm,android-arm64 \
   -P riftAbis=arm64-v8a+armeabi-v7a
-cp -f "$apk" "build/release/rift-$version-android.apk"
+cp -f "$apk" "build/release/nightbarn-$version-android.apk"
 
 flutter build appbundle --release
-cp -f build/app/outputs/bundle/release/app-release.aab "build/release/rift-$version-android.aab"
+cp -f build/app/outputs/bundle/release/app-release.aab "build/release/nightbarn-$version-android.aab"
 ls -l build/release/rift-"$version"-android*
 
 # Each APK must hold exactly the ABIs it is named for, or a device can choose
@@ -67,7 +67,7 @@ check() {
     done
   done
 }
-check "build/release/rift-$version-android.apk" arm64-v8a,armeabi-v7a
+check "build/release/nightbarn-$version-android.apk" arm64-v8a,armeabi-v7a
 for abi in arm64-v8a armeabi-v7a x86_64; do
-  check "build/release/rift-$version-android-$abi.apk" "$abi"
+  check "build/release/nightbarn-$version-android-$abi.apk" "$abi"
 done

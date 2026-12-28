@@ -8,11 +8,11 @@ import '../../../../../theme/theme_context.dart';
 import 'widgets/account_facts.dart';
 import 'widgets/copy_handle_button.dart';
 
-/// Your own Rift account, at the top of the Friends page: the handle people
-/// type to add you, a Copy for it and a way to change it, and the facts
+/// Your own Nightbarn account, at the top of the Friends page: the handle
+/// people type to add you, a Copy for it and a way to change it, and the facts
 /// central keeps about the account.
 ///
-/// Tried as a bar at the foot of the Rift DMs column and as the column's
+/// Tried as a bar at the foot of the Nightbarn DMs column and as the column's
 /// title (Dec 14): at the foot it sat on the dock, two of you one above the
 /// other, and the owner preferred it here, where adding people happens. A
 /// phone has the narrower [CentralAccountCard] instead, from its Home.

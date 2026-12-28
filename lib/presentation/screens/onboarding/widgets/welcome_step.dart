@@ -64,14 +64,15 @@ class WelcomeStep extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           // The mark itself, large and on the bare card — this is the first
-          // thing anyone sees of Rift, and the mark needs no tile to hold it.
+          // thing anyone sees of Nightbarn, and the mark needs no tile to hold
+          // it.
           const AppMark(size: 64),
 
           const SizedBox(height: 20),
 
           // Title
           Text(
-            'Welcome to Rift',
+            'Welcome to Nightbarn',
             style: AppText.pageTitle.copyWith(color: theme.textPrimary),
           ),
 
@@ -89,7 +90,7 @@ class WelcomeStep extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Text(
-              'Rift lets you voice chat, share screens, and hang out '
+              'Nightbarn lets you voice chat, share screens, and hang out '
               'in communities. Join one with an invite, or host your own.\n\n'
               'Sign in with an account to keep your identity backed up and '
               'synced across your devices.',
@@ -103,10 +104,10 @@ class WelcomeStep extends StatelessWidget {
 
           const SizedBox(height: 6),
 
-          // Somebody who installed Rift from a store listing has only this
+          // Somebody who installed Nightbarn from a store listing has only this
           // card to go on, so the website is one tap from it.
           const ExternalLink(
-            label: 'Learn more at joinrift.app',
+            label: 'Learn more at nightbarn.app',
             url: RiftLinks.website,
           ),
 

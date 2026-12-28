@@ -187,7 +187,7 @@ void main() {
   testWidgets('lists the kept clips, newest first, and opens one', (
     tester,
   ) async {
-    await keep(tester, 5, 'General · Rift Test');
+    await keep(tester, 5, 'General · Nightbarn Test');
     await keep(tester, 1, 'Fuck San · Garcie’s Server');
     final (app: _, :did) = await pump(tester);
     // The clip's length, at the end of its row, under today's heading,
@@ -197,11 +197,11 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Fuck San · Garcie’s Server')).dy,
-      lessThan(tester.getTopLeft(find.text('General · Rift Test')).dy),
+      lessThan(tester.getTopLeft(find.text('General · Nightbarn Test')).dy),
     );
-    await tester.tap(find.text('General · Rift Test'));
+    await tester.tap(find.text('General · Nightbarn Test'));
     await tester.pumpAndSettle();
-    expect(did, ['open General · Rift Test']);
+    expect(did, ['open General · Nightbarn Test']);
     expect(find.byType(ClipsCard), findsNothing);
   });
 

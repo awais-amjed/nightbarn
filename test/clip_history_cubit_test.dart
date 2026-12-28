@@ -39,7 +39,7 @@ void main() {
     ),
     serverId: 's1',
     channelId: 'c1',
-    place: 'General · Rift Test',
+    place: 'General · Nightbarn Test',
     fromDmCall: false,
   );
 

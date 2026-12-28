@@ -3,15 +3,15 @@ import 'dart:typed_data';
 
 import '../helper_methods.dart';
 
-/// A copy of a file Rift cannot start without, taken at a start that read it
-/// whole, for the start that finds it damaged.
+/// A copy of a file Nightbarn cannot start without, taken at a start that read
+/// it whole, for the start that finds it damaged.
 ///
-/// A file damaged where Rift cannot make sense of it is set aside so Rift
-/// still starts (`PreferencesFile`, `UnreadableBox`), and without a copy what
-/// it held is gone: the server list, every setting. Twice a friend's Windows
-/// PC lost one that way (Oct and Dec 2026). Windows' secure storage keeps its
-/// own copy, written with every change (`ProfileSecureStorage`), since losing
-/// it loses the identity.
+/// A file damaged where Nightbarn cannot make sense of it is set aside so
+/// Nightbarn still starts (`PreferencesFile`, `UnreadableBox`), and without a
+/// copy what it held is gone: the server list, every setting. Twice a friend's
+/// Windows PC lost one that way (Oct and Dec 2026). Windows' secure storage
+/// keeps its own copy, written with every change (`ProfileSecureStorage`),
+/// since losing it loses the identity.
 class LastGoodCopy {
   const LastGoodCopy._();
 

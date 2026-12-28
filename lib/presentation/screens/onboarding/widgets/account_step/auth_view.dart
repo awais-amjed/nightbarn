@@ -136,7 +136,7 @@ class _AuthViewState extends State<AuthView>
             icon: isSignUp
                 ? Icons.person_add_rounded
                 : Icons.cloud_sync_rounded,
-            title: isSignUp ? 'Create your account' : 'Sign in to Rift',
+            title: isSignUp ? 'Create your account' : 'Sign in to Nightbarn',
             subtitle: isSignUp
                 ? 'One password for everything. It also protects your '
                       'encrypted backup and never leaves this device.'

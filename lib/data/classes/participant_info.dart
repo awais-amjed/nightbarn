@@ -71,7 +71,7 @@ class ParticipantInfo {
   /// way round, to show who is in front of it.
   final Set<String> watching;
 
-  /// Dead in this round of CS2, by their Rift's report to the call (#27).
+  /// Dead in this round of CS2, by their Nightbarn's report to the call (#27).
   /// Never a share's: only a person's voice follows their death.
   final bool cs2Dead;
 

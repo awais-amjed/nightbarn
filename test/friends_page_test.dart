@@ -174,7 +174,7 @@ void main() {
     expect(find.byType(AddFriendField), findsOneWidget);
     expect(
       find.text(
-        'Type their handle exactly. Rift never lists or suggests people, and '
+        'Type their handle exactly. Nightbarn never lists or suggests people, and '
         'nobody can message you until you accept.',
       ),
       findsOneWidget,

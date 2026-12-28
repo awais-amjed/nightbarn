@@ -13,9 +13,10 @@ import '../../../../settings/widgets/section_title.dart';
 /// Beneath Discovery rather than beside it because it is the same kind of
 /// setting: both are this server asking central for something it cannot do
 /// alone. A listing is how strangers find the server; a relay credential is
-/// how it reaches a phone that has stopped running Rift — an FCM token is
+/// how it reaches a phone that has stopped running Nightbarn — an FCM token is
 /// scoped to the Firebase project the app was built against, so nobody but
-/// Rift can wake a Rift install, and an operator cannot be handed those keys.
+/// Nightbarn can wake a Nightbarn install, and an operator cannot be handed
+/// those keys.
 class ServerPushSection extends StatelessWidget {
   /// Whether push is on, or null while the server is still being asked.
   final bool? enabled;
@@ -45,7 +46,7 @@ class ServerPushSection extends StatelessWidget {
         const SectionTitle(label: 'Notifications'),
         const SizedBox(height: 4),
         Text(
-          'Wake members’ phones for messages that arrive while Rift is '
+          'Wake members’ phones for messages that arrive while Nightbarn is '
           'closed. Without this, a phone only learns about a message the next '
           'time someone opens the app.',
           style: AppText.secondary.copyWith(color: themeState.textTertiary),
@@ -60,15 +61,15 @@ class ServerPushSection extends StatelessWidget {
             kind: MessageBannerKind.caution,
             message:
                 'Phone notifications are off for this server. Members’ '
-                'phones hear nothing while Rift is closed.',
+                'phones hear nothing while Nightbarn is closed.',
           ),
         ],
         const SizedBox(height: 14),
         if (!signedIn)
           const NoCentralAccount(
             need:
-                'Only Rift can wake a Rift install, so this server has to ask '
-                'central to pass the ping along — which needs a Rift account '
+                'Only Nightbarn can wake a Nightbarn install, so this server has to ask '
+                'central to pass the ping along — which needs a Nightbarn account '
                 'to issue the permission to, and to take it back with.',
           )
         else ...[

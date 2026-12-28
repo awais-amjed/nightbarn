@@ -125,7 +125,7 @@ unverifiable message is never shown. That rule stays exactly as it is **for `key
 At version 0 there are two cases:
 
 - **A bot's own message** is signed normally. It has a keypair; there is no reason not to.
-- **A webhook message has no signer.** GitHub holds no Rift key. The row is attested by the server
+- **A webhook message has no signer.** GitHub holds no Nightbarn key. The row is attested by the server
   that accepted the POST and by nothing else.
 
 So the client rule becomes: *a message at key_version ≥ 1 with a bad or missing signature is
@@ -624,7 +624,7 @@ fine, and every member's client reported `FrameCryptorStateMissingKey` about a p
 see.
 
 **How the bot learns where to go.** A command's manifest entry may carry `summon: true`, and its
-mirror is `dismiss: true`. **Rift knows no verb names** — `/play` is not special and neither is
+mirror is `dismiss: true`. **Nightbarn knows no verb names** — `/play` is not special and neither is
 `/disconnect`. The bot's author says which of its commands mean *bring me in* and which mean *send
 me out*, and a bot that marks neither is simply never summoned by typing.
 
@@ -785,7 +785,7 @@ An incoming webhook is a URL an outside service POSTs to, which appears as a mes
 no keypair, no running program.**
 
 That last part is the whole point and a bot cannot replace it. GitHub is never going to implement
-Rift's login, and a community should not have to run a process to receive build notifications.
+Nightbarn's login, and a community should not have to run a process to receive build notifications.
 
 Encryption was what made this hard. With plaintext bot messages it is small:
 
@@ -875,7 +875,7 @@ reason is not that it stopped working:
 
 - **It cannot publish audio.** The only Dart LiveKit client needs Flutter and `flutter_webrtc`, so a
   headless Dart bot cannot join a call — and music is the bot people ask for first. That gap was
-  Dart's, not Rift's: `get_channel_token` never special-cased bots, and `voice_roster` reads
+  Dart's, not Nightbarn's: `get_channel_token` never special-cased bots, and `voice_roster` reads
   participants by identity without asking what they are.
 - **Everything after voice landed in TypeScript only**, so it fell a feature behind per session and
   the two READMEs started disagreeing about what a bot can do.
@@ -885,7 +885,7 @@ and the edge functions are already TypeScript.
 
 **Rust** was the first whose bots played in stereo. LiveKit's Node, Python and .NET SDKs are all
 bindings to its Rust SDK, and that SDK never tells the server a two-channel track is stereo, so a
-bot on any of them is mono (livekit/rust-sdks #1018). Rift's app and `rift-bot-sdk-rust`
+bot on any of them is mono (livekit/rust-sdks #1018). Nightbarn's app and `rift-bot-sdk-rust`
 both build on a public fork of that SDK with it fixed (`awais-amjed/livekit-rust-sdks`, branch
 `rift`) — measured Oct 13 2026: a tone in one ear arrives in that ear alone, and without the
 change in both. Since 0.2.0 the TypeScript SDK plays in stereo too, through
@@ -893,7 +893,7 @@ change in both. Since 0.2.0 the TypeScript SDK plays in stereo too, through
 (`awais-amjed/node-sdks`, branch `rift`). Measured the same way the same day, through the
 SDK's own `joinVoice` and `play`. Go was the other
 candidate, since its LiveKit client is not built on Rust: it has call encryption, but its PCM
-track is mono only and its encryption has never been tried against Rift's clients. And a Rust
+track is mono only and its encryption has never been tried against Nightbarn's clients. And a Rust
 core can be wrapped for Node and Python later, the way LiveKit wraps its own, which would leave
 one implementation of the wire formats instead of one per language.
 
@@ -932,6 +932,6 @@ Documented honestly, not to be "fixed":
 - **The bots people actually use want the §6 grant.** The read-everything shape is most of the top
   of Discord's list, so on a server running one the amber marker is the normal state rather than
   the exception. That is the honest price of hosting the category at all. The alternative is not a
-  safer Rift; it is no leveling bot, ever, and a community that goes back to Discord for one.
+  safer Nightbarn; it is no leveling bot, ever, and a community that goes back to Discord for one.
 
 ---

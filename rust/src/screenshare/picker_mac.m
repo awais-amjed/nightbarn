@@ -1,7 +1,7 @@
 // Hears what Apple's share picker answers a new capture, for
 // `picker_mac.rs`. libwebrtc's ScreenCaptureKit capturer puts the picker up
-// and listens to it itself, but tells Rift only that the capture failed for
-// good, whatever the picker said; this listens beside it.
+// and listens to it itself, but tells Nightbarn only that the capture failed
+// for good, whatever the picker said; this listens beside it.
 //
 // Objective-C rather than Rust bindings: one small observer against one
 // Apple API, which `scripts/macos/check_native.sh` syntax-checks on Linux.
@@ -92,7 +92,7 @@ API_AVAILABLE(macos(14.0))
 @end
 
 // Starts listening to the app's picker, or returns NULL where there is none
-// (before macOS 14, which Rift does not run on). Every answer goes to
+// (before macOS 14, which Nightbarn does not run on). Every answer goes to
 // `answered` with `context` until `rift_picker_watch_stop`.
 //
 // It also takes macOS's own way to change what is shared out of the stream
@@ -100,8 +100,8 @@ API_AVAILABLE(macos(14.0))
 // Windows. libwebrtc followed the new content into the stream it had, so a
 // window changed for the screen went out shrunk into the window's shape,
 // between bars, and choosing the screen there had macOS ask for Screen
-// Recording (Dec 2 2026). Rift's own Switch starts a new capture at the new
-// content's size, and Rift's own stream turns the menu bar's off too
+// Recording (Dec 2 2026). Nightbarn's own Switch starts a new capture at the
+// new content's size, and Nightbarn's own stream turns the menu bar's off too
 // (`sck_capture.m`). libwebrtc keeps the picker's default configuration and
 // sets only its modes, so this, before the capturer starts, holds.
 void *rift_picker_watch_start(const void *context,

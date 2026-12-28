@@ -36,7 +36,7 @@ class DeleteAccountSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionTitle(label: 'Rift account'),
+        const SectionTitle(label: 'Nightbarn account'),
         const SizedBox(height: 14),
         Text(
           'Delete account',
@@ -44,7 +44,7 @@ class DeleteAccountSection extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          'Deletes your account, cloud backup and Rift DMs for good. Your '
+          'Deletes your account, cloud backup and Nightbarn DMs for good. Your '
           'servers stay.',
           style: AppText.secondary.copyWith(color: theme.textTertiary),
         ),

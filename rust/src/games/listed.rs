@@ -1,11 +1,11 @@
 //! Games no launcher record finds: a short list matched by the program's
 //! file name. Most launchers' games are found by their folders
 //! ([super::installs]); this catches the rest, and a game whose launcher's
-//! record is missing or somewhere Rift does not read (Lutris, a copy moved by
+//! record is missing or somewhere Nightbarn does not read (Lutris, a copy moved by
 //! hand). On Linux they run under Wine, which still names the Windows
 //! program.
 
-/// `(file name in lower case, key, name)`. The key is what the rest of Rift
+/// `(file name in lower case, key, name)`. The key is what the rest of Nightbarn
 /// knows the game by, `list:` before it. A name too common to be one game
 /// (`javaw.exe`, `Client-Win64-Shipping.exe`) has no place here.
 const GAMES: &[(&str, &str, &str)] = &[

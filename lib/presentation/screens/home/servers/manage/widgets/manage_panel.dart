@@ -136,7 +136,7 @@ class ManagePanel extends StatelessWidget {
                 text:
                     'View only on a phone. This page is easy to '
                     'get wrong on a small screen, so changing it '
-                    'needs Rift on a computer.',
+                    'needs Nightbarn on a computer.',
               ),
               // Inside the scroll view, so the page still scrolls
               // while nothing on it can be pressed.

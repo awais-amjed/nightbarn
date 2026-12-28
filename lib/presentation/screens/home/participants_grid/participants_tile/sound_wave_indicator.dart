@@ -45,7 +45,8 @@ class _SoundWaveIndicatorState extends State<SoundWaveIndicator> {
   Timer? _timer;
 
   /// Whether animations may run here ([TickerMode]), which a [Timer] does
-  /// not hear by itself: off while nobody can see Rift (`AppSeenListener`).
+  /// not hear by itself: off while nobody can see Nightbarn
+  /// (`AppSeenListener`).
   bool _tickersOn = true;
 
   @override

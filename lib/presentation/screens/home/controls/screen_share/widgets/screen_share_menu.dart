@@ -114,7 +114,7 @@ class ScreenShareMenu extends StatelessWidget {
               ),
             ),
             // Never without something to turn on: a Linux share with no app
-            // picked takes every app's sound but Rift's.
+            // picked takes every app's sound but Nightbarn's.
             if (HostPlatform.capturesSystemAudio)
               ContextMenuItem(
                 icon: settings.shareAudio

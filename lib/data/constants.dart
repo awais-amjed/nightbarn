@@ -338,7 +338,7 @@ class K {
   /// several changes in a row, and each move restarts the call's sound.
   static const Duration deviceChangeSettle = Duration(milliseconds: 500);
 
-  /// How long a call's reconnect may go without a next try before Rift
+  /// How long a call's reconnect may go without a next try before Nightbarn
   /// gives up on it and joins the call again ([LiveKitCubit]'s reconnect
   /// watch). LiveKit's longest legitimate wait, for the network to come
   /// back, is a hundred seconds.
@@ -493,7 +493,7 @@ class K {
   /// 760 rather than a rounder number because the widest thing on any pane is
   /// the row of four palette cards, and at 720 it wrapped with the last one
   /// alone on a line of its own. It is the same measure the self-host console
-  /// holds its whole column to, which is the other place Rift writes a
+  /// holds its whole column to, which is the other place Nightbarn writes a
   /// paragraph next to a control.
   static const double settingsMeasure = 760;
 

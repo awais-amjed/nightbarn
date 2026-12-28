@@ -86,7 +86,7 @@ class _AddBotModalState extends State<AddBotModal> {
     });
   }
 
-  /// The plain `<server-url>#<code>` form, not the clickable joinrift.app
+  /// The plain `<server-url>#<code>` form, not the clickable nightbarn.app
   /// wrapper. Nobody is clicking this — it goes into a config file, and the
   /// SDK's `parseInvite` takes any of the three shapes, so the one without a
   /// domain the author does not run is the honest one.
@@ -156,7 +156,7 @@ class _AddBotModalState extends State<AddBotModal> {
               'Your server creates a single-use invite marked as a bot. It is '
               'spent the first time the program runs, and it is the only '
               'thing that ever leaves this dialog — the bot signs in with a '
-              'key it makes itself, which Rift never sees.',
+              'key it makes itself, which Nightbarn never sees.',
         ),
       ],
     );

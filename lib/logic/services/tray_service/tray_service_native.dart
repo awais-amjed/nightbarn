@@ -32,7 +32,7 @@ import 'windows_tray.dart';
 ///
 /// On a Mac the icon sits in the menu bar, drawn in the bar's own colour (a
 /// template image), and any click opens its menu, as the Mac's own do. Closing
-/// the window keeps Rift running there, so quitting is Quit here or the
+/// the window keeps Nightbarn running there, so quitting is Quit here or the
 /// system's (Cmd+Q, the Dock's Quit, logging out), and the runner asks first,
 /// so it goes through the same work ([HostPlatform.keepsRunningWithWindowClosed];
 /// driven on a Mac Dec 1 2026).
@@ -66,7 +66,7 @@ class TrayService {
   final List<Object> _retained = [];
 
   /// The work before quitting, once begun: a second Quit, or the system's
-  /// quit arriving during Rift's own, waits on the same one.
+  /// quit arriving during Nightbarn's own, waits on the same one.
   Future<void>? _leaving;
 
   /// The system's quit, which the Mac runner holds until this answers
@@ -83,9 +83,9 @@ class TrayService {
       _quits.setMethodCallHandler(_onQuitRequested);
       // A Mac's red light hides the window rather than closing it, icon or
       // not: the Dock brings it back either way. Closed by AppKit, it came
-      // back to nativeapi as a new window, and Rift heard none of its events
-      // again: no focus (every message in the open chat stayed unread), no
-      // size or place saved, no second close (Dec 7 2026).
+      // back to nativeapi as a new window, and Nightbarn heard none of its
+      // events again: no focus (every message in the open chat stayed unread),
+      // no size or place saved, no second close (Dec 7 2026).
       _hideOnClose();
     }
 
@@ -136,12 +136,12 @@ class TrayService {
       }
       icon.icon = image;
     }
-    icon.setTooltip('Rift');
+    icon.setTooltip('Nightbarn');
 
     final menu = Menu.create();
     if (menu != null) {
       _retained.add(menu);
-      _addItem(menu, 'Show Rift', _show);
+      _addItem(menu, 'Show Nightbarn', _show);
       menu.addSeparator();
       _addItem(menu, 'Quit', quit);
       icon.setContextMenu(menu);
@@ -159,9 +159,9 @@ class TrayService {
 
     // A left click reopens the window, which is the only thing anyone wants
     // from this icon. Linux reports neither click — the item answers
-    // `Activate` without telling anyone — so there it is the menu's Show Rift.
-    // On a Mac the click opens the menu instead; a listener is still added,
-    // since it is what has the icon hear clicks at all.
+    // `Activate` without telling anyone — so there it is the menu's Show
+    // Nightbarn. On a Mac the click opens the menu instead; a listener is still
+    // added, since it is what has the icon hear clicks at all.
     icon.addListener((event) {
       if (event is TrayIconClickedEvent && !mac) _show();
     });

@@ -11,15 +11,15 @@ import '../../../common/show_custom_dialog.dart';
 import 'call_clip_dialog.dart';
 
 /// Opens the trim view for each clip the shortcut took
-/// ([LiveKitState.pendingClips]), oldest first, one at a time, while Rift is
-/// focused. In the call's server scope, which is where its soundboard is,
+/// ([LiveKitState.pendingClips]), oldest first, one at a time, while Nightbarn
+/// is focused. In the call's server scope, which is where its soundboard is,
 /// whichever server is being read.
 ///
-/// A clip taken with Rift in the background opens only if Rift is focused
-/// within [openWithin] of the press. Past that it is let go
+/// A clip taken with Nightbarn in the background opens only if Nightbarn is
+/// focused within [openWithin] of the press. Past that it is let go
 /// ([LiveKitCubit.takeClip]): it is already among the clips kept on the
-/// device, and a trim view that popped up whenever Rift was next opened, an
-/// hour after a game, was one nobody was waiting for.
+/// device, and a trim view that popped up whenever Nightbarn was next opened,
+/// an hour after a game, was one nobody was waiting for.
 class CallClipOpener extends StatefulWidget {
   static const Duration openWithin = Duration(seconds: 10);
 
@@ -38,8 +38,8 @@ class _CallClipOpenerState extends State<CallClipOpener> {
   /// The clips already looked at, so each is judged once, on arrival.
   final Set<int> _known = {};
 
-  /// Clips taken with Rift in the background, each let go when its time runs
-  /// out unless Rift is focused first.
+  /// Clips taken with Nightbarn in the background, each let go when its time
+  /// runs out unless Nightbarn is focused first.
   final Map<int, Timer> _waiting = {};
 
   @override

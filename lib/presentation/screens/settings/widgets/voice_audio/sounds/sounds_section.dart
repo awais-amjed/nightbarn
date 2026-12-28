@@ -6,7 +6,7 @@ import '../../../../../../logic/services/host_platform.dart';
 import '../../section_title.dart';
 import 'sound_row.dart';
 
-/// The sounds Rift plays on this device — a new message, and the call's
+/// The sounds Nightbarn plays on this device — a new message, and the call's
 /// cues — each muted or turned down on its own. Nobody else hears these, so nothing here reaches a server.
 class SoundsSection extends StatelessWidget {
   final AppState appState;

@@ -184,7 +184,7 @@ fn open(connection: &mut Connection, device_id: Option<&str>) -> Result<Stream, 
         channels: CHANNELS as u8,
         rate: SAMPLE_RATE,
     };
-    let mut stream = Stream::new(&mut connection.context, "Rift stream", &spec, None)
+    let mut stream = Stream::new(&mut connection.context, "Nightbarn stream", &spec, None)
         .ok_or("could not make a playback stream")?;
     let attr = BufferAttr {
         maxlength: u32::MAX,

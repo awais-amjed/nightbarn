@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// A server never learns who somebody is on Rift: nothing ties a member to
+/// A server never learns who somebody is on Nightbarn: nothing ties a member to
 /// a central account, and nobody in a server should be able to look theirs
-/// up. A member's menu once had "Add on Rift", which typed their server
+/// up. A member's menu once had "Add on Nightbarn", which typed their server
 /// name into the add-friend box as a guess at their handle; a guess like
 /// that is how one person's server name finds another's account. So what
-/// shows a server's people reaches nothing of the Rift account.
+/// shows a server's people reaches nothing of the Nightbarn account.
 void main() {
   const serverPeople = [
     'lib/presentation/screens/home/sidebar',
@@ -21,8 +21,8 @@ void main() {
   ];
   const leftOut = ['lib/presentation/common/chat/forward/'];
 
-  /// What reaches a Rift account from a widget: the cubit, its profile, its
-  /// conversations, or anything in its folder.
+  /// What reaches a Nightbarn account from a widget: the cubit, its profile,
+  /// its conversations, or anything in its folder.
   const riftAccount = [
     'central_dm/',
     'CentralDmCubit',
@@ -42,7 +42,7 @@ void main() {
     ];
   }
 
-  test("a server's people lead to no Rift account", () {
+  test("a server's people lead to no Nightbarn account", () {
     final offenders = <String>[
       for (final path in serverPeople)
         for (final file in dartFiles(path))
@@ -52,11 +52,11 @@ void main() {
     expect(offenders, isEmpty);
   });
 
-  test('no menu offers to add a member on Rift', () {
+  test('no menu offers to add a member on Nightbarn', () {
     final offenders = <String>[
       for (final path in serverPeople)
         for (final file in dartFiles(path))
-          if (file.readAsStringSync().contains("'Add on Rift'")) file.path,
+          if (file.readAsStringSync().contains("'Add on Nightbarn'")) file.path,
     ];
     expect(offenders, isEmpty);
   });

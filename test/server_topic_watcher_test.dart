@@ -40,7 +40,7 @@ ServerCubit _cubitWithSelectedServer(
   final cubit = ServerCubit(session: session);
   cubit.addServer(url, token, {
     'server_id': 'srv-1',
-    'name': 'Rift HQ',
+    'name': 'Nightbarn HQ',
     'supabase_key': 'anon-key',
     'user': {'id': 'u1', 'username': 'ada', 'display_name': 'Ada'},
     'channels': <Map<String, dynamic>>[],
@@ -109,7 +109,7 @@ void main() {
     // A doorbell rung while the topic was down is lost, and the server does
     // not ring it again. A member list read while the server was unreachable
     // stayed empty after it came back, until a restart (Oct 26 2026: a server
-    // hung for two hours, and Rift was restarted in the middle of it).
+    // hung for two hours, and Nightbarn was restarted in the middle of it).
     test('opening again after timing out rings once', () async {
       report(RealtimeSubscribeStatus.subscribed);
       report(RealtimeSubscribeStatus.timedOut);

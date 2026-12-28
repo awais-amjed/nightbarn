@@ -10,10 +10,10 @@ import '../../src/rust/api/cue.dart';
 import '../helper_methods.dart';
 import 'host_platform.dart';
 
-/// Over the helper budget and one job: playing Rift's own sounds on the chosen
-/// output.
+/// Over the helper budget and one job: playing Nightbarn's own sounds on the
+/// chosen output.
 ///
-/// Plays Rift's own sounds — a new message, and the call's cues — at the
+/// Plays Nightbarn's own sounds — a new message, and the call's cues — at the
 /// volume each is set to in settings, on the output device chosen there.
 ///
 /// The service manages its own [AudioPlayer] pool so that rapid successive
@@ -48,7 +48,7 @@ class SoundService {
   ///
   /// The player's default is the whole focus, which tells every other app to
   /// stop for good. A half-second chime paused a video in YouTube or Jellyfin,
-  /// and it stayed paused (`CALLS.md`, *Rift's sounds beside other apps*).
+  /// and it stayed paused (`CALLS.md`, *Nightbarn's sounds beside other apps*).
   @visibleForTesting
   static final AudioContext playBesideOtherApps = AudioContextConfig(
     focus: AudioContextConfigFocus.mixWithOthers,

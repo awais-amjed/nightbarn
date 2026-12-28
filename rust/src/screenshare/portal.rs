@@ -1,4 +1,4 @@
-//! The ScreenCast portal, for a Wayland share on Rift's own PipeWire stream
+//! The ScreenCast portal, for a Wayland share on Nightbarn's own PipeWire stream
 //! (`docs/gpu-codecs/STEP2_LINUX.md`).
 //!
 //! A window share keeps Dart's picker (`WindowSharePortal`): it hands over the
@@ -130,12 +130,12 @@ pub(crate) fn error_of(error: ashpd::Error) -> PortalError {
     }
 }
 
-/// Rift's application id: `APPLICATION_ID` in `linux/CMakeLists.txt`, which
+/// Nightbarn's application id: `APPLICATION_ID` in `linux/CMakeLists.txt`, which
 /// GTK registers for the app's main connection and Dart's picker for its own.
 const APP_ID: &str = "com.codingfries.rift";
 
-/// Names ashpd's connection to the portal as Rift, once per process. A pick
-/// Dart's picker saved is saved for Rift and found only from a connection of
+/// Names ashpd's connection to the portal as Nightbarn, once per process. A pick
+/// Dart's picker saved is saved for Nightbarn and found only from a connection of
 /// that name: unnamed, GNOME showed its picker a second time, as "An app".
 /// Never fatal, as in Dart's `PortalRequests.register`: a sandboxed app or a
 /// portal older than 1.20 goes on without it, and a second call is refused,
@@ -156,7 +156,7 @@ async fn register() {
 }
 
 /// How long the portal is asked to keep a choice. A restored one is kept
-/// while Rift runs, as libwebrtc's capturer asks: KDE ignores a restore
+/// while Nightbarn runs, as libwebrtc's capturer asks: KDE ignores a restore
 /// asked not to persist and shows its picker again (found Oct 30 in the KDE
 /// VM; GNOME restores either way).
 fn persist_mode(keep: bool, restoring: bool) -> PersistMode {
@@ -178,7 +178,7 @@ fn persist_mode(keep: bool, restoring: bool) -> PersistMode {
 /// `cancel` finishing while the picker is up closes the session, which ends
 /// the desktop's picker with it (the portal's `Session.Close` ends "all
 /// related user interaction"), and answers [`PortalError::Cancelled`]. Left
-/// up, the picker stayed on screen after the share was stopped or Rift gave
+/// up, the picker stayed on screen after the share was stopped or Nightbarn gave
 /// up waiting on it.
 pub(crate) async fn open(
     kind: PortalKind,

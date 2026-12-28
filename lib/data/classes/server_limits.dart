@@ -89,7 +89,7 @@ class ServerLimits {
   /// Why an operator would set it at all: a share goes out at full rate to
   /// every watcher with nothing downscaling in between, so one person at the
   /// 10 Mbps default costs 10 Mbps *per watcher* — a quarter of a gigabit at
-  /// twenty-five of them (docs.joinrift.app/sizing/#calls).
+  /// twenty-five of them (docs.nightbarn.app/sizing/#calls).
   final int maxShareMbps;
 
   /// How many members the server holds. [unlimited] is no cap.
@@ -140,8 +140,8 @@ class ServerLimits {
   /// "only on this device". Off by default. A channel may override it — see
   /// [Channel.devicesFollowRetention]. Server DMs follow this.
   ///
-  /// Honoured by Rift's own apps; a modified one can ignore it, as it can a
-  /// delete (`ARCHITECTURE.md`).
+  /// Honoured by Nightbarn's own apps; a modified one can ignore it, as it can
+  /// a delete (`ARCHITECTURE.md`).
   final bool devicesFollowRetention;
 
   const ServerLimits({

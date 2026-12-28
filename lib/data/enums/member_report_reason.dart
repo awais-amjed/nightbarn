@@ -2,8 +2,8 @@
 /// (`report_reason` in its schema).
 ///
 /// Shorter than the directory's [ReportReason]: that list is for strangers'
-/// listings and Rift's moderators, this one for people in the same community
-/// and the moderators they chose.
+/// listings and Nightbarn's moderators, this one for people in the same
+/// community and the moderators they chose.
 enum MemberReportReason {
   spam,
   harassment,

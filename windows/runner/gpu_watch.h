@@ -6,13 +6,13 @@
 //
 // A game that crashes the graphics driver, or closes badly enough that
 // Windows resets it (TDR), takes every Direct3D device on that GPU with it.
-// Rift's own devices notice and start again, but Flutter's renderer (ANGLE
+// Nightbarn's own devices notice and start again, but Flutter's renderer (ANGLE
 // over D3D11) only logs "Context Lost" and keeps drawing on the dead one, so
 // the window stays white while the call goes on underneath (report 03008880,
 // Nov 18 2026, closing a game on an RTX 4060). Nothing outside the engine can
 // make it a new one. So the runner keeps a device of its own on Flutter's
 // adapter, which the same reset removes, and asks Windows to signal when it
-// goes; Dart then restarts Rift (GpuResetListener).
+// goes; Dart then restarts Nightbarn (GpuResetListener).
 
 #include <d3d11.h>
 #include <d3d11_4.h>

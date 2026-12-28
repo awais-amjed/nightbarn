@@ -1,4 +1,4 @@
-//! Posting and removing a Windows toast through WinRT. Why Rift does this
+//! Posting and removing a Windows toast through WinRT. Why Nightbarn does this
 //! itself rather than through the notification plugin is in `api::toast`.
 
 use windows::core::HSTRING;

@@ -146,8 +146,8 @@ class CentralDmCubit extends Cubit<CentralDmState>
   ///
   /// On the class because two mixins need it: the send mixin holds and takes,
   /// the history mixin restores and drops (CODE_STYLE §5). Not persisted — it
-  /// lives as long as the app is open, which is the whole of what Rift keeps
-  /// locally.
+  /// lives as long as the app is open, which is the whole of what Nightbarn
+  /// keeps locally.
   @override
   final Outbox _outbox = Outbox();
 
@@ -281,8 +281,8 @@ class CentralDmCubit extends Cubit<CentralDmState>
   /// the list is built.
   ///
   /// A muted conversation raises nothing; only the chime checked the level
-  /// before, so a muted Rift DM still put its text on screen while the window
-  /// was in the background. One conversation read before the first whole
+  /// before, so a muted Nightbarn DM still put its text on screen while the
+  /// window was in the background. One conversation read before the first whole
   /// list is not scanned: it would prime the notifier, and the first list
   /// would then announce every conversation whose newest message is theirs.
   @override

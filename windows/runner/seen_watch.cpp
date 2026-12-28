@@ -5,7 +5,7 @@
 namespace {
 
 // The one window being watched, for the WinEvent callback, which carries no
-// context of its own. Rift has one window and one watch.
+// context of its own. Nightbarn has one window and one watch.
 HWND g_watched = nullptr;
 
 // What of |window| is drawn, without the invisible resize borders
@@ -60,7 +60,7 @@ bool CanCover(HWND front) {
 // Whether |other|, a window of another app, hides all of |shown|. A window
 // that is not the foreground is held to more: overlays sit above everything
 // without the focus, as tool windows or drawn by composition alone (Game Bar),
-// and may be see-through without saying so. Taken for covering, Rift's
+// and may be see-through without saying so. Taken for covering, Nightbarn's
 // pictures would stop while somebody looks at them; missed, they only go on
 // being drawn.
 bool Covers(HWND other, const RECT& shown, bool in_front) {
@@ -81,7 +81,7 @@ bool Covers(HWND other, const RECT& shown, bool in_front) {
 SeenWatch::SeenWatch(HWND window, std::function<void(bool)> on_change)
     : window_(window), on_change_(std::move(on_change)) {
   g_watched = window_;
-  // Rift's own events too: it taking the foreground is what uncovers it.
+  // Nightbarn's own events too: it taking the foreground is what uncovers it.
   const DWORD flags = WINEVENT_OUTOFCONTEXT;
   hooks_[0] = ::SetWinEventHook(EVENT_SYSTEM_FOREGROUND,
                                 EVENT_SYSTEM_FOREGROUND, nullptr, OnWinEvent,
@@ -106,11 +106,11 @@ SeenWatch::~SeenWatch() {
 void SeenWatch::Check() {
   const bool seen = Seen();
 
-  // Polled while another app is in front, and while Rift cannot be seen.
-  // With Rift in front and seen, nothing can cover it without taking the
-  // foreground first, which the hook hears. Rift takes the foreground before
-  // it is shown, though, so a look then finds it hidden, and only a later
-  // one finds it back.
+  // Polled while another app is in front, and while Nightbarn cannot be seen.
+  // With Nightbarn in front and seen, nothing can cover it without taking the
+  // foreground first, which the hook hears. Nightbarn takes the foreground
+  // before it is shown, though, so a look then finds it hidden, and only a
+  // later one finds it back.
   DWORD front_process = 0;
   ::GetWindowThreadProcessId(::GetForegroundWindow(), &front_process);
   const bool poll = !seen || front_process != ::GetCurrentProcessId();
@@ -140,7 +140,7 @@ bool SeenWatch::Seen() const {
     if (front_process == ::GetCurrentProcessId()) return true;
   }
 
-  // What of Rift is on screen; a part off every monitor is seen by nobody
+  // What of Nightbarn is on screen; a part off every monitor is seen by nobody
   // either. A part in a gap between monitors of different sizes still has
   // to be covered, which only errs towards drawing.
   const RECT screen{::GetSystemMetrics(SM_XVIRTUALSCREEN),
@@ -153,11 +153,11 @@ bool SeenWatch::Seen() const {
   RECT shown{};
   if (!::IntersectRect(&shown, &rift, &screen)) return false;
 
-  // Any one window above Rift that covers it, not only the one in front: a
-  // borderless game over Rift on one monitor still covers it while a click on
-  // the other monitor gives a browser the focus. The window in front is not
-  // always above, either: Rift shown from the tray without the foreground, or
-  // kept on top, is drawn over it.
+  // Any one window above Nightbarn that covers it, not only the one in front: a
+  // borderless game over Nightbarn on one monitor still covers it while a click
+  // on the other monitor gives a browser the focus. The window in front is not
+  // always above, either: Nightbarn shown from the tray without the foreground,
+  // or kept on top, is drawn over it.
   for (HWND h = ::GetWindow(window_, GW_HWNDPREV); h != nullptr;
        h = ::GetWindow(h, GW_HWNDPREV)) {
     if (Covers(h, shown, h == front)) return false;

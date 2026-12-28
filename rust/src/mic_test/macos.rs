@@ -71,7 +71,7 @@ pub(super) fn run(
 }
 
 fn refused() -> String {
-    "Rift is not allowed to use the microphone: \
+    "Nightbarn is not allowed to use the microphone: \
      System Settings, Privacy & Security, Microphone"
         .to_string()
 }

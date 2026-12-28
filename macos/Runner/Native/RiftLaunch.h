@@ -1,5 +1,5 @@
-// What a start of Rift asked for, read from its command line: plain C with no
-// Mac API, so it is tested on any computer (macos/NativeTests). The single
+// What a start of Nightbarn asked for, read from its command line: plain C with
+// no Mac API, so it is tested on any computer (macos/NativeTests). The single
 // copy per profile (RiftSingleInstance.m) and the start out of sight
 // (RiftLoginItem.m) act on it.
 #ifndef RIFT_LAUNCH_H_
@@ -13,7 +13,7 @@ extern "C" {
 
 // What a later start asks of the running copy, its request's first byte:
 // show the window, or leave it as it is (a start at sign-in with --minimized
-// firing after Rift was opened by hand).
+// firing after Nightbarn was opened by hand).
 #define RIFT_LAUNCH_SHOW 's'
 #define RIFT_LAUNCH_STAY_HIDDEN 'm'
 
@@ -34,8 +34,8 @@ const char *rift_launch_profile(int argc, const char *const *argv,
 // Whether `--minimized` is among the arguments.
 int rift_launch_minimized(int argc, const char *const *argv);
 
-// The first argument that is an invite link Rift opens: `rift:…`, or the
-// clickable `https://joinrift.app/join…` (InviteLink in Dart). NULL if none.
+// The first argument that is an invite link Nightbarn opens: `nightbarn:…`, `rift:…`, or
+// the clickable `https://nightbarn.app/join…` (InviteLink in Dart). NULL if none.
 const char *rift_launch_link(int argc, const char *const *argv);
 
 // `<dir>/<bundle_id>.<profile>.sock` into |out|, a slash in the profile made

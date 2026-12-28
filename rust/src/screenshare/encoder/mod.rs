@@ -9,7 +9,7 @@
 //! encoder on Intel's and AMD's, since LiveKit's own VAAPI encoder stalls. On
 //! the Mac through VideoToolbox (`videotoolbox.rs`), whose pictures reach it
 //! on the GPU from ScreenCaptureKit. H264 is only ever encoded by the GPU,
-//! never by Rift itself, and so is H265 where the GPU has an encoder for it.
+//! never by Nightbarn itself, and so is H265 where the GPU has an encoder for it.
 #![cfg_attr(not(gpu_encoder), allow(dead_code))]
 #[cfg(any(target_os = "linux", target_os = "windows"))]
 pub(crate) mod ffmpeg;
@@ -80,7 +80,7 @@ impl std::fmt::Display for GpuCodec {
 /// The codecs this computer's GPU can make a share in: each where FFmpeg opens
 /// one of its GPU encoders (`ffmpeg::opens`, asked once), or on the Mac
 /// VideoToolbox its hardware one (`videotoolbox::opens`). Without one LiveKit
-/// would make H264 with OpenH264 on the CPU, which Rift never does. H265 is
+/// would make H264 with OpenH264 on the CPU, which Nightbarn never does. H265 is
 /// only asked of the GPU that makes the H264, so it needs that too.
 pub(crate) fn gpu_codecs() -> Vec<VideoCodec> {
     if !encodes_itself(GpuCodec::H264) {
@@ -93,7 +93,7 @@ pub(crate) fn gpu_codecs() -> Vec<VideoCodec> {
     codecs
 }
 
-/// Whether a share in `codec` is encoded by Rift's own GPU encoder here:
+/// Whether a share in `codec` is encoded by Nightbarn's own GPU encoder here:
 /// where FFmpeg opens one, asked once, or on the Mac VideoToolbox.
 ///
 /// H265 also needs watched shares to decode on the GPU, though sending decodes

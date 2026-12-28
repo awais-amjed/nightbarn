@@ -1,7 +1,7 @@
 #ifndef RUNNER_RELAUNCH_H_
 #define RUNNER_RELAUNCH_H_
 
-// Rift starting itself again, for when the window can no longer be drawn
+// Nightbarn starting itself again, for when the window can no longer be drawn
 // (gpu_watch.h).
 //
 // The new copy is started first, while this one can still start anything,

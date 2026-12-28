@@ -18,7 +18,7 @@ import 'voice_audio/sounds/sounds_section.dart';
 
 /// The Voice & Audio settings tab: devices, the mic with its volume and test
 /// and how it is cleaned up, call volume and on Windows other apps' volume
-/// during calls, then the soundboard and Rift's own sounds as this device
+/// during calls, then the soundboard and Nightbarn's own sounds as this device
 /// hears them. The keys for push-to-talk, mute and deafen are Keybinds',
 /// clipping the call has a tab of its own, and CS2's dead players are
 /// Activity's.
@@ -53,7 +53,7 @@ class VoiceAudioContent extends StatelessWidget {
             // Most-reached first: which mic and speakers, whether the mic
             // works, how it is cleaned up — right under the test, so a change
             // is heard while it runs — then how others sound, and the long
-            // list of Rift's own sounds last.
+            // list of Nightbarn's own sounds last.
             if (_canPickDevices) ...[
               const AudioDeviceSection(),
               const SectionDivider(),

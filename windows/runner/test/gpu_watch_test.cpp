@@ -1,5 +1,5 @@
 // The runner hears the GPU Flutter draws with go (gpu_watch.h), which is how
-// Rift knows to restart when a driver reset leaves its window white. The
+// Nightbarn knows to restart when a driver reset leaves its window white. The
 // device is a D3D11 one over D3D12 (D3D11On12), whose RemoveDevice removes it
 // alone, with no driver reset. No Flutter. Built and run by run.ps1:
 //   gpu_watch_test <adapter index>
@@ -32,7 +32,7 @@ int failures = 0;
     }                                                             \
   } while (0)
 
-// A window that only receives messages, standing in for Rift's.
+// A window that only receives messages, standing in for Nightbarn's.
 HWND MessageWindow() {
   return CreateWindowExW(0, L"STATIC", L"", 0, 0, 0, 0, 0, HWND_MESSAGE,
                          nullptr, nullptr, nullptr);

@@ -8,7 +8,7 @@ class DuckingState extends Equatable {
 
   /// Whether a duck happened in the last [DuckingCubit.hintFor], while
   /// Windows was set to turn other apps down. The title bar says so then, if
-  /// Rift is in a call.
+  /// Nightbarn is in a call.
   final bool hinting;
 
   /// Whether the duck behind [hinting] was this process's own call.

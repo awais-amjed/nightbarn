@@ -1,6 +1,6 @@
-# AGENTS.md — Rift coding conventions
+# AGENTS.md — Nightbarn coding conventions
 
-Rift is a self-hostable Discord alternative: Flutter (UI, all platforms) + Rust (screen capture
+Nightbarn (Rift until Dec 2026) is a self-hostable Discord alternative: Flutter (UI, all platforms) + Rust (screen capture
 pipeline via flutter_rust_bridge) + Supabase (self-hostable backend: Postgres, Edge Functions,
 Storage) + LiveKit (voice/video). Design goals: clean minimal UI, maximum use of space (every
 piece of chrome can collapse/hide), fast native screensharing.
@@ -17,6 +17,24 @@ central constants — read it before adding to an existing file or copying a blo
 widget state, cubits that need each other, state equality — read it before adding a cubit,
 a fetch, or state to a widget.**
 
+## The old name, and where it stays
+
+The app was renamed from Rift in Dec 2026. Everything a person reads says Nightbarn; what a
+machine reads keeps the old name, because changing it costs someone an account, a message or an
+update. **Never rename:**
+
+- `api.joinrift.app` in the app, and any server's own address: identities and DM keys are derived
+  from the host (`CryptoRepository`).
+- The sign-in text a key signs (`Sign in to Rift.`), and every wire string and domain separator
+  (`rift.msg`, `rift.clip`, `rift-safety-code-v1`, `rift-update-feed-v1`, … — `WIRE.md`).
+- App ids (`com.codingfries.rift`, `CodingFries.Rift`), storage folders, `HydratedKeys`, keychain
+  and keyring services, the Windows `Run` value, `X-Rift-*`, `RIFT_*`.
+- The `rift://` scheme and joinrift.app's `/join` and `assetlinks.json`: installed copies and
+  invites already sent use them. `nightbarn://` and nightbarn.app are claimed beside them.
+
+Package, crate and class names (`package:rift`, `rift_crypto`, `RiftLinks`) are nobody's to see and
+stay as well.
+
 ## Layout
 
 ```
@@ -31,7 +49,7 @@ lib/
     cubits/       # One folder per feature: foo/foo_cubit.dart + foo_state.dart
     services/     # Platform services (sound, Windows sound settings)
     ptt/          # Push-to-talk key and mouse button listener
-    visibility/   # Whether anybody can see Rift (AppSeenListener): pauses watched pictures,
+    visibility/   # Whether anybody can see Nightbarn (AppSeenListener): pauses watched pictures,
                   # stops animations (TickerMode)
     shortcuts/    # Mute, deafen, leave and clip keys from anywhere (CallShortcutListener)
     mic_badge/    # A mic on the taskbar button, tray icon or Dock icon while the call hears
@@ -123,7 +141,7 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
     one to the open channel and the DM list (`showServer`), `openChannel` and `startCall` take
     theirs — and keeps it, so work begun on one server ends there. `test/server_binding_test.dart`
     fails on a read anywhere but the hub (`CALLS.md` *A call belongs to its server*).
-- A call to central (the account, Rift DMs, the directories, cloud backup) returns its failure
+- A call to central (the account, Nightbarn DMs, the directories, cloud backup) returns its failure
   through `CentralFailure.response`, and a typed catch (`on PostgrestException`) asks
   `CentralFailure.isUnreachable` first: each Supabase client reports central being down its own way.
 - Enums carry their own `fromString` / `toJson` conversions (see `channel_type.dart`).
@@ -224,7 +242,7 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   every animation frame redraws the whole window. `LoadingDots` and the sound share's bars step
   about fifteen times a second on a `Timer`, painted from a `ValueNotifier` inside a
   `RepaintBoundary`, and stop when `TickerMode` is off; `ProgressTrack` and `DownloadRing` jump
-  to each report (`CALLS.md` *Watching while Rift cannot be seen* has the measurements).
+  to each report (`CALLS.md` *Watching while Nightbarn cannot be seen* has the measurements).
 - **An arrival animates once, and only for what actually arrived.** A list primes what it
   already shows (`ChatMessageList._seen`, `MessageReactionsBar._shown`) so only what turns up
   afterwards moves. Prime in `initState`, never a `late` field (it runs on first access, the
@@ -319,11 +337,11 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   re-enters Dart with a whole frame of its own. **Never call one from build, layout,
   `initState`, `didChangeDependencies` or `dispose`** — wait one event first, as
   `WindowFullscreen.set` does. `AppWindow.events` can fire from inside such a call too. The
-  tray icon is the runner's (`WindowsTray`); a GPU reset restarts Rift into the call
+  tray icon is the runner's (`WindowsTray`); a GPU reset restarts Nightbarn into the call
   (`GpuResetListener`); `NoiseFilter` waits for the runner (`ready`) rather than reading its
-  absence as for good; whether anybody can see Rift comes from the runner
+  absence as for good; whether anybody can see Nightbarn comes from the runner
   (`rift/window_seen`, `AppSeenListener`, also on Linux and the Mac). Why, for each:
-  `CALLS.md` *Rift's window on Windows*.
+  `CALLS.md` *Nightbarn's window on Windows*.
 - Platform gating: `kIsWeb` for web, `Platform.isX` for desktop specifics. The Rust bridge is
   desktop/mobile only (`if (!kIsWeb) await RustLib.init()`); web must degrade gracefully.
 - Navigation is go_router via `AppRoutes`; use `HelperMethods.pushOrGoToRoute` when a route must
@@ -423,7 +441,7 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
 
 Docs drift one small change at a time, so they are kept true the same way: **the doc
 changes in the commit that makes it wrong**, not in a clean-up later. This holds in every
-Rift repository — the siblings have no AGENTS.md of their own, so this is the rule there too.
+Nightbarn repository — the siblings have no AGENTS.md of their own, so this is the rule there too.
 
 | When you change… | …update |
 |---|---|

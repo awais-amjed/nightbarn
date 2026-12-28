@@ -143,10 +143,10 @@ mixin _ScreenshareFollowMixin on Cubit<ScreenshareState> {
     );
   }
 
-  /// The SDK's share ended without Rift asking: the browser's own Stop
+  /// The SDK's share ended without Nightbarn asking: the browser's own Stop
   /// sharing button, or Android taking the capture back. Nothing is left to
-  /// stop, so only the state is put back. A stop of Rift's own has the share
-  /// `stopping` already, and is left to finish.
+  /// stop, so only the state is put back. A stop of Nightbarn's own has the
+  /// share `stopping` already, and is left to finish.
   Future<void> sdkShareEnded() async {
     if (!ScreenshareCubit._sdkCapturesScreen ||
         state.status != ScreenshareStatus.sharing) {

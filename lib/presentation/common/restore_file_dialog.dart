@@ -63,7 +63,7 @@ class _RestoreFileDialogState extends State<RestoreFileDialog> {
   Future<void> _pickFile() async {
     final file = await openFile(
       acceptedTypeGroups: const [
-        XTypeGroup(label: 'Rift backup', extensions: ['json']),
+        XTypeGroup(label: 'Nightbarn backup', extensions: ['json']),
       ],
     );
     if (file != null && mounted) {

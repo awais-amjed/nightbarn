@@ -49,7 +49,7 @@ class _InviteModalState extends State<InviteModal> with _InviteRolesMixin {
   /// case is inviting a person, and a bot invite is the deliberate one.
   bool _isBot = false;
 
-  /// Whether the link needs a Rift account. Off by default; an admin's
+  /// Whether the link needs a Nightbarn account. Off by default; an admin's
   /// choice for a link they mean to post publicly.
   bool _needsAccount = false;
 

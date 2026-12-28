@@ -1,4 +1,4 @@
-//! Rift's own sounds on the chosen output device.
+//! Nightbarn's own sounds on the chosen output device.
 //!
 //! The app's audio player has no way to pick a device on the desktop: it
 //! plays on whatever the system default is, so with a headset chosen in
@@ -48,7 +48,7 @@ pub fn play_cue(
 /// clip — on `device_id` as [play_cue] does, at most `max_ms` of it. The
 /// system decodes it as it does a chat video: GStreamer on Linux, Media
 /// Foundation on Windows, Extended Audio File Services on the Mac; an Ogg
-/// clip, or a WebM one in Opus, is decoded by Rift itself
+/// clip, or a WebM one in Opus, is decoded by Nightbarn itself
 /// (`clips::sound_ogg`, `clips::sound_webm`). Fails where it
 /// cannot, or the device will not open, so the caller can play it its own
 /// way.

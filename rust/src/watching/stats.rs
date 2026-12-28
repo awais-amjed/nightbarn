@@ -5,9 +5,9 @@
 //! The counters go to the app as they are, cumulative, and it turns two polls
 //! into rates, as it does for the call's. Decoded on the GPU, libwebrtc's
 //! pass-through decoder hands it a picture of the right size for each frame it
-//! is given, before Rift's decoder has seen it, so its frames decoded would
-//! count frames Rift then skipped, flushed or failed on: a stalled decoder
-//! read 60 a second. There the pictures Rift's decoder made are counted
+//! is given, before Nightbarn's decoder has seen it, so its frames decoded would
+//! count frames Nightbarn then skipped, flushed or failed on: a stalled decoder
+//! read 60 a second. There the pictures Nightbarn's decoder made are counted
 //! instead ([`decoded_on_gpu`]).
 
 use crate::api::watching::WatchStats;
@@ -53,7 +53,7 @@ pub(crate) fn received(stats: &[RtcStats]) -> Option<WatchStats> {
     })
 }
 
-/// [stats] for a share Rift decodes on the GPU, which has made [pictures]
+/// [stats] for a share Nightbarn decodes on the GPU, which has made [pictures]
 /// pictures for it: those are the frames decoded, and the rate is left to the
 /// app to take from two polls.
 pub(crate) fn decoded_on_gpu(mut stats: WatchStats, pictures: u64) -> WatchStats {

@@ -72,7 +72,7 @@ class _JoinServerModalState extends State<JoinServerModal> {
   bool _isLoading = false;
   String? _error;
 
-  /// Whether this link needs a Rift account. A link typed in has said so
+  /// Whether this link needs a Nightbarn account. A link typed in has said so
   /// already; a listing has not, so it is asked once the form is open.
   late bool _needsAccount = widget.invite.needsAccount;
 
@@ -162,7 +162,7 @@ class _JoinServerModalState extends State<JoinServerModal> {
     // join left off the list could not be made again.
     final data = result.data!;
     final token = data['token'] as String;
-    // Kept under the address joined, which for a link that needs a Rift
+    // Kept under the address joined, which for a link that needs a Nightbarn
     // account is the server's own (`joinAddress`).
     final added = servers.addServer(
       result.serverUrl!,
@@ -242,15 +242,15 @@ class _JoinServerModalState extends State<JoinServerModal> {
           if (blocked) ...[
             const NoCentralAccount(
               need:
-                  'This link needs a Rift account, so the server can ask '
-                  'Rift to vouch for whoever joins through it.',
+                  'This link needs a Nightbarn account, so the server can ask '
+                  'Nightbarn to vouch for whoever joins through it.',
             ),
             const SizedBox(height: 12),
           ] else if (_needsAccount) ...[
             const HintCard(
               icon: Icons.verified_user_outlined,
               text:
-                  'Rift will tell its own server you joined this server, so '
+                  'Nightbarn will tell its own server you joined this server, so '
                   'it can vouch for your account. This server never sees your '
                   'email.',
             ),

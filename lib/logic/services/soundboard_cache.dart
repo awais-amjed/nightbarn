@@ -150,8 +150,8 @@ class SoundboardCache {
   }
 
   /// Written beside and renamed into place, so a write cut short — a full
-  /// disk, Rift quit halfway — never leaves a part of a clip under its name,
-  /// which every later press would have trusted and kept fresh past the
+  /// disk, Nightbarn quit halfway — never leaves a part of a clip under its
+  /// name, which every later press would have trusted and kept fresh past the
   /// sweep.
   static Future<bool> _write(File file, Uint8List bytes) async {
     final part = File('${file.path}.part');

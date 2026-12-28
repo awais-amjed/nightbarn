@@ -75,9 +75,9 @@ std::wstring RiftProfile() {
   }
   // `--rift-profile=<name>`, as Dart reads it (StorageNamespace.readArguments):
   // the last one wins, and an empty name is none. A profile's Run value at
-  // sign-in and a notification press start Rift this way, with no variable,
-  // and that copy held the default profile's objects while Dart ran it as
-  // its own: it found the person's own Rift running and exited.
+  // sign-in and a notification press start Nightbarn this way, with no
+  // variable, and that copy held the default profile's objects while Dart ran
+  // it as its own: it found the person's own Nightbarn running and exited.
   constexpr wchar_t kFlag[] = L"--rift-profile=";
   constexpr size_t kFlagLength = sizeof(kFlag) / sizeof(kFlag[0]) - 1;
   int argc = 0;

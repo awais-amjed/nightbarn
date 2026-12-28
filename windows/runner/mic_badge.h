@@ -5,7 +5,7 @@
 #include <shobjidl.h>
 #include <wrl/client.h>
 
-// The mic on Rift's taskbar button while people in the call can hear the
+// The mic on Nightbarn's taskbar button while people in the call can hear the
 // person (MicBadgeListener in Dart says when): a taskbar overlay, the corner
 // badge Windows draws over an app's button.
 //

@@ -32,8 +32,8 @@ class AttachmentStaging {
 
   /// Why [name] can't be attached, or null if it can.
   ///
-  /// The size cap is the server's; the count cap is Rift's. Both are phrased
-  /// as complete sentences because they are shown verbatim.
+  /// The size cap is the server's; the count cap is Nightbarn's. Both are
+  /// phrased as complete sentences because they are shown verbatim.
   /// [remainingBytes] is what the server has room for, or
   /// null when it has no storage limit. [stagedBytes] is what this message is
   /// already carrying, which counts against it — five files that each fit and

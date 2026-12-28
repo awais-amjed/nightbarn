@@ -30,7 +30,7 @@ import 'sound_cut_dialog.dart';
 /// the order the decision is actually made in: somebody has a clip and wants
 /// it here, not a name looking for a sound. On a desktop the file opens in the
 /// editor first ([SoundCutDialog]), and its limits are for the part picked
-/// there; elsewhere Rift makes no MP3, and it is added as it is.
+/// there; elsewhere Nightbarn makes no MP3, and it is added as it is.
 class AddClipForm extends StatefulWidget {
   /// Whether the board is already full. The form stays, with the button
   /// disabled and the reason printed, rather than disappearing — an absent

@@ -3,7 +3,7 @@
  * The way of it is Sunshine's (src/platform/windows/display_vram.cpp and its
  * convert_yuv420 shaders, GPL-3.0, read Nov 1 2026 at 68f637a): one pass into the
  * NV12 texture's Y plane through an R8 view, one into its UV plane at half size
- * through an R8G8 view. Written for Rift: the matrix and the four samples of a
+ * through an R8G8 view. Written for Nightbarn: the matrix and the four samples of a
  * far scale are nvenc_gl.c's, so a picture has the same colours on every path, and
  * the frames are FFmpeg's, compiled shaders asked of Windows' own compiler as
  * FFmpeg's vsrc_gfxcapture does. No wait on the GPU: the picture is read by this

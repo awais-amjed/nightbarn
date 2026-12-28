@@ -1,5 +1,5 @@
-//! A Wayland share on Rift's own PipeWire stream (`docs/gpu-codecs/STEP2_LINUX.md`):
-//! the portal from Rust (`portal.rs`), the stream in Rift's FFmpeg library
+//! A Wayland share on Nightbarn's own PipeWire stream (`docs/gpu-codecs/STEP2_LINUX.md`):
+//! the portal from Rust (`portal.rs`), the stream in Nightbarn's FFmpeg library
 //! (`pw_stream.rs`), and each picture to the GPU encoder as the compositor's
 //! DMA-BUF where the encoder takes one, or from memory: a VP8 or VP9 window on
 //! NVIDIA's screen ([`takes_rifts_stream`]), or after a fall back to VP9.
@@ -134,7 +134,7 @@ impl Still {
 }
 
 /// Whether this is a Wayland session, by the rule libwebrtc's own capturer
-/// goes by, so a share Rift's stream refuses meets the capturer it would have
+/// goes by, so a share Nightbarn's stream refuses meets the capturer it would have
 /// had anyway.
 pub(crate) fn on_wayland() -> bool {
     on_wayland_from(
@@ -180,7 +180,7 @@ fn first_buffers(target: Option<&DmabufTarget>) -> PwBuffers {
     }
 }
 
-/// Whether a share goes on Rift's stream: under Wayland, unless the person has
+/// Whether a share goes on Nightbarn's stream: under Wayland, unless the person has
 /// turned it off in settings because a share looked wrong on their machine, and
 /// only where a GPU encoder takes the DMA-BUF. On memory this stream stands
 /// still while a fullscreen window fills the screen (one picture a second on
@@ -209,16 +209,16 @@ fn takes_rifts_stream(
     GpuCodec::for_share(codec).is_some() || (window && target.external_modifiers)
 }
 
-/// How a share went on Rift's stream.
+/// How a share went on Nightbarn's stream.
 pub(super) enum Handoff {
     /// It ran, or failed in a way libwebrtc's capturer would too (the
     /// picker closed), and is over.
     Done,
-    /// Not on Rift's stream: libwebrtc's capturer takes the request.
+    /// Not on Nightbarn's stream: libwebrtc's capturer takes the request.
     Fallback(CaptureRequest),
 }
 
-/// Runs the share on Rift's stream until a stop or until the stream ends.
+/// Runs the share on Nightbarn's stream until a stop or until the stream ends.
 /// Portal calls go on `runtime`, the app's own: ashpd's one D-Bus connection
 /// is driven by the runtime that opened it.
 pub(super) fn run(
@@ -287,7 +287,7 @@ pub(super) fn run(
     }
     let _ = progress.send(Progress::Picked);
 
-    // Only Rift's stream reports a pause on Linux, so libwebrtc's capturer
+    // Only Nightbarn's stream reports a pause on Linux, so libwebrtc's capturer
     // loses nothing if the stream refuses.
     let pauses = Arc::new(Mutex::new(Pauses {
         pause: Pause::default(),
@@ -348,7 +348,7 @@ pub(super) fn run(
         Ok(stream) => Arc::new(stream),
         Err(reason) => {
             log::warn!(
-                "capture: Rift's PipeWire stream did not open ({reason}); libwebrtc's capturer"
+                "capture: Nightbarn's PipeWire stream did not open ({reason}); libwebrtc's capturer"
             );
             // Whose own portal puts the picker up again, and the session must
             // wait on the person once more, not the first frame's 10 s.
@@ -357,7 +357,7 @@ pub(super) fn run(
         }
     };
     log::info!(
-        "capture: on Rift's PipeWire stream ({}), DMA-BUFs for {}",
+        "capture: on Nightbarn's PipeWire stream ({}), DMA-BUFs for {}",
         session
             .size
             .map_or("size not given".to_string(), |s| format!(
@@ -394,7 +394,7 @@ const PICKER_CLOSE_WAIT: Duration = Duration::from_secs(1);
 
 /// [`open_portal`] on the runtime, while this thread listens for a stop:
 /// None when one came, after closing the picker. Waited on with the
-/// commands unread, a stop, or Rift giving up on a picker nobody answered,
+/// commands unread, a stop, or Nightbarn giving up on a picker nobody answered,
 /// left the desktop's picker up and this thread waiting on it.
 fn open_unless_stopped(
     runtime: &tokio::runtime::Handle,
@@ -514,7 +514,7 @@ fn watch(
 /// Why the desktop ended a share whose stream had not.
 const SESSION_CLOSED: &str = "The desktop ended the share";
 
-/// What ends a share on Rift's stream, if anything has: the stream ending,
+/// What ends a share on Nightbarn's stream, if anything has: the stream ending,
 /// or the portal session closing, which is all GNOME does when the shared
 /// window closes (the stream only pauses). libwebrtc's capturer ends the
 /// share on the same signal.

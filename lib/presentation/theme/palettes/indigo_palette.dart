@@ -7,7 +7,7 @@ import '../app_palette.dart';
 const indigoPalette = AppPalette(
   id: 'indigo',
   name: 'Indigo',
-  description: 'The classic Rift look',
+  description: 'The classic Nightbarn look',
   dark: PaletteColors(
     primary: Color(0xFF7B83FF),
     // Ink, not white: white on this indigo is 3.2:1, under the 4.5:1 a

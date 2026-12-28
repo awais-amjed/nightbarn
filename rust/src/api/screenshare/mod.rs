@@ -185,7 +185,7 @@ pub fn get_capture_source_thumbnail(
 }
 
 /// The codecs this computer's GPU encodes a share in (`ARCHITECTURE.md`,
-/// "Encoding a share on the GPU"): through Rift's own encoder on Windows, and
+/// "Encoding a share on the GPU"): through Nightbarn's own encoder on Windows, and
 /// on Linux its NVENC or FFmpeg's VAAPI. There H264 is offered only if this
 /// says so, since it is never encoded on the CPU. On macOS, VideoToolbox's
 /// hardware encoder.

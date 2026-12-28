@@ -64,7 +64,7 @@ pub(crate) fn pid(id: u64) -> Option<u32> {
 /// leaves out a minimised one — and a minimised game is exactly what people
 /// go looking for (reported Oct 4 2026). The rules are the capturer's own
 /// for the rest: titled, visible, not owned by another window unless it
-/// asks to be on the taskbar, not on another virtual desktop, and not Rift.
+/// asks to be on the taskbar, not on another virtual desktop, and not Nightbarn.
 pub(crate) fn list_minimised() -> Vec<(u64, String)> {
     let mut found: Vec<(u64, String)> = Vec::new();
     // SAFETY: the callback only runs during this call, and the pointer it is

@@ -34,7 +34,7 @@ pub struct MicTestPlayback {
 /// milliseconds behind.
 ///
 /// A microphone that cannot be opened ends the stream with an error, as does
-/// one macOS does not let Rift record. Off Windows, Linux and the Mac the
+/// one macOS does not let Nightbarn record. Off Windows, Linux and the Mac the
 /// stream ends with an error straight away, and the caller keeps to WebRTC's
 /// own capture.
 pub fn mic_test_samples(

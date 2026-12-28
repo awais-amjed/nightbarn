@@ -2,9 +2,9 @@
 //! their drivers, and how a session that crashed in native code ended.
 //!
 //! A crash in native code (a GPU driver, FFmpeg, libwebrtc) ends the process
-//! before Rift can write a word, so the session's log just stops, and finding
+//! before Nightbarn can write a word, so the session's log just stops, and finding
 //! the module it died in meant asking the person to dig it out themselves (a
-//! friend's H264 share, Oct 23 2026). What tells a driver's crash from Rift's
+//! friend's H264 share, Oct 23 2026). What tells a driver's crash from Nightbarn's
 //! is now in the log on each platform that has native code:
 //!
 //! - **Windows** records each crash in its Application log (`Application
@@ -122,7 +122,7 @@ impl Crash {
             format!(" ({})", self.module_path)
         };
         format!(
-            "Rift {}{pid} crashed at {} in {} {}{path}: exception {} at offset {}",
+            "Nightbarn {}{pid} crashed at {} in {} {}{path}: exception {} at offset {}",
             self.app_version,
             self.when,
             self.module,
@@ -247,7 +247,7 @@ mod tests {
     <Security />
   </System>
   <EventData>
-    <Data>RiftChat.exe</Data>
+    <Data>Nightbarn.exe</Data>
     <Data>1.5.2.40</Data>
     <Data>6adb91f6</Data>
     <Data>ucrtbase.dll</Data>
@@ -257,7 +257,7 @@ mod tests {
     <Data>00000000000488e0</Data>
     <Data>3d1c</Data>
     <Data>01dd63218f3d5d24</Data>
-    <Data>C:\Users\Someone\AppData\Local\CodingFries.Rift\current\RiftChat.exe</Data>
+    <Data>C:\Users\Someone\AppData\Local\CodingFries.Rift\current\Nightbarn.exe</Data>
     <Data>C:\Windows\System32\ucrtbase.dll</Data>
     <Data>8d8e6c31-3d15-4844-b05c-7270a88f1b4c</Data>
     <Data>
@@ -281,7 +281,7 @@ mod tests {
         assert_eq!(crash.module_path, "C:\\Windows\\System32\\ucrtbase.dll");
         assert_eq!(
             crash.describe(),
-            "Rift 1.5.2.40, pid 15644 crashed at 2026-10-23T19:06:47.6826659Z in \
+            "Nightbarn 1.5.2.40, pid 15644 crashed at 2026-10-23T19:06:47.6826659Z in \
              ucrtbase.dll 10.0.19041.7802 (C:\\Windows\\System32\\ucrtbase.dll): \
              exception 0xc0000005 at offset 0x00000000000488e0"
         );
@@ -289,7 +289,7 @@ mod tests {
 
     #[test]
     fn reads_a_named_crash() {
-        let xml = "<Event><System><TimeCreated SystemTime=\"2026-10-24T08:00:00.0Z\"/></System><EventData><Data Name=\"AppName\">RiftChat.exe</Data><Data Name=\"AppVersion\">1.5.2.0</Data><Data Name=\"AppTimeStamp\">0</Data><Data Name=\"ModuleName\">rust_lib_rift.dll</Data><Data Name=\"ModuleVersion\">0.0.0.0</Data><Data Name=\"ModuleTimeStamp\">0</Data><Data Name=\"ExceptionCode\">c0000409</Data><Data Name=\"FaultingOffset\">0x10</Data><Data Name=\"ProcessId\">0x1a</Data></EventData></Event>";
+        let xml = "<Event><System><TimeCreated SystemTime=\"2026-10-24T08:00:00.0Z\"/></System><EventData><Data Name=\"AppName\">Nightbarn.exe</Data><Data Name=\"AppVersion\">1.5.2.0</Data><Data Name=\"AppTimeStamp\">0</Data><Data Name=\"ModuleName\">rust_lib_rift.dll</Data><Data Name=\"ModuleVersion\">0.0.0.0</Data><Data Name=\"ModuleTimeStamp\">0</Data><Data Name=\"ExceptionCode\">c0000409</Data><Data Name=\"FaultingOffset\">0x10</Data><Data Name=\"ProcessId\">0x1a</Data></EventData></Event>";
         let crash = Crash::from_event_xml(xml).unwrap();
         assert_eq!(crash.module, "rust_lib_rift.dll");
         assert_eq!(crash.exception, "0xc0000409");

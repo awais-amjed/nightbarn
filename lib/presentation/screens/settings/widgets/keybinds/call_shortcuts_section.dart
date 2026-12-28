@@ -51,15 +51,15 @@ class CallShortcutsSection extends StatelessWidget {
         if (!hookAllowed && HostPlatform.hookNeedsPermission)
           const KeyAccessNotice(
             message:
-                'These work only while Rift is in front. To use them in '
-                'other apps, allow Rift under Input Monitoring, then '
-                'restart Rift.',
+                'These work only while Nightbarn is in front. To use them in '
+                'other apps, allow Nightbarn under Input Monitoring, then '
+                'restart Nightbarn.',
           )
         else
           Text(
             HostPlatform.hearsShortcutsAnywhere
-                ? 'These work from anywhere, even with Rift in the background.'
-                : 'These work while Rift is in front.',
+                ? 'These work from anywhere, even with Nightbarn in the background.'
+                : 'These work while Nightbarn is in front.',
             style: hint,
           ),
         // The desktop's dialog, the first time a key is given to it.

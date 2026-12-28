@@ -26,7 +26,7 @@
 //!
 //! The GPU decoding test turns the process's LiveKit runtime to pass-through
 //! for good, so it is run on its own too, under Wayland on the GPU that draws
-//! the screen (Linux), with Rift's FFmpeg library built by `native/ffenc/build.sh`:
+//! the screen (Linux), with Nightbarn's FFmpeg library built by `native/ffenc/build.sh`:
 //!
 //! ```text
 //! WAYLAND_DISPLAY=wayland-0 RIFT_FFENC_LIB=<out>/librift_ffenc.so \
@@ -985,7 +985,7 @@ async fn live_watched_sound_plays_in_stereo_at_its_volume() {
 /// share's sound through the call is part of that playback; Rust's own stream
 /// is not, so it might be turned down with everything else. Here a silent
 /// stream opens on the communications device, as a call's playback does,
-/// while the tone plays into VB-Cable: first in this process, as Rift's call
+/// while the tone plays into VB-Cable: first in this process, as Nightbarn's call
 /// is beside Rust's player, where the tone must not drop by more than 1 dB;
 /// then in another process, another app's call, which must turn the tone
 /// down, or the first proves nothing. Needs Windows' choice to be anything

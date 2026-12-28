@@ -105,9 +105,9 @@ class WebShare {
   ];
 
   /// H264 where the browser encodes it in hardware. Otherwise VP9, which
-  /// every Rift viewer decodes and which carries a screen in less than VP8:
-  /// a browser's H264 without a GPU is OpenH264, in software, and VP9 is no
-  /// slower there. VP8 only where the browser has neither.
+  /// every Nightbarn viewer decodes and which carries a screen in less than
+  /// VP8: a browser's H264 without a GPU is OpenH264, in software, and VP9 is
+  /// no slower there. VP8 only where the browser has neither.
   static VideoCodec autoCodec(
     List<VideoCodec> codecs, {
     required bool hardwareH264,

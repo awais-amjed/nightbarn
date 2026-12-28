@@ -4,7 +4,7 @@
 
 MicBadge::MicBadge(HWND window) : window_(window) {
   button_created_ = ::RegisterWindowMessageW(L"TaskbarButtonCreated");
-  // An elevated Rift would otherwise have it filtered out, coming from an
+  // An elevated Nightbarn would otherwise have it filtered out, coming from an
   // ordinary Explorer.
   ::ChangeWindowMessageFilterEx(window_, button_created_, MSGFLT_ALLOW,
                                 nullptr);

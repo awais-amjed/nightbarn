@@ -16,7 +16,7 @@ enum SearchRowActivity { downloading, paused, retrying }
 /// The Search tab's words for the background download's progress
 /// ([BackfillProgress]): the status line, and each server row's reach.
 /// Rows are named by [BackfillProgress.serverKey], or
-/// [BackfillProgress.centralKey] for Rift DMs.
+/// [BackfillProgress.centralKey] for Nightbarn DMs.
 abstract final class SearchProgressWords {
   static SearchStatusWords status(
     BackfillProgress p, {
@@ -46,7 +46,7 @@ abstract final class SearchProgressWords {
     BackfillActivity.idle when p.passes.isEmpty => (
       tone: SearchStatusTone.notStarted,
       title: 'Not started yet',
-      line: 'It starts once Rift reaches your servers.',
+      line: 'It starts once Nightbarn reaches your servers.',
     ),
     BackfillActivity.idle => (
       tone: SearchStatusTone.done,
@@ -57,7 +57,7 @@ abstract final class SearchProgressWords {
 
   /// What follows a row's message count, or null for nothing: its pass's
   /// reach, or that it waits while another server is read. [dms] for the
-  /// Rift DMs row, which has no channels.
+  /// Nightbarn DMs row, which has no channels.
   static String? reach(BackfillProgress p, String key, {required bool dms}) {
     final pass = p.passes[key];
     if (pass == null) {
@@ -129,7 +129,9 @@ abstract final class SearchProgressWords {
     String? key,
     String? Function(String serverId) nameOf,
   ) {
-    if (key == BackfillProgress.centralKey) return "Rift's account service";
+    if (key == BackfillProgress.centralKey) {
+      return "Nightbarn's account service";
+    }
     final id = key == null ? null : BackfillProgress.serverIdOf(key);
     return (id == null ? null : nameOf(id)) ?? 'A server';
   }

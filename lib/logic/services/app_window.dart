@@ -10,7 +10,7 @@ import 'package:window_manager/window_manager.dart';
 import 'gtk_window_size.dart';
 import 'host_platform.dart';
 
-/// Rift's one desktop window, through window_manager's native API
+/// Nightbarn's one desktop window, through window_manager's native API
 /// (nativeapi).
 ///
 /// Every call reaches the window directly over FFI from Dart's thread, which
@@ -68,7 +68,7 @@ abstract final class AppWindow {
     if (on) _listen();
   }
 
-  /// The start-up shape: Rift draws its own title bar, at [size] and
+  /// The start-up shape: Nightbarn draws its own title bar, at [size] and
   /// [position] (where the platform's runner put it, if null).
   static void setUp({
     required Size size,

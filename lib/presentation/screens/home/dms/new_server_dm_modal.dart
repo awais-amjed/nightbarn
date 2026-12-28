@@ -33,7 +33,7 @@ class NewServerDmModal extends StatelessWidget {
             const MemberSearchField(),
             Text(
               'Messages in the Inbox stay on this server and have no daily limit. Members '
-              'who have never opened Rift have no keys yet, so they cannot be '
+              'who have never opened Nightbarn have no keys yet, so they cannot be '
               'messaged until they do.',
               style: AppText.meta.copyWith(color: theme.textTertiary),
             ),

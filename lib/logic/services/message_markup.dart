@@ -3,7 +3,7 @@
 ///
 /// Turning a message body into the stretches it should be drawn as.
 ///
-/// Rift's markup is the small Discord-flavoured set people actually type —
+/// Nightbarn's markup is the small Discord-flavoured set people actually type —
 /// `**bold**`, `*italic*`, `_italic_`, `~~strike~~`, `` `code` `` and fenced
 /// blocks — plus `@mentions`, parsed in the same pass because a mention can sit
 /// inside bold and two passes would have to agree about which one owned it.

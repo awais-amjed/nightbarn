@@ -14,7 +14,7 @@ import 'conversation_label.dart';
 import 'open_search_hit.dart';
 
 /// Open search from the quick switcher, with [words] already in the field:
-/// over the server on screen, or on Home over the Rift DMs, and then over
+/// over the server on screen, or on Home over the Nightbarn DMs, and then over
 /// everything this device keeps.
 ///
 /// From a place rather than a conversation, so there is no conversation to
@@ -39,7 +39,7 @@ Future<void> showPlaceSearch(BuildContext context, String words) async {
       ),
     if (onHome)
       (
-        label: 'Rift DMs',
+        label: 'Nightbarn DMs',
         scope: const SearchScope.scopes([MessageCacheSlot.centralScope]),
       ),
     (label: 'Everywhere', scope: const SearchScope.everything()),

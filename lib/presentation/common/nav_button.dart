@@ -7,7 +7,7 @@ import 'selectable_surface.dart';
 
 /// A way into a place of its own, at the top of a sidebar column: an icon, a
 /// name and a line saying what is there, on a box of its own. A server's
-/// Inbox and Rift DMs' Friends.
+/// Inbox and Nightbarn DMs' Friends.
 ///
 /// A button rather than one more row: as a row the size of a channel's, the
 /// way into a server's DMs read as part of the list and was easy to miss

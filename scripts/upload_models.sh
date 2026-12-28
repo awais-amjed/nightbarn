@@ -6,7 +6,7 @@
 #   scripts/upload_models.sh            # print the entries, change nothing
 #   scripts/upload_models.sh --upload   # and upload what is missing (gh, signed in)
 #
-# The release only ever gains files: an older Rift keeps downloading the
+# The release only ever gains files: an older Nightbarn keeps downloading the
 # version it pinned. So a changed model goes up under a new published name
 # (image_safety.v2.tflite), and a name already in the release is never
 # replaced — gh refuses to, without --clobber, which this never passes.
@@ -185,7 +185,7 @@ fi
 if ! gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
   gh release create "$tag" --repo "$repo" --prerelease --latest=false \
     --title "Models" \
-    --notes "Files Rift downloads instead of shipping. Each is pinned by its SHA-256 in the app (lib/data/model_catalog.dart); files are only ever added here, never replaced."
+    --notes "Files Nightbarn downloads instead of shipping. Each is pinned by its SHA-256 in the app (lib/data/model_catalog.dart); files are only ever added here, never replaced."
 fi
 
 if [[ $(gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft) == true ]]; then

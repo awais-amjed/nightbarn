@@ -11,7 +11,7 @@ import '../../context_menu/context_menu_scope.dart';
 
 /// A bot's `select` block: a chip that opens a menu of its options.
 ///
-/// The menu is Rift's own [ContextMenuPanel], opened under the chip, so it
+/// The menu is Nightbarn's own [ContextMenuPanel], opened under the chip, so it
 /// looks like every other menu in the app. It used to be Material's
 /// `PopupMenuButton`, the one menu with its own radius, shadow and rows. The
 /// bot names the action once; each option carries the value that comes back

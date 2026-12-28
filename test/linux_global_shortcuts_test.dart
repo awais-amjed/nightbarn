@@ -10,7 +10,7 @@ import 'package:rift/logic/ptt/mouse_button_bind.dart';
 
 /// GNOME keeps one saved list of shortcuts per app, and each bind replaces
 /// it (checked Nov 16 with the portal: a bind of the call shortcuts alone
-/// dropped push-to-talk's key, and the dialog came back for it). So Rift
+/// dropped push-to-talk's key, and the dialog came back for it). So Nightbarn
 /// always asks for every shortcut it has, in one list.
 void main() {
   final ctrlShiftM = KeyShortcut(
@@ -215,8 +215,8 @@ void main() {
       );
     });
 
-    // Nov 16: a cancelled Mute kept its keys, working only in Rift's window
-    // under a heading that says they work from anywhere.
+    // Nov 16: a cancelled Mute kept its keys, working only in Nightbarn's
+    // window under a heading that says they work from anywhere.
     test('a cancelled call shortcut loses its keys, and is not remembered', () {
       final ctrlShiftD = KeyShortcut(
         keyId: LogicalKeyboardKey.keyD.keyId,

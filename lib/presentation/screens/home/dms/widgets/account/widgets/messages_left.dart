@@ -5,7 +5,7 @@ import '../../../../../../theme/app_text.dart';
 import '../../../../../../theme/custom_colors.dart';
 import '../../../../../../theme/theme_context.dart';
 
-/// The day's Rift DMs left, as a figure and a bar. Always shown on your
+/// The day's Nightbarn DMs left, as a figure and a bar. Always shown on your
 /// account, unlike the composer's `QuotaMeter`, which only speaks up once
 /// the day is nearly spent: here somebody came to look.
 class MessagesLeft extends StatelessWidget {

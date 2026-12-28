@@ -44,7 +44,7 @@
 //! [`Input::read`] takes what has been recorded; [`Input::healthy`] as above.
 //! Neither stream changes anything device-wide (rate, buffer size, exclusive
 //! use), so a call's engine on the same device is not disturbed.
-//! [`microphone`] says whether macOS lets Rift record at all: a process it
+//! [`microphone`] says whether macOS lets Nightbarn record at all: a process it
 //! refuses still opens the device and is handed silence.
 //!
 //! # Changes

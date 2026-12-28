@@ -1,5 +1,6 @@
-// Ceva's runtime behind the few functions Rift needs of it (rift_dpdfnet.h):
-// a model that keeps its own state, opened on weights its caller read.
+// Ceva's runtime behind the few functions Nightbarn needs of it
+// (rift_dpdfnet.h): a model that keeps its own state, opened on weights its
+// caller read.
 #include "rift_dpdfnet.h"
 
 #include <stddef.h>

@@ -9,10 +9,10 @@ import 'links_section.dart';
 import 'updates_section.dart';
 import 'version_section.dart';
 
-/// Settings' About tab: which Rift this is, on Windows, Linux and macOS the
-/// updater, and links to Rift's pages on the web. Where Rift replaces itself
-/// the updater's row already names the version, so the plain one is only for
-/// the copies that cannot.
+/// Settings' About tab: which Nightbarn this is, on Windows, Linux and macOS
+/// the updater, and links to Nightbarn's pages on the web. Where Nightbarn
+/// replaces itself the updater's row already names the version, so the plain
+/// one is only for the copies that cannot.
 class AboutContent extends StatelessWidget {
   const AboutContent({super.key});
 
@@ -41,7 +41,7 @@ class AboutContent extends StatelessWidget {
   static String? get _whereUpdatesCome {
     if (kIsWeb) return 'Reload the page to get the newest version.';
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'New versions come from Google Play, or joinrift.app if you '
+      return 'New versions come from Google Play, or nightbarn.app if you '
           'installed it from there.';
     }
     return null;

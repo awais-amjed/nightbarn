@@ -19,7 +19,7 @@ import 'enums/error_code.dart';
 /// first sign-in failed with a stack of class names.
 abstract final class CentralFailure {
   static const message =
-      "Can't reach Rift's account server. It may be down for a moment, so "
+      "Can't reach Nightbarn's account server. It may be down for a moment, so "
       "try again in a few minutes. If other sites don't load either, check "
       'your internet connection.';
 

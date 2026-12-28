@@ -35,7 +35,7 @@ Map<CallShortcut, String> deliveredKeys(Map<String, String> triggers) => {
     if (trigger.isNotEmpty) ?callShortcutForPortalId(id): trigger,
 };
 
-/// [stored] with each key the desktop reported in its place. A key Rift
+/// [stored] with each key the desktop reported in its place. A key Nightbarn
 /// cannot read, or none, leaves the stored one.
 CallShortcuts adoptDesktopKeys(
   CallShortcuts stored,

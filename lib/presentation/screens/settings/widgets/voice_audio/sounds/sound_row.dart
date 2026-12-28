@@ -12,7 +12,7 @@ import '../../../../../common/volume_slider.dart';
 import '../../../../../theme/app_text.dart';
 import '../../../../../theme/theme_context.dart';
 
-/// One of Rift's sounds: whether it plays, and how loud.
+/// One of Nightbarn's sounds: whether it plays, and how loud.
 ///
 /// Moving the slider plays the cue at the level it is moving through. A
 /// volume for a sound you cannot hear while choosing it is a number, and the

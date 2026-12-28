@@ -13,7 +13,7 @@ import 'pcm_level.dart';
 
 /// Opens a microphone of its own and reports its level, for the mic test in
 /// settings. On the desktop and the web it also plays the microphone back,
-/// so you hear what Rift hears ([HostPlatform.micTestPlaysBack]).
+/// so you hear what Nightbarn hears ([HostPlatform.micTestPlaysBack]).
 ///
 /// Deliberately the same measurement as the one running during a call — raw
 /// PCM through [PcmLevel] — so the meter reads the same whether it is watching

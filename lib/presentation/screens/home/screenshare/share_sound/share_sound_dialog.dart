@@ -18,7 +18,7 @@ import '../../../../theme/theme_context.dart';
 import '../sections/audio_source_section.dart';
 
 /// What the sound popup was answered with: the app whose sound goes with the
-/// window (null for every app but Rift), and whether to keep it for the
+/// window (null for every app but Nightbarn), and whether to keep it for the
 /// window's app.
 typedef ShareSoundAnswer = ({AudioSource? source, bool remember});
 

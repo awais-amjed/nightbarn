@@ -33,8 +33,8 @@ class ToastAction {
 /// Toastification's own styles are a separate design — a white card with its
 /// own type and radius — so on a dark palette an error arrived as the one
 /// bright rectangle in the app, and on any palette it was the one surface
-/// that had not been themed. This is the same popover the rest of Rift uses:
-/// [ThemeState.bgElevated] over [AppShadows.popover], [K.radiusCard], the
+/// that had not been themed. This is the same popover the rest of Nightbarn
+/// uses: [ThemeState.bgElevated] over [AppShadows.popover], [K.radiusCard], the
 /// [AppText] scale, and the status colour for the type.
 class AppToast extends StatelessWidget {
   /// The widest a toast gets. Narrower than toastification's 400 because the

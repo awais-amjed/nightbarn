@@ -109,13 +109,13 @@ void main() {
     expect(find.byIcon(Icons.people_alt_rounded), findsNothing);
   });
 
-  testWidgets('Home has your Rift account a tap away', (tester) async {
+  testWidgets('Home has your Nightbarn account a tap away', (tester) async {
     // A phone's window: the sheet closes itself anywhere wider.
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await pump(tester, onHome: true, onServer: false);
-    await tester.tap(find.byTooltip('Your Rift account'));
+    await tester.tap(find.byTooltip('Your Nightbarn account'));
     await tester.pumpAndSettle();
     expect(find.text('@nova_7'), findsOneWidget);
     expect(find.text('Copy handle'), findsOneWidget);
@@ -123,11 +123,11 @@ void main() {
 
   testWidgets('signed out, Home has no account button', (tester) async {
     await pump(tester, onHome: true, onServer: false, handle: null);
-    expect(find.byTooltip('Your Rift account'), findsNothing);
+    expect(find.byTooltip('Your Nightbarn account'), findsNothing);
   });
 
   testWidgets('a server has no account button', (tester) async {
     await pump(tester, onHome: false, onServer: true);
-    expect(find.byTooltip('Your Rift account'), findsNothing);
+    expect(find.byTooltip('Your Nightbarn account'), findsNothing);
   });
 }

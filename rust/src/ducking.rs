@@ -4,7 +4,7 @@
 //! communications device ("ducking", 80% by default), and tells any app that
 //! asks: `IAudioSessionManager2::RegisterDuckNotification` with no session
 //! of its own hears every duck and unduck, with the session that caused it.
-//! A session's id ends in `%b<pid>`, so Rift can tell its own call apart
+//! A session's id ends in `%b<pid>`, so Nightbarn can tell its own call apart
 //! from another app's. Measured Oct 10 2026 in the Windows 11 VM: playback
 //! opened through the communications role lowered a tone by 18 dB and fired
 //! one duck, and one unduck when it closed; the same speakers through the

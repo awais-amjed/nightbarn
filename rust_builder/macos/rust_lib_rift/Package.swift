@@ -1,9 +1,9 @@
 // swift-tools-version: 5.9
 //
-// Links Rift's Rust library into the Mac app when Flutter builds with Swift
-// Package Manager. The library is built elsewhere (scripts/macos/build_rust.sh
-// on Linux, or CI's Mac for a release) and copied to
-// Frameworks/librust_lib_rift.a beside this file before the app is built;
+// Links Nightbarn's Rust library into the Mac app when Flutter builds with
+// Swift Package Manager. The library is built elsewhere
+// (scripts/macos/build_rust.sh on Linux, or CI's Mac for a release) and copied
+// to Frameworks/librust_lib_rift.a beside this file before the app is built;
 // nothing here runs cargo. rust_lib_rift.podspec beside this folder is the
 // CocoaPods path, left for anyone building with Swift Package Manager off.
 //
@@ -14,7 +14,7 @@
 // release build's dead stripping, which in an executable otherwise keeps only
 // what the entry point reaches: without it the release app had lost every one
 // and stopped at RustLib.init, a black window (Dec 2 2026). It keeps every
-// other global too: RiftChat went from 25 MB to 61 MB. The libraries below are the ones rustc lists for the
+// other global too: Nightbarn went from 25 MB to 61 MB. The libraries below are the ones rustc lists for the
 // static library (rust/target/macos-link-libs.txt, from
 // `--print native-static-libs`): LiveKit's WebRTC needs most of them, and the
 // podspec never declared them. libSystem, libc and libm come with every link;

@@ -9,7 +9,7 @@
 //! GPL client cannot carry; FFmpeg's reaches NVIDIA's driver through MIT
 //! headers alone, opening its libraries at run time.
 //! On Windows LiveKit has no GPU encoder at all, and Media Foundation's, which
-//! Rift used before, ran past WebRTC's target whenever the target was below
+//! Nightbarn used before, ran past WebRTC's target whenever the target was below
 //! what the picture cost, so it was dropped (`CALLS.md`, "Encoding a share on
 //! the GPU").
 //! FFmpeg cannot be linked into this crate beside libwebrtc, which carries
@@ -180,7 +180,7 @@ fn library_path() -> Option<PathBuf> {
 
 fn load() -> Result<Library, String> {
     let path = library_path().ok_or("no path to the FFmpeg library")?;
-    // SAFETY: the library is Rift's own, built from native/ffenc, and runs no
+    // SAFETY: the library is Nightbarn's own, built from native/ffenc, and runs no
     // code on load beyond FFmpeg's static initialisers.
     let library = unsafe { Library::new(&path) }
         .map_err(|e| crate::logging::load_failure("FFmpeg's library", &path, &e.to_string()))?;

@@ -12,23 +12,23 @@ import 'hook_key_state.dart';
 /// The call shortcuts from the runner's hook (`KeyHook`), whichever window
 /// has focus.
 ///
-/// On Windows the hook hears a press with Rift in front too, so while this
+/// On Windows the hook hears a press with Nightbarn in front too, so while this
 /// runs the window's own key handler leaves the call shortcuts alone: a press
 /// heard twice would mute and unmute at once. Like push-to-talk's, the hook
 /// passes every key on, so the app in front still gets it.
 ///
-/// On a Mac it is the other way round ([leavesFrontToWindow]): with Rift in
-/// front the window acts and this does not. macOS can leave a tap in place
+/// On a Mac it is the other way round ([leavesFrontToWindow]): with Nightbarn
+/// in front the window acts and this does not. macOS can leave a tap in place
 /// that hears nothing (Input Monitoring taken away, or given and not yet in
 /// force), and the window standing down for it would leave the shortcuts dead
-/// in Rift too.
+/// in Nightbarn too.
 class HookCallShortcuts {
   final AppCubit _app;
   final LiveKitCubit _liveKit;
   final HookKeyState _keys = HookKeyState();
   StreamSubscription<HookKey>? _sub;
 
-  /// Whether presses made with Rift in front are the window's to act on.
+  /// Whether presses made with Nightbarn in front are the window's to act on.
   final bool leavesFrontToWindow;
 
   HookCallShortcuts(

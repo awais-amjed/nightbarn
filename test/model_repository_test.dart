@@ -215,7 +215,7 @@ void main() {
     await models.sweep([file]);
     expect(old.existsSync(), isFalse);
     expect(oldPart.existsSync(), isFalse);
-    // Another version of Rift may still be using it.
+    // Another version of Nightbarn may still be using it.
     expect(recent.existsSync(), isTrue);
     // This version's, however long since it was used.
     expect(target().existsSync(), isTrue);

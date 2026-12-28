@@ -6,7 +6,7 @@ import 'package:rift/data/classes/share_about.dart';
 import 'package:rift/data/classes/shared_window.dart';
 import 'package:rift/logic/services/share_about_describe.dart';
 
-/// What a sharer's Rift says its share shows (#24): a screen, an app or a
+/// What a sharer's Nightbarn says its share shows (#24): a screen, an app or a
 /// game, and never the window's title.
 void main() {
   final cs2Icon = Uint8List.fromList([1, 2, 3]);
@@ -134,7 +134,7 @@ void main() {
       selectedVideoSourceTitle: 'Inbox',
     );
 
-    test('is the one Rift listed, where Rift lists them', () {
+    test('is the one Nightbarn listed, where Nightbarn lists them', () {
       final picked = ShareAboutDescribe.pickedWindow(
         settings: saved,
         picksInApp: true,
@@ -168,8 +168,14 @@ void main() {
     // The browser's own picker chooses, and the track says what was picked;
     // every browser share was told as "Entire Screen" (review, Dec 8 2026).
     test('is what the browser says it picked', () {
-      expect(ShareAboutDescribe.ofBrowser('monitor').kind, ShareAboutKind.screen);
-      expect(ShareAboutDescribe.ofBrowser('window').kind, ShareAboutKind.window);
+      expect(
+        ShareAboutDescribe.ofBrowser('monitor').kind,
+        ShareAboutKind.screen,
+      );
+      expect(
+        ShareAboutDescribe.ofBrowser('window').kind,
+        ShareAboutKind.window,
+      );
       expect(ShareAboutDescribe.ofBrowser('browser').kind, ShareAboutKind.tab);
     });
 
@@ -190,7 +196,10 @@ void main() {
     });
 
     test('carries its sound', () {
-      expect(ShareAboutDescribe.ofBrowser('monitor', sound: true).sound, isTrue);
+      expect(
+        ShareAboutDescribe.ofBrowser('monitor', sound: true).sound,
+        isTrue,
+      );
       expect(ShareAboutDescribe.ofBrowser('monitor').sound, isFalse);
     });
   });

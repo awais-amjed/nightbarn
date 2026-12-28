@@ -27,16 +27,18 @@ class HostPlatform {
       !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
   /// Whether closing the window leaves the app running, as a Mac app's does:
-  /// Rift stays in the Dock and the menu bar, and quitting is the app's own
-  /// (Cmd+Q, or Quit in the menu bar icon's menu). So Rift's own quit ends
-  /// the app rather than closing the window, and the system's quit asks Rift
-  /// first, so the call is left and the open chat saved (`TrayService`).
+  /// Nightbarn stays in the Dock and the menu bar, and quitting is the app's
+  /// own (Cmd+Q, or Quit in the menu bar icon's menu). So Nightbarn's own quit
+  /// ends the app rather than closing the window, and the system's quit asks
+  /// Nightbarn first, so the call is left and the open chat saved
+  /// (`TrayService`).
   static bool get keepsRunningWithWindowClosed => !kIsWeb && Platform.isMacOS;
 
   /// Whether the window keeps the system's own close, minimise and zoom
-  /// buttons in Rift's title bar, rather than Rift drawing its own: a Mac's
-  /// traffic lights, at the left, which every Mac app has and Mac users
-  /// reach for. Rift's bar leaves room for them and hides them with itself.
+  /// buttons in Nightbarn's title bar, rather than Nightbarn drawing its own: a
+  /// Mac's traffic lights, at the left, which every Mac app has and Mac users
+  /// reach for. Nightbarn's bar leaves room for them and hides them with
+  /// itself.
   static bool get drawsSystemWindowButtons => !kIsWeb && Platform.isMacOS;
 
   /// Whether the display has cutouts and system bars to keep clear of.
@@ -66,15 +68,15 @@ class HostPlatform {
       defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS;
 
-  /// Whether streams and Rift's own sounds can play on a device apart from
-  /// the call's: where Rift plays both itself, on a device it opens (the watch
-  /// connection's sound player, the cue player). Elsewhere a share's sound
-  /// comes through the call, and the sounds play on the system's default.
+  /// Whether streams and Nightbarn's own sounds can play on a device apart from
+  /// the call's: where Nightbarn plays both itself, on a device it opens (the
+  /// watch connection's sound player, the cue player). Elsewhere a share's
+  /// sound comes through the call, and the sounds play on the system's default.
   /// The Mac plays both through CoreAudio (not yet driven on a Mac).
   static bool get splitsSoundOutputs =>
       !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
-  /// Whether the call shortcuts work with Rift in the background: the
+  /// Whether the call shortcuts work with Nightbarn in the background: the
   /// Windows hook, the Linux desktop's portal, and the Mac runner's event tap
   /// once Input Monitoring is allowed ([hookNeedsPermission]; driven on a Mac
   /// Dec 2 2026).
@@ -89,14 +91,14 @@ class HostPlatform {
 
   /// Whether that hook hears nothing until the user allows it in the system's
   /// settings: macOS's Input Monitoring. Until then the keys work only in
-  /// Rift's window, and Settings says so, with a way to the pane.
+  /// Nightbarn's window, and Settings says so, with a way to the pane.
   static bool get hookNeedsPermission => !kIsWeb && Platform.isMacOS;
 
-  /// Whether the last stretch of a call can be kept for clips: where Rift
+  /// Whether the last stretch of a call can be kept for clips: where Nightbarn
   /// taps libwebrtc's playout (`native/call_clip`), in the runner on Windows
   /// and Linux, and on the Mac through flutter_webrtc's audio processing
   /// (not yet driven on a Mac). The phones and the browser play the call
-  /// where Rift cannot reach it.
+  /// where Nightbarn cannot reach it.
   static bool get clipsCalls =>
       !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
@@ -104,7 +106,7 @@ class HostPlatform {
   ///
   /// Windows has WASAPI loopback and Linux has PulseAudio monitors. A Mac has
   /// ScreenCaptureKit's audio of whatever Apple's picker chose: every app's
-  /// for a screen, the window's app's for a window, Rift's own left out
+  /// for a screen, the window's app's for a window, Nightbarn's own left out
   /// (`rust/src/sharing/audio/macos.rs`; not yet driven on a Mac). Elsewhere
   /// the toggle is hidden and the share is video only rather than a toggle
   /// that does nothing.
@@ -131,25 +133,26 @@ class HostPlatform {
 
   /// Whether H264 is only ever encoded on the GPU here, never on the CPU
   /// (`ARCHITECTURE.md`, "Encoding a share on the GPU"), so the codec is
-  /// offered only where a GPU encoder works. Rift encodes it itself: through
-  /// FFmpeg's NVENC, AMF or Quick Sync on Windows, its NVENC or VAAPI on
-  /// Linux, and VideoToolbox's hardware encoder on the Mac (not yet driven on
-  /// a Mac).
+  /// offered only where a GPU encoder works. Nightbarn encodes it itself:
+  /// through FFmpeg's NVENC, AMF or Quick Sync on Windows, its NVENC or VAAPI
+  /// on Linux, and VideoToolbox's hardware encoder on the Mac (not yet driven
+  /// on a Mac).
   static bool get encodesH264OnGpuOnly =>
       !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
-  /// Whether a release of Rift can replace itself here (`rust/src/updater`):
-  /// Velopack's installer on Windows, its AppImage on Linux and its
-  /// `Rift.app` on macOS (driven on a Mac Dec 2 2026). Whether this particular
-  /// copy was installed that way is `UpdateRepository`'s answer.
+  /// Whether a release of Nightbarn can replace itself here
+  /// (`rust/src/updater`): Velopack's installer on Windows, its AppImage on
+  /// Linux and its `Nightbarn.app` on macOS (driven on a Mac Dec 2 2026).
+  /// Whether this particular copy was installed that way is
+  /// `UpdateRepository`'s answer.
   static bool get selfUpdates =>
       !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
   /// Whether a release arrives as an AppImage, so a copy that cannot update
-  /// itself is one run some other way than the AppImage from joinrift.app.
+  /// itself is one run some other way than the AppImage from nightbarn.app.
   static bool get updatesAsAppImage => !kIsWeb && Platform.isLinux;
 
-  /// Whether updating needs `Rift.app` in Applications: one opened from
+  /// Whether updating needs `Nightbarn.app` in Applications: one opened from
   /// anywhere else (Downloads, the disk image) cannot replace itself.
   static bool get updatesFromApplications => !kIsWeb && Platform.isMacOS;
 
@@ -167,10 +170,10 @@ class HostPlatform {
   /// player of its own.
   static bool get micTestPlaysBack => kIsWeb || micTestReadsDevice;
 
-  /// Whether Rift's own sounds can be played on a chosen output device. The
-  /// audio player cannot pick one on the desktop, so Windows, Linux and macOS
-  /// play them through the Rust library (`api/cue.rs`; CoreAudio on the Mac,
-  /// driven there Dec 1 2026); elsewhere they stay on the player and the
+  /// Whether Nightbarn's own sounds can be played on a chosen output device.
+  /// The audio player cannot pick one on the desktop, so Windows, Linux and
+  /// macOS play them through the Rust library (`api/cue.rs`; CoreAudio on the
+  /// Mac, driven there Dec 1 2026); elsewhere they stay on the player and the
   /// system's choice.
   static bool get playsCuesOnChosenOutput =>
       !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
@@ -199,7 +202,7 @@ class HostPlatform {
       !kIsWeb && (Platform.isWindows || Platform.isMacOS);
 
   /// Whether a WebM sound the Rust library cannot decode is handed to the
-  /// system's player as it came. Rift's reader takes WebM Opus and nothing
+  /// system's player as it came. Nightbarn's reader takes WebM Opus and nothing
   /// else; Media Foundation reads Matroska with other codecs too, and the
   /// Mac's player reads no WebM at all.
   static bool get playsUndecodedWebm => !kIsWeb && !Platform.isMacOS;
@@ -239,7 +242,7 @@ class HostPlatform {
   static bool get listsDefaultAudioDevice =>
       !kIsWeb && (Platform.isLinux || Platform.isMacOS);
 
-  /// Whether Rift has to watch for audio devices coming and going itself.
+  /// Whether Nightbarn has to watch for audio devices coming and going itself.
   /// WebRTC never reports a change on Linux, where its device observer is
   /// not implemented, and on Windows it did not report the default changing
   /// (Windows 10 VM, Nov 29 2026), which a call on "System default" follows
@@ -252,9 +255,9 @@ class HostPlatform {
       !kIsWeb && (Platform.isLinux || Platform.isWindows || Platform.isMacOS);
 
   /// Whether a call on "System default" has to be moved to a new default by
-  /// Rift. WebRTC's device module on Windows opens the endpoint it was given
-  /// by id and stays there; on Linux and the Mac its default entry follows
-  /// the system, and in a browser the browser does. See
+  /// Nightbarn. WebRTC's device module on Windows opens the endpoint it was
+  /// given by id and stays there; on Linux and the Mac its default entry
+  /// follows the system, and in a browser the browser does. See
   /// `AudioDevices.movedTo`.
   static bool get followsDefaultAudioDeviceByHand =>
       !kIsWeb && Platform.isWindows;
@@ -262,18 +265,18 @@ class HostPlatform {
   /// Whether the OS lowers other applications' volume during a call.
   ///
   /// Windows does, and keeps the choice in its own Sound window; nothing else
-  /// Rift runs on has the behaviour. The settings pane explains it and opens
-  /// that window there, and shows nothing about it elsewhere.
+  /// Nightbarn runs on has the behaviour. The settings pane explains it and
+  /// opens that window there, and shows nothing about it elsewhere.
   static bool get ducksOtherApps => !kIsWeb && Platform.isWindows;
 
   /// Whether push-to-talk can be offered at all.
   ///
   /// Windows has a keyboard hook that sees the key in any app. Linux has the
   /// desktop's GlobalShortcuts portal for that, and falls back to the key
-  /// working only while Rift is focused where the portal is missing. macOS
+  /// working only while Nightbarn is focused where the portal is missing. macOS
   /// has the runner's event tap, which hears other apps once Input Monitoring
-  /// is allowed, and the key works in Rift's window until then (driven on a
-  /// Mac Dec 2 2026).
+  /// is allowed, and the key works in Nightbarn's window until then (driven on
+  /// a Mac Dec 2 2026).
   static bool get hasPushToTalk =>
       !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
@@ -287,41 +290,42 @@ class HostPlatform {
   /// Return and Delete (`KeyShortcut.macKeyName`).
   static bool get namesKeysLikeAMac => !kIsWeb && Platform.isMacOS;
 
-  /// Whether Rift starts itself again after the GPU its window draws with is
-  /// reset (`GpuReset`). Only the Windows runner watches for one
+  /// Whether Nightbarn starts itself again after the GPU its window draws with
+  /// is reset (`GpuReset`). Only the Windows runner watches for one
   /// (`gpu_watch.cpp`).
   static bool get restartsAfterGpuReset => !kIsWeb && Platform.isWindows;
 
   // ── Screen share ──────────────────────────────────────────
 
-  /// Whether the share's source is chosen in Rift's own dialog.
+  /// Whether the share's source is chosen in Nightbarn's own dialog.
   ///
   /// Linux under Wayland asks the desktop's portal instead, so there is no
   /// list to show up front and nothing to require before starting. X11 lets
-  /// Rift list every window itself. A Mac asks Apple's picker: ScreenCaptureKit
-  /// lists only the picker's placeholder, never the screens, and capturing
-  /// without the picker brings macOS's recurring prompt to allow it.
+  /// Nightbarn list every window itself. A Mac asks Apple's picker:
+  /// ScreenCaptureKit lists only the picker's placeholder, never the screens,
+  /// and capturing without the picker brings macOS's recurring prompt to allow
+  /// it.
   static bool get picksShareSourceInApp =>
       !kIsWeb && !(Platform.isLinux && _underWayland) && !Platform.isMacOS;
 
   /// Whether a share can be captured on the GPU, so the choice is offered.
   ///
-  /// Every Windows build, whatever its GPU: the share takes Rift's own
+  /// Every Windows build, whatever its GPU: the share takes Nightbarn's own
   /// capture there by default, and turning it off is always safe. Linux
-  /// only under Wayland, where Rift has its own capture. Every Mac: a share
-  /// in H264 or H265 takes Rift's own ScreenCaptureKit stream, its pictures
-  /// staying on the GPU for VideoToolbox; off, libwebrtc's capturer reads them
-  /// from memory (not yet driven on a Mac).
+  /// only under Wayland, where Nightbarn has its own capture. Every Mac: a
+  /// share in H264 or H265 takes Nightbarn's own ScreenCaptureKit stream, its
+  /// pictures staying on the GPU for VideoToolbox; off, libwebrtc's capturer
+  /// reads them from memory (not yet driven on a Mac).
   static bool get capturesShareOnGpu =>
       !kIsWeb &&
       (Platform.isWindows ||
           (Platform.isLinux && _underWayland) ||
           Platform.isMacOS);
 
-  /// Whether Rift runs the desktop's window picker itself, before the share,
-  /// to learn which app the window belongs to (`WindowSharePortal`). Only
-  /// GNOME and KDE save that where Rift can read it; elsewhere under Wayland
-  /// the capture asks with no app known, and the sound is picked in the
+  /// Whether Nightbarn runs the desktop's window picker itself, before the
+  /// share, to learn which app the window belongs to (`WindowSharePortal`).
+  /// Only GNOME and KDE save that where Nightbarn can read it; elsewhere under
+  /// Wayland the capture asks with no app known, and the sound is picked in the
   /// share dialog.
   static bool get picksShareWindowItself =>
       !kIsWeb && Platform.isLinux && _underWayland && _savesPickedApp;
@@ -358,10 +362,10 @@ class HostPlatform {
   /// hides it only in its own window. Elsewhere Auto draws it.
   static bool get hidesShareCursorInGames => !kIsWeb && Platform.isWindows;
 
-  /// Whether a screen share's sound is picked by hand: every app but Rift,
+  /// Whether a screen share's sound is picked by hand: every app but Nightbarn,
   /// or one PulseAudio stream. Linux cannot tell which app a window's sound
   /// comes from; Windows finds it by the window's process, and takes every
-  /// app's but Rift's for a whole screen. A Mac takes the sound of what
+  /// app's but Nightbarn's for a whole screen. A Mac takes the sound of what
   /// Apple's picker chose, the same way round, so it lists nothing.
   static bool get picksShareAudioSource => !kIsWeb && Platform.isLinux;
 

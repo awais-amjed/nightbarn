@@ -16,7 +16,7 @@ lk.ConnectException _connect(
 void main() {
   group('ConnectionFailure.from', () {
     test('reads a 404 as the call having closed itself, not as a refusal', () {
-      // Rift's edge function creates the room when it mints a token, and
+      // Nightbarn's edge function creates the room when it mints a token, and
       // LiveKit reaps empty rooms — so a cached token can arrive at a room that
       // no longer exists. Retrying re-mints, which re-creates it.
       final failure = ConnectionFailure.from(

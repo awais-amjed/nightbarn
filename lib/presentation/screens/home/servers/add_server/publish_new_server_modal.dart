@@ -49,7 +49,7 @@ import '../../../../theme/theme_context.dart';
 /// form, because publishing needs things that do not exist until then: the
 /// server's id, and an admin session to mint the listing's invite with. Asking
 /// in the form would only have recorded an intention, and an intention that
-/// fails — no Rift account, no handle — fails after the dialog has closed,
+/// fails — no Nightbarn account, no handle — fails after the dialog has closed,
 /// where there is nothing left to say it in.
 class PublishNewServerModal extends StatefulWidget {
   /// Ends the whole add-server flow, published or not.
@@ -87,7 +87,7 @@ class _PublishNewServerModalState extends State<PublishNewServerModal> {
 
   bool _publishing = false;
 
-  /// Whether the listing's join link needs a Rift account. Off by default;
+  /// Whether the listing's join link needs a Nightbarn account. Off by default;
   /// changed later under Discovery.
   bool _needsAccount = false;
   String? _error;
@@ -222,8 +222,8 @@ class _PublishNewServerModalState extends State<PublishNewServerModal> {
           ? _form()
           : NoCentralAccount(
               need:
-                  'The directory lives on the Rift central server, so listing '
-                  'a server needs a Rift account. '
+                  'The directory lives on the Nightbarn central server, so listing '
+                  'a server needs a Nightbarn account. '
                   '${widget.joined ? 'The server works' : 'Your server is made and works'} '
                   'exactly as it should without one — share its invite link '
                   'from the server menu.',
@@ -256,7 +256,7 @@ class _PublishNewServerModalState extends State<PublishNewServerModal> {
           const SizedBox(height: 16),
         ],
         Text(
-          'A listed server can be found and joined by anyone with a Rift '
+          'A listed server can be found and joined by anyone with a Nightbarn '
           'account, without an invite from you. Either answer can be changed '
           'later, under Discovery in the server settings.',
           style: AppText.secondary.copyWith(color: themeState.textSecondary),
@@ -280,7 +280,7 @@ class _PublishNewServerModalState extends State<PublishNewServerModal> {
         ),
         const SizedBox(height: 12),
         CheckboxRow(
-          label: 'People joining from the directory need a Rift account',
+          label: 'People joining from the directory need a Nightbarn account',
           value: _needsAccount,
           onChanged: (value) {
             if (!_publishing) setState(() => _needsAccount = value);

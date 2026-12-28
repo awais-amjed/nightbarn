@@ -138,7 +138,7 @@ void main() {
         ),
         serverId: 's1',
         channelId: 'c1',
-        place: 'General · Rift Test',
+        place: 'General · Nightbarn Test',
         fromDmCall: false,
       ),
     );
@@ -149,6 +149,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.state.clippingEnabled, isFalse);
     expect(find.text('Recent clips'), findsOneWidget);
-    expect(find.text('General · Rift Test'), findsOneWidget);
+    expect(find.text('General · Nightbarn Test'), findsOneWidget);
   });
 }

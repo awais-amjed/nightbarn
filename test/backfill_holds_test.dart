@@ -31,7 +31,7 @@ void main() {
     expect(_hold(isPhone: true), isNull);
   });
 
-  // Each is the person's choice. A call is off by default (Rift is mostly
+  // Each is the person's choice. A call is off by default (Nightbarn is mostly
   // open during one, and someone who only opens it then would otherwise
   // never get their history); a game and mobile data are on.
   test('a call holds it only when the person chose that', () {

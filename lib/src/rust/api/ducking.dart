@@ -24,7 +24,7 @@ class DuckingEvent {
   final bool ducked;
 
   /// Whether this process's call caused it. Another app's call ducks too,
-  /// and is not Rift's to explain.
+  /// and is not Nightbarn's to explain.
   final bool byRift;
 
   /// The file name of the program whose call it is.

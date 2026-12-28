@@ -16,7 +16,7 @@ class AudioDeviceLists extends Equatable {
   final Map<String, AudioEndpoint> inputFormats;
   final Map<String, AudioEndpoint> outputFormats;
 
-  /// Whether the lists have been read at all since Rift started.
+  /// Whether the lists have been read at all since Nightbarn started.
   final bool loaded;
 
   /// Why the last read failed. The lists from the read before it stay.

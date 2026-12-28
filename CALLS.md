@@ -117,7 +117,7 @@ and voice topics and join the next one's, then read its call roster and its
 first page of members, a round trip each, so on a slow link the Online group
 and the people in calls arrived well after the channels. Now they are already
 there. It also means a member counts as online on every server they are on
-while Rift is open, rather than only on the one they are reading. Each server
+while Nightbarn is open, rather than only on the one they are reading. Each server
 pays for its own members only: their presence entries and call moves, on the
 socket the unread badges already held open, and two topics each against the
 console's allowance of 1,000 per member.
@@ -165,7 +165,7 @@ fixed on Linux on Nov 24 2026 (`TESTING.md`).
 ## A call that loses its connection — [Implemented December 2026]
 
 LiveKit reconnects a call by itself, first by resuming the session and then
-by a full reconnect, a fresh join under the same identity. Rift joins the
+by a full reconnect, a fresh join under the same identity. Nightbarn joins the
 call again from the start, with a fresh token, when LiveKit gives the call
 up (`VoiceRejoin`). Each try ends in the next one, in the call coming back, or
 in the call given up, so the chain has to end, and twice it did not:
@@ -178,12 +178,12 @@ in the call given up, so the chain has to end, and twice it did not:
 - A server's `Leave` with `DISCONNECT` that arrives during a full reconnect
   closes the engine for good, and the room dropped the event, as it drops
   every disconnect while a full reconnect runs. Nothing then tried again or
-  told Rift, and the call sat reconnecting until somebody left it. The
+  told Nightbarn, and the call sat reconnecting until somebody left it. The
   usual sender is the server meeting the reconnect's own earlier join, let
   in late once it could be reached, as a duplicate identity.
 
 Both are patches to the SDK's copy (`third_party/livekit_client`, patches 17
-and 18). Behind them Rift watches a reconnect (`K.callReconnectStall`, two
+and 18). Behind them Nightbarn watches a reconnect (`K.callReconnectStall`, two
 minutes): one that goes that long without its next try is given up and the
 call joined again. A duplicate identity during a reconnect is joined again
 too: an identity names the device, so the other connection is this
@@ -195,7 +195,7 @@ reconnecting…") rather than blaming the mic. One that fails on a room the
 call has since left is dropped: the rejoin already did what was pressed.
 
 From a friend's report on Windows (Dec 3 2026): unmuting failed for an hour
-after their connection dropped, each time with "Rift could not open your
+after their connection dropped, each time with "Nightbarn could not open your
 microphone". Reproduced and fixed on Linux on Dec 4 2026 (`TESTING.md`).
 What LiveKit does during a call now goes into the app's log
 (`LiveKitLog`): its warnings in a release build, its detail in a debug one,
@@ -311,7 +311,7 @@ lone screen at once: that screen is likely the one already shared.
 
 **The order differs by platform.** On Windows the old capture stops before
 the new one starts: a share has one GPU device, and a screen can be
-duplicated once per process. The pick was made in Rift's own list, so the
+duplicated once per process. The pick was made in Nightbarn's own list, so the
 gap is only the capture's start, about 200 ms window to window. On Linux
 the new capture starts beside the old one, and the old one stops at the
 new one's first picture. Under Wayland the desktop's picker comes up only
@@ -329,7 +329,7 @@ window's opening publishes a fresh one at whatever quality was set
 meanwhile, and the viewer gets it without pressing Watch.
 
 **Sound follows the new source.** On Windows a window's sound is its
-process's, and a screen's is everything but Rift. On Linux a switch to a
+process's, and a screen's is everything but Nightbarn. On Linux a switch to a
 window with sound on asks for its sound the way a new share does (the
 sound step); a switch to a screen keeps the sound already chosen.
 
@@ -339,7 +339,7 @@ the reason, as a failed quality change does.
 
 **Windows 10 lists screens with libwebrtc's DXGI capturer,** which
 duplicates every output to count them and leaves out a GPU whose output
-this process is already duplicating. While Rift's own duplication held the
+this process is already duplicating. While Nightbarn's own duplication held the
 shared screen, the list showed only the other screen, and the dialog took
 it for the only one and switched to it, unasked (Nov 20 2026). The shared
 screen is now put back in the list (`sources::with_shared_screen`) where the
@@ -356,7 +356,7 @@ its output: Linux X11 and Wayland switches (owner driving), and in the
 Windows 11 VM on its NVIDIA GPU, H264 window to window, window to screen,
 screen to a minimised window with a quality change while it waited, and a
 VP9 switch of one size; in the Windows 10 VM on its NVIDIA GPU with two
-screens, the shared screen marked in its place while Rift's duplication held
+screens, the shared screen marked in its place while Nightbarn's duplication held
 it, then screen to screen, screen to window and back. Not proven: a real X11 screen (Xwayland films a black
 one), and a Linux window closing after its new capture has started.
 
@@ -370,13 +370,13 @@ with no list, thumbnail or permission check, and libwebrtc's ScreenCaptureKit
 capturer puts the picker up as it starts: a screen through its screen capturer,
 whose picker offers displays only, and a window through its generic one, which
 offers windows beside displays and opens on displays. The picker grants the
-capture itself, per share, so Rift never asks for Screen Recording.
+capture itself, per share, so Nightbarn never asks for Screen Recording.
 
 The picker waits on a person, so the capture says so as it starts
 (`Progress::Picking`) and the share waits up to 10 minutes for a choice, as
 for the Wayland portal; the pick starts the first picture's usual 10 s. libwebrtc
 reports a picker closed without a choice, one that could not open and a
-stream macOS would not start all as the same permanent failure, so Rift
+stream macOS would not start all as the same permanent failure, so Nightbarn
 listens to the picker beside it (`screenshare::picker_mac`, an Objective-C
 observer on the app's `SCContentSharingPicker`) and words the failure by its
 answer (`picker::why_no_picture`): closed without a choice is the portal's
@@ -396,7 +396,7 @@ of service (`priority::raise_this_thread`), as Windows raises their priority.
 Opening the picker on windows for A window needs libwebrtc's window capturer
 to be ScreenCaptureKit's with only the single-window mode, a patch to the
 Mac's libwebrtc build (the LiveKit fork's `rift-mac-picker` branch, not yet
-built); Rift then asks for a window capturer instead of the generic one
+built); Nightbarn then asks for a window capturer instead of the generic one
 (`sources::window_type`).
 
 Driven on a Mac mini on Dec 2 2026, watched from Linux: a screen picked
@@ -404,19 +404,19 @@ Driven on a Mac mini on Dec 2 2026, watched from Linux: a screen picked
 (before this the pick had to land within the first picture's 10 s). A
 cancel said nothing, on a new share and on a switch, and the share went on.
 The generic picker, "Share a Window or Entire Screen", picks a window by
-hovering it. Stop Sharing in the menu bar ends the share in Rift. A call
+hovering it. Stop Sharing in the menu bar ends the share in Nightbarn. A call
 that ends while the picker is up leaves the picker on screen; a pick in it
 then starts nothing.
 
 The menu bar's own Add Windows… and Change Shared Content (macOS's, while a
-share runs) are not offered: what is shared changes through Rift's Switch,
+share runs) are not offered: what is shared changes through Nightbarn's Switch,
 which starts a new capture at the new content's size. Offered, libwebrtc's
 capturer followed them into the stream it had, so a window changed for the
 screen went out at the window's size, letterboxed, and choosing the screen
-there made macOS ask for Screen Recording (replayd, not Rift; Dec 2 2026).
-Rift turns them off in the picker's default configuration before each
+there made macOS ask for Screen Recording (replayd, not Nightbarn; Dec 2 2026).
+Nightbarn turns them off in the picker's default configuration before each
 capture starts (`picker_mac.m`), which libwebrtc keeps, setting only the
-picker's modes; Rift's own stream turns them off too (`sck_capture.m`).
+picker's modes; Nightbarn's own stream turns them off too (`sck_capture.m`).
 Driven Dec 4 2026: the menu bar's panel for a VP9 window share showed only
 the window and Stop Sharing.
 
@@ -482,7 +482,7 @@ being sent, yet viewers stay black (Nov 6 2026, every H264 encoder held by
 codec with the track's every 3 seconds. On a difference, someone in another app, the usual
 place for a person sharing a phone, gets a notification of its own that pops up, on its own
 channel, since the call's notification changes without a sound and was missed. The call's
-notification says so too, and a toast does once they are in Rift; the pop-up goes when the
+notification says so too, and a toast does once they are in Nightbarn; the pop-up goes when the
 share ends. Frame counts look healthy throughout, so they would not do. The move
 happens only when a frame arrives, which a still screen gets from the repeat below:
 a failed share left untouched warned about 2 seconds later. A share that fails with
@@ -565,17 +565,17 @@ phone and a Linux desktop. At 60 picked, Chrome encoded 55 frames a second of a 
 in H264 (OpenH264, in software: Linux Chrome had no hardware H264 there), 9.5 ms a frame, with no
 quality limitation reported.
 
-## Rift's sounds beside other apps — [Implemented November 2026]
+## Nightbarn's sounds beside other apps — [Implemented November 2026]
 
-On Android, Rift's sounds play over whatever else is playing and take no audio
+On Android, Nightbarn's sounds play over whatever else is playing and take no audio
 focus. That covers the cues, the message chime, the rings, the soundboard and
 voice notes: everything a phone plays through `audioplayers`.
 
 The player's default is the whole focus, and an app that loses it is meant to
 stop and stay stopped. So the cue for a started share or a new watcher paused a
 video in YouTube or Jellyfin until it was pressed again. The phone's focus log
-showed it on Nov 6 2026 (SM-A566B, `adb shell dumpsys audio`): Rift's request,
-then Jellyfin's loss a millisecond later, and only Rift letting go when the
+showed it on Nov 6 2026 (SM-A566B, `adb shell dumpsys audio`): Nightbarn's request,
+then Jellyfin's loss a millisecond later, and only Nightbarn letting go when the
 sound ended.
 
 `SoundService.playBesideOtherAppsOnAndroid` sets this once at startup. Setting
@@ -599,7 +599,7 @@ that gives three kinds of sound a device each (`SoundKind`, `SoundOutputs`):
   through Rust*), on a stream of its own (`streamOutputId`). A share the call
   watches instead plays with the call: libwebrtc has one playout device per
   process, so a track of the call cannot be sent elsewhere.
-- **Sounds:** Rift's cues, through the cue player (`dingOutputId`).
+- **Sounds:** Nightbarn's cues, through the cue player (`dingOutputId`).
 
 A chat video and a chat sound play on the main output (`outputDeviceId`), both
 through the chat video player (`ChatClip`, `ChatSoundPlayer`). Until Dec 26 2026
@@ -643,7 +643,7 @@ library's CoreAudio module (`rust/src/coreaudio`), by the id WebRTC's Mac
 module lists each device under, its CoreAudio UID. Like Linux, the call's
 "System default" is WebRTC's own entry (id `"default"`), which keeps its audio
 engine on the system's default route as it moves, so nothing follows by hand;
-Rift's own streams on "System default" use Apple's default output unit, which
+Nightbarn's own streams on "System default" use Apple's default output unit, which
 moves by itself. WebRTC's module reports devices added and removed but never
 the default moving, so the changes come from the same Rust watch
 (`device_watch`, CoreAudio's notifications). The fold is on there too, since
@@ -660,7 +660,7 @@ the system default whatever was chosen. Decoding a two-second clip took
 23–57 ms on Linux in each format uploads allow (mp3, m4a, wav, ogg, opus;
 Nov 16, `live_sound_decodes_to_stereo`).
 
-A clip in Ogg is decoded by Rift itself, on Windows and the Mac
+A clip in Ogg is decoded by Nightbarn itself, on Windows and the Mac
 (`clips/sound_ogg.rs`):
 Vorbis by lewton, Opus by the libopus inside libwebrtc. Windows has no Ogg
 reader for a desktop app, Media Foundation answering every one with no byte
@@ -708,7 +708,7 @@ that waits on that thread in the meantime holds the screen still. Traced on Nov
 13 2026 with Perfetto on the owner's SM-A566B: the Connecting screen stood still
 for about 0.75 s, and leaving stuttered halfway through the page's slide.
 
-So Rift keeps its own calls out of that moment:
+So Nightbarn keeps its own calls out of that moment:
 
 - A remote track's volume is set only when it changes (`_applyAudioSetting`).
   A new track already plays at 100%, and setting it again waited 361 ms.
@@ -730,26 +730,26 @@ phone, now after the Connecting screen has gone. Ending that would mean
 flutter_webrtc answering off the main thread. flutter_webrtc also lists the
 phone's hardware codecs on the first call of a run (89 ms).
 
-## Watching while Rift cannot be seen — [Implemented October 2026]
+## Watching while Nightbarn cannot be seen — [Implemented October 2026]
 
-A watched stream's picture is turned off while nobody can see Rift: minimised,
+A watched stream's picture is turned off while nobody can see Nightbarn: minimised,
 hidden to the tray, or covered by another app's window (`_PicturePauseMixin`).
 The video publication is disabled, as a deafen disables a voice, so the server
 stops sending it and there is nothing to decode or draw. The stream stays
 watched: its sound plays on, and the watching attribute is left alone, so the
-sharer and the others still see you watching. Once Rift can be seen again the
+sharer and the others still see you watching. Once Nightbarn can be seen again the
 publication is handed back to adaptive stream (`clearEnabled`,
 `third_party/livekit_client/RIFT_PATCHES.md` patch 4); `enable()` would keep it
 on for good, drawn anywhere or not. With this client the only viewer, the
 server then has nobody to send the picture to, as when nobody watches
 (dynacast, above); the sharer's side of that was not read.
 
-A picture that arrives while Rift cannot be seen starts off as well. One does:
+A picture that arrives while Nightbarn cannot be seen starts off as well. One does:
 a stream that drops out and comes back within `WatchResume`'s 30 s is watched
 again by itself, minimised or not. LiveKit's server (1.13) turns a disabled
 track back on when it binds it under adaptive stream, so that the client says
 what it can see again (`SubscribedTrack.Bound`), and the SDK's `disable()` does
-not say anything twice. So such a picture played on unseen until Rift was
+not say anything twice. So such a picture played on unseen until Nightbarn was
 restored. The SDK now says it again when the server reports the track sending
 (`third_party/livekit_client/RIFT_PATCHES.md` patch 5).
 
@@ -763,16 +763,16 @@ paused or detached. On Windows the lifecycle reported only the focus while Dart 
 a thread of its own (Oct to Nov 2026), and it is not checked since. The Windows
 runner says it either way (`SeenWatch`, `rift/window_seen`). It reports
 minimised, hidden or on another virtual desktop, and covered: a window of
-another app is above Rift in the order windows are drawn and covers all of Rift
+another app is above Nightbarn in the order windows are drawn and covers all of Nightbarn
 that is on screen. That is usually the foreground window, but not always: a
-borderless game over Rift on one monitor still covers it while a browser on the
-other has the focus, so every window above Rift is asked (Nov 29). The desktop,
+borderless game over Nightbarn on one monitor still covers it while a browser on the
+other has the focus, so every window above Nightbarn is asked (Nov 29). The desktop,
 a click-through or see-through overlay and a cloaked window cover nothing. It looks again when
 the foreground changes, when any window finishes moving or sizing or is
-minimised or restored (WinEvent hooks), when Rift's own window moves, shows,
+minimised or restored (WinEvent hooks), when Nightbarn's own window moves, shows,
 hides or changes place in that order, and once a second while another app is in
-front or Rift cannot be seen. A game going fullscreen after it took the
-foreground is caught by that last check. Rift partly covered, or beside a
+front or Nightbarn cannot be seen. A game going fullscreen after it took the
+foreground is caught by that last check. Nightbarn partly covered, or beside a
 fullscreen window on another monitor, keeps its pictures. So does a phone's
 floating window. The Mac runner says it from the window's occlusion state,
 which macOS keeps itself: minimised, hidden, closed, on another Space, or
@@ -792,19 +792,19 @@ a CS2 share at 1080p60 in H264, in % of one core, with frames drawn a second:
 In the call and not watching it was 8%. Beside the stand-in game, its frames
 taking over 1.5 times its fastest went from 1.57–1.70% to 0.22–0.28%. Received
 data fell to about 25 kbit/s, the call's voices. The picture was back 97–186 ms
-after Rift could be seen. A sharer's rejoin while Rift was minimised left it at 4
+after Nightbarn could be seen. A sharer's rejoin while Nightbarn was minimised left it at 4
 frames a second, against 38 before patch 5, and back 255 ms after a restore. Not yet measured on a phone, where the
 background is paused.
 
 The stats stop with the picture. The call's connection line (`VoiceStatsCubit`)
 asked WebRTC for its stats every second and redrew the window on each new ping,
 and a watched stream's (`StreamStatsPoller`) did the same, whether or not
-anybody could see Rift. Since Nov 25 2026 neither polls while nobody can, and
+anybody could see Nightbarn. Since Nov 25 2026 neither polls while nobody can, and
 the stream's polls only while its stats card is open or the sharer has not said
 what it sends. Their part of the 3 frames a second above has not been measured.
 
 **On Linux, X11 has the lifecycle, and Wayland the runner.** Under X11 GTK
-reports a window minimised or hidden by Rift itself (the title bar's close, to
+reports a window minimised or hidden by Nightbarn itself (the title bar's close, to
 the tray), and Flutter's Linux embedder turns that into `hidden`. Measured Oct
 26 2026 on the same laptop under X11, watching a 1080p60 H264 share: 52% of a
 core in front, 9% minimised and 10% hidden to the tray, against 27% minimised
@@ -815,23 +815,23 @@ is still asked for frames, so covered is not detected there.
 
 Under Wayland GTK 3 never hears minimised: xdg-shell has no such state, and the
 suspended state GNOME sends instead is one GTK 3 does not read, so the
-lifecycle stayed resumed and Rift went on receiving, decoding and drawing the
+lifecycle stayed resumed and Nightbarn went on receiving, decoding and drawing the
 stream. The runner tells Dart instead, on the channel Windows uses
 (`seen_watch.cc`), from what the compositor does: GNOME stops answering a
 window's frame requests while it is minimised or wholly covered. The runner
-asks for a frame on Rift's surface twice a second, repainting a pixel so that
-an idle Rift commits one to carry the request; one unanswered for 1.5 s means
-nobody can see Rift, and two answered close together that it can again (GNOME
+asks for a frame on Nightbarn's surface twice a second, repainting a pixel so that
+an idle Nightbarn commits one to carry the request; one unanswered for 1.5 s means
+nobody can see Nightbarn, and two answered close together that it can again (GNOME
 lets a single frame through a few seconds after hiding a window). GTK's own
 frame clock is no use for this: a window drawn with OpenGL, as Flutter's is,
 ticks on at full rate while minimised. Measured Oct 26 2026 under GNOME 50 on
-Wayland, the same share: 40–55% in front, about 10% minimised from Rift's own
+Wayland, the same share: 40–55% in front, about 10% minimised from Nightbarn's own
 button, 15% wholly covered by a maximised window and 8% in the tray, with the
 decoder stopped in each; the picture was back on every restore. Other
 compositors, another workspace and GNOME's own minimise keys were not tried.
 
 **Animations stop too.** `AppSeenListener` puts the app under a `TickerMode`
-that is off while nobody can see Rift, so nothing animates for nobody: a frame
+that is off while nobody can see Nightbarn, so nothing animates for nobody: a frame
 of any animation redraws the whole window, and while minimised or covered on
 Windows, or in the tray on Linux, those frames go on. The loops step on a
 `Timer` instead of animating (`LoadingDots`, the sound share's bars), and stop
@@ -844,13 +844,13 @@ the dots cost 16.9% animated and 4.2% stepped. Not yet measured on Windows.
 ## How Windows captures a screen — [Implemented October 2026]
 
 An H264 or H265 share with the GPU capture switch on, to NVENC, Quick Sync or AMF,
-captures with Rift's own Windows Graphics Capture session on the encoder's GPU, so
+captures with Nightbarn's own Windows Graphics Capture session on the encoder's GPU, so
 the picture stays on the GPU (`capture_wgc.rs`, `docs/gpu-codecs/STEP1_WINDOWS.md`,
 since Nov 1 2026; AMF since Nov 4, at about a fifth of NVENC's cost to a game,
 `docs/gpu-codecs/STEP1_AMD.md`). Everything else stays on libwebrtc's capturer, as
-below, and Rift's session falls back to it. The switch is *Capture the screen on
+below, and Nightbarn's session falls back to it. The switch is *Capture the screen on
 the GPU* in settings, shown on every Windows build: off, the next share never
-reaches Rift's session nor opens its device. Verified Nov 1 with a test program on
+reaches Nightbarn's session nor opens its device. Verified Nov 1 with a test program on
 NVENC (the shared window closed or killed 20 times with no crash or hang, colours
 within 0.5 of a level of BT.601 limited) and driven in the app Nov 1–2, CS2 among
 it (`TESTING.md`); AMF H265 and H264 High shared through it Nov 8 2026
@@ -862,7 +862,7 @@ test (`test_windows.sh`) and one bench share.
   (`RIFT_FFENC_SENT_LAST`, Nov 19). A second in a row, or the GPU gone, ends the
   encoder and the share goes on as VP9 (`live_wgc_failing_gpu_moves_to_vp9`); a
   removed device hands the share to libwebrtc's capturer at once.
-- **Memory feeds.** A share leaves Rift's session when its feed reads memory (a
+- **Memory feeds.** A share leaves Nightbarn's session when its feed reads memory (a
   move to VP9, or an encoder that opened without the share's device), keeps the
   device, and comes back to a new session on it as soon as the feed takes the
   GPU's pictures again; libwebrtc's capturer closes first. Before Nov 8 2026 none
@@ -882,12 +882,12 @@ test (`test_windows.sh`) and one bench share.
   that will not open at once is tried again.
 - **A game in exclusive full screen** draws past the compositor, so a window share
   of it gets each new session's first picture and nothing more (a friend's RDR2
-  share, Nov 18 2026). From the third new session of a run, about 6 s, Rift looks
+  share, Nov 18 2026). From the third new session of a run, about 6 s, Nightbarn looks
   at the shared window: in front and filling its screen, with Windows saying a
   Direct3D program has the screen or a game holding the mouse (which shows only on
   a desktop of more than one screen). Three looks in a row that find a game tell
   the sharer once that viewers see a still and to set the game to borderless or
-  share the screen, once Rift can be seen. One look is not enough, since a game
+  share the screen, once Nightbarn can be seen. One look is not enough, since a game
   loading a level draws nothing for a few seconds. The share does not move to the
   screen by itself. Not yet run against a real exclusive-full-screen game.
 
@@ -896,20 +896,20 @@ yellow border round what it captures. From build 20348, in practice Windows 11, 
 app may turn it off, and libwebrtc does; Windows 10 cannot. So on Windows 10 a
 **screen** is captured with DXGI desktop duplication instead, falling back to GDI,
 neither of which draws a border (`sources::options`, asked for Oct 24 2026 by a
-friend). Rift asks whether `GraphicsCaptureSession.IsBorderRequired` exists rather
+friend). Nightbarn asks whether `GraphicsCaptureSession.IsBorderRequired` exists rather
 than reading a build number. DXGI leaves the cursor out, so the LiveKit fork draws
 it in (`set_wgc_screen_capturer`, its `RIFT.md`). A screen's id differs between
 the two, so the list, its thumbnails and the share take their options from one
 place. A **window** keeps Windows Graphics Capture and its border: the only
 borderless way is GDI, which is slow and shows most games black.
 
-**Rift's own duplication.** libwebrtc's DXGI capturer brings each picture to
+**Nightbarn's own duplication.** libwebrtc's DXGI capturer brings each picture to
 memory, and beside RDR2 a friend's whole-screen share on Windows 10 reached its
-viewer at 1–18 fps while a window share on Rift's session held 60 (Nov 18 2026).
-So a Windows 10 screen whose share Rift's session would take is duplicated by Rift
+viewer at 1–18 fps while a window share on Nightbarn's session held 60 (Nov 18 2026).
+So a Windows 10 screen whose share Nightbarn's session would take is duplicated by Nightbarn
 on the encoder's device and stays on the GPU (`capture_wgc/dxgi.rs`): each new
 desktop image is copied out at once, as Sunshine and OBS do, and the cursor drawn
-into the copy, so Auto, Show and Hide work as on Rift's session.
+into the copy, so Auto, Show and Hide work as on Nightbarn's session.
 `RIFT_SCREENS_ON_DXGI=1` takes screens this way on Windows 11 too. Passed Nov 19
 2026 on Windows 11 and 10 in a VM with an RTX 3070 Ti.
 
@@ -984,10 +984,10 @@ arrow in the middle of a friend's shooter stream (Nov 14 2026). The share dialog
 *Cursor* row (Advanced) is Auto, Show or Hide. Auto, the default, leaves the cursor
 out of a Windows whole-screen share while the mouse is clipped inside the window in
 front (`game_mouse.rs`, looked at four times a second), and brings it back once the
-game lets go. Rift's own session turns `IsCursorCaptureEnabled` off and on;
+game lets go. Nightbarn's own session turns `IsCursorCaptureEnabled` off and on;
 libwebrtc's capturer takes the cursor only as it opens, so another opens at each
 change. A game filling the only screen clips the mouse to the whole desktop, which
-reads as no clip, so Rift's session also leaves the cursor out while it is hidden
+reads as no clip, so Nightbarn's session also leaves the cursor out while it is hidden
 over a window that fills its screen, taskbar and all (Nov 19 2026). Not any hidden
 cursor: Windows hides it while you type. Proved with CS2 (Nov 15 2026,
 `TESTING.md`); the hidden-cursor rule is not yet tried with a game.
@@ -1003,14 +1003,14 @@ after the window is picked. The popup can **remember** the answer per app, and
 since Nov 6 2026 it opens on every window share, starting on the remembered
 sound while that app is playing (`ShareSoundMatch.preselect`): before, a
 remembered sound went out without asking, and choosing again took a box in the
-share dialog. No good guess means every app but Rift, which still carries the
+share dialog. No good guess means every app but Nightbarn, which still carries the
 window's sound.
 
 The stream picked stands for its app. An app plays in as many streams as it
 likes — a player may open one per track, a loop of `paplay` a new process per
 sound — so the share records every stream of the picked one's program (its
 binary and app name), as they come and go (`linux_app.rs`, on the same follower
-as every app but Rift). The share is handed the entry as the dialog showed
+as every app but Nightbarn). The share is handed the entry as the dialog showed
 it, since the stream picked may have ended before the share begins — the
 desktop's own picker alone outlasts a short sound. Two copies of one program
 playing are both heard. A sound share ends once the program has played nothing
@@ -1022,35 +1022,35 @@ running while anything else runs that interpreter. Before Nov 16 2026 the share 
 stream picked and went silent at the app's next.
 
 A paused player closes its stream, so a list of streams alone left it out
-until it played again. Rift keeps the programs it has listed playing (the
+until it played again. Nightbarn keeps the programs it has listed playing (the
 newest few dozen, saved with the settings, `ScreenShareSources.noteHeard`),
 and the list adds those running but quiet, marked "not playing now"
 (`linux_app::quiet`, running as above). Picked,
 the share waits for its sound, and a window's remembered or guessed sound
-finds it too. A program never heard while Rift listed sound cannot be
+finds it too. A program never heard while Nightbarn listed sound cannot be
 offered: nothing on Linux says which programs might play.
 
 Finding the app is where the platforms differ. X11 says it outright
-(`_NET_WM_PID`, `WM_CLASS`), so the window is picked in Rift's own dialog.
+(`_NET_WM_PID`, `WM_CLASS`), so the window is picked in Nightbarn's own dialog.
 Under Wayland the ScreenCast portal tells an app nothing about the window
-picked, and libwebrtc runs that portal itself. On **GNOME and KDE** Rift runs
+picked, and libwebrtc runs that portal itself. On **GNOME and KDE** Nightbarn runs
 the picker first, asking for the pick to be kept (`persist_mode` 2): the
 desktop then saves the window's app id and title in the PermissionStore under
-the pick's restore token, Rift reads them, and libwebrtc is handed the token
+the pick's restore token, Nightbarn reads them, and libwebrtc is handed the token
 (`select_restore_token`, a patch in our LiveKit fork) and opens the same
 window with no second picker. GNOME saves a D-Bus structure; KDE saves a Qt
 `QDataStream` (`KdeSavedPick`). GNOME deletes the saved pick once it is used
-and KDE keeps it, so Rift deletes it after every share. Both ask as the same
-app: GTK registers the app's own connection with the portal, so Rift's picker
+and KDE keeps it, so Nightbarn deletes it after every share. Both ask as the same
+app: GTK registers the app's own connection with the portal, so Nightbarn's picker
 registers its connection too, or the pick is saved for an unnamed app that
 libwebrtc's request cannot see. Other Wayland desktops save nothing by
 default; there the app picks the sound in the share dialog's Advanced page.
 
-The picker is the desktop's window, so it does not hold Rift's Share button
-down as Rift's own dialogs do, and it may go away without answering. A second
+The picker is the desktop's window, so it does not hold Nightbarn's Share button
+down as Nightbarn's own dialogs do, and it may go away without answering. A second
 press of Share therefore takes over: it closes the first picker
 (`org.freedesktop.portal.Request.Close`) and that attempt ends (`ShareAttempt`).
-Rift gives up on a picker nobody answers after 10 minutes and closes it (Dart's
+Nightbarn gives up on a picker nobody answers after 10 minutes and closes it (Dart's
 window picker, and the screen picker Rust opens, as a stop does), and the share
 is off. A press
 does nothing while a share is starting or stopping, and a start that arrives
@@ -1062,7 +1062,7 @@ Stop reaches it.
 
 ## A Mac share's sound — [Driven on a Mac Dec 1 2026, libwebrtc's VP9 capture]
 
-A Mac picks what to share in Apple's picker, so Rift never knows the window's
+A Mac picks what to share in Apple's picker, so Nightbarn never knows the window's
 process the way Windows does, and lists nothing to pick a sound from. It does
 not need to: the picker hands back an `SCContentFilter`, and ScreenCaptureKit
 records the sound of a filter as well as its picture, per application. A
@@ -1073,7 +1073,7 @@ window), which is what Windows does by process.
 
 The picker is one for the whole app and tells every listener what was picked,
 so the sound hears it beside whichever capture put the picker up, libwebrtc's
-or Rift's own stream (`rust/src/sharing/audio/macos.m`). Before a share's
+or Nightbarn's own stream (`rust/src/sharing/audio/macos.m`). Before a share's
 capture opens, new or switched to, the last pick is forgotten
 (`audio::picking`); the share's selection takes the new one once the capture
 has its first picture, which comes after the pick. The sound is then a second
@@ -1081,8 +1081,8 @@ ScreenCaptureKit stream on the same filter, audio only (its pictures 2×2 at
 one a second and thrown away), asked for 48 kHz stereo and read in whatever
 shape each block says it has (`macos_block.rs`). It asks macOS for nothing:
 the picker's choice is the permission. `excludesCurrentProcessAudio` leaves
-Rift out, so the call, the soundboard and the cues are never shared back into
-the call, as Windows leaves Rift's process out.
+Nightbarn out, so the call, the soundboard and the cues are never shared back into
+the call, as Windows leaves Nightbarn's process out.
 
 A switch to new content restarts the sound on the new pick (every pick is a
 new filter); a picker closed without a choice keeps the old one. The menu
@@ -1092,7 +1092,7 @@ the picture keep the same one. With no pick heard there is no sound, and the sha
 
 Driven on a Mac mini on Dec 1 2026, watched from Linux, sharing in VP9
 through libwebrtc's capture: a whole screen's sound arrived with no prompt
-beyond the picker; with the Linux client talking, and Rift's cues playing,
+beyond the picker; with the Linux client talking, and Nightbarn's cues playing,
 nothing came back through the share; a window carried its own app's sound and
 not another's; a switch moved the sound to the new app, and a picker closed
 on a switch kept the old one; turning the sound off and on mid-share took the
@@ -1103,7 +1103,7 @@ bar sharing item, so a share there is two entries: the picture, and a blank
 one for the sound. Either can be stopped from there alone. Stopping the
 picture's ends the share; the sound's ends it too (`share_sound_on_ended` in
 `session.rs`), since that is the person ending the share and not a window
-gone quiet. Left running, the share went on silent while Rift still showed
+gone quiet. Left running, the share went on silent while Nightbarn still showed
 its sound on.
 
 Not chosen: Core Audio process taps (macOS 14.2+). A tap needs a second
@@ -1116,7 +1116,7 @@ application mode feeding the same stream.
 
 ## Encoding a share on the GPU — [Implemented October 2026]
 
-LiveKit's Rust SDK has no hardware video encoder on Windows, so Rift encodes
+LiveKit's Rust SDK has no hardware video encoder on Windows, so Nightbarn encodes
 H264 and H265 itself and hands LiveKit the finished frames on its pre-encoded
 path (`rust/src/screenshare/encoder/`), through **FFmpeg's GPU encoders**: NVENC
 on NVIDIA, AMF on AMD and Quick Sync on Intel, tried in that order. Where none
@@ -1135,7 +1135,7 @@ of a core at 60 fps against VP9's 186 to 196% (Oct 5 2026, `TESTING.md`).
 
 On Linux an NVIDIA GPU is driven through **FFmpeg's NVENC encoder** on the same
 path. LiveKit's own NVENC encoder is built from NVIDIA's Video Codec SDK samples,
-under a licence the GPL client cannot carry, so Rift's build leaves it out.
+under a licence the GPL client cannot carry, so Nightbarn's build leaves it out.
 FFmpeg's reaches NVENC through nv-codec-headers (MIT), with the driver's
 libraries opened at run time, the way OBS and Sunshine do. Measured Oct 16 2026
 on an RTX 3070 Ti Laptop: a moving 960x1000 window at 60 fps on 14% of a core,
@@ -1146,7 +1146,7 @@ crate; one library for both systems put the Windows fixes on Linux too.
 
 Intel's and AMD's GPUs on Linux are driven through **FFmpeg's VAAPI encoder**.
 LiveKit's VAAPI encoder stalled the viewer for 2 to 6 s every 8 to 25 s on an RX
-9070 XT (Oct 9 2026), where Rift's FFmpeg on the same GPU was decoded at 56 of 60
+9070 XT (Oct 9 2026), where Nightbarn's FFmpeg on the same GPU was decoded at 56 of 60
 fps. FFmpeg cannot be linked beside libwebrtc, which carries Chromium's FFmpeg
 under the same symbol names, so it is built into a library of its own
 (`native/ffenc`): FFmpeg with only its GPU encoders (`h264_nvenc`, `hevc_nvenc`,
@@ -1169,7 +1169,7 @@ nodes, an Intel or AMD card with a display before the others
 - With neither encoder, or without the library, H264 is not offered and a share
   asked for in H264 goes out as VP9.
 
-A **Wayland share runs on Rift's own PipeWire stream** (`capture_pw.rs`, since Oct
+A **Wayland share runs on Nightbarn's own PipeWire stream** (`capture_pw.rs`, since Oct
 29 2026; the design in `docs/gpu-codecs/STEP2_LINUX.md`): the ScreenCast portal
 from Rust (ashpd), the stream in the same FFmpeg library
 (`native/ffenc/pipewire.c`, from OBS Studio's), and each picture handed to the
@@ -1203,7 +1203,7 @@ Nov 19). Proved Oct 30 on an RTX
   (`first_buffers`). This is why VP9 left the stream Oct 31; a VP9 share falling
   back from a failed GPU encoder would still stand still there.
 - **Pacing.** GNOME sends only on whole refreshes and skips one sooner than its
-  cap allows: at most 60 on a 165 Hz screen gave 55 fps. So Rift asks for twice
+  cap allows: at most 60 on a 165 Hz screen gave 55 fps. So Nightbarn asks for twice
   the share's rate and one more (121 at 60) and paces what comes itself
   (`pacer.rs`): a picture too early is held until due, or replaced by a newer
   one, never dropped. A screen no faster than that cap has no cap asked at all
@@ -1211,14 +1211,14 @@ Nov 19). Proved Oct 30 on an RTX
   screen at 115–119 fps at 120 and 60 at 60, nine gaps in ten within 16.6–16.7
   ms at 60 (`live_pw_stream_is_paced_to_the_rate`); KDE in the VM paced to 20,
   30 and 60. The cost at 60 was gnome-shell 26% of a core against 15–22% before,
-  Rift 16% either way, measured with a second screencast (RustDesk) running, so
+  Nightbarn 16% either way, measured with a second screencast (RustDesk) running, so
   high by its part.
 - **Picking.** A window keeps Dart's pick (no second picker); a screen is picked
-  in the portal, and the first-picture limit starts once it answers. If Rift's
+  in the portal, and the first-picture limit starts once it answers. If Nightbarn's
   stream then fails to open, libwebrtc's capturer puts the picker up again (Nov
   19; not driven). The portal connection registers as `com.codingfries.rift`:
   unnamed, GNOME could not find the window Dart's picker saved. The restore asks
-  for the pick to be kept while Rift runs (`persist_mode` 1): KDE ignores a
+  for the pick to be kept while Nightbarn runs (`persist_mode` 1): KDE ignores a
   restore asked not to persist (Oct 30).
 - **Falling back.** When the library, the portal or the stream refuses, or the
   person turns off *Capture the screen on the GPU* (`ScreenShareConfig.gpu_capture`,
@@ -1251,8 +1251,8 @@ Nov 19). Proved Oct 30 on an RTX
 Proved Oct 29 by the live share tests on GNOME 50 (Iris Xe): 1080p, a resize, a
 late joiner, encoder failure to VP9 and no GPU; and in the app (`TESTING.md`).
 
-- **H264 and AV1 are only ever encoded by the GPU or the OS, never by Rift.** H264
-  is licensed through a pool the GPU makers belong to, so the FFmpeg Rift builds
+- **H264 and AV1 are only ever encoded by the GPU or the OS, never by Nightbarn.** H264
+  is licensed through a pool the GPU makers belong to, so the FFmpeg Nightbarn builds
   has only GPU encoders. Both libwebrtc builds in a desktop app still contain
   OpenH264's encoder and FFmpeg's H264 decoder (found Nov 13 in the Linux bundle).
   VP8 and VP9 are royalty-free and stay as CPU codecs. Without a hardware
@@ -1295,7 +1295,7 @@ late joiner, encoder failure to VP9 and no GPU; and in the app (`TESTING.md`).
   administrator can hold the clocks up, and keeping the GPU busy costs power.
 - **H265 from the GPU to the GPU.** On game footage at 11 Mbps it stayed at or
   above baseline H264 at 15 and level with High at 12 on Intel and NVIDIA, and it
-  gains most on a tight upload (`docs/gpu-codecs/RESEARCH.md`). Rift's encoder
+  gains most on a tight upload (`docs/gpu-codecs/RESEARCH.md`). Nightbarn's encoder
   makes it on the GPU that makes the share's H264, and its decoder reads it,
   never in software. Verified Nov 7 2026: encrypted, 40 keyframes in 20 s from
   Intel's and NVIDIA's encoders with every picture drawn; a keyframe's parameter
@@ -1373,7 +1373,7 @@ late joiner, encoder failure to VP9 and no GPU; and in the app (`TESTING.md`).
     (`VTIsHardwareDecodeSupported`; not yet driven). An Android phone says H265
     when its WebRTC lists it. On Windows the adapter Flutter draws with answers
     (`rift_stream_adapter_luid`), since the first join comes before any watch.
-    Browsers, iPhones and an old Rift do not say H265.
+    Browsers, iPhones and an old Nightbarn do not say H265.
   - A watch connection that gives out takes H264 and H265 off the list until the
     next room (on a Mac only H265, since Apple's WebRTC decodes H264 in
     hardware). Two cases still decode H264 on the CPU: a phone's or a browser's
@@ -1545,7 +1545,7 @@ late joiner, encoder failure to VP9 and no GPU; and in the app (`TESTING.md`).
     39 s once freed; Balanced went 1080p60, 720p60, 720p30, 540p30, 360p30; a
     still desktop kept 1080p.
 
-### On the Mac — [Driven on a Mac Dec 2 2026, VideoToolbox on Rift's ScreenCaptureKit stream]
+### On the Mac — [Driven on a Mac Dec 2 2026, VideoToolbox on Nightbarn's ScreenCaptureKit stream]
 
 A Mac shares H264 and H265 through **VideoToolbox's hardware encoder**
 (`encoder/videotoolbox.rs`, its C in `rust/native/mac_share/vt_encoder.c`), the
@@ -1563,7 +1563,7 @@ B with four-byte start codes and the parameter sets in front of every keyframe
 (`vt_stream.rs`, tested on Linux). The Mac's libwebrtc decodes H265 itself, so
 the share connection lists it.
 
-**A Mac share in H264 or H265 runs on Rift's own ScreenCaptureKit stream**
+**A Mac share in H264 or H265 runs on Nightbarn's own ScreenCaptureKit stream**
 (`capture_sck.rs`, `sck_capture.m`) with GPU capture on, the default. It puts
 Apple's picker (`SCContentSharingPicker`) up itself, since libwebrtc's capturer
 hands out no `SCContentFilter`, then captures at the picked content's pixel size,
@@ -1609,7 +1609,7 @@ driven on a Mac:
   platforms.
 - Each pass of the share's threads drains an autorelease pool.
 - Apple's picker is an app-wide switch (`active`) libwebrtc's capturer also
-  keeps on, so Rift's picker turns it off only if it was off before. A start
+  keeps on, so Nightbarn's picker turns it off only if it was off before. A start
   ScreenCaptureKit answers too late is stopped. A size change is logged at most
   once a second.
 
@@ -1638,7 +1638,7 @@ constrained baseline's name where it did not, as to a Rust SDK viewer on one
 connection; a decoder that plays High decodes it either way. Every viewer tried
 does: Linux and Windows desktops on NVENC, Quick Sync, VAAPI and AMF, Chrome on
 the web, Firefox 155 (whose WebRTC lists only baseline), an Android phone on its
-hardware decoder, and a Windows Rift without the change (Oct 28–29 and Nov 7–8
+hardware decoder, and a Windows Nightbarn without the change (Oct 28–29 and Nov 7–8
 2026; `live_gpu_h264_is_seen_with_the_key_and_by_nobody_else`,
 `live_gpu_watch_decodes_each_codec_on_the_gpu`; AMD in
 `docs/gpu-codecs/STEP4_AMD_WINDOWS.md`). NVDEC in the app is not yet driven.
@@ -1670,7 +1670,7 @@ a picture alone while it is paused like this. A camera goes through the same
 cover, but the roster sync passes cameras by, so the pause hands a camera back
 to adaptive stream itself. From Nov 4 to Nov 13 2026 it did not, and every
 camera in an encrypted call stopped after its first few frames for whoever
-watched it (found on the web, where a viewer's inbound frames stood at 2–3). Rift's log says when decryption
+watched it (found on the web, where a viewer's inbound frames stood at 2–3). Nightbarn's log says when decryption
 began, how many keyframes had decoded before it, and whether the cover came
 down on a clean keyframe or on the timeout.
 
@@ -1686,7 +1686,7 @@ the web, a phone or Windows, which run the same code.
 
 On a desktop, flutter_webrtc turned every decoded picture of a watched share into
 RGBA on the CPU and uploaded that, which is most of what watching cost a player
-(*Watching while Rift cannot be seen*, above). So a watched share is received
+(*Watching while Nightbarn cannot be seen*, above). So a watched share is received
 instead on a second, receive-only connection in Rust (the *watch connection*,
 `rust/src/watching`), and the runner draws its pictures on the GPU. The design is
 in `docs/gpu-codecs/STEP3_PLAN.md`.
@@ -1710,7 +1710,7 @@ in `docs/gpu-codecs/STEP3_PLAN.md`.
   there. libwebrtc answers each pixel buffer through an autoreleased object and a
   Rust thread drains no pool of its own, so the fork asks for it inside one (its
   `RIFT.md`, item 20). Without it every picture kept its IOSurface, and after six
-  minutes Rift passed macOS's 16,384 a process and the picture froze (found Dec 4
+  minutes Nightbarn passed macOS's 16,384 a process and the picture froze (found Dec 4
   2026; with the pool an hour of H264 at 60 a second held 13).
 
 How it behaves:
@@ -1758,7 +1758,7 @@ How it behaves:
     estimate, viewers' PLI, FIR and NACK, the pacer's wait, round trip, loss, and
     what limits it; a viewer watching through Rust that loses packets is named
     (`a viewer (…) lost N% of packets`);
-  - on Rift's Wayland stream, pictures the stream itself drops, at once and then
+  - on Nightbarn's Wayland stream, pictures the stream itself drops, at once and then
     every 5 s with a count (`pipewire: N picture(s) dropped since the last note,
     the last because …`). A buffer that only moves the cursor is dropped unlogged.
 - **The sound** is played by Rust itself (`rust/src/watching/sound`) on a stream
@@ -1793,7 +1793,7 @@ How it behaves:
     (*Receiving a call's audio*): this SDK gives a sound's decryptor the receiver
     itself. Where Rust has no player (`watchPlaysSound`), the sound stays with the
     call.
-  - Windows does not turn Rust's stream down beside Rift's own call, since it
+  - Windows does not turn Rust's stream down beside Nightbarn's own call, since it
     spares the process whose call it is (*Windows turning other apps down*):
     measured Nov 4 into VB-Cable as the communications device
     (`live_watched_sound_is_not_turned_down_beside_a_call`), the same stream from
@@ -1801,7 +1801,7 @@ How it behaves:
     tone came out at −20.02 through the call and −20.00 through Rust (Nov 4).
 - **Decoded on the GPU** where it can be (`rust/src/watching/decode`, Linux and
   Windows). At start (`init_app`) Rust chooses how the process's LiveKit runtime
-  decodes: where Rift's FFmpeg library loads and the session is Wayland (GTK 3
+  decodes: where Nightbarn's FFmpeg library loads and the session is Wayland (GTK 3
   drew X11 with GLX, which cannot take the pictures; Flutter 3.50's EGL on X11 is
   not tried), or on Windows where adapter 0 has a D3D11 decoder for H264 or VP9,
   the runtime decodes nothing (pass-through, the fork's `RIFT.md`). Each watched
@@ -1821,7 +1821,7 @@ How it behaves:
     each draw. VP8 has no D3D11 decoder in FFmpeg, so a VP8 share is watched
     through the call.
   - The runtime is the process's, so the choice holds for share connections too,
-    which only send. Rift's FFmpeg library carries the four decoders (H264, H265,
+    which only send. Nightbarn's FFmpeg library carries the four decoders (H264, H265,
     VP8, VP9), 1.2 to 4.2 MB on Linux.
   - A decoder starts at the stream's first keyframe and asks for one after a
     picture fails. One 30 frames behind loses the backlog; the frames after
@@ -1842,7 +1842,7 @@ How it behaves:
     `RIFT_WATCH_DECODE=cpu`) libwebrtc decodes.
   - The Windows runner asks its device whether it was removed whenever it hands it
     out (`stream_device.cpp`); before, a device removed while only the decoder
-    used it sent every later watch back to the call until Rift restarted. Its
+    used it sent every later watch back to the call until Nightbarn restarted. Its
     wait for a draw asks the fence whether its own draw is done, since an earlier
     draw's fence could set the event and let ANGLE read a half-drawn picture.
     Both checked Nov 5–6 with `windows/runner/test/run.ps1`; a real driver reset
@@ -1850,8 +1850,8 @@ How it behaves:
 - **Receive stats from the watch connection.** A share Rust holds has no track in
   the call, so the badge and the stats card ask Rust (`watch_share_stats`) for
   libwebrtc's counters, which the call's sampler turns into rates. Decoded on the
-  GPU, frames decoded are the pictures Rift's own decoder made
-  (`frames::pictures`), since libwebrtc counts each frame before Rift's decoder
+  GPU, frames decoded are the pictures Nightbarn's own decoder made
+  (`frames::pictures`), since libwebrtc counts each frame before Nightbarn's decoder
   skips or fails on it (Nov 28; not yet driven in the app). Verified Nov 3 in the
   app for VP9, H264 and VP8 through CUDA.
 
@@ -1940,7 +1940,7 @@ Windows has Linux's 16 kHz start, so the warm-up runs there too; it adds no duck
 Measured Nov 5 2026 in the Windows 11 VM, its output looped into its mic, the far
 end on Linux, noise filters off:
 
-| | System canceller | Rift's own |
+| | System canceller | Nightbarn's own |
 |---|---|---|
 | Highs heard, echo cancellation on | 7.5 kHz | 15.0 kHz |
 | Highs heard, joined muted | 14–15 kHz | 14–15 kHz (8 kHz without the warm-up) |
@@ -1949,7 +1949,7 @@ end on Linux, noise filters off:
 | Echo sent, a song shared at −30 dBFS | −47 to −85 dBFS | −69 to −73 dBFS |
 | Voice over the far end, gain | −20 to −23 dB | −12 to −19 dB |
 
-Rift's own is worse in three ways: the far end's first unmute after you join takes
+Nightbarn's own is worse in three ways: the far end's first unmute after you join takes
 your voice down about 30 dB for a second (the DMO's dip was 15–20 dB); turning echo
 cancellation on mid-call takes a while to settle; and a test sound jumping between
 the ears leaked, as it did through the DMO. Neither canceller takes out sound played
@@ -1967,15 +1967,15 @@ played for 0.15 to 0.2 s at each mute (Dec 4–6 2026).
 So flutter_webrtc asks for WebRTC's CoreAudio module (patch 7 in
 `third_party/flutter_webrtc/RIFT_PATCHES.md`). It opens the mic and the speakers
 each on its own device; WebRTC's canceller, suppressor and gain control run in
-software, with Rift's noise filter and mic volume after them; and WebRTC stops
+software, with Nightbarn's noise filter and mic volume after them; and WebRTC stops
 recording by itself when the call stops sending the mic, so a mute or deafen lets
 go of the mic.
 
-- The Mac's `WebRTC.framework` is Rift's own build of webrtc-sdk's (same commit and
+- The Mac's `WebRTC.framework` is Nightbarn's own build of webrtc-sdk's (same commit and
   settings, macOS arm64 only), patched so each side has its own IOProc: on one
   device (a headset) the module ran both through one, and muted, the mic kept
   running and macOS's mic indicator stayed on.
-- Rift's device picks reach the module through `RiftCallRoute` (patch 8), by
+- Nightbarn's device picks reach the module through `RiftCallRoute` (patch 8), by
   CoreAudio UID, and a pick mid-call restarts only its own side. The route alone
   moves a side: to its pick, to the default when the pick goes or the default
   changes, and back when the pick returns; the same patch stops the module moving a
@@ -1985,7 +1985,7 @@ go of the mic.
   again after each connection (a rejoin, or LiveKit's full reconnect). A device
   another app holds for itself is refused at once; starting there blocked about
   7 s.
-- The module opens the mic before macOS has asked whether Rift may use it, and the
+- The module opens the mic before macOS has asked whether Nightbarn may use it, and the
   prompt held WebRTC's worker thread, so the call came up without the people in it
   or timed out (Dec 7 2026). So a call on the Mac asks first (`MicAccess`, the
   runner's `rift/mic_access`), once it says it is connecting and before anything of
@@ -1993,7 +1993,7 @@ go of the mic.
   is a C int and Dart's `invokeMethod<bool>` threw on it.
 
 Driven on a Mac mini Dec 6 2026 (a debug build, BlackHole as the mic, macOS's count
-of apps using input read every 100 ms, what Rift played recorded, Cara's output
+of apps using input read every 100 ms, what Nightbarn played recorded, Cara's output
 measured): the mic let go 0.1 to 0.3 s after each mute with the indicator off and
 came back on unmute, playback ran through every mute with no added silence, Cara
 heard the Mac at −16 to −18 dBFS only while unmuted; a mic and speakers on separate
@@ -2008,7 +2008,7 @@ Allow (the call up muted with the no-mic notice), and a rejoin after each. Not y
 driven: LiveKit's full reconnect, the mic side of the route, a MacBook's own
 speakers and mics (whether WebRTC's canceller does as well as Apple's there), and a
 mic unplugged mid-call. BlackHole (0.7.1) goes quiet for every reader a few seconds
-after Rift's playback leaves it; that is BlackHole's buffer.
+after Nightbarn's playback leaves it; that is BlackHole's buffer.
 
 **Still true:** nothing above about 15 kHz survives on Linux and Windows. It comes
 from the library, and fixing it means building WebRTC without the render
@@ -2024,7 +2024,7 @@ plays that copy was not measured, and the warm-up is off there until it is
 
 ## Clipping a call — [Built November 2026, Windows and Linux; the Mac December 2026]
 
-With clipping on (Settings, Clips), Rift keeps the last 30 seconds,
+With clipping on (Settings, Clips), Nightbarn keeps the last 30 seconds,
 1 minute or 2 minutes of the call as you heard it. The clip shortcut (a fourth
 call shortcut beside mute, deafen and leave, global like them) takes what is
 kept at that moment and opens a trim view. There you choose a part, play it,
@@ -2078,11 +2078,11 @@ volume until the slider is let go, then starts again from the same point.
 
 **A sound file for the soundboard opens in the same view** (`SoundCutDialog`,
 December 2026, #39), on Windows, Linux and the Mac; phones and the web, where
-Rift makes no MP3, add a file as it is. The file is decoded as a soundboard clip
+Nightbarn makes no MP3, add a file as it is. The file is decoded as a soundboard clip
 is for playing (`sound_to_edit`), its first ten minutes at most, since the
 samples are held in memory at about 11 MB a minute. A file of a higher rate than
 48 kHz is brought down to it as it decodes (`clips/held.rs`), here and wherever
-else Rift decodes a sound whole: half a megabyte of silence sent by somebody
+else Nightbarn decodes a sound whole: half a megabyte of silence sent by somebody
 else, stating 384 kHz, opened at 2.4 GB before (measured December 2026). The
 part picked is 30 s at most (`SoundPart`): a handle dragged further brings the
 other along. A file longer than a minute shows one minute in the waveform,
@@ -2098,18 +2098,18 @@ the same part. A file nothing here can decode is offered as it is, as before.
 somebody who manages a soundboard it can go on. It opens in the same view, then
 the form (`SoundToBoardDialog`); on a phone or the web it goes straight to the
 form, and is refused before it is fetched when it is past the 30 s or 5 MB. The
-board is the chat's own server's. A Rift DM is on no server, whichever one is
+board is the chat's own server's. A Nightbarn DM is on no server, whichever one is
 selected behind it, so there it is one of the servers whose soundboard this
 person manages: a menu asks when there are several, and the form names it. A
 sound of a kind boards do not take, a browser's WebM voice note, is made an MP3
 even when nothing was changed.
 
-A trim view opens only while Rift is focused (`CallClipOpener`); up to five wait in turn
-(`LiveKitState.pendingClips`). A clip taken with Rift in the background opens
-if Rift is focused within 10 seconds of the press, and is otherwise let go:
-it is in the Clips list, and nothing pops up the next time Rift is opened
+A trim view opens only while Nightbarn is focused (`CallClipOpener`); up to five wait in turn
+(`LiveKitState.pendingClips`). A clip taken with Nightbarn in the background opens
+if Nightbarn is focused within 10 seconds of the press, and is otherwise let go:
+it is in the Clips list, and nothing pops up the next time Nightbarn is opened
 (the owner's call, Nov 29). A sound of its own (Clips, under Settings → Sounds) says the
-press was heard, since Rift may be behind a game. With Rift not focused, a
+press was heard, since Nightbarn may be behind a game. With Nightbarn not focused, a
 system notification says what was kept and that it is in Clips, one that
 each press replaces (`clippedBackgroundText`, added Nov 24). **Delete**, the bin in the row of buttons, drops the clip from the ones kept on
 the device after a question; the trim view holds the sound, not the kept clip,
@@ -2169,7 +2169,7 @@ through the call. Not:
   hands the ring the mic after its model, volume and gate, which is what the
   call hears from you, and it is mixed into both channels when a clip is
   taken, lined up by each block's arrival time. The voices are at the level
-  Rift played them, after the call volume and each person's volume, and the
+  Nightbarn played them, after the call volume and each person's volume, and the
   mic at the level it was sent, so with the call volume turned down the
   others are quieter beside you in a clip too. While the playout warm-up
   runs (a join with the mic off) the gate is closed, so nothing of the room
@@ -2195,7 +2195,7 @@ that publish has gone round (`ClipRecorder`). Off, leaving or moving to another
 call stops writing first and throws the ring away; an open trim view keeps its
 own copy. A move is told apart from a rejoin by the call's key
 (`LiveKitState.callKey`, handed to `ClipRecorder.update`), so a switch never
-joins the old call's audio onto the new one (until Nov 21 it did). When Rift rejoins by itself (a
+joins the old call's audio onto the new one (until Nov 21 it did). When Nightbarn rejoins by itself (a
 reconnect, a region move), writing stops at the drop and starts again only
 after the flag is published to the new connection, so someone who joined in
 the gap is never kept before they could see it. The ring keeps what it had:
@@ -2226,7 +2226,7 @@ the recorder says when (`flagChanged`). And two notices:
   them with it on or they turn it on. Several at once make one line ("Sam,
   Alex and 1 other have clipping on"). Leaving and joining again or turning it
   off and on does not repeat it. A call here is your own stay in the channel:
-  leaving on purpose or switching calls starts afresh, Rift's own rejoins do
+  leaving on purpose or switching calls starts afresh, Nightbarn's own rejoins do
   not, and Restart to update does, since it is kept in memory.
 - "Sam clipped the last minute", from a reliable data packet on `rift.clip`
   (`ClipSignal`, `{v: 2, type: "clipped", identity, seconds}`) sent by the
@@ -2243,7 +2243,7 @@ the recorder says when (`flagChanged`). And two notices:
   clipper's own packet (version 1) is no longer believed.
 
 Every client that joins a call shows the mark and both notices, phones and the
-web included, though only Windows, Linux and the Mac can clip. **Rift versions from
+web included, though only Windows, Linux and the Mac can clip. **Nightbarn versions from
 before clipping show nothing**, neither the mark nor the notices, and nothing
 on the clipper's side can change that. There is no permission to forbid it,
 by the owner's choice: a call could always be recorded with other software.
@@ -2259,11 +2259,11 @@ checked with a tone in one ear at a time.
 
 CS2 tells a program about one player only: the one on that computer's screen
 (Game State Integration; others' state goes only to spectators and casters).
-So each person's own Rift reports them, and only while it is set up, CS2 is
+So each person's own Nightbarn reports them, and only while it is set up, CS2 is
 running and they are in the call (`Cs2DeadListener`).
 
 - **What is sent:** `DeadReport` on the topic `rift.cs2`, reliable, sealed by
-  the call's encryption like every data packet: whether this Rift reports,
+  the call's encryption like every data packet: whether this Nightbarn reports,
   whether you are dead, and what "When I'm dead" asks of the living: a
   percent, 1–99 for Lower and 0 for Mute, or none for Normal. Sent when it changes, to everyone once this connection is in the call,
   and again as each person joins, once their connection is up
@@ -2279,7 +2279,7 @@ running and they are in the call (`Cs2DeadListener`).
   reconnect.
 - **Dead** counts only while the map and the round are both `live`. Once you
   die, CS2 shows the player you spectate, so spectating counts as dead only
-  after you were seen alive in that round; Rift starting mid-round, or a
+  after you were seen alive in that round; Nightbarn starting mid-round, or a
   spectator, is never muted by mistake. Thirty seconds without a post (CS2's
   heartbeat is ten) is alive again: CS2 closed while you were dead.
 - **What a listener does** with a dead player's voice, never a share's:
@@ -2303,7 +2303,7 @@ running and they are in the call (`Cs2DeadListener`).
   not 6. A mute holds the track here (`enabled = false`), never an
   unsubscribe. A listener who is dead too hears everyone as usual. Reports are
   kept by the connection that sent them (`deadReportOf` finds a person's), go
-  when it leaves, and are all dropped when this Rift joins or rejoins the
+  when it leaves, and are all dropped when this Nightbarn joins or rejoins the
   call, since everyone tells it again.
 - **The rest of a dead player follows their voice** (`deadFactorOf`): muted
   for you, their speaking ring stays dark (`showsSpeaking`), on their other
@@ -2326,7 +2326,7 @@ running and they are in the call (`Cs2DeadListener`).
   your choice or theirs does that here (`ParticipantInfo.cs2DeadVolume`,
   `deadFactorOf`), so a voice gone quiet says why. Until Dec 9 a controller marked everyone who told the
   call, and the card said so, which read as "playing a game".
-- **The file is put back.** Each time CS2 starts beside the call, Rift writes
+- **The file is put back.** Each time CS2 starts beside the call, Nightbarn writes
   its file again if it is gone or says something else (`Cs2Config.ensure`):
   deleted by hand, or CS2 reinstalled or moved to another library. A CS2
   already running reads it the next time it starts.
@@ -2354,7 +2354,7 @@ the game's card in place of Entire screen and A window, the usual quality,
 sound and Advanced below, and a Share button. The dialog
 closes if the game stops while it is open.
 
-- **Windows and X11**, where Rift lists the windows itself: the dialog lists
+- **Windows and X11**, where Nightbarn lists the windows itself: the dialog lists
   them and takes the game's (`GameWindow.pick`): one a process of the game
   owns, the one titled like the game first (a launcher can be open beside
   it), on screen before minimised (alt-tabbing out of a full-screen game
@@ -2409,7 +2409,7 @@ open in it.
   entry by the app id the desktop gave, or else by the program its `Exec`
   runs, as GNOME matches them (`LinuxAppIdentity`; PNG icons only),
   on the Mac nothing yet ("A window"). A Wayland window share without sound
-  is picked by libwebrtc's own picker, which tells Rift nothing, so it is
+  is picked by libwebrtc's own picker, which tells Nightbarn nothing, so it is
   "A window" too, and an app named by an earlier pick and kept in settings is
   never read where the system's picker chose (`ShareAboutDescribe.pickedWindow`).
   A phone's share is always the whole screen. A browser's is what the
@@ -2529,7 +2529,7 @@ restart changed nothing. Their ring stayed lit, and the server's log showed
 their mic arriving at speaking rates the whole time (its sender reports, 25 to
 40 packets a second while they talked). So their side and the server were
 fine, and the fault sits between the server and a listener who had been
-connected a long time, or in that listener's Rift. The reports came after the
+connected a long time, or in that listener's Nightbarn. The reports came after the
 listeners had rejoined, so their voice checks described the call fixed.
 
 **So the call now catches it as it happens** (`_SilentVoicesMixin`,
@@ -2563,7 +2563,7 @@ silent once a rejoin is allowed sets one off then. Past two, a fault the
 rejoin does not fix (one on the speaker's side, which every listener would
 trip on together) does not take the call away again: it logs once and says
 "Can't hear …, reconnecting didn't help". Each rejoin that comes back says
-"You couldn't hear …, so Rift reconnected the call". Both notices carry a
+"You couldn't hear …, so Nightbarn reconnected the call". Both notices carry a
 *Send a report* button that opens Report a bug with the sentence already in
 it. Nothing reads stats while nobody is speaking. A platform whose stats leave
 out `totalAudioEnergy` is never judged.
@@ -2601,7 +2601,7 @@ Android with unmute pressed at three moments of the reconnect.
 
 **A picture nobody here is looking at is held, never unsubscribed.** An
 unwatched stream, a stream the Rust watch connection holds, and a watched one
-while nobody can see Rift are all turned off with `disable()`; the subscription
+while nobody can see Nightbarn are all turned off with `disable()`; the subscription
 stays (`_PicturePauseMixin`). The server then has nobody to send the picture
 to, as when nobody subscribes (dynacast), and Watch only turns it back on
 (`clearEnabled`, so adaptive stream still decides for a tile out of sight).
@@ -2654,12 +2654,12 @@ lowered a tone by 18 dB, the same speakers opened through the console role did
 nothing, and a microphone alone did nothing. People notice it on their first
 call and ask why their music went quiet.
 
-Rift does not try to stop it. The setting is Windows', for every calling app,
+Nightbarn does not try to stop it. The setting is Windows', for every calling app,
 and only takes effect when changed in that window (`WindowsSoundSettings`).
 It says what happened instead. `rust/src/ducking.rs` registers for Windows'
 duck notifications (`RegisterDuckNotification`, every session) and reads the
 choice from the registry (`UserDuckingPreference`). A duck while the choice
-lowers others puts "Did your other apps go quiet?" in the title bar during a Rift
+lowers others puts "Did your other apps go quiet?" in the title bar during a Nightbarn
 call (`DuckingChip`) for a minute and a half (`DuckingCubit.hintFor`), then it
 goes by itself; pressing it opens Settings → Voice & audio, scrolled to the
 section and lit up. "Tell me when it happens" there turns it off
@@ -2696,7 +2696,7 @@ at every pause in speech on a 165 Hz screen (`test/speaking_ring_test.dart`).
 A call's length ticks the same way, in whole minutes in its own `CallClock`:
 one a second redrew the window every second of every call.
 
-## Rift beside a game — [Implemented October 2026]
+## Nightbarn beside a game — [Implemented October 2026]
 
 People play while in a call, so on Windows what matters is not only how much CPU a
 call takes but at what priority: a thread above a game's normal priority takes a
@@ -2716,10 +2716,10 @@ Windows ("Pro Audio"), so DPDFNet takes its share of every 10 ms ahead of a game
 price chosen on purpose. From Oct 25 to Oct 31 2026 the model had a thread of its
 own at normal priority, and on that build (beta.9) testers heard a Windows friend's
 voice crackle and cut out; the owner compared the placements by ear on Oct 30 and the
-mic's thread sounded best, so the model runs there on Linux too. Rift already holds
+mic's thread sounded best, so the model runs there on Linux too. Nightbarn already holds
 Windows' 1 ms timer in a call, so no setting for it was added (`powercfg /energy`,
 Oct 30). A share holds the timer and stays unthrottled itself
-(`rust/src/screenshare/capture.rs`). Not measured: Rift throttled or not while a game
+(`rust/src/screenshare/capture.rs`). Not measured: Nightbarn throttled or not while a game
 covers it in a call. On the mic's thread, with a stand-in game on every CPU,
 DPDFNet-2 on ONNX Runtime raised the game's frames over 1.5 times its fastest from
 0.16–0.31% to 0.83–0.92% (Oct 25 2026); a game that holds every core loses the
@@ -2774,7 +2774,7 @@ and the owner heard no difference in pairs.
 
 **Dart runs on Windows' main thread.** Flutter runs Dart there by default, and on
 earlier engines every Dart timer was a delayed task for the engine's `TimerThread`,
-which kept firing once one task had: Rift idle woke its main thread about 1,000 times
+which kept firing once one task had: Nightbarn idle woke its main thread about 1,000 times
 a second in the Windows 11 VM. So from Oct 25 2026 the runner put Dart on its own UI
 thread (`UIThreadPolicy::RunOnSeparateThread`), where it woke 114–142 times idle.
 Measured again Nov 17 2026 on Flutter 3.50, on a laptop's own Windows, three release
@@ -2786,7 +2786,7 @@ Dart runs on the main thread again (`UIThreadPolicy::RunOnPlatformThread`,
 over FFI, needs it. The runaway timer is the thing to watch for if a later Flutter
 brings it back.
 
-**After a call.** The same run found Rift waking about 750 times a second idle after a
+**After a call.** The same run found Nightbarn waking about 750 times a second idle after a
 call it had watched a share in, against 270 before: `livekit` 0.10.1's `Room::close`
 never let go of a room's remote participants, whose publications held the engine, so
 LiveKit's runtime ran for the rest of the process. The fork takes LiveKit's fix from
@@ -2794,7 +2794,7 @@ LiveKit's runtime ran for the rest of the process. The fork takes LiveKit's fix 
 the threads end (verified Nov 18 2026; it failed before the fix). Run it on its own:
 the live tests before it drop rooms without closing them.
 
-## Rift's window on Windows — [Implemented November 2026]
+## Nightbarn's window on Windows — [Implemented November 2026]
 
 Dart runs on the window's thread, so the window is driven directly over FFI
 (`AppWindow`, window_manager's native API), and each call answers at once: a
@@ -2802,7 +2802,7 @@ resize, move, show or full screen re-enters Dart with the new size and a whole
 frame of its own. Made from inside a frame (build, layout, `initState`,
 `didChangeDependencies`, `dispose`), one left full screen black and froze a
 debug build, so such a call waits one event first, as `WindowFullscreen.set`
-does. From Oct to Nov 2026 Dart had a thread of its own (*Rift beside a game*).
+does. From Oct to Nov 2026 Dart had a thread of its own (*Nightbarn beside a game*).
 
 The tray icon is the runner's (`tray_icon.cpp`, `WindowsTray`). It came in when
 tray_manager's, made from Dart's own thread, stopped answering clicks from
@@ -2811,7 +2811,7 @@ beta.5 to beta.10; one the runner owns works whichever thread Dart is on.
 Flutter never recovers from a GPU reset: a game that crashes the driver takes
 Flutter's device with it, and the engine keeps drawing on the dead one, so the
 window stays white while the call goes on. The runner watches a device of its
-own on Flutter's adapter (`gpu_watch.cpp`), and Dart restarts Rift into the call
+own on Flutter's adapter (`gpu_watch.cpp`), and Dart restarts Nightbarn into the call
 (`GpuResetListener`, `relaunch.cpp`). Verified Nov 18 2026 in the Windows 11 VM
 with a faked device loss.
 
@@ -2821,26 +2821,26 @@ ask before it is there. `NoiseFilter` waits for it (`ready`) and settings say so
 models and no mic volume.
 
 Dart does not hear the window minimised or hidden there: the app lifecycle
-reports only the focus, so whether anybody can see Rift comes from the runner
-(`rift/window_seen`, *Watching while Rift cannot be seen*).
+reports only the focus, so whether anybody can see Nightbarn comes from the runner
+(`rift/window_seen`, *Watching while Nightbarn cannot be seen*).
 
 ## The number format on Linux — [Fixed December 2026]
 
-GTK applies the user's locale to the whole C library when Rift starts,
+GTK applies the user's locale to the whole C library when Nightbarn starts,
 number format included. WebRTC writes a stats report as JSON with
 `snprintf("%.16g")`, which follows that format, so with Brazilian
 Portuguese numbers (German and French too) a value like `1.25` came out as
 `1,25` and the report was not JSON. LiveKit's Rust SDK unwrapped the parse
-inside WebRTC's callback, which aborts the process. Rift reads a share's
+inside WebRTC's callback, which aborts the process. Nightbarn reads a share's
 stats while it runs (`video_stats`), and a watcher reads what it receives
 every few seconds (`report_receiving`, `watch_share_stats`). So with such
-a number format, a screen share on Linux crashed Rift within seconds
+a number format, a screen share on Linux crashed Nightbarn within seconds
 (reported Dec 11 2026 on Zorin OS with pt_BR; reproduced Dec 12 with
 `LC_NUMERIC=pt_BR.UTF-8`, sharing: the sender's `get_stats` in the fork's
 `libwebrtc`, "key must be a string"). Watching goes through the
 receiver's `get_stats`, which unwrapped the same way, so it would have
-crashed too, but only sharing was reproduced. Nothing in Rift changes the
-number format on Windows, the Mac or Android, though no one has run Rift
+crashed too, but only sharing was reproduced. Nothing in Nightbarn changes the
+number format on Windows, the Mac or Android, though no one has run Nightbarn
 there with a decimal-comma number format.
 
 The Linux runner sets `LC_NUMERIC` back to `C` right after GTK's startup
@@ -2849,6 +2849,6 @@ the language, dates and text stay the user's, and Dart formats numbers
 itself.
 
 The fork no longer aborts on a report it cannot parse either: the read
-returns an error (`RIFT.md`), which Rift treats as no reading, and the
+returns an error (`RIFT.md`), which Nightbarn treats as no reading, and the
 first one is said in the log (`stats_read`), since a share would otherwise
 go on with no send or receive reports and nothing to say why.

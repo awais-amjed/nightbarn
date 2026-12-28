@@ -168,10 +168,10 @@ class AudioDevices {
   ///
   /// Whether it can is Windows' answer to the module's own question
   /// ([AudioEndpoint.opens]), not a guess from the mix format: the module asks
-  /// for 16-bit PCM in mono or stereo at six rates, and inside Rift's process
-  /// a stereo laptop speaker reported an 8 channel mix while the module played
-  /// through it, so the guess refused a working default device. The mix format
-  /// is still what the message names.
+  /// for 16-bit PCM in mono or stereo at six rates, and inside Nightbarn's
+  /// process a stereo laptop speaker reported an 8 channel mix while the module
+  /// played through it, so the guess refused a working default device. The mix
+  /// format is still what the message names.
   static String? unusableFormat(AudioEndpoint? endpoint) {
     if (endpoint == null || endpoint.opens) return null;
     return '${endpoint.channels} channel ${_kHz(endpoint.sampleRate)}';

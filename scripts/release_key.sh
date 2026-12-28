@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rift's release key: the Ed25519 key every update feed is signed with.
+# Nightbarn's release key: the Ed25519 key every update feed is signed with.
 #
 #   scripts/release_key.sh generate        # make it, once, into the keyring
 #   scripts/release_key.sh public          # its public half, for RELEASE_KEYS
@@ -8,7 +8,7 @@
 #
 # The private half lives in the system keyring (secret-tool, service
 # "rift-release-key") and nowhere else: not in the repository, not in CI.
-# Installed copies of Rift accept an update only when its feed carries a
+# Installed copies of Nightbarn accept an update only when its feed carries a
 # signature from a key in RELEASE_KEYS (rust/src/updater/signature.rs), so
 # losing this key means no copy can be updated again without a reinstall.
 # Keep the export somewhere safe and offline.

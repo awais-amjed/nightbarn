@@ -5,11 +5,11 @@ import 'package:livekit_client/livekit_client.dart';
 
 import '../../../data/participant_identity.dart';
 
-/// What one person's Rift says about them in CS2 (#27): whether it reports
+/// What one person's Nightbarn says about them in CS2 (#27): whether it reports
 /// at all, whether they are dead, and how far they ask to be lowered while
 /// they are. Nothing else from the game leaves their computer.
 class DeadReport extends Equatable {
-  /// This Rift has CS2 set up and running, so [dead] means something.
+  /// This Nightbarn has CS2 set up and running, so [dead] means something.
   final bool reporting;
   final bool dead;
 

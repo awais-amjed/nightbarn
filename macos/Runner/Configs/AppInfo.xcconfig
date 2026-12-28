@@ -1,30 +1,34 @@
 // Application-level settings for the Runner target.
 
-// The bundle is Rift.app; the executable inside is RiftChat, the Windows
+// The bundle is Nightbarn.app; the executable inside is Nightbarn, the Windows
 // program's name too, so per-program rules (RivaTuner and the like) match it.
 // The window's title is set from Dart.
-PRODUCT_NAME = Rift
-EXECUTABLE_NAME = RiftChat
+PRODUCT_NAME = Nightbarn
+EXECUTABLE_NAME = Nightbarn
 
 // The application's bundle identifier
 PRODUCT_BUNDLE_IDENTIFIER = com.codingfries.rift
 
-// The link scheme Info.plist claims: rift for Rift itself, rift-dev for any
-// other bundle id (a dev build's, from Local.xcconfig), so that one never
-// takes the invites the installed Rift should get. An invite under either
+// The link scheme Info.plist claims: rift for Nightbarn itself, rift-dev for
+// any other bundle id (a dev build's, from Local.xcconfig), so that one never
+// takes the invites the installed Nightbarn should get. An invite under either
 // opens the same way (InviteLink.parse reads past the scheme).
 RIFT_URL_SCHEME_com_codingfries_rift = rift
 RIFT_URL_SCHEME_OF_BUNDLE = $(RIFT_URL_SCHEME_$(PRODUCT_BUNDLE_IDENTIFIER:c99extidentifier))
 RIFT_URL_SCHEME = $(RIFT_URL_SCHEME_OF_BUNDLE:default=rift-dev)
+NIGHTBARN_URL_SCHEME_com_codingfries_rift = nightbarn
+NIGHTBARN_URL_SCHEME_OF_BUNDLE = $(NIGHTBARN_URL_SCHEME_$(PRODUCT_BUNDLE_IDENTIFIER:c99extidentifier))
+NIGHTBARN_URL_SCHEME = $(NIGHTBARN_URL_SCHEME_OF_BUNDLE:default=nightbarn-dev)
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 Coding Fries
 
-// Signed with a certificate of Rift's own, never Apple's automatic signing:
-// Rift has no Apple team. Without Local.xcconfig the build is signed ad hoc
-// (the project's "-"), which only CI's unsigned build uses: it is signed
-// afterwards with the release certificate (docs/macos/DESIGN.md). No hardened
-// runtime: Rift is not notarized, and it loads ONNX Runtime downloaded later.
+// Signed with a certificate of Nightbarn's own, never Apple's automatic
+// signing: Nightbarn has no Apple team. Without Local.xcconfig the build is
+// signed ad hoc (the project's "-"), which only CI's unsigned build uses: it is
+// signed afterwards with the release certificate (docs/macos/DESIGN.md). No
+// hardened runtime: Nightbarn is not notarized, and it loads ONNX Runtime
+// downloaded later.
 CODE_SIGN_STYLE = Manual
 ENABLE_HARDENED_RUNTIME = NO
 

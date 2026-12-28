@@ -322,7 +322,7 @@ void main() {
     // outside the server is involved.
     test('is its own origin, not a webhook', () {
       expect(
-        MessageOrigin.fromRow({'origin_name': 'Rift', 'is_system': true}),
+        MessageOrigin.fromRow({'origin_name': 'Nightbarn', 'is_system': true}),
         MessageOrigin.system,
       );
       expect(

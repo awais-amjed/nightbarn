@@ -98,11 +98,11 @@ class NotificationService with _CallNotificationsMixin {
         defaultActionName: 'Open',
         defaultIcon: AssetsLinuxIcon('assets/images/tray_icon.png'),
       );
-      // appUserModelId groups toasts under the Rift identity in the Windows
-      // Action Center, and the GUID names the class a press is delivered to —
-      // one pair per storage namespace (ToastIdentity). The icon is a file
-      // path Windows reads itself, so it points at the bundled asset on disk;
-      // without one, toasts and their Action Center group have none.
+      // appUserModelId groups toasts under the Nightbarn identity in the
+      // Windows Action Center, and the GUID names the class a press is
+      // delivered to — one pair per storage namespace (ToastIdentity). The icon
+      // is a file path Windows reads itself, so it points at the bundled asset
+      // on disk; without one, toasts and their Action Center group have none.
       final identity = ToastIdentity.forSuffix(
         Platform.isWindows ? StorageNamespace.apply() : '',
       );
@@ -266,9 +266,9 @@ class NotificationService with _CallNotificationsMixin {
   }
 
   /// A press on a message notification that arrived before anything listened
-  /// for one, taken once. On Windows a press with Rift closed starts Rift to
-  /// deliver it, and it lands during startup, long before the home screen
-  /// listens; a broadcast stream would drop it.
+  /// for one, taken once. On Windows a press with Nightbarn closed starts
+  /// Nightbarn to deliver it, and it lands during startup, long before the home
+  /// screen listens; a broadcast stream would drop it.
   ({ConversationNotificationPayload? target})? takeUnclaimedPress() {
     final press = _unclaimedPress;
     _unclaimedPress = null;
@@ -347,8 +347,8 @@ class NotificationService with _CallNotificationsMixin {
         !Platform.isAndroid) {
       return;
     }
-    // On a desktop the chime is Rift's own, so it follows the volume and the
-    // mute in settings, and the system's is silenced so there are not two.
+    // On a desktop the chime is Nightbarn's own, so it follows the volume and
+    // the mute in settings, and the system's is silenced so there are not two.
     // Android keeps the system's: its channel is where a phone's owner
     // already decides how a notification sounds.
     if (!Platform.isAndroid && chime) {
@@ -402,8 +402,8 @@ class NotificationService with _CallNotificationsMixin {
   /// Pops up over the app being shared, which the call's own notification
   /// cannot do: that one is on a quiet channel so it never buzzes
   /// (`CallForegroundService`). Android only: a phone's share is the only one
-  /// that can fail this way. A press brings Rift forward, like any notification
-  /// with no conversation to open.
+  /// that can fail this way. A press brings Nightbarn forward, like any
+  /// notification with no conversation to open.
   Future<void> showShareProblem({
     required String title,
     required String body,

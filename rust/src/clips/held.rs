@@ -3,7 +3,7 @@
 //! These files come from other people, and what is held is sized from the
 //! rate a file states: half a megabyte of silence stating 384 kHz was over
 //! 1 GB of samples in ten minutes, and as much again for each copy (Dec 2026).
-//! Nothing Rift plays a sound on, nor an MP3, takes more than 48 kHz, so a
+//! Nothing Nightbarn plays a sound on, nor an MP3, takes more than 48 kHz, so a
 //! higher rate is brought down as it decodes and never held. On Linux
 //! GStreamer is asked for 48 kHz, and on the Mac Apple's converter is.
 

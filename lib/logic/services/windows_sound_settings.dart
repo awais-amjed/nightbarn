@@ -9,11 +9,12 @@ import '../helper_methods.dart';
 ///
 /// Opened rather than set from here. The choice is stored per user in the
 /// registry (`UserDuckingPreference`) and covers every app, and Windows does
-/// not re-read it when a call starts: a value Rift wrote there changed nothing
-/// until the next sign-in, while the same choice made in this window applies
-/// at once (measured Sep 30 2026 on Windows 11 25H2). The switch that would
-/// stop only Rift's call from lowering others, `IAudioClientDuckingControl`,
-/// belongs to the capture stream inside libwebrtc and is out of reach.
+/// not re-read it when a call starts: a value Nightbarn wrote there changed
+/// nothing until the next sign-in, while the same choice made in this window
+/// applies at once (measured Sep 30 2026 on Windows 11 25H2). The switch that
+/// would stop only Nightbarn's call from lowering others,
+/// `IAudioClientDuckingControl`, belongs to the capture stream inside libwebrtc
+/// and is out of reach.
 ///
 /// `mmsys.cpl,,3` is the Sound control panel with its fourth tab —
 /// Playback, Recording, Sounds, Communications — selected.

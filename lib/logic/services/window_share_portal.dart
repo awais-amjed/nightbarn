@@ -20,14 +20,14 @@ class WindowPickCancelled extends WindowPick {
 }
 
 /// The picker could not be run. The share goes ahead and libwebrtc asks
-/// itself, as it did before Rift asked first.
+/// itself, as it did before Nightbarn asked first.
 class WindowPickFailed extends WindowPick {
   const WindowPickFailed();
 }
 
 /// A window, and the token that shares it without asking again
 /// (`ScreenShareConfig.portalChoice`). [window] is null when the desktop
-/// saved nothing Rift can read about it.
+/// saved nothing Nightbarn can read about it.
 class WindowPicked extends WindowPick {
   final String token;
   final SharedWindow? window;
@@ -38,20 +38,20 @@ class WindowPicked extends WindowPick {
 /// Over the helper budget and one job: asking the desktop's portal for a
 /// window, and remembering the pick.
 ///
-/// Linux under Wayland: the desktop's own window picker, run by Rift before
-/// a share starts, so Rift knows which app's window it is and can pick the
-/// sound to go with it.
+/// Linux under Wayland: the desktop's own window picker, run by Nightbarn
+/// before a share starts, so Nightbarn knows which app's window it is and can
+/// pick the sound to go with it.
 ///
 /// The ScreenCast portal tells an app nothing about what was picked — only a
 /// PipeWire stream. But a pick asked to be remembered (`persist_mode` 2) is
 /// saved in the PermissionStore under its restore token, and GNOME and KDE
-/// save the window's app id and title there. Rift reads that, and hands the
-/// token to libwebrtc, which restores the same window with no second picker
+/// save the window's app id and title there. Nightbarn reads that, and hands
+/// the token to libwebrtc, which restores the same window with no second picker
 /// (verified Oct 14 2026 on GNOME 50 and KDE Plasma 6.6). GNOME
 /// deletes the saved pick once the token is used and KDE keeps it, so
 /// [forget] is called after every share.
 ///
-/// Other desktops save nothing Rift can read (`HostPlatform`).
+/// Other desktops save nothing Nightbarn can read (`HostPlatform`).
 class WindowSharePortal {
   const WindowSharePortal._();
 

@@ -173,7 +173,7 @@ class PublicBotRepository {
           .select('id');
       if (gone.isEmpty) {
         return APIResponse.error(
-          'Rift moderators hid this listing, so it cannot be removed.',
+          'Nightbarn moderators hid this listing, so it cannot be removed.',
         );
       }
       return APIResponse.success(null);
@@ -242,13 +242,13 @@ class PublicBotRepository {
   /// Liking is the one write here an account can reach without meaning to
   /// publish anything, so the refusal says what it is refusing.
   static const _likeNeedsProfile =
-      'Claim a handle on your Rift account before liking a bot.';
+      'Claim a handle on your Nightbarn account before liking a bot.';
 
   static const _messages = {
     'owner_has_no_profile':
-        'Claim a handle on your Rift account before listing a bot.',
+        'Claim a handle on your Nightbarn account before listing a bot.',
     'publisher_banned':
-        'Rift moderators have stopped this account listing bots in the '
+        'Nightbarn moderators have stopped this account listing bots in the '
         'directory.',
     'listing_cap_reached':
         'You have listed as many bots as one account may. Remove one first.',

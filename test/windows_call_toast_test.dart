@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rift/logic/services/notification_service.dart';
 
-/// A call's notice on Windows is posted by Rift itself, not the plugin, so it
-/// can be taken down again; it still has to read like every other Rift toast.
+/// A call's notice on Windows is posted by Nightbarn itself, not the plugin, so
+/// it can be taken down again; it still has to read like every other Nightbarn
+/// toast.
 void main() {
   test('a title and a body, and no sound of its own', () {
     final xml = NotificationService.windowsToastXml(

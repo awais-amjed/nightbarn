@@ -17,7 +17,7 @@ enum UpdateStatus {
   /// Downloaded, and put in place by a restart.
   ready,
 
-  /// Handed to the updater; Rift is quitting.
+  /// Handed to the updater; Nightbarn is quitting.
   restarting,
   failed,
 }

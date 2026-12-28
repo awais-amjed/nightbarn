@@ -1,4 +1,4 @@
-//! Where Rift looks for releases: its GitHub releases, accepting a release's
+//! Where Nightbarn looks for releases: its GitHub releases, accepting a release's
 //! feed only when the release key signed it (see `signature`).
 //!
 //! Velopack's own `GithubSource` reads the same releases, but trusts each
@@ -111,7 +111,7 @@ fn fetch_text(url: &str, accept: Option<&str>, deadline: Instant) -> Result<Opti
         config
     };
     let agent: ureq::Agent = config.build().into();
-    let mut request = agent.get(url).header("User-Agent", "Rift");
+    let mut request = agent.get(url).header("User-Agent", "Nightbarn");
     if let Some(accept) = accept {
         request = request.header("Accept", accept);
     }

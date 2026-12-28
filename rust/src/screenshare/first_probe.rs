@@ -11,7 +11,7 @@
 //! 2026). On Linux a share with no pictures for its first 10 s reached its
 //! 12 Mbps cap 8–10 s after they began, against 2 s for one that moved from
 //! the start. So the share asks for one probe, up to twice its cap, as its
-//! pictures begin to flow (`Room::probe_publisher`, Rift's fork).
+//! pictures begin to flow (`Room::probe_publisher`, Nightbarn's fork).
 //!
 //! Not on the first frame alone: a share nobody watches is paused by the
 //! server and sends one picture in a while, and libwebrtc holds a probe to

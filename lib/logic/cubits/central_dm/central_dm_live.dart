@@ -120,7 +120,7 @@ mixin _CentralDmLiveMixin
 
   /// Read the open conversation again, asked for by hand. False when central
   /// did not answer. A window into history stays as it is: there are no
-  /// reactions on Rift DMs to read again.
+  /// reactions on Nightbarn DMs to read again.
   Future<bool> refreshOpen() async {
     if (state.openPeerId == null) return true;
     switch (state.chatStatus) {

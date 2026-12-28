@@ -39,7 +39,7 @@ import 'key_access_notice.dart';
 /// nothing. On Linux the key chosen here is only a suggestion to the desktop,
 /// which asks the user to confirm it and owns it from then on — so the
 /// section says so, or a key changed in the desktop's settings would look
-/// like Rift ignoring this one. On a Mac the key works in other apps only
+/// like Nightbarn ignoring this one. On a Mac the key works in other apps only
 /// once Input Monitoring is allowed, and until then the section says so,
 /// with the way to it ([KeyAccessNotice]).
 class PushToTalkSection extends StatefulWidget {
@@ -162,7 +162,7 @@ class _PushToTalkSectionState extends State<PushToTalkSection> {
         win32VkForLogicalKey(keyId) == null;
   }
 
-  /// A Mac where Input Monitoring is off: the key works only in Rift.
+  /// A Mac where Input Monitoring is off: the key works only in Nightbarn.
   bool get _hookNotAllowed =>
       HostPlatform.hookNeedsPermission &&
       widget.appState.pushToTalkEnabled &&
@@ -251,13 +251,13 @@ class _PushToTalkSectionState extends State<PushToTalkSection> {
             Text(
               _boundToMouse
                   ? 'A mouse button works only while the pointer is over '
-                        'Rift. A key works in other apps too.'
+                        'Nightbarn. A key works in other apps too.'
                   : appState.pushToTalkKeyId != null
                   // No desktop key: no portal, or it was declined or failed.
-                  ? 'This key works only while Rift is in front. Set it '
+                  ? 'This key works only while Nightbarn is in front. Set it '
                         'again to be asked again.'
                   : 'After you set a key, your computer asks once whether '
-                        'Rift may use it while you are in other apps.',
+                        'Nightbarn may use it while you are in other apps.',
               style: AppText.secondary.copyWith(color: themeState.textTertiary),
             ),
           ],
@@ -266,15 +266,15 @@ class _PushToTalkSectionState extends State<PushToTalkSection> {
           const SizedBox(height: 8),
           const KeyAccessNotice(
             message:
-                'Push-to-talk works only while Rift is in front. To use it '
-                'in other apps, allow Rift under Input Monitoring, then '
-                'restart Rift.',
+                'Push-to-talk works only while Nightbarn is in front. To use it '
+                'in other apps, allow Nightbarn under Input Monitoring, then '
+                'restart Nightbarn.',
           ),
         ],
         if (_hookCannotNameKey) ...[
           const SizedBox(height: 8),
           Text(
-            'This key works only while Rift is in front. Pick another to '
+            'This key works only while Nightbarn is in front. Pick another to '
             'use it in other apps.',
             style: AppText.secondary.copyWith(color: themeState.textTertiary),
           ),

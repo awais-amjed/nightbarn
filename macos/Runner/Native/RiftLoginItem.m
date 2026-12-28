@@ -8,8 +8,8 @@
 
 // Whether a start at login stays hidden: Dart's "Start minimized".
 static NSString *const kStartHiddenKey = @"RiftLoginItemStartsHidden";
-// Whether Rift has registered the item before: found missing at a start after
-// that, the person took it out in System Settings.
+// Whether Nightbarn has registered the item before: found missing at a start
+// after that, the person took it out in System Settings.
 static NSString *const kRegisteredKey = @"RiftLoginItemRegistered";
 
 @implementation RiftLoginItem {
@@ -111,9 +111,9 @@ static NSString *const kRegisteredKey = @"RiftLoginItemRegistered";
 
 /// Registers or removes the login item, leaving it alone when it already is
 /// as asked: registering again shows the person macOS's notice again. At a
-/// start, an item Rift registered before and finds gone was taken out in
+/// start, an item Nightbarn registered before and finds gone was taken out in
 /// System Settings, and stays out: put back at every start, the system's own
-/// list could not turn Rift off. |on| says whether it is on after.
+/// list could not turn Nightbarn off. |on| says whether it is on after.
 - (BOOL)setEnabled:(BOOL)enabled
            atStart:(BOOL)atStart
                 on:(BOOL *)on

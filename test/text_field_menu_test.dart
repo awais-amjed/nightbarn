@@ -12,7 +12,7 @@ import 'package:rift/presentation/common/context_menu/text_field_context_menu.da
 
 import 'helpers/memory_storage.dart';
 
-/// Right-clicking a text field opens Rift's menu, whatever is in the field
+/// Right-clicking a text field opens Nightbarn's menu, whatever is in the field
 /// or on the clipboard. Flutter's own listed only what applied, so an empty
 /// field with a picture on the clipboard opened nothing at all.
 void main() {

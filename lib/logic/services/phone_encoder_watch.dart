@@ -12,9 +12,10 @@ import 'package:flutter_webrtc/flutter_webrtc.dart' show StatsReport;
 /// share*). The frame counts look healthy throughout, so what gives it away is
 /// the codec itself.
 ///
-/// A phone's share is usually of another app, so the person has often left Rift
-/// by then. [onFailed] runs at once, for what can be seen from outside, and
-/// [onSeen] waits until they are looking, so a toast is not spent on nobody.
+/// A phone's share is usually of another app, so the person has often left
+/// Nightbarn by then. [onFailed] runs at once, for what can be seen from
+/// outside, and [onSeen] waits until they are looking, so a toast is not spent
+/// on nobody.
 class PhoneEncoderWatch {
   static const _every = Duration(seconds: 3);
 

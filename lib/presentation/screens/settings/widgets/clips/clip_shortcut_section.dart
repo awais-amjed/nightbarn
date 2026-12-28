@@ -23,7 +23,7 @@ class ClipShortcutSection extends StatelessWidget {
         const SectionTitle(label: 'Shortcut'),
         const SizedBox(height: 4),
         Text(
-          'Works with Rift in the background too. It is also under Keybinds.',
+          'Works with Nightbarn in the background too. It is also under Keybinds.',
           style: AppText.secondary.copyWith(color: context.theme.textTertiary),
         ),
         const SizedBox(height: 12),

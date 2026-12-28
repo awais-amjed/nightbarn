@@ -7,7 +7,7 @@ import '../../../../theme/app_text.dart';
 import '../../../../theme/theme_context.dart';
 import '../section_title.dart';
 
-/// Settings' About: where to read about Rift beyond the app — what it is,
+/// Settings' About: where to read about Nightbarn beyond the app — what it is,
 /// running a server of your own, and what it does with your data. Somebody
 /// who installed it from a store listing has no other way to find these.
 class LinksSection extends StatelessWidget {
@@ -23,13 +23,13 @@ class LinksSection extends StatelessWidget {
         _LinkRow(
           icon: Icons.public_rounded,
           title: 'Website',
-          description: 'What Rift is and how it works.',
+          description: 'What Nightbarn is and how it works.',
           url: RiftLinks.website,
         ),
         _LinkRow(
           icon: Icons.dns_outlined,
           title: 'Self-hosting guide',
-          description: 'Run a Rift server of your own.',
+          description: 'Run a Nightbarn server of your own.',
           url: RiftLinks.selfHostingGuide,
         ),
         _LinkRow(

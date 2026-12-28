@@ -37,15 +37,17 @@ void main() {
     at: at ?? DateTime.utc(2026, 11, 21, 9, 0, fill),
   );
 
-  Future<StoredClip> add(int fill, {String place = 'General · Rift Test'}) =>
-      library.add(
-        seed,
-        audio(fill),
-        serverId: 's1',
-        channelId: 'c1',
-        place: place,
-        fromDmCall: false,
-      );
+  Future<StoredClip> add(
+    int fill, {
+    String place = 'General · Nightbarn Test',
+  }) => library.add(
+    seed,
+    audio(fill),
+    serverId: 's1',
+    channelId: 'c1',
+    place: place,
+    fromDmCall: false,
+  );
 
   List<File> files() =>
       root.listSync(recursive: true).whereType<File>().toList();
@@ -56,7 +58,7 @@ void main() {
     final clips = await library.list(seed);
     expect(clips.map((c) => c.place), [
       'Fuck San · Garcie’s Server',
-      'General · Rift Test',
+      'General · Nightbarn Test',
     ]);
     expect(clips.first.serverId, 's1');
     expect(clips.first.channelId, 'c1');
@@ -168,7 +170,7 @@ void main() {
     expect(clips.every((c) => c.fromDmCall && c.serverId == null), isTrue);
   });
 
-  test('a clip kept by a newer Rift is left, not thrown away', () async {
+  test('a clip kept by a newer Nightbarn is left, not thrown away', () async {
     final crypto = CryptoRepository();
     final key = await crypto.deriveClipKey(CryptoRepository.fromBase64(seed));
     final sealed = await crypto.encryptBytes(
@@ -182,7 +184,7 @@ void main() {
     expect(meta.existsSync(), isTrue);
   });
 
-  test('a file half written when Rift quit goes', () async {
+  test('a file half written when Nightbarn quit goes', () async {
     await add(1);
     final left = File('${root.path}/9.pcm.tmp')..writeAsBytesSync([1, 2, 3]);
     expect(await library.list(seed), hasLength(1));

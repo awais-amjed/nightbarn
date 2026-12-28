@@ -39,7 +39,7 @@ class _StubCentralDmCubit extends Cubit<CentralDmState>
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Central unreachable when Rift DMs get ready.
+/// Central unreachable when Nightbarn DMs get ready.
 ///
 /// This state used to read "Finding your account…" and stay that way with no
 /// way out but a restart. It now says what is wrong and offers to ask again —
@@ -68,7 +68,7 @@ void main() {
     tester,
   ) async {
     final cubit = await pump(tester, CentralDmStatus.error);
-    expect(find.text("Can't reach your Rift account"), findsOneWidget);
+    expect(find.text("Can't reach your Nightbarn account"), findsOneWidget);
     expect(find.text('Finding your account…'), findsNothing);
 
     await tester.tap(find.text('Try again'));
@@ -80,7 +80,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, CentralDmStatus.signedOut);
-    expect(find.text('Rift DMs need an account'), findsOneWidget);
+    expect(find.text('Nightbarn DMs need an account'), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
   });
 }

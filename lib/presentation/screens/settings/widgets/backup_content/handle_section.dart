@@ -34,7 +34,7 @@ class HandleSection extends StatelessWidget {
         Text.rich(
           TextSpan(
             children: [
-              const TextSpan(text: 'People add you on Rift as '),
+              const TextSpan(text: 'People add you on Nightbarn as '),
               TextSpan(
                 text: '@$handle',
                 // Mono: a handle is an identifier, and it reads as one.

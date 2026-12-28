@@ -2,13 +2,15 @@
   <img src="assets/brand/nightbarn-mark.svg" width="88" alt="Nightbarn">
 </p>
 
-<h1 align="center">Rift</h1>
+<h1 align="center">Nightbarn</h1>
 
 <p align="center">
   <b>Your own server. One account. Every community.</b><br>
   Chat, voice and game streaming on a server you own, end-to-end encrypted —<br>
-  with one Rift account that still takes you to every other server.
+  with one Nightbarn account that still takes you to every other server.
 </p>
+
+<p align="center"><sub>Called Rift until December 2026.</sub></p>
 
 <p align="center">
   <a href="https://github.com/awais-amjed/rift/releases/latest"><img src="https://img.shields.io/github/v/release/awais-amjed/rift?include_prereleases&style=flat-square&label=release&labelColor=14141A&color=9BA3FF" alt="Latest release"></a>
@@ -19,9 +21,9 @@
 <p align="center">
   <a href="https://github.com/awais-amjed/rift/releases/latest"><b>Download</b></a>
   &nbsp;·&nbsp;
-  <a href="https://joinrift.app">Website</a>
+  <a href="https://nightbarn.app">Website</a>
   &nbsp;·&nbsp;
-  <a href="https://docs.joinrift.app">Run a server</a>
+  <a href="https://docs.nightbarn.app">Run a server</a>
   &nbsp;·&nbsp;
   <a href="ARCHITECTURE.md">How it works</a>
   &nbsp;·&nbsp;
@@ -31,7 +33,7 @@
 <br>
 
 <p align="center">
-  <img src=".github/assets/app-channels.png" width="880" alt="A Rift server: channels on the left, an encrypted conversation in the middle, members on the right">
+  <img src=".github/assets/app-channels.png" width="880" alt="A Nightbarn server: channels on the left, an encrypted conversation in the middle, members on the right">
 </p>
 
 <br>
@@ -41,7 +43,7 @@
     <td width="33%" valign="top">
       <h3>Your server, still connected</h3>
       Run it on a spare PC or a small VPS: it's yours, and nobody can shut it
-      down. One Rift account still joins every server, DMs friends on any of
+      down. One Nightbarn account still joins every server, DMs friends on any of
       them, and finds communities and bots in a shared directory.
     </td>
     <td width="33%" valign="top">
@@ -53,13 +55,13 @@
     <td width="33%" valign="top">
       <h3>Encrypted on your device</h3>
       Messages, files, voice notes, calls and streams are sealed before they
-      leave. The server stores ciphertext; neither its host nor Rift can read it.
+      leave. The server stores ciphertext; neither its host nor Nightbarn can read it.
       Open source, all the way down, so you can check.
     </td>
   </tr>
 </table>
 
-## Why Rift
+## Why Nightbarn
 
 Want a private place for just your friends? Run your own server, invite who
 you like, and nobody else ever sees it. Want more? Open the server browser and
@@ -70,14 +72,14 @@ same app, with the same account.
 <summary><b>What the hell is this?</b></summary>
 <br>
 
-Rift has three parts.
+Nightbarn has three parts.
 
 - **The app**, on your computer or phone. It holds your identity: one secret,
   made on your device, that never leaves it unencrypted.
 - **Servers.** Anyone can run one, on a spare PC or a small VPS. A server holds
   a community: its channels, roles, messages, files and calls. Whoever runs it
   sets the rules.
-- **Central**, run by the Rift project. It's the shared part that connects
+- **Central**, run by the Nightbarn project. It's the shared part that connects
   everything, and it's optional.
 
 **Private or public, your call.** A new server is private. Only people you send
@@ -128,13 +130,13 @@ server.
 
 </details>
 
-How Rift compares:
+How Nightbarn compares:
 
-| | **Rift** | Discord | Fluxer | Stoat | Matrix (Element) | TeamSpeak 6 | Sharkord |
+| | **Nightbarn** | Discord | Fluxer | Stoat | Matrix (Element) | TeamSpeak 6 | Sharkord |
 |:--|:--|:--|:--|:--|:--|:--|:--|
 | **Run your own server** | **Yes** | No | Yes | Yes; only its web app connects | Yes | Yes (beta, 32 slots free) | Yes (alpha) |
 | **One account across self-hosted servers** | **Yes** | — | No (planned 2027) | No | Yes, through federation | Yes, a portable identity | No; an account per server |
-| **A directory of servers and bots** | **Servers and bots, from every Rift server** | Servers and apps, on Discord only | Curated communities; bots planned | Servers and bots, on stoat.chat only | Room lists per server; no bots | Server discovery; no bots | None |
+| **A directory of servers and bots** | **Servers and bots, from every Nightbarn server** | Servers and apps, on Discord only | Curated communities; bots planned | Servers and bots, on stoat.chat only | Room lists per server; no bots | Server discovery; no bots | None |
 | **Messages end-to-end encrypted** | **Yes, by default** | No | No (DMs planned 2027) | No | DMs and private rooms, by default | Opt-in, private chats only | No |
 | **Calls end-to-end encrypted** | **Yes: voice, video and streams** | Yes (not Stage channels) | Not yet (planned) | No | Yes (Element Call) | Not documented | No |
 | **Free screen share** | **4K 60 fps, or 1440p 120 fps** | 720p 30 fps; 4K 60 with Nitro¹ | 720p 30 fps; 4K 120 with Plutonium² | 720p 30 fps³ | Yes; no published limit | Up to 4K 60 fps (claimed) | Up to 4K and 120 fps in settings⁴ |
@@ -153,7 +155,7 @@ How Rift compares:
 - **Matrix (Element):** [encryption by default](https://matrix.org/blog/2020/05/06/cross-signing-and-end-to-end-encryption-by-default-is-here/), [Element Call](https://element.io/blog/we-have-lift-off-element-x-call-and-server-suite-are-ready/), [room directory](https://spec.matrix.org/v1.19/client-server-api/#published-room-directory), [pricing](https://element.io/en/pricing), [apps](https://element.io/download)
 - **TeamSpeak 6:** [homepage](https://www.teamspeak.com/en/), [server](https://github.com/teamspeak/teamspeak6-server), [discovery](https://support.teamspeak.com/hc/en-us/articles/33189037504029-How-do-I-make-my-community-discoverable), [group chats](https://support.teamspeak.com/hc/en-us/articles/4523999467933), [chat encryption](https://community.teamspeak.com/t/what-does-the-encrypt-chat-do/63362), [hosted plans](https://support.teamspeak.com/hc/en-us/articles/26033099878045-Current-Community-Options), [downloads](https://www.teamspeak.com/en/downloads)
 - **Sharkord:** [README](https://github.com/Sharkord/sharkord), [share settings](https://github.com/Sharkord/sharkord/blob/95fb76101d/apps/client/src/components/resolution-fps-control/index.tsx), [defaults](https://github.com/Sharkord/sharkord/blob/95fb76101d/apps/client/src/components/devices-provider/index.tsx), [desktop builds](https://github.com/Sharkord/sharkord/blob/95fb76101d/apps/desktop/electron-builder.yml)
-- **Rift:** [ARCHITECTURE.md](ARCHITECTURE.md), [CALLS.md](CALLS.md)
+- **Nightbarn:** [ARCHITECTURE.md](ARCHITECTURE.md), [CALLS.md](CALLS.md)
 
 </details>
 
@@ -164,15 +166,15 @@ privacy mode keeps your identity on your device alone.
 
 ## Get started
 
-### 1. Install Rift
+### 1. Install Nightbarn
 
 | Platform | Download |
 |:--|:--|
-| **Windows** · 64-bit | [`Rift-<version>-windows-x64-setup.exe`](https://github.com/awais-amjed/rift/releases/latest) |
-| **Linux** · x86-64 | [`rift-<version>-linux-x64.AppImage`](https://github.com/awais-amjed/rift/releases/latest) |
-| **Android** · 7 or newer | [Google Play](https://play.google.com/store/apps/details?id=com.codingfries.rift), or [`rift-<version>-android.apk`](https://github.com/awais-amjed/rift/releases/latest) |
-| **Browser** | [web.joinrift.app](https://web.joinrift.app) |
-| **macOS** · 14 or newer, Apple Silicon | [`rift-<version>-macos-arm64.zip`](https://github.com/awais-amjed/rift/releases/latest), from the first release that has it |
+| **Windows** · 64-bit | [`Nightbarn-<version>-windows-x64-setup.exe`](https://github.com/awais-amjed/rift/releases/latest) |
+| **Linux** · x86-64 | [`nightbarn-<version>-linux-x64.AppImage`](https://github.com/awais-amjed/rift/releases/latest) |
+| **Android** · 7 or newer | [Google Play](https://play.google.com/store/apps/details?id=com.codingfries.rift), or [`nightbarn-<version>-android.apk`](https://github.com/awais-amjed/rift/releases/latest) |
+| **Browser** | [web.nightbarn.app](https://web.nightbarn.app) |
+| **macOS** · 14 or newer, Apple Silicon | [`nightbarn-<version>-macos-arm64.zip`](https://github.com/awais-amjed/rift/releases/latest), from the first release that has it |
 | **iOS** | On the way |
 
 **Windows** — run the installer. It isn't signed yet, so Windows may say
@@ -185,16 +187,16 @@ chmod +x rift-*-linux-x64.AppImage
 ./rift-*-linux-x64.AppImage
 ```
 
-From its first start Rift is in your app menu, with its icon. It needs Ubuntu
+From its first start Nightbarn is in your app menu, with its icon. It needs Ubuntu
 24.04, Debian 13, Fedora 40, Mint 22 or newer, or any rolling distribution.
 
-**macOS** — open the zip, drag Rift into Applications, and open it from
-there. Rift is not notarized by Apple, so the first time macOS says it cannot
+**macOS** — open the zip, drag Nightbarn into Applications, and open it from
+there. Nightbarn is not notarized by Apple, so the first time macOS says it cannot
 check it: close that message (not **Move to Trash**), open System Settings →
-Privacy & Security, choose **Open Anyway** where it names Rift, and confirm.
+Privacy & Security, choose **Open Anyway** where it names Nightbarn, and confirm.
 After that it opens like any other app.
 
-All three keep themselves up to date: Rift downloads a new version in the
+All three keep themselves up to date: Nightbarn downloads a new version in the
 background, says so in the title bar, and a restart puts it in place. On a Mac,
 macOS then asks once for your login password so the new version can read your
 keys: choose **Always Allow**. A Mac copy opened anywhere but where Finder put
@@ -212,12 +214,12 @@ uninstall to switch.
 <summary><b>Rather have a folder?</b> Use the <code>.tar.gz</code></summary>
 <br>
 
-The release also has a `.tar.gz`. Unpack it and run `riftchat` inside; it offers
+The release also has a `.tar.gz`. Unpack it and run `nightbarn` inside; it offers
 to add itself to your app menu, but does not update itself:
 
 ```bash
 tar -xzf rift-*-linux-x64.tar.gz
-./rift-*-linux-x64/riftchat
+./nightbarn-*-linux-x64/nightbarn
 ```
 
 </details>
@@ -226,14 +228,14 @@ tar -xzf rift-*-linux-x64.tar.gz
 <summary><b>Starting with your computer</b></summary>
 <br>
 
-Rift opens when you sign in to your computer. **Settings → General → Startup**
+Nightbarn opens when you sign in to your computer. **Settings → General → Startup**
 turns that off, or has it start minimized, waiting in the tray.
 
 </details>
 
 ### 2. Sign in
 
-Open Rift and sign in with your Rift account. Your identity is backed up,
+Open Nightbarn and sign in with your Nightbarn account. Your identity is backed up,
 encrypted, and friends can find you by name.
 
 <sub>Prefer not to give an email? **Privacy mode** keeps your identity on this device only — at the cost of the backup.</sub>
@@ -244,7 +246,7 @@ encrypted, and friends can find you by name.
   and paste it.
 - **Looking for a community?** Press **+**, then **Browse servers**, to see
   the public ones, or say hello in the
-  [public Lobby](https://joinrift.app/join#https://lobby.joinrift.app#cY2KkGZvAS).
+  [public Lobby](https://nightbarn.app/join#https://lobby.joinrift.app#cY2KkGZvAS).
 
 ### 4. Or run your own
 
@@ -253,14 +255,14 @@ then a setup page that generates every secret and hands you the first invite
 link:
 
 ```bash
-curl -fsSL -o docker-compose.yml https://joinrift.app/self-host/docker-compose.yml
+curl -fsSL -o docker-compose.yml https://nightbarn.app/self-host/docker-compose.yml
 docker compose up -d
 ```
 
-The [installation guide](https://docs.joinrift.app/install/) walks through
-every step, and [sizing the machine](https://docs.joinrift.app/sizing/) has
+The [installation guide](https://docs.nightbarn.app/install/) walks through
+every step, and [sizing the machine](https://docs.nightbarn.app/sizing/) has
 measured numbers for servers from fifty members to fifty thousand. There's a
-local-testing mode for trying Rift on your own network first.
+local-testing mode for trying Nightbarn on your own network first.
 
 ## Highlights
 
@@ -271,7 +273,7 @@ chats. Nothing here sits behind a subscription.
   <tr>
     <td width="50%" valign="top">
       <b>Yours, and private</b><br>
-      Your own server, or a friend's, and one account for all of Rift.
+      Your own server, or a friend's, and one account for all of Nightbarn.
       End-to-end encrypted messages, files, calls and streams, open source in
       every part.
     </td>
@@ -357,12 +359,12 @@ chats. Nothing here sits behind a subscription.
 </table>
 
 <p align="center">
-  <img src=".github/assets/app-voice.png" width="880" alt="A Rift voice channel with three people in the call">
+  <img src=".github/assets/app-voice.png" width="880" alt="A Nightbarn voice channel with three people in the call">
 </p>
 
 ## Feature support by platform
 
-What each version of Rift can do today. macOS is built and being tested, not
+What each version of Nightbarn can do today. macOS is built and being tested, not
 released yet; there is no iPhone app yet.
 
 **Chat and calls**
@@ -374,7 +376,7 @@ released yet; there is no iPhone app yet.
 | Voice calls and camera | Yes | Yes | Yes | Yes | Coming |
 | Hide your voice from someone | Yes | Yes | Yes | Yes | Coming |
 | Soundboard | Yes | Yes | Yes | Yes | Coming |
-| Notifications | Yes | Yes | Yes, also when Rift is closed | While the tab is open | Coming |
+| Notifications | Yes | Yes | Yes, also when Nightbarn is closed | While the tab is open | Coming |
 
 **Screen sharing**
 
@@ -386,7 +388,7 @@ released yet; there is no iPhone app yet.
 | With no GPU encoder | VP9, VP8 | VP9, VP8 | VP8, VP9 | VP9, VP8 | Coming: VP9, VP8 |
 | Highest quality¹ | 4K at 60 fps, or 1440p at 120 fps | 4K at 60 fps, or 1440p at 120 fps | The screen's resolution, up to 60 fps (120 on a 120 Hz screen) | 4K at 60 fps | Coming: as on Windows, up to the display's refresh rate |
 | Watching decodes on² | GPU (D3D11): H264, H265, VP9. CPU: VP8 | Wayland, GPU (VAAPI or NVDEC): H264, H265, VP9, and VP8 except on AMD. X11, CPU: VP9, VP8 | Hardware: H264, and H265 where the phone has a decoder. Also VP9, VP8 | The browser: H264, VP9, VP8 | Coming: GPU (VideoToolbox): H264, H265. CPU: VP9, VP8 |
-| The share's sound | The window's app, or everything but Rift | The window's app (Rift matches it, you confirm), or everything but Rift | None yet | Chrome: a tab's sound (mono) | Coming: the window's app, or everything but Rift |
+| The share's sound | The window's app, or everything but Nightbarn | The window's app (Nightbarn matches it, you confirm), or everything but Nightbarn | None yet | Chrome: a tab's sound (mono) | Coming: the window's app, or everything but Nightbarn |
 | Share an app's sound with no picture | Yes | Yes | No | No | No |
 | Switch what you're sharing without stopping | Yes | Yes | No | No | Coming |
 
@@ -398,13 +400,13 @@ released yet; there is no iPhone app yet.
 | Push-to-talk in any app | Yes: keys and mouse buttons | Yes, through the desktop's shortcut portal (GNOME 48+, KDE Plasma, Hyprland)³ | No | No | Coming (needs Input Monitoring) |
 | Mute, deafen, leave and clip keys in any app | Yes | Yes, as push-to-talk³ | No | No | Coming |
 | Call clips (save the last minutes of a call) | Yes | Yes | No | No | Coming |
-| Calls, streams and Rift's sounds on separate outputs | Yes | Yes | No | No | Coming |
+| Calls, streams and Nightbarn's sounds on separate outputs | Yes | Yes | No | No | Coming |
 
 **The app**
 
 | | Windows | Linux | Android | Web | macOS |
 |:--|:--|:--|:--|:--|:--|
-| Install | Installer (`.exe`) | AppImage, or `.tar.gz` | Google Play, or APK | [web.joinrift.app](https://web.joinrift.app) | Coming: Apple Silicon, macOS 15+ |
+| Install | Installer (`.exe`) | AppImage, or `.tar.gz` | Google Play, or APK | [web.nightbarn.app](https://web.nightbarn.app) | Coming: Apple Silicon, macOS 15+ |
 | Updates itself | Yes | The AppImage does | Through Google Play | Always current | Coming |
 | Tray, start minimized, start at login | Yes | Yes (GNOME needs the AppIndicator extension for the tray) | — | — | Coming |
 | Blurs sensitive pictures and videos on your device | Yes | Yes | Yes | Pictures; videos not yet verified | Coming |
@@ -412,7 +414,7 @@ released yet; there is no iPhone app yet.
 <sub>
 ¹ The highest the share dialog offers. The largest shares measured so far are 3840×1080 at 120 fps and 4096×1152 at 60.<br>
 ² A share goes out once, in the best codec everyone watching can play (H265, then H264, VP9, VP8). It steps down while someone who can't play it watches, and climbs back 30 seconds after they stop. Linux under X11, and Windows without a GPU decoder, decode on the CPU and play VP9 and VP8 only, so H264 and H265 shares step down to VP9 for them, and they share in H264 at most. On a laptop with two GPUs, watching decodes on the one drawing the screen.<br>
-³ Without a portal (XFCE, for example), the keys work only while Rift is focused. A mouse button works only over Rift's window.<br>
+³ Without a portal (XFCE, for example), the keys work only while Nightbarn is focused. A mouse button works only over Nightbarn's window.<br>
 Checked against <a href="TESTING.md">TESTING.md</a> and <a href="CALLS.md">CALLS.md</a>, Dec 2 2026. Not yet tested: Safari, and Quick Sync's H265 on Windows.
 </sub>
 
@@ -422,7 +424,7 @@ Checked against <a href="TESTING.md">TESTING.md</a> and <a href="CALLS.md">CALLS
 flowchart LR
     A["Your app"] -- "sealed messages and calls" --> S[("A server you run")]
     B["A friend's app"] -- "sealed messages and calls" --> S
-    A -. "accounts · backup · directory · push" .-> C["Rift central"]
+    A -. "accounts · backup · directory · push" .-> C["Nightbarn central"]
 
     classDef app fill:#12132A,stroke:#7B83FF,color:#F4F4F8
     classDef server fill:#14141A,stroke:#9BA3FF,color:#F4F4F8
@@ -454,7 +456,7 @@ first run; `build_rust_local.sh` builds it by hand.
 workflow does. A Mac build is different: its Rust library is cross-compiled
 on Linux and the Mac only runs Flutter and Xcode (`scripts/macos/README.md`),
 while a release's is built on CI's Mac (`scripts/build_macos.sh`) and signed
-with Rift's own certificate on the release manager's machine
+with Nightbarn's own certificate on the release manager's machine
 ([`RELEASING.md`](RELEASING.md), *The Mac app*).
 
 <details>
@@ -507,7 +509,7 @@ checked and how to drive each client.
 
 What a client may call on a server, and over which transport, is `API.md` in
 `rift-self-host`. Running a server is covered by the
-[self-hosting guide](https://docs.joinrift.app/).
+[self-hosting guide](https://docs.nightbarn.app/).
 
 ## Related repositories
 
@@ -530,5 +532,5 @@ copy of the wire contract, and the docs refer to the others by name.
 <br>
 
 <p align="center">
-  <sub><a href="https://joinrift.app">joinrift.app</a> · <a href="https://docs.joinrift.app">docs</a> · <a href="https://github.com/awais-amjed/rift/issues">report a bug</a></sub>
+  <sub><a href="https://nightbarn.app">nightbarn.app</a> · <a href="https://docs.nightbarn.app">docs</a> · <a href="https://github.com/awais-amjed/rift/issues">report a bug</a></sub>
 </p>

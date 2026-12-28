@@ -77,7 +77,7 @@ void main() {
     cubit = ServerCubit(session: session);
     cubit.addServer(_url, 'jwt', {
       'server_id': 'srv-1',
-      'name': 'Rift HQ',
+      'name': 'Nightbarn HQ',
       'supabase_key': 'anon-key',
       'user': _me,
       'channels': <Map<String, dynamic>>[],
@@ -119,6 +119,6 @@ void main() {
     await cubit.refreshServerDetails(serverId: 'srv-1');
 
     expect(cubit.state.servers, isEmpty);
-    expect(cubit.state.notice?.title, 'No longer on Rift HQ');
+    expect(cubit.state.notice?.title, 'No longer on Nightbarn HQ');
   });
 }

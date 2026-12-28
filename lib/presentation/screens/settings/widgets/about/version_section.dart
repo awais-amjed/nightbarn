@@ -4,8 +4,8 @@ import '../../../../../logic/services/app_log.dart';
 import '../../../../common/setting_row.dart';
 import '../section_title.dart';
 
-/// Which Rift this is, as a bug report and the log name it: the version and
-/// its build. For the copies whose updater does not show it — a phone, the
+/// Which Nightbarn this is, as a bug report and the log name it: the version
+/// and its build. For the copies whose updater does not show it — a phone, the
 /// web, a Linux folder copy.
 class VersionSection extends StatefulWidget {
   /// A line on where newer versions come from, if there is one to say.
@@ -33,7 +33,9 @@ class _VersionSectionState extends State<VersionSection> {
           builder: (context, snapshot) {
             final version = snapshot.data?.version.split('+');
             return SettingRow(
-              title: version == null ? 'Rift' : 'Rift ${version.first}',
+              title: version == null
+                  ? 'Nightbarn'
+                  : 'Nightbarn ${version.first}',
               description: [
                 if (version != null && version.length > 1)
                   'Build ${version.last}.',

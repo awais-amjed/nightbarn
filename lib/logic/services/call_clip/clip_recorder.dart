@@ -10,8 +10,8 @@ import 'call_clip_native.dart';
 ///
 /// [update] is told the whole situation every time and works out the steps;
 /// updates run one after another, so a slow publish cannot be overtaken by
-/// the next change. [pause] is for Rift rejoining: writing stops at once, and
-/// the flag is sent again before it starts.
+/// the next change. [pause] is for Nightbarn rejoining: writing stops at once,
+/// and the flag is sent again before it starts.
 class ClipRecorder {
   /// Clips waiting for the trim view, oldest dropped first.
   static const int maxQueued = 5;

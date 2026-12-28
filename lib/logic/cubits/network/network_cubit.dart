@@ -15,9 +15,9 @@ part 'network_state.dart';
 
 /// Says when this device has no network, for the title bar to show.
 ///
-/// The platform's answer first: Rift reaches out to nobody but the servers you
-/// joined, so it does not ping a third party to ask "is there internet". Each
-/// platform already keeps that answer — Windows' is the one behind the
+/// The platform's answer first: Nightbarn reaches out to nobody but the servers
+/// you joined, so it does not ping a third party to ask "is there internet".
+/// Each platform already keeps that answer — Windows' is the one behind the
 /// taskbar's "No internet" globe, which only counts an adapter Windows found
 /// the internet through, so a VPN or a virtual switch with no way out does not
 /// read as online. Linux's is NetworkManager's (`LinuxConnectivity`).

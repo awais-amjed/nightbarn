@@ -4,7 +4,7 @@
  * From OBS Studio's plugins/linux-pipewire/pipewire.c (at 1d4d119). Kept as
  * OBS wrote them: init_format_info, renegotiate_format,
  * return_unused_pw_buffer and find_latest_buffer, and the state and core
- * callbacks. Changed for Rift:
+ * callbacks. Changed for Nightbarn:
  *  - OBS's source, textures, cursor and rendering are gone; one stream per
  *    connection; GLib and OBS's arrays replaced by plain C.
  *  - The explicit-sync acquire point is waited on here, on the CPU, where
@@ -20,7 +20,7 @@
  *    the compositor cuts the cap to the screen's refresh.
  *  - A buffer lent to Rust keeps its memory and fds after PipeWire frees it
  *    (struct Held), since OBS uses each buffer inside its process callback
- *    and Rift does not; and a picture that comes while Rust holds its fill
+ *    and Nightbarn does not; and a picture that comes while Rust holds its fill
  *    waits in the stream until Rust lets one go (on_wake), where OBS would
  *    draw it at once.
  *  - remove_modifier_from_format says whether it removed anything, so a
@@ -176,7 +176,7 @@ struct RiftPwStream {
 // renegotiates — a switch of buffer kind, a resized window — unmapping their
 // memory and closing their fds, the ones a picture still in Rust's hands
 // reads among them (a crash, Oct 29 2026). So a buffer handed up has fds and
-// a mapping of Rift's own, let go once PipeWire has removed the buffer and
+// a mapping of Nightbarn's own, let go once PipeWire has removed the buffer and
 // Rust has released every picture of it.
 typedef struct Held {
   // NULL once PipeWire has removed it: nothing to queue back.
@@ -218,13 +218,13 @@ static void on_remove_buffer_cb(void* user_data, struct pw_buffer* b) {
   unref_held(h);
 }
 
-// The plane's fd, Rift's own copy of it.
+// The plane's fd, Nightbarn's own copy of it.
 static int held_fd(Held* h, uint32_t plane, int fd) {
   if (h->fds[plane] < 0) h->fds[plane] = fcntl(fd, F_DUPFD_CLOEXEC, 0);
   return h->fds[plane];
 }
 
-// A memory buffer's bytes, mapped by Rift from its fd, or copied when
+// A memory buffer's bytes, mapped by Nightbarn from its fd, or copied when
 // PipeWire's own memory is all there is. NULL when neither works.
 static const uint8_t* held_data(Held* h, struct spa_data* d) {
   if (d->type == SPA_DATA_MemFd && d->fd >= 0) {
@@ -677,7 +677,7 @@ static void on_process_cb(void* user_data) {
 
   const struct format_info* format = format_of(s);
   if (!format) {
-    why = "its format is not one Rift reads";
+    why = "its format is not one Nightbarn reads";
     goto drop;
   }
 
@@ -1020,7 +1020,7 @@ static const struct pw_core_events core_events = {
     .error = on_core_error_cb,
 };
 
-/* Rift's interface */
+/* Nightbarn's interface */
 
 static void destroy(RiftPwStream* s) {
   // Disconnecting changes the state; nobody hears it now.
@@ -1150,7 +1150,7 @@ RiftPwStream* rift_pw_open(int32_t fd, uint32_t node_id, int32_t max_fps,
 
   /* Stream */
   s->stream = pw_stream_new(
-      s->core, "Rift screen share",
+      s->core, "Nightbarn screen share",
       pw_properties_new(PW_KEY_MEDIA_TYPE, "Video", PW_KEY_MEDIA_CATEGORY,
                         "Capture", PW_KEY_MEDIA_ROLE, "Screen", NULL));
   if (!s->stream) {

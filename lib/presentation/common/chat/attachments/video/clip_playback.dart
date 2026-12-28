@@ -109,7 +109,7 @@ class ClipPlayback extends ChangeNotifier {
     _setPlaying(await clip.play());
   }
 
-  /// Stopped where it is: Rift went out of sight on a phone.
+  /// Stopped where it is: Nightbarn went out of sight on a phone.
   void pause() {
     final clip = this.clip;
     if (clip == null || !playing) return;

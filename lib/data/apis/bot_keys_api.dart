@@ -9,7 +9,7 @@ import '../repositories/session_repository.dart';
 /// Split from `WebhooksApi` because they are opposites wearing the same
 /// shape: a webhook is a thing that can *write* into a channel without being a
 /// member, and this is a thing that can *read* one. The second is the only
-/// place in Rift where a decision cannot be undone — a key that has been
+/// place in Nightbarn where a decision cannot be undone — a key that has been
 /// unwrapped stays unwrapped — so it keeps its own class and its own comments.
 ///
 /// Holds nothing, so a widget builds one from the session.

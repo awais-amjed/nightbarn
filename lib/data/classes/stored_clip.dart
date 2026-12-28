@@ -19,7 +19,8 @@ class StoredClip extends Equatable {
   final String? serverId;
   final String? channelId;
 
-  /// Where it was clipped, in words, as it was then: "General · Rift Test".
+  /// Where it was clipped, in words, as it was then: "General · Nightbarn
+  /// Test".
   final String place;
 
   /// A DM call has no soundboard, whatever server it is on.

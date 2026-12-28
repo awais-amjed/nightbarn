@@ -42,7 +42,7 @@ class _FileBackupPanelState extends State<FileBackupPanel> {
       final location = await getSaveLocation(
         suggestedName: 'rift-backup.json',
         acceptedTypeGroups: const [
-          XTypeGroup(label: 'Rift backup', extensions: ['json']),
+          XTypeGroup(label: 'Nightbarn backup', extensions: ['json']),
         ],
       );
       if (location == null) return; // user cancelled

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Rift's FFmpeg encoder library into OUT_DIR: FFmpeg's GPU encoders,
+# Builds Nightbarn's FFmpeg encoder library into OUT_DIR: FFmpeg's GPU encoders,
 # patched (third_party/ffmpeg/RIFT_PATCHES.md), in a library of their own
 # (ffenc.h says why). Each runner's CMake runs it; it can also run by hand.
 #

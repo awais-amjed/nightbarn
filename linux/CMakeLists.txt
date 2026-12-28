@@ -6,9 +6,9 @@ project(runner LANGUAGES CXX)
 # the on-disk name of your application.
 #
 # The same name as on Windows, where "rift" is the RIFT MMO's executable and
-# got Rift taken for that game (windows/CMakeLists.txt). The desktop and the
-# portal know the app by APPLICATION_ID, not by this.
-set(BINARY_NAME "riftchat")
+# got Nightbarn taken for that game (windows/CMakeLists.txt). The desktop and
+# the portal know the app by APPLICATION_ID, not by this.
+set(BINARY_NAME "nightbarn")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
 set(APPLICATION_ID "com.codingfries.rift")
@@ -110,9 +110,9 @@ install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 
-# Rift's icon, for the app-menu entry it writes for itself
+# Nightbarn's icon, for the app-menu entry it writes for itself
 # (lib/logic/services/linux_desktop_entry.dart); vpk takes the same file.
-install(FILES "packaging/rift.png" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
+install(FILES "packaging/nightbarn.png" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 
 install(FILES "${FLUTTER_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"

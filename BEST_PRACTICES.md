@@ -1,13 +1,13 @@
 # BEST_PRACTICES.md — state, Bloc and Flutter rules
 
-The rules Rift follows for where state lives and how it moves, taken from the
+The rules Nightbarn follows for where state lives and how it moves, taken from the
 Bloc library's docs, Flutter's architecture and performance guides and Effective
-Dart (sources at the end), and adapted to this app. `AGENTS.md` says how Rift is
+Dart (sources at the end), and adapted to this app. `AGENTS.md` says how Nightbarn is
 laid out and `CODE_STYLE.md` how files are sized and split; this file says how
 data gets from the server to a pixel and back without being copied, forgotten or
 drawn stale.
 
-Where Rift deliberately differs from a source, the rule says so and why.
+Where Nightbarn deliberately differs from a source, the rule says so and why.
 Existing code that breaks a rule is fixed when it is touched, like the size
 budgets in `CODE_STYLE.md`; new code follows the rule from the start.
 
@@ -84,7 +84,7 @@ widgets  →  cubits  →  repositories  →  network / storage / platform
   If a widget draws it and it can change, it goes in `state`: a getter on the
   cubit hands over the value of that moment, and only an emit rebuilds.
 - **Results come back through state.** bloc_lint's `prefer_void_public_cubit_methods`
-  wants every public cubit method to return `void`/`Future<void>`. Rift differs
+  wants every public cubit method to return `void`/`Future<void>`. Nightbarn differs
   in one case: a method a dialog calls may return the *outcome* of that action
   (`({bool success, String? error})`) so the dialog can show the error or close.
   It never returns *data* another widget needs — that goes into state.
@@ -119,7 +119,7 @@ widgets  →  cubits  →  repositories  →  network / storage / platform
 - **Watch the smallest slice, as low in the tree as it is used.** Prefer
   `BlocSelector` or `BlocBuilder` with `buildWhen` around the widget that uses
   the value; `context.watch`/`context.select` at the top of a large `build`
-  rebuilds all of it. (Rift's hot paths already depend on this — `AGENTS.md`,
+  rebuilds all of it. (Nightbarn's hot paths already depend on this — `AGENTS.md`,
   *Presentation*.)
 - **Builders are pure.** A `BlocBuilder`'s builder runs many times; it returns a
   widget and does nothing else. Toasts, navigation and dialogs are shown by the
@@ -179,7 +179,7 @@ widgets  →  cubits  →  repositories  →  network / storage / platform
 most of §8. The Bloc rules in §3–§4 can be checked by `bloc_lint`'s recommended
 set (`avoid_flutter_imports`, `avoid_public_bloc_methods`, `avoid_public_fields`,
 `prefer_file_naming_conventions`, `prefer_void_public_cubit_methods`), run as
-`bloc lint .` — not enabled yet; it would need the Rift exceptions above
+`bloc lint .` — not enabled yet; it would need the Nightbarn exceptions above
 switched off.
 
 ## Sources

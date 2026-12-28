@@ -12,9 +12,9 @@ import 'package:web/web.dart' as web;
 import '../../../data/repositories/blob/blob_reader.dart';
 import '../../helper_methods.dart';
 
-/// Hands a `<video>` a chat video a piece at a time, through Rift's service
-/// worker (`web/clip-sw.js`, where the conversation between the two is set
-/// out).
+/// Hands a `<video>` a chat video a piece at a time, through Nightbarn's
+/// service worker (`web/clip-sw.js`, where the conversation between the two is
+/// set out).
 ///
 /// A `<video>` reads a URL. A `blob:` one needs the whole file in memory
 /// first, so a big video would be fetched and decrypted whole before it

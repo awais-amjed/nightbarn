@@ -1,4 +1,4 @@
-/// Rift's cryptography, with the Flutter taken out.
+/// Nightbarn's cryptography, with the Flutter taken out.
 ///
 /// This was inside the app package, which meant anything headless that needed
 /// to sign a string had to pull in a Flutter SDK to get at it. It came out for

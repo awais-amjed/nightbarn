@@ -23,7 +23,10 @@ class InviteLink {
 
   const InviteLink({required this.serverUrl, required this.inviteCode});
 
-  /// The scheme the installed app claims. See the class comment.
+  /// The scheme a landing page hands an invite over with. See the class
+  /// comment. Still the old name's: copies from before the app was renamed
+  /// claim only this one. Every copy since claims `nightbarn` too, and [parse]
+  /// reads past the scheme.
   static const String appScheme = 'rift';
 
   /// The path both wrapper forms use, so one router entry answers for both.
@@ -44,8 +47,9 @@ class InviteLink {
   /// A fork that would rather not point at this domain changes this one string
   /// and hosts the same two files. Links already handed out keep working
   /// either way: [parse] reads the plain form, and the fragment is read
-  /// locally, so even an unreachable domain still pastes.
-  static const String inviteHost = 'joinrift.app';
+  /// locally, so even an unreachable domain still pastes. That is also how
+  /// links on joinrift.app, the host until Dec 2026, go on working.
+  static const String inviteHost = 'nightbarn.app';
 
   /// Combines a server URL and invite code into a single shareable link.
   ///

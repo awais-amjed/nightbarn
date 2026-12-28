@@ -20,8 +20,8 @@ struct _MyApplication {
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
-// Whether Rift was started at sign-in to stay in the tray: LoginLaunch puts
-// `--minimized` in the autostart entry when the person asked for that.
+// Whether Nightbarn was started at sign-in to stay in the tray: LoginLaunch
+// puts `--minimized` in the autostart entry when the person asked for that.
 static gboolean started_minimized(MyApplication* self) {
   for (char** arg = self->dart_entrypoint_arguments; arg && *arg; arg++) {
     if (g_strcmp0(*arg, "--minimized") == 0) return TRUE;
@@ -30,7 +30,7 @@ static gboolean started_minimized(MyApplication* self) {
 }
 
 // Called when first Flutter frame received. A minimized start never shows
-// the window; the tray's Show Rift does, through window_manager.
+// the window; the tray's Show Nightbarn does, through window_manager.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   if (started_minimized(self)) return;
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
@@ -83,7 +83,7 @@ static void my_application_activate(GApplication* application) {
     }
   }
 #endif
-  // Rift draws its own title bar, so GTK's is set up and kept hidden: a
+  // Nightbarn draws its own title bar, so GTK's is set up and kept hidden: a
   // hidden header bar keeps GTK's own shadow and resize edges, and without
   // one the window goes undecorated. Here rather than through window_manager:
   // nativeapi hides a title bar by drawing a shadow margin of its own inside
@@ -91,12 +91,12 @@ static void my_application_activate(GApplication* application) {
   // when reading it, so the window grew or shrank at every start.
   if (use_header_bar) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
-    gtk_header_bar_set_title(header_bar, "Rift");
+    gtk_header_bar_set_title(header_bar, "Nightbarn");
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
     gtk_widget_hide(GTK_WIDGET(header_bar));
   } else {
-    gtk_window_set_title(window, "Rift");
+    gtk_window_set_title(window, "Nightbarn");
     gtk_window_set_decorated(window, FALSE);
   }
 
@@ -173,7 +173,7 @@ static void my_application_startup(GApplication* application) {
   // number format included. C code that writes numbers for a machine to read
   // then writes them in the user's format: WebRTC's stats report wrote
   // `1,25` under pt_BR, the JSON did not parse, and a screen share crashed
-  // Rift (reported Dec 11 2026, LiveKit's Rust SDK unwrapped the parse).
+  // Nightbarn (reported Dec 11 2026, LiveKit's Rust SDK unwrapped the parse).
   // Only the number format goes back to C, here before the engine or any
   // WebRTC thread starts: GTK's language, dates and text stay the user's,
   // and Dart formats numbers itself.

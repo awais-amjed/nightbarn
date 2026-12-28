@@ -8,7 +8,7 @@
 /// (the soundboard's cooldown works the same way).
 ///
 /// A call here is this client's own stay in a channel: [reset] when it leaves
-/// on purpose or moves to another, and not when Rift rejoins by itself.
+/// on purpose or moves to another, and not when Nightbarn rejoins by itself.
 class ClipNoticeRules {
   static const Duration clipInterval = Duration(minutes: 1);
 
@@ -60,10 +60,10 @@ String clippingOnText(List<String> names) {
 String clippedText(String name, int seconds) =>
     '$name clipped the last ${clipSpanText(seconds)}';
 
-/// The notification for your own clip, taken while Rift was in the
+/// The notification for your own clip, taken while Nightbarn was in the
 /// background: what was kept, and where it is. Its trim view opens only if
-/// Rift is focused soon after (`CallClipOpener.openWithin`), so the line names
-/// the list it can always be found in.
+/// Nightbarn is focused soon after (`CallClipOpener.openWithin`), so the line
+/// names the list it can always be found in.
 String clippedBackgroundText(int seconds) =>
     'Kept the last ${clipSpanText(seconds)} of the call. It\'s in Clips.';
 

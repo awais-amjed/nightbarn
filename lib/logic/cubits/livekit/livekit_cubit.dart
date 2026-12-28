@@ -747,9 +747,9 @@ class LiveKitCubit extends Cubit<LiveKitState>
               ? 'Your call is reconnecting, so you are still muted. '
                     'Unmute again once it is back.'
               : kIsWeb
-              ? 'Rift could not open your microphone, so you are muted. '
+              ? 'Nightbarn could not open your microphone, so you are muted. '
                     'Check that this site may use it, then unmute.'
-              : 'Rift could not open your microphone, so you are muted. '
+              : 'Nightbarn could not open your microphone, so you are muted. '
                     'Check that one is connected, then unmute.',
           duration: Notice.long,
         ),

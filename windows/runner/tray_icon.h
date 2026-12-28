@@ -7,14 +7,15 @@
 #include <functional>
 #include <memory>
 
-// Rift's icon in the notification area, with its Show Rift / Quit menu.
+// Nightbarn's icon in the notification area, with its Show Nightbarn / Quit
+// menu.
 //
 // Here on the main thread rather than in Dart: a window belongs to the thread
 // that made it, and while Dart had a thread of its own (Oct to Nov 2026), with
 // no message loop, an icon made there never heard a click. This one works
 // whichever thread Dart is on. It has a hidden window of its own to make
-// foreground for the menu: making Rift's foreground would raise Rift over
-// whatever the person was doing, just for opening a menu.
+// foreground for the menu: making Nightbarn's foreground would raise Nightbarn
+// over whatever the person was doing, just for opening a menu.
 class TrayIcon {
  public:
   enum class Choice { kShow, kQuit };
@@ -32,8 +33,8 @@ class TrayIcon {
   bool ok() const { return window_ != nullptr; }
 
   // Swaps in the icon with the mic on it while people in the call can hear
-  // the person (MicBadge has the taskbar's half): hidden to the tray, Rift has
-  // no taskbar button to show it on.
+  // the person (MicBadge has the taskbar's half): hidden to the tray, Nightbarn
+  // has no taskbar button to show it on.
   void SetMicOn(bool on);
 
  private:
@@ -58,7 +59,7 @@ class TrayIcon {
   // Tries left at an icon the shell refused (AddToShell).
   int retries_left_ = 0;
   // Cleared by the destructor. The menu's own message loop runs Flutter's
-  // tasks, so Rift can quit, and this go away, while the menu is open.
+  // tasks, so Nightbarn can quit, and this go away, while the menu is open.
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 };
 

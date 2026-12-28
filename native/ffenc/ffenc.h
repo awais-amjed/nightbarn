@@ -3,8 +3,8 @@
 // AMF's on Windows.
 //
 // LiveKit's libwebrtc already carries an FFmpeg (Chromium's, decoders only)
-// under the same symbol names, so Rift's FFmpeg cannot be linked beside it.
-// This library holds a minimal FFmpeg built for it (native/ffenc/build.sh),
+// under the same symbol names, so Nightbarn's FFmpeg cannot be linked beside
+// it. This library holds a minimal FFmpeg built for it (native/ffenc/build.sh),
 // keeps every symbol but these hidden, and is opened at run time by the Rust
 // crate (rust/src/screenshare/encoder/ffmpeg.rs). A computer it cannot load on
 // simply has no encoder here. On Linux it also reads a Wayland share's

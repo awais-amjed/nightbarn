@@ -1,6 +1,6 @@
 # Builds windows/runner/stream_draw.cpp, stream_device.cpp and gpu_watch.cpp with their tests,
 # outside Flutter, and runs them on each adapter given (DXGI's order; 0 is the
-# one Flutter takes when Rift names no GPU):
+# one Flutter takes when Nightbarn names no GPU):
 #   powershell -File windows\runner\test\run.ps1 0 1
 # Needs Visual Studio's C++ tools, found with vswhere. The shaders are compiled
 # here with the Windows SDK's fxc, as the app's build has MSBuild do it.

@@ -10,20 +10,20 @@
 // so SeenWatch can look again on the window's own thread.
 static constexpr UINT kWmSeenCheck = WM_APP + 102;
 
-// Whether anybody can see Rift's window. Not when it is minimised, hidden to
-// the tray or on another virtual desktop, nor when another app's window above
-// it covers all of Rift that is on screen, as a game in fullscreen or a
-// maximised browser does, whether or not that window has the focus. Rift on
-// another monitor, or only partly covered, can be seen. Dart turns a watched
-// stream's picture off while it cannot (AppSeenListener). Minimised is here as
-// well as in Dart's app lifecycle because on Windows the lifecycle did not say
-// so while Dart had a thread of its own (CALLS.md, "Watching while Rift cannot
-// be seen").
+// Whether anybody can see Nightbarn's window. Not when it is minimised, hidden
+// to the tray or on another virtual desktop, nor when another app's window
+// above it covers all of Nightbarn that is on screen, as a game in fullscreen
+// or a maximised browser does, whether or not that window has the focus.
+// Nightbarn on another monitor, or only partly covered, can be seen. Dart turns
+// a watched stream's picture off while it cannot (AppSeenListener). Minimised
+// is here as well as in Dart's app lifecycle because on Windows the lifecycle
+// did not say so while Dart had a thread of its own (CALLS.md, "Watching while
+// Nightbarn cannot be seen").
 //
 // Looks again whenever the foreground window changes, a window finishes
 // moving or sizing, or one is minimised or restored (WinEvent hooks, called on
-// this thread), when Rift is shown, hidden, resized or moved in the order
-// of windows, and once a second while another app is in front or Rift
+// this thread), when Nightbarn is shown, hidden, resized or moved in the order
+// of windows, and once a second while another app is in front or Nightbarn
 // cannot be seen, which is what catches a game going fullscreen after it
 // took the foreground, or a window maximised from the keyboard.
 class SeenWatch {

@@ -64,7 +64,7 @@ class _RecoveryKeyScreenState extends State<RecoveryKeyScreen> {
                 const MessageBanner(
                   message:
                       'If you forget your password, this key is the only '
-                      'way back to your messages and servers. Rift cannot '
+                      'way back to your messages and servers. Nightbarn cannot '
                       'reset it for you — your data is encrypted on this '
                       'device, and nobody else holds a key that opens it. '
                       'Lose both and it is gone.',

@@ -14,8 +14,8 @@ import 'sidebar_peek_scope.dart';
 /// The selected server's identity at the top of the sidebar column.
 ///
 /// It states the encryption guarantee under the name rather than hiding it in
-/// settings: end-to-end encryption is the reason Rift exists, and a claim you
-/// can see at all times is worth more than one you have to go looking for.
+/// settings: end-to-end encryption is the reason Nightbarn exists, and a claim
+/// you can see at all times is worth more than one you have to go looking for.
 ///
 /// The name and that claim are a label, not a button. Only the icons act,
 /// and each says which one it is — a whole row that silently opens settings

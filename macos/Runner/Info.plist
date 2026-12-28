@@ -35,18 +35,18 @@
 	<!-- Calls. Without these strings macOS refuses the device outright rather
 	     than asking; screen recording needs no key, only the system prompt. -->
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Rift uses the microphone for voice calls.</string>
+	<string>Nightbarn uses the microphone for voice calls.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Rift uses the camera for video calls.</string>
+	<string>Nightbarn uses the camera for video calls.</string>
 	<!-- A self-hosted server is often a machine on the same network, which
 	     macOS 14+ gates behind a prompt of its own. -->
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Rift connects to servers on your local network.</string>
-	<!-- rift://join#… invite links, the app's own scheme, delivered through
-	     app_links. Only Rift itself claims it (RIFT_URL_SCHEME, in
+	<string>Nightbarn connects to servers on your local network.</string>
+	<!-- rift:// and nightbarn://join#… invite links, delivered through
+	     app_links. Only Nightbarn itself claims them (RIFT_URL_SCHEME, in
 	     Configs/AppInfo.xcconfig): one scheme has one handler, and a dev build
-	     claiming it would take the invites the installed Rift should get, as
-	     on Windows (AppBootstrap._claimInviteLinks). https://joinrift.app/…
+	     claiming it would take the invites the installed Nightbarn should get, as
+	     on Windows (AppBootstrap._claimInviteLinks). https://nightbarn.app/…
 	     links need an associated-domains entitlement and a signed build, so
 	     they are not claimed here yet. -->
 	<key>CFBundleURLTypes</key>
@@ -59,6 +59,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>$(RIFT_URL_SCHEME)</string>
+				<string>$(NIGHTBARN_URL_SCHEME)</string>
 			</array>
 		</dict>
 	</array>

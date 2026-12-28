@@ -8,7 +8,7 @@
 //! picture to memory, converts it on the CPU and uploads it again, on the
 //! share's capture thread, sixty times a second: beside RDR2 a friend's
 //! whole-screen share fell to 1–18 fps, while his window share of another game,
-//! on Rift's own capture, held 60 (Nov 18 2026 review, A3). Duplicating the
+//! on Nightbarn's own capture, held 60 (Nov 18 2026 review, A3). Duplicating the
 //! output here gives the same picture with no border and no trip through memory.
 //!
 //! As Sunshine's `display_vram.cpp` and OBS's `duplicator-monitor-capture` do,
@@ -479,7 +479,7 @@ fn duplicate_output(
             })?;
         let placed = output.GetDesc()?.DesktopCoordinates;
         // DuplicateOutput1 is from Windows 10 1703 and wants a process aware
-        // of each monitor's DPI, which the runner's manifest makes Rift.
+        // of each monitor's DPI, which the runner's manifest makes Nightbarn.
         let in_16_bits = hdr
             .then(|| output.cast::<IDXGIOutput5>().ok())
             .flatten()
@@ -504,7 +504,7 @@ fn duplicate_output(
         let desc = duplication.GetDesc();
         // A turned screen comes unturned, and the system-memory kind is only a
         // basic display driver's: libwebrtc's capturer copes with both. Told
-        // with a code of Rift's own, so neither is taken for a passing refusal.
+        // with a code of Nightbarn's own, so neither is taken for a passing refusal.
         if desc.Rotation != DXGI_MODE_ROTATION_IDENTITY
             && desc.Rotation != DXGI_MODE_ROTATION_UNSPECIFIED
         {

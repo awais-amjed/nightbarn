@@ -18,7 +18,7 @@ class AccountFacts extends StatelessWidget {
   /// How long the account has been there, in the words both the desktop's
   /// box and the phone's sheet use.
   static String sinceLine(DateTime since) =>
-      'Rift account since ${DateFormat('MMM y').format(since)}';
+      'Nightbarn account since ${DateFormat('MMM y').format(since)}';
 
   @override
   Widget build(BuildContext context) {

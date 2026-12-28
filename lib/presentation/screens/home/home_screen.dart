@@ -299,7 +299,8 @@ class _HomeScreenState extends State<HomeScreen> {
               child: ConversationNotificationRouter(
                 // What a focused window says in place of a notification.
                 child: InAppMessageToasts(
-                  // The trim view for a clip of the call, once Rift is seen.
+                  // The trim view for a clip of the call, once Nightbarn is
+                  // seen.
                   child: CallClipOpener(
                     // A phone is a different shell, not a squeezed desktop:
                     // the list is the screen and everything else is pushed

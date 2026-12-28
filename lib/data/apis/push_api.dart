@@ -14,12 +14,13 @@ import '../repositories/session_repository.dart';
 /// (for an admin) turning the whole thing on.
 ///
 /// A server cannot wake a phone by itself. An FCM registration token is scoped
-/// to the Firebase project the *app* was built against — Rift's — so waking a
-/// Rift install needs Rift's credentials, which an operator does not have and
-/// must not be given. So the ring is relayed: the admin enrols a credential on
-/// central, writes it into their own server, and from then on that server's
-/// triggers ask central to forward. Central learns a device token and a
-/// moment, and nothing else; the push itself carries nothing at all.
+/// to the Firebase project the *app* was built against — Nightbarn's — so
+/// waking a Nightbarn install needs Nightbarn's credentials, which an operator
+/// does not have and must not be given. So the ring is relayed: the admin
+/// enrols a credential on central, writes it into their own server, and from
+/// then on that server's triggers ask central to forward. Central learns a
+/// device token and a moment, and nothing else; the push itself carries nothing
+/// at all.
 ///
 /// That is why this class talks to two places at once, which is otherwise not
 /// something a server call does.

@@ -12,10 +12,10 @@ import '../../invites/widgets/copyable_field.dart';
 /// The second step of adding a bot: the invite the server just minted, and
 /// what to do with it.
 ///
-/// **It says the quiet part.** Rift cannot install a bot for you — there is
-/// no process for a button to talk to, because a bot runs wherever its author
-/// runs it. Pretending otherwise would mean central holding a callback for
-/// every author and a session on every server that ever added their bot. So
+/// **It says the quiet part.** Nightbarn cannot install a bot for you — there
+/// is no process for a button to talk to, because a bot runs wherever its
+/// author runs it. Pretending otherwise would mean central holding a callback
+/// for every author and a session on every server that ever added their bot. So
 /// this screen hands over one string and points at the source, which is the
 /// honest shape of the thing.
 class BotSetupCard extends StatefulWidget {

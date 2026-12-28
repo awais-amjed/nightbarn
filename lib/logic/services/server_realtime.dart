@@ -509,8 +509,8 @@ class ServerRealtime {
   /// whatever retry the time away had backed off to.
   ///
   /// A phone cuts a background app's network within seconds (Android 16
-  /// blocks it about 7 s after Rift leaves the screen unless a call holds it
-  /// there; a Galaxy A56, Oct 27 2026). Everything that talks to a server
+  /// blocks it about 7 s after Nightbarn leaves the screen unless a call holds
+  /// it there; a Galaxy A56, Oct 27 2026). Everything that talks to a server
   /// fails meanwhile and backs off: a socket to a retry every 10 s, presence
   /// to one every 30 s ([returned]), still showing who it last saw. A phone
   /// came back after half a day showing three online where a desktop showed

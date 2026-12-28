@@ -9,7 +9,7 @@ import 'widgets/account_facts.dart';
 import 'widgets/copy_handle_button.dart';
 import 'widgets/messages_left.dart';
 
-/// Your own Rift account: the handle people type to add you, a way to copy
+/// Your own Nightbarn account: the handle people type to add you, a way to copy
 /// it or change it, and the few facts central keeps about the account.
 ///
 /// A phone's, opened as a sheet from the account button on its Home; a

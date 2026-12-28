@@ -51,7 +51,7 @@ target_link_options(${BINARY_NAME} PRIVATE
 # exports a copy of LLVM's (_Unwind_RaiseException and the rest) and comes
 # first in the load order, so every C++ library in the process threw through it,
 # and an exception it cannot carry ends the app: Intel's VAAPI driver throws
-# and catches one of its own inside vaCreateContext, and Rift died at start
+# and catches one of its own inside vaCreateContext, and Nightbarn died at start
 # probing the GPU encoders. Naming libgcc_s before anything else on the link
 # line makes it the first library the executable needs. A Rust panic caught
 # inside the app aborted the same way. Upstream: flutter/flutter#196402, fixed

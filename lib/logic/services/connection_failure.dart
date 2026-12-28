@@ -14,7 +14,7 @@ import 'chat_failure.dart';
 ///
 /// LiveKit surfaces the raw HTTP body of its validate endpoint as the exception
 /// message, so the untranslated text is things like "requested room does not
-/// exist" — accurate, and meaningless unless you know how Rift provisions
+/// exist" — accurate, and meaningless unless you know how Nightbarn provisions
 /// rooms. Each case below says what actually went wrong and whether trying
 /// again can fix it, and keeps the original text in [detail] so a bug report is
 /// still worth something.
@@ -186,7 +186,7 @@ class ConnectionFailure {
         title: 'Microphone or camera unavailable',
         message:
             'Your device would not hand over the microphone or camera. Check '
-            'that nothing else is using it and that Rift has permission.',
+            'that nothing else is using it and that Nightbarn has permission.',
         detail: detail,
       );
     }

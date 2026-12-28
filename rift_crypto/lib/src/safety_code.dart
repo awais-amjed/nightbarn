@@ -40,7 +40,7 @@ class SafetyCode {
   /// without losing their place.
   static const int groupSize = 5;
 
-  /// Rift's own, so a code can never be replayed as another app's.
+  /// Nightbarn's own, so a code can never be replayed as another app's.
   static const String _domain = 'rift-safety-code-v1';
 
   /// The sixty digits for a pair, identical on both devices.

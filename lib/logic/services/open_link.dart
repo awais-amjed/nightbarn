@@ -10,8 +10,8 @@ import 'package:url_launcher/url_launcher.dart';
 /// **What this is for.** `LaunchMode.externalApplication` means whatever the
 /// platform has registered for the scheme: `xdg-open` on Linux, an `intent://`
 /// target on Android, a `file://` path or an `ms-` handler on Windows. Most of
-/// the addresses Rift opens were written by somebody else — a link preview is
-/// built on the sender's device and travels inside the sealed body, a bot
+/// the addresses Nightbarn opens were written by somebody else — a link preview
+/// is built on the sender's device and travels inside the sealed body, a bot
 /// listing's source URL is whatever the publisher typed — so "open this" is an
 /// instruction arriving from another person, and the tap that follows it is a
 /// tap the reader believes is on a web link.
@@ -30,7 +30,7 @@ Future<bool> openExternalLink(String url) async {
   return launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
-/// Whether [uri] is an address Rift will hand to the system.
+/// Whether [uri] is an address Nightbarn will hand to the system.
 ///
 /// `http` as well as `https`: plenty of what people link to on a LAN — a
 /// router, a NAS, somebody's dev server — has no certificate and never will,
@@ -42,8 +42,8 @@ bool isOpenableLink(Uri uri) {
   return (scheme == 'https' || scheme == 'http') && uri.host.isNotEmpty;
 }
 
-/// Opens one of Rift's own folders in the system's file manager — its logs,
-/// for someone sending them by hand, or the one a file was just saved to.
+/// Opens one of Nightbarn's own folders in the system's file manager — its
+/// logs, for someone sending them by hand, or the one a file was just saved to.
 /// Never a path from anybody else, which is why it is not
 /// [openExternalLink]: that refuses `file:` on purpose.
 Future<bool> openOwnFolder(String path) =>

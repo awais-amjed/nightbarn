@@ -52,7 +52,7 @@ class _RestingState extends StatelessWidget {
 
     final (title, message) = switch (status) {
       CentralDmStatus.signedOut => (
-        'Rift DMs need an account',
+        'Nightbarn DMs need an account',
         'Sign in to message people across servers.',
       ),
       CentralDmStatus.needsHandle => (
@@ -61,15 +61,15 @@ class _RestingState extends StatelessWidget {
       ),
       CentralDmStatus.otherVault => (
         'Choose which vault to keep',
-        'Your Rift account was set up on another vault. Choose one, and your '
-            'Rift DMs open here.',
+        'Your Nightbarn account was set up on another vault. Choose one, and your '
+            'Nightbarn DMs open here.',
       ),
       // `ready` is answered by the friends page above, so this is a pass that
       // could not reach central. It used to read "Finding your account…" and
       // stay that way; the cubit now keeps asking, and says so.
       _ => (
-        "Can't reach your Rift account",
-        'Your Rift DMs load as soon as the account server answers. Rift keeps '
+        "Can't reach your Nightbarn account",
+        'Your Nightbarn DMs load as soon as the account server answers. Nightbarn keeps '
             'trying.',
       ),
     };

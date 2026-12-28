@@ -57,7 +57,7 @@ void main() {
     final cubit = ServerCubit(session: SessionRepository());
     cubit.addServer('https://server.invalid', 'jwt', {
       'server_id': 'srv-1',
-      'name': 'Rift HQ',
+      'name': 'Nightbarn HQ',
       'supabase_key': 'anon-key',
       'user': _me,
       'channels': <Map<String, dynamic>>[],
@@ -84,7 +84,7 @@ void main() {
     final cubit = ServerCubit(session: SessionRepository());
     cubit.addServer('https://server.invalid', 'jwt', {
       'server_id': 'srv-1',
-      'name': 'Rift HQ',
+      'name': 'Nightbarn HQ',
       'user': _me,
     });
     cubit.applyServerDetails(

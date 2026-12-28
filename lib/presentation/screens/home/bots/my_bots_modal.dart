@@ -76,7 +76,7 @@ class _MyBotsModalState extends State<MyBotsModal> {
         title: 'Nothing listed',
         message:
             'A bot you have written can be listed here, so anybody running a '
-            'Rift server can find it. Listing it publishes a name, a '
+            'Nightbarn server can find it. Listing it publishes a name, a '
             'description and a link to the source — nothing else, and nothing '
             'about the servers it runs on.',
       );

@@ -77,7 +77,7 @@ class BotResults extends StatelessWidget {
         message: searching
             ? 'Try fewer words, or clear the tag.'
             : 'Write one with the bot SDK and list it here, and anybody '
-                  'running a Rift server can find it.',
+                  'running a Nightbarn server can find it.',
       );
     }
 

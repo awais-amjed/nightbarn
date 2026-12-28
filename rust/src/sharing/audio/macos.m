@@ -4,13 +4,13 @@
 //
 // Every Mac capture is picked in the app's one shared picker
 // (SCContentSharingPicker.sharedPicker), whether libwebrtc's capturer or
-// Rift's own stream put it up, and the shared picker tells every observer
+// Nightbarn's own stream put it up, and the shared picker tells every observer
 // what was picked. So this listens beside them, and hands Rust each new
 // capture's filter; Rust keeps the newest. The sound is then a second stream
 // on that filter: ScreenCaptureKit's audio is per application, so a
 // display's filter carries every app's sound and a window's carries its
-// app's, and `excludesCurrentProcessAudio` leaves Rift's own (the call, the
-// cues) out, which would otherwise play everyone back to themselves.
+// app's, and `excludesCurrentProcessAudio` leaves Nightbarn's own (the call,
+// the cues) out, which would otherwise play everyone back to themselves.
 //
 // Objective-C rather than Rust bindings, so `scripts/macos/check_native.sh`
 // checks it against the SDK on Linux. build.rs compiles it with ARC for
@@ -98,7 +98,7 @@ static id rift_sound_listener;
 
 // Starts hearing every pick for a new capture, once for the life of the
 // app; later calls do nothing. 0 where there is no picker (before macOS 14,
-// which Rift does not run on).
+// which Nightbarn does not run on).
 int32_t rift_share_sound_listen(RiftSoundPicked picked) {
   if (@available(macOS 14.0, *)) {
     static dispatch_once_t once;
@@ -236,8 +236,8 @@ static NSError *rift_sound_wait(void (^start)(void (^)(NSError *)), BOOL *timed_
 }
 
 // Starts the sound of `filter` (one `rift_share_sound_listen` handed over),
-// every app's but Rift's. Each block goes to `heard` and a stream that ends
-// by itself to `stopped`, with `ctx`, on ScreenCaptureKit's queue, until
+// every app's but Nightbarn's. Each block goes to `heard` and a stream that
+// ends by itself to `stopped`, with `ctx`, on ScreenCaptureKit's queue, until
 // `rift_share_sound_stop`. NULL, with the reason in `error`, if it did not
 // start.
 void *rift_share_sound_start(void *filter_ref, RiftSoundHeard heard, RiftSoundStopped stopped,
@@ -282,9 +282,9 @@ void *rift_share_sound_start(void *filter_ref, RiftSoundHeard heard, RiftSoundSt
       return NULL;
     }
     BOOL timed_out = NO;
-    // A start that answers after Rift gave up on it is stopped there: it
+    // A start that answers after Nightbarn gave up on it is stopped there: it
     // would capture, with a second sharing entry in the menu bar, for a share
-    // Rift shows as silent. The handler holds the stream till then.
+    // Nightbarn shows as silent. The handler holds the stream till then.
     __block BOOL gave_up = NO;
     failed = rift_sound_wait(
         ^(void (^done)(NSError *)) {

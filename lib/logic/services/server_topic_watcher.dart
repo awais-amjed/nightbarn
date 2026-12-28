@@ -26,7 +26,7 @@ import 'server_realtime.dart';
 /// again, so the topic opening after a failure rings it here
 /// ([RealtimeLease.onReopen]). Without that, a member list read while its
 /// server could not be reached stayed empty after the server came back, until
-/// Rift was restarted (a server that hung for two hours, Oct 26 2026).
+/// Nightbarn was restarted (a server that hung for two hours, Oct 26 2026).
 ///
 /// Over the helper budget and one job: the bookkeeping of one watched topic,
 /// the same wherever it is wanted.

@@ -1,4 +1,4 @@
-//! Rift's own sounds — a message chime, a call's cues, the ring — played on
+//! Nightbarn's own sounds — a message chime, a call's cues, the ring — played on
 //! the output device chosen in settings. Why they do not go through the
 //! audio player the rest of the app uses is in `api::cue`.
 //!
@@ -43,7 +43,7 @@ pub(crate) struct Cue {
 }
 
 impl Cue {
-    /// The cue in an MP3 file — how Rift's own sounds ship. Fails on bytes
+    /// The cue in an MP3 file — how Nightbarn's own sounds ship. Fails on bytes
     /// with no audio in them, or a stream that changes format part way.
     pub(crate) fn from_mp3(bytes: &[u8], looping: bool) -> Result<Cue, String> {
         let decoded = nanomp3::decode_all::<i16>(bytes);

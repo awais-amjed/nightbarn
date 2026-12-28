@@ -252,7 +252,7 @@ void main() {
     });
   }
 
-  group('what needs a Rift account has the way to it', () {
+  group('what needs a Nightbarn account has the way to it', () {
     testWidgets('the directory\'s card', (tester) async {
       await _pump(tester, const NoCentralAccount(need: 'Needs one.'));
       await tester.tap(find.text('Sign in'));
@@ -260,14 +260,14 @@ void main() {
       expect(_at(SettingsTab.backup), findsOneWidget);
     });
 
-    testWidgets('Rift DMs, signed out', (tester) async {
+    testWidgets('Nightbarn DMs, signed out', (tester) async {
       await _pump(tester, const CentralDmView());
       await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
       expect(_at(SettingsTab.backup), findsOneWidget);
     });
 
-    testWidgets('Rift DMs, on another vault', (tester) async {
+    testWidgets('Nightbarn DMs, on another vault', (tester) async {
       await _pump(
         tester,
         const CentralDmView(),

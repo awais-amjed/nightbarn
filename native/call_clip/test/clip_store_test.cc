@@ -251,8 +251,8 @@ void MicLeftOutUnlessChosen() {
   CHECK(Rms(pcm, 0, 0, n) < 50);
 }
 
-// Paused (Rift rejoining) and resumed: the pause is not filled with minutes
-// of silence that push the older call out.
+// Paused (Nightbarn rejoining) and resumed: the pause is not filled with
+// minutes of silence that push the older call out.
 void PauseIsNotFilled() {
   rift::ClipStore store;
   store.Configure(30, false);
@@ -274,7 +274,7 @@ void PauseIsNotFilled() {
   CHECK(store.Frames() == 96000);
 }
 
-// The call goes quiet and libwebrtc stops handing over blocks; then Rift
+// The call goes quiet and libwebrtc stops handing over blocks; then Nightbarn
 // rejoins, and the call stays quiet a while longer. The quiet on both sides
 // of the pause is still part of the call and is kept: without it, audio from
 // minutes earlier was joined straight onto what came after the rejoin (live
@@ -337,8 +337,8 @@ void QuietUntilNowIsKept() {
   CHECK(store.Frames() == 48000 * 25 + 960);
 }
 
-// Caught up while Rift rejoins: the quiet before the pause is kept, and the
-// pause is not, nor counted again by the first block after it.
+// Caught up while Nightbarn rejoins: the quiet before the pause is kept, and
+// the pause is not, nor counted again by the first block after it.
 void CatchUpSkipsThePause() {
   rift::ClipStore store;
   store.Configure(60, false);
@@ -364,7 +364,7 @@ void CatchUpSkipsThePause() {
   CHECK(store.Frames() == 48000 * 11 + 480);
 }
 
-// Rift rejoins twice with no block from the call between (it stayed
+// Nightbarn rejoins twice with no block from the call between (it stayed
 // quiet): both pauses are skipped, not only the last.
 void TwoPausesWithoutABlock() {
   rift::ClipStore store;
@@ -391,7 +391,7 @@ void TwoPausesWithoutABlock() {
   CHECK(store.Frames() == 48000 * 7 + 480);
 }
 
-// The mic goes quiet (muted), the call plays on, Rift rejoins, the call
+// The mic goes quiet (muted), the call plays on, Nightbarn rejoins, the call
 // plays on again. The mic stays where it was said: the pause the call
 // skipped is not counted between them.
 void MicAcrossAPause() {

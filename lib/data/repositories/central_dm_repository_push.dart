@@ -100,9 +100,9 @@ mixin _CentralDmPushMixin {
   /// Mint a credential a self-hosted server can forward pushes over.
   ///
   /// An FCM token is scoped to the Firebase project the app was built against
-  /// — Rift's — so a server run by somebody else cannot wake its own members'
-  /// phones and has to ask central to. That has to be credentialled or it
-  /// would be an open push proxy, and the credential is minted here, by the
+  /// — Nightbarn's — so a server run by somebody else cannot wake its own
+  /// members' phones and has to ask central to. That has to be credentialled or
+  /// it would be an open push proxy, and the credential is minted here, by the
   /// signed-in admin of the server in question.
   ///
   /// The secret comes back exactly once. The caller's next act is to write it

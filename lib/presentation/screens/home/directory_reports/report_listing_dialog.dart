@@ -15,7 +15,7 @@ import '../../../theme/theme_context.dart';
 typedef ReportSender =
     Future<APIResponse> Function(ReportReason reason, String? details);
 
-/// Report a server or bot listing to Rift's moderators.
+/// Report a server or bot listing to Nightbarn's moderators.
 ///
 /// A reason from a short list and optional words. The list is what lets the
 /// moderator see how bad a thing is claimed to be before reading anything;
@@ -73,7 +73,7 @@ class _ReportListingDialogState extends State<ReportListingDialog> {
     }
     Navigator.of(context).pop();
     HelperMethods.showSuccess(
-      message: 'Report sent. Rift moderators will take a look.',
+      message: 'Report sent. Nightbarn moderators will take a look.',
     );
   }
 
@@ -82,7 +82,7 @@ class _ReportListingDialogState extends State<ReportListingDialog> {
     final theme = context.theme;
     return AppModal(
       title: 'Report ${widget.name}',
-      subtitle: 'Tell Rift moderators what is wrong with this listing',
+      subtitle: 'Tell Nightbarn moderators what is wrong with this listing',
       error: _error,
       content: Column(
         mainAxisSize: MainAxisSize.min,

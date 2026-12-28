@@ -7,9 +7,9 @@ import '../../src/rust/api/screenshare/types.dart';
 /// popup for the user to confirm, and the choice they asked to keep, which
 /// the popup starts on next time.
 ///
-/// A guess that is not good names nothing, which is every app but Rift: the
-/// window's sound is then heard anyway, with the rest. Picking some other app
-/// would drop it.
+/// A guess that is not good names nothing, which is every app but Nightbarn:
+/// the window's sound is then heard anyway, with the rest. Picking some other
+/// app would drop it.
 class ShareSoundMatch {
   const ShareSoundMatch._();
 

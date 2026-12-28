@@ -8,7 +8,7 @@ import 'package:rift/logic/ptt/win32_key_codes.dart';
 /// Keys from the Mac runner's event tap, which reports a key's position
 /// (`kVK_*`) and what it types on the layout, turned into the logical key
 /// Flutter stored when the key was picked in the window. If the two ever
-/// disagree, push-to-talk works in Rift and silently nowhere else.
+/// disagree, push-to-talk works in Nightbarn and silently nowhere else.
 void main() {
   MacKeyClues typing(String plain, [String? shifted]) => (
     plain: plain.runes.first,

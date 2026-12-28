@@ -17,10 +17,10 @@ part 'voice_stats_state.dart';
 /// Polls the call's transport stats every second and tracks ping history for
 /// the last 5 minutes.
 ///
-/// Not while nobody can see Rift ([setAppSeen]): only the dock's line and its
-/// popup read these, and each poll that finds a new ping redraws the window,
-/// minimised or behind a game as much as in front. The graph has a gap for
-/// that time, which is what it was.
+/// Not while nobody can see Nightbarn ([setAppSeen]): only the dock's line and
+/// its popup read these, and each poll that finds a new ping redraws the
+/// window, minimised or behind a game as much as in front. The graph has a gap
+/// for that time, which is what it was.
 class VoiceStatsCubit extends Cubit<VoiceStatsState> {
   StreamSubscription<LiveKitState>? _lkSub;
   Timer? _timer;
@@ -50,9 +50,9 @@ class VoiceStatsCubit extends Cubit<VoiceStatsState> {
     _poll();
   }
 
-  /// Rift can or cannot be seen now (`AppSeenListener`). Polling stops while
-  /// it cannot, and the first poll on its return is at once, so the line is
-  /// not a minute old when somebody looks.
+  /// Nightbarn can or cannot be seen now (`AppSeenListener`). Polling stops
+  /// while it cannot, and the first poll on its return is at once, so the line
+  /// is not a minute old when somebody looks.
   void setAppSeen(bool seen) {
     if (_appSeen == seen) return;
     _appSeen = seen;

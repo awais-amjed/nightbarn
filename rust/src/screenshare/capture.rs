@@ -1,8 +1,8 @@
 //! The capture thread: asks libwebrtc for a frame on every tick and hands
 //! each one to the processing thread in `frames.rs`. A Wayland share runs
-//! on Rift's own PipeWire stream instead where it can (`capture_pw.rs`), a
-//! Windows one on Rift's Windows Graphics Capture (`capture_wgc.rs`), and a
-//! Mac one on Rift's ScreenCaptureKit stream (`capture_sck.rs`).
+//! on Nightbarn's own PipeWire stream instead where it can (`capture_pw.rs`), a
+//! Windows one on Nightbarn's Windows Graphics Capture (`capture_wgc.rs`), and a
+//! Mac one on Nightbarn's ScreenCaptureKit stream (`capture_sck.rs`).
 #[cfg(target_os = "linux")]
 use super::capture_pw;
 #[cfg(target_os = "macos")]
@@ -58,7 +58,7 @@ pub(crate) struct CaptureRequest {
     pub portal_choice: Option<String>,
     /// [`ScreenShareConfig::gpu_capture`](crate::api::screenshare::types::ScreenShareConfig).
     pub gpu_capture: bool,
-    /// The share's codec, which decides whether Rift's stream takes it
+    /// The share's codec, which decides whether Nightbarn's stream takes it
     /// (`capture_pw.rs`, `capture_wgc.rs`, `capture_sck.rs`).
     pub codec: VideoCodec,
     pub fps: u32,
@@ -68,12 +68,12 @@ pub(crate) struct CaptureRequest {
     #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     pub cursor_off_in_games: bool,
     /// Told `true` when the shared window is minimised or has gone away, and
-    /// `false` when it is back. Windows, and Wayland on Rift's own stream
+    /// `false` when it is back. Windows, and Wayland on Nightbarn's own stream
     /// (`capture_pw.rs`): either way the capturer has nothing new, so
     /// watchers are left with a still picture unless somebody says why.
     #[cfg_attr(not(any(target_os = "windows", target_os = "linux")), allow(dead_code))]
     pub on_paused: Option<Box<dyn Fn(bool) + Send>>,
-    /// What a share already under way showed when Rift's own capture handed it
+    /// What a share already under way showed when Nightbarn's own capture handed it
     /// to libwebrtc's (`capture_wgc.rs`): the window it followed, which may not
     /// be the one picked, or the screen. Taken in place of `selected_index`,
     /// which points into the picker's last list.
@@ -88,10 +88,10 @@ pub(crate) enum Progress {
     #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     Waiting,
     /// The desktop's picker is up, which waits on a person: the first frame
-    /// is not due until [`Picked`](Self::Picked). Wayland on Rift's own
-    /// stream, where Rift runs the picker (`capture_pw.rs`), and every Mac
+    /// is not due until [`Picked`](Self::Picked). Wayland on Nightbarn's own
+    /// stream, where Nightbarn runs the picker (`capture_pw.rs`), and every Mac
     /// capture, which Apple's picker chooses (`picker_mac.rs` beside
-    /// libwebrtc's capturer, `capture_sck.rs` on Rift's own stream).
+    /// libwebrtc's capturer, `capture_sck.rs` on Nightbarn's own stream).
     #[cfg_attr(not(any(target_os = "linux", target_os = "macos")), allow(dead_code))]
     Picking,
     /// The picker has its answer, and the first frame is due.
@@ -249,7 +249,7 @@ pub(crate) fn spawn(request: CaptureRequest) -> (Capture, Started) {
         .name("share-capture".to_string())
         .spawn(move || {
             super::priority::raise_this_thread();
-            // A Wayland share runs on Rift's own stream where it can.
+            // A Wayland share runs on Nightbarn's own stream where it can.
             #[cfg(target_os = "linux")]
             let request = match capture_pw::run(
                 request,
@@ -265,7 +265,7 @@ pub(crate) fn spawn(request: CaptureRequest) -> (Capture, Started) {
                 }
                 capture_pw::Handoff::Fallback(request) => request,
             };
-            // A Windows share in a codec the GPU makes runs on Rift's own capture
+            // A Windows share in a codec the GPU makes runs on Nightbarn's own capture
             // where it can, and comes back to it from libwebrtc's when a feed that
             // read memory gives way to one that takes the GPU's pictures again.
             #[cfg(target_os = "windows")]
@@ -298,7 +298,7 @@ pub(crate) fn spawn(request: CaptureRequest) -> (Capture, Started) {
                     }
                 }
             }
-            // A Mac share in a codec VideoToolbox makes runs on Rift's own
+            // A Mac share in a codec VideoToolbox makes runs on Nightbarn's own
             // ScreenCaptureKit stream, with Apple's picker put up for it.
             #[cfg(target_os = "macos")]
             let request = match capture_sck::run(request, &clock, &progress_tx, &feeds, &command_rx)
@@ -332,7 +332,7 @@ pub(crate) fn spawn(request: CaptureRequest) -> (Capture, Started) {
 ///
 /// It also asks Windows not to throttle the process while it shares. Windows
 /// 11 slows a process it judges out of sight (EcoQoS) and may ignore its
-/// finer clock, and a share runs while the game it shows covers Rift. In a
+/// finer clock, and a share runs while the game it shows covers Nightbarn. In a
 /// test process with no window, capture at 120 fps fell from about 106
 /// pictures a second to 92 a few seconds in, and FFmpeg's Quick Sync sent
 /// 88.7 fps; with throttling off, 119.8 and 118.3 (Oct 16 2026, an i7-12700H
@@ -411,7 +411,7 @@ fn set_power_throttling(held: u32) -> windows::core::Result<()> {
 }
 
 /// Tells the share there will be no picture. Once it has started, which is when
-/// Rift's own capture hands one over, nobody is waiting on `progress` any more:
+/// Nightbarn's own capture hands one over, nobody is waiting on `progress` any more:
 /// the share then ends as a closed source does, rather than show its last
 /// picture, or nothing, for as long as nobody stops it.
 pub(super) fn fail(progress: &UnboundedSender<Progress>, reason: String) {
@@ -425,7 +425,7 @@ pub(super) fn fail(progress: &UnboundedSender<Progress>, reason: String) {
 
 /// Runs the share on libwebrtc's capturer until a stop or the source's end. With
 /// `until_gpu`, only until the feed takes Windows Graphics Capture pictures on the
-/// GPU, when the request comes back for Rift's own capture to take again: a share
+/// GPU, when the request comes back for Nightbarn's own capture to take again: a share
 /// that came here because its feed read memory (`capture_wgc::Handoff`).
 fn run(
     request: CaptureRequest,
@@ -576,7 +576,7 @@ fn run(
                 #[cfg(target_os = "windows")]
                 if until_gpu && source_slot.takes_textures() {
                     log::info!(
-                        "capture: the feed takes GPU pictures again; back to Rift's Windows Graphics Capture"
+                        "capture: the feed takes GPU pictures again; back to Nightbarn's Windows Graphics Capture"
                     );
                     break true;
                 }
@@ -615,12 +615,12 @@ fn run(
     };
     #[cfg(target_os = "windows")]
     if back {
-        // What it shows now, as Rift's own capture hands over: a window the
+        // What it shows now, as Nightbarn's own capture hands over: a window the
         // game has swapped in since, or the screen.
         let mut request = request;
         request.following = window.as_ref().map(SharedWindow::listed).or(listed);
         // The capturer goes first, and with it the processing thread's
-        // mailbox, so none of its pictures reaches the feed after Rift's do.
+        // mailbox, so none of its pictures reaches the feed after Nightbarn's do.
         drop(capturer);
         drop(signals);
         let _ = processing.join();
@@ -815,7 +815,7 @@ impl Recapture for Libwebrtc<'_> {
 
 #[cfg(target_os = "windows")]
 impl SharedWindow {
-    /// The window followed now, as Rift's capture or libwebrtc's takes it up.
+    /// The window followed now, as Nightbarn's capture or libwebrtc's takes it up.
     fn listed(&self) -> sources::Listed {
         sources::Listed {
             id: self.id,

@@ -3,7 +3,7 @@ part of 'livekit_cubit.dart';
 /// CS2's dead players (#27): what this computer says about you, what the
 /// others say about themselves, and how loud that leaves each of them.
 ///
-/// Each person's own Rift reports them, since CS2 tells a player about
+/// Each person's own Nightbarn reports them, since CS2 tells a player about
 /// nobody else. The report travels sealed on the data channel
 /// ([DeadSignal]), and is sent again to everyone who joins once their
 /// connection is up, so somebody arriving mid-round hears a dead player

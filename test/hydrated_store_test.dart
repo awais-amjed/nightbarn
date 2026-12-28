@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:rift/logic/services/hydrated_store.dart';
 
-/// A saved-state box whose first record no longer checked out stopped Rift
+/// A saved-state box whose first record no longer checked out stopped Nightbarn
 /// starting on a friend's Windows PC: Hive refuses such a box outright, the
 /// start ended before the first frame, and the window stayed white at every
 /// launch (Dec 2026).
@@ -68,16 +68,19 @@ void main() {
     },
   );
 
-  test('a zeroed box: set aside, Rift starts with nothing saved', () async {
-    box.writeAsBytesSync(List.filled(4096, 0));
+  test(
+    'a zeroed box: set aside, Nightbarn starts with nothing saved',
+    () async {
+      box.writeAsBytesSync(List.filled(4096, 0));
 
-    final storage = await openHydratedStore(dir.path);
+      final storage = await openHydratedStore(dir.path);
 
-    expect(storage.read('ServerCubit'), isNull);
-    await storage.write('ThemeCubit', theme);
-    expect(storage.read('ThemeCubit'), theme);
-    expect(setAside().lengthSync(), 4096);
-  });
+      expect(storage.read('ServerCubit'), isNull);
+      await storage.write('ThemeCubit', theme);
+      expect(storage.read('ThemeCubit'), theme);
+      expect(setAside().lengthSync(), 4096);
+    },
+  );
 
   test('an earlier unreadable copy is replaced', () async {
     setAside().writeAsStringSync('older');

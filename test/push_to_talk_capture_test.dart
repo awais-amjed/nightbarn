@@ -97,7 +97,7 @@ void main() {
   });
 
   // Nov 16: with the desktop holding the key there was no Clear, unlike the
-  // call shortcuts, and no way to change the key from Rift.
+  // call shortcuts, and no way to change the key from Nightbarn.
   testWidgets("the desktop's key can be cleared here", (tester) async {
     final app = await pump(tester);
     app

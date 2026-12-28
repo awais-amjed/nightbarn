@@ -97,8 +97,8 @@ class _BrowseServersModalState extends State<BrowseServersModal> {
           ? _browser()
           : const NoCentralAccount(
               need:
-                  'The directory lives on the Rift central server, so finding '
-                  'a server in it needs a Rift account.',
+                  'The directory lives on the Nightbarn central server, so finding '
+                  'a server in it needs a Nightbarn account.',
             ),
       actions: [
         AppButton(
@@ -160,7 +160,7 @@ class _BrowseServersModalState extends State<BrowseServersModal> {
             const SizedBox(height: 12),
             const HintCard(
               text:
-                  'Anyone can list a server here, and Rift checks none of it. '
+                  'Anyone can list a server here, and Nightbarn checks none of it. '
                   'The address under each name is the one thing that cannot be '
                   'made up — you are joining that host, and its admin will see '
                   'you the same way any invited member is seen.',

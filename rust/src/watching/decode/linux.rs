@@ -1,4 +1,4 @@
-//! Linux: FFmpeg's GPU decoders, in Rift's FFmpeg library
+//! Linux: FFmpeg's GPU decoders, in Nightbarn's FFmpeg library
 //! (`native/ffenc/ffdec.h`), on the GPU that draws the screen. On Intel or
 //! AMD through VAAPI, each picture leaving as two DMA-BUF layers, which the
 //! runner imports; on NVIDIA through CUDA, each picture copied by the library

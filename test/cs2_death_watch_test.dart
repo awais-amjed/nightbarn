@@ -76,7 +76,7 @@ void main() {
     final watch = Cs2DeathWatch();
     watch.read(post());
     watch.read(post(roundPhase: 'over'));
-    // Rift heard nothing of the new round until you were spectating.
+    // Nightbarn heard nothing of the new round until you were spectating.
     expect(watch.read(post(player: teammate)), isFalse);
   });
 

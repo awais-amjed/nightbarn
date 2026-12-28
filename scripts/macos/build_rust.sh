@@ -1,7 +1,7 @@
 #!/bin/sh
-# Builds Rift's Rust library for Apple Silicon Macs into a static library the
-# Mac app links (rust_builder/macos/rust_lib_rift): cross-compiled on Linux for
-# day-to-day work, where the Mac itself never builds Rust, and natively on
+# Builds Nightbarn's Rust library for Apple Silicon Macs into a static library
+# the Mac app links (rust_builder/macos/rust_lib_rift): cross-compiled on Linux
+# for day-to-day work, where the Mac itself never builds Rust, and natively on
 # CI's Mac for a release (scripts/build_macos.sh).
 #
 #   RIFT_MACOS_SDK=/path/to/MacOSX.sdk scripts/macos/build_rust.sh [release|debug|check]

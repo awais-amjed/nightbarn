@@ -359,7 +359,7 @@ static int open_codec(RiftFfenc* enc, const AVCodec* codec,
   av_opt_set(c->priv_data, "async_depth", "1", 0);
   switch (enc->api) {
     case API_NVENC:
-      // NVIDIA's settings for streaming: the middle preset, as Rift's own
+      // NVIDIA's settings for streaming: the middle preset, as Nightbarn's own
       // NVENC on Linux uses, tuned for the lowest latency, with no look-ahead
       // and no more held back than the crate asks (delay_frames).
       av_opt_set(c->priv_data, "preset", "p4", 0);

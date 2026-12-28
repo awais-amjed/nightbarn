@@ -8,7 +8,7 @@ use crate::frb_generated::StreamSink;
 pub struct DuckingEvent {
     pub ducked: bool,
     /// Whether this process's call caused it. Another app's call ducks too,
-    /// and is not Rift's to explain.
+    /// and is not Nightbarn's to explain.
     pub by_rift: bool,
     /// The file name of the program whose call it is.
     pub app: String,

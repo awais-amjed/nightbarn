@@ -18,7 +18,7 @@
 //! later, read Nov 22 2026). OBS's own HDR capture into SDR uses a plain
 //! Reinhard curve, which takes white to about half and dims the whole desktop;
 //! Sunshine's (`convert_linear_base.hlsl`) clips as Windows does. What comes
-//! out is what Rift's capture made on an SDR screen, so the cursor and the
+//! out is what Nightbarn's capture made on an SDR screen, so the cursor and the
 //! encoder's conversion (`d3d11_nv12.c`) go on as they were.
 
 use super::cursor::compile;

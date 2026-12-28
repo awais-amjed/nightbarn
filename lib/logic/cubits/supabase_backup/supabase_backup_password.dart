@@ -64,7 +64,7 @@ mixin _SupabaseBackupPasswordMixin on Cubit<SupabaseBackupState> {
   /// Said when the change is made but the cloud copy could not follow yet.
   /// The next pull sees this device's wraps are newer and pushes them.
   static const _cloudCatchesUp =
-      'Your cloud backup will catch up when Rift can reach it.';
+      'Your cloud backup will catch up when Nightbarn can reach it.';
 
   /// Step one: prove the current password, then ask for a code if there is an
   /// address to send one to.

@@ -21,15 +21,15 @@ class ModelUnavailable implements Exception {
   String toString() => '${file.id} unavailable: $reason';
 }
 
-/// The models Rift downloads instead of shipping (`ModelCatalog`), kept in
+/// The models Nightbarn downloads instead of shipping (`ModelCatalog`), kept in
 /// one folder beside the profiles: every profile on the device shares them,
 /// and an update leaves them in place, so each version of a model is fetched
 /// once per device.
 ///
 /// A file in the folder under its [ModelFile.localName] has passed its hash:
 /// it is only ever renamed there after the check. Until then it is a `.part`,
-/// which the next try carries on from. Two Rift processes asking at once (two
-/// profiles at a first start) take turns on a lock file beside it, and the
+/// which the next try carries on from. Two Nightbarn processes asking at once
+/// (two profiles at a first start) take turns on a lock file beside it, and the
 /// second finds the file the first brought.
 ///
 /// Not for the web, which has no folder to keep them in; there a model is
@@ -50,7 +50,7 @@ class ModelRepository {
   static final ModelRepository instance = ModelRepository();
 
   /// A file this version does not use is left this long after anything last
-  /// used it, since another version of Rift on this device may still: a
+  /// used it, since another version of Nightbarn on this device may still: a
   /// development build beside an installed one would otherwise each delete
   /// the other's model and fetch its own again at every start.
   static const Duration keepUnused = Duration(days: 14);
@@ -212,7 +212,7 @@ class ModelRepository {
       final part = File('${target.path}.part');
       lock = await File('${target.path}.lock').open(mode: FileMode.append);
       await lock.lock(FileLock.blockingExclusive);
-      // Brought by another Rift while this one waited for the lock.
+      // Brought by another Nightbarn while this one waited for the lock.
       if (await present(file) != null) return target;
       for (var attempt = 0; ; attempt++) {
         try {
@@ -279,7 +279,7 @@ class ModelRepository {
         await entity.delete();
         HelperMethods.printDebug('ModelRepository: swept $name');
       } on FileSystemException {
-        // Gone already, or held open by another Rift: the next sweep.
+        // Gone already, or held open by another Nightbarn: the next sweep.
       }
     }
   }

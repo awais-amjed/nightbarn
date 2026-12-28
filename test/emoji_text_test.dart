@@ -66,8 +66,8 @@ void main() {
 
     // Prose must not get handed to the emoji font.
     test('bare copyright and trademark stay text', () {
-      expect(splitEmojiRuns('© Rift™ 2026'), [
-        const TextRun('© Rift™ 2026', isEmoji: false),
+      expect(splitEmojiRuns('© Nightbarn™ 2026'), [
+        const TextRun('© Nightbarn™ 2026', isEmoji: false),
       ]);
     });
 

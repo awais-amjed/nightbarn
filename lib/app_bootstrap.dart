@@ -142,7 +142,7 @@ class AppBootstrap {
     // Rewritten at every start, so the entry follows the program if it
     // moves. Not awaited: nothing here waits on it.
     unawaited(appCubit.applyLoginLaunch(atStart: true));
-    // Nothing installs Rift on Linux, so it keeps its own app-menu entry:
+    // Nothing installs Nightbarn on Linux, so it keeps its own app-menu entry:
     // the AppImage always, a folder copy once the person said yes (asked on
     // the home screen). Not awaited: nothing here waits on the menu.
     if (!kIsWeb &&
@@ -174,7 +174,8 @@ class AppBootstrap {
     return appCubit;
   }
 
-  /// Makes "Open in Rift" on an invite page reach this program, on Windows.
+  /// Makes "Open in Nightbarn" on an invite page reach this program, on
+  /// Windows.
   ///
   /// Only the installed identity claims it. One scheme has one handler, so a
   /// debug build or a second profile claiming it would take every invite the

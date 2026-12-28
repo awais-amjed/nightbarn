@@ -26,8 +26,9 @@ class _MemoryStorage implements Storage {
   Future<void> close() async {}
 }
 
-/// Your own Rift account, at the top of the Friends page: the handle people
-/// type to add you, easy to copy or pass on, and the few facts central keeps.
+/// Your own Nightbarn account, at the top of the Friends page: the handle
+/// people type to add you, easy to copy or pass on, and the few facts central
+/// keeps.
 void main() {
   setUpAll(() => HydratedBloc.storage = _MemoryStorage());
 
@@ -118,10 +119,10 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    expect(find.textContaining('Rift account since'), findsNothing);
+    expect(find.textContaining('Nightbarn account since'), findsNothing);
 
     await pump(tester, since: DateTime(2026, 10, 3));
-    expect(find.text('Rift account since Oct 2026'), findsOneWidget);
+    expect(find.text('Nightbarn account since Oct 2026'), findsOneWidget);
   });
 
   testWidgets('shows the day\'s messages left, once known', (tester) async {

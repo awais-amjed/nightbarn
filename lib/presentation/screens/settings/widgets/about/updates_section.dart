@@ -13,7 +13,7 @@ import '../section_title.dart';
 import '../setting_toggle_row.dart';
 
 /// Settings' Updates: which version this is, what the updater is doing, and
-/// whether betas come too. Windows, Linux and macOS only, where Rift can
+/// whether betas come too. Windows, Linux and macOS only, where Nightbarn can
 /// replace itself. A download shows its size and speed, and can be paused, resumed
 /// and cancelled.
 class UpdatesSection extends StatelessWidget {
@@ -31,18 +31,18 @@ class UpdatesSection extends StatelessWidget {
           SettingRow(
             title: "This copy can't update itself",
             description: HostPlatform.updatesAsAppImage
-                ? 'The AppImage from joinrift.app updates itself as each new '
+                ? 'The AppImage from nightbarn.app updates itself as each new '
                       'version comes out.'
                 : HostPlatform.updatesFromApplications
-                ? 'Move Rift into Applications and open it from there to get '
+                ? 'Move Nightbarn into Applications and open it from there to get '
                       'each new version as it comes out.'
-                : 'Install Rift from joinrift.app to get each new version as '
+                : 'Install Nightbarn from nightbarn.app to get each new version as '
                       'it comes out.',
             control: const SizedBox.shrink(),
           )
         else ...[
           SettingRow(
-            title: 'Rift ${state.installedVersion}',
+            title: 'Nightbarn ${state.installedVersion}',
             description: describe(state),
             control: _action(context, state),
           ),
@@ -81,7 +81,7 @@ class UpdatesSection extends StatelessWidget {
           '${state.bytesPerSecond > 0 ? ' · ${humanSize(state.bytesPerSecond)}/s' : ''}',
     UpdateStatus.paused => 'Paused at ${_soFar(state)}.',
     UpdateStatus.ready =>
-      '${state.version} is ready. Restart Rift to start using it.',
+      '${state.version} is ready. Restart Nightbarn to start using it.',
     UpdateStatus.restarting => 'Restarting…',
     UpdateStatus.failed => switch (state.failure) {
       UpdateFailure.apply =>

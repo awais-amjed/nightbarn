@@ -1,4 +1,4 @@
-//! A watched share's picture decoded on the GPU, by Rift's FFmpeg library,
+//! A watched share's picture decoded on the GPU, by Nightbarn's FFmpeg library,
 //! instead of by libwebrtc on the CPU.
 //!
 //! The process's LiveKit runtime is chosen once, at start ([`choose`]): where
@@ -141,7 +141,7 @@ pub(crate) fn gpu() -> Option<&'static Gpu> {
 /// GPU that watched shares decode on says it decodes `codec`, and the runner draws
 /// that GPU's pictures. For H265 nothing else here could play it: the call's own
 /// connection has no decoder for it, nor has libwebrtc's on this connection. For
-/// H264 libwebrtc's could, on the CPU, which Rift does not use (`CALLS.md`,
+/// H264 libwebrtc's could, on the CPU, which Nightbarn does not use (`CALLS.md`,
 /// "Stepping a share down"). On the Mac libwebrtc's own decoder is the GPU's:
 /// VideoToolbox, for both.
 pub(crate) fn plays_on_gpu(codec: Codec) -> bool {

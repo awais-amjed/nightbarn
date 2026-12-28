@@ -26,7 +26,7 @@ import 'attachment_loader.dart';
 /// Puts a sound in a chat on the soundboard, without saving it first: opened
 /// in the trim view on a desktop, then named ([SoundToBoardDialog]).
 ///
-/// On the server the chat is on. A Rift DM is on none, whatever server is
+/// On the server the chat is on. A Nightbarn DM is on none, whatever server is
 /// selected behind it, so there it is one of those whose soundboard this
 /// person manages, asked with a menu when there are several. Not drawn for
 /// somebody who manages none: it is not theirs to do.
@@ -205,7 +205,7 @@ class _AddToSoundboardButtonState extends State<AddToSoundboardButton> {
   }
 }
 
-/// Which server's soundboard, from a Rift DM.
+/// Which server's soundboard, from a Nightbarn DM.
 class _BoardMenu extends StatelessWidget {
   final List<Server> boards;
   final ValueChanged<Server> onPicked;

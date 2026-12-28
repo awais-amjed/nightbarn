@@ -12,8 +12,8 @@ import 'listing_draft.dart';
 ///
 /// Its own file because it is the odd half: everything else in that dialog
 /// goes to the server's own project on its JWT, and this goes to central on
-/// the user's Rift account. Keeping the two-database seam in one named place
-/// is what stops the dialog reading as though it were one write.
+/// the user's Nightbarn account. Keeping the two-database seam in one named
+/// place is what stops the dialog reading as though it were one write.
 class ListingActions {
   /// The directory half of Save, run after the server's own update — see
   /// [ServerSettingsSave], which owns that order.
@@ -169,7 +169,7 @@ class ListingActions {
             isNew: false,
             error:
                 'Server settings saved, but whether the join link needs a '
-                'Rift account did not: ${marked.error}',
+                'Nightbarn account did not: ${marked.error}',
           );
         }
       }

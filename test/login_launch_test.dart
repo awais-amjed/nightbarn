@@ -14,10 +14,10 @@ void main() {
     test('quotes the program and keeps the flags apart', () {
       expect(
         LoginLaunch.runCommand(
-          r'C:\Users\a b\AppData\Local\Rift\current\rift.exe',
+          r'C:\Users\a b\AppData\Local\Nightbarn\current\rift.exe',
           ['--rift-profile=lana', LoginLaunch.minimizedFlag],
         ),
-        r'"C:\Users\a b\AppData\Local\Rift\current\rift.exe" '
+        r'"C:\Users\a b\AppData\Local\Nightbarn\current\rift.exe" '
         '--rift-profile=lana --minimized',
       );
     });
@@ -25,13 +25,16 @@ void main() {
 
   group('Linux autostart entry', () {
     test('runs the program with its flags, and only while it exists', () {
-      final entry = LoginLaunch.autostartEntry('/home/a b/Rift.AppImage', [
+      final entry = LoginLaunch.autostartEntry('/home/a b/Nightbarn.AppImage', [
         LoginLaunch.minimizedFlag,
       ]);
       final lines = entry.split('\n');
 
-      expect(lines, contains(r'Exec="/home/a b/Rift.AppImage" --minimized'));
-      expect(lines, contains('TryExec=/home/a b/Rift.AppImage'));
+      expect(
+        lines,
+        contains(r'Exec="/home/a b/Nightbarn.AppImage" --minimized'),
+      );
+      expect(lines, contains('TryExec=/home/a b/Nightbarn.AppImage'));
       expect(lines, contains('X-GNOME-Autostart-enabled=true'));
     });
 
@@ -63,7 +66,7 @@ void main() {
     });
 
     // One login item per app, which takes no arguments: a profile copy shares
-    // the bundle, and Rift Dev is a bundle of its own.
+    // the bundle, and Nightbarn Dev is a bundle of its own.
     test('a Mac: the default identity, in any build', () {
       expect(
         LoginLaunch.supportedOn(TargetPlatform.macOS, release: true),

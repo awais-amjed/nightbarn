@@ -9,8 +9,8 @@
 namespace {
 
 constexpr wchar_t kWindowClass[] = L"RIFT_TRAY_WINDOW";
-constexpr wchar_t kTooltip[] = L"Rift";
-constexpr wchar_t kMicTooltip[] = L"Rift \u2013 microphone on";
+constexpr wchar_t kTooltip[] = L"Nightbarn";
+constexpr wchar_t kMicTooltip[] = L"Nightbarn \u2013 microphone on";
 constexpr UINT kWmTrayEvent = WM_APP + 1;
 constexpr UINT kIconId = 1;
 constexpr UINT kMenuShow = 1;
@@ -39,8 +39,8 @@ TrayIcon::TrayIcon(std::function<void(Choice)> on_choice)
   if (window_ == nullptr) return;
 
   taskbar_created_ = ::RegisterWindowMessageW(L"TaskbarCreated");
-  // An elevated Rift would otherwise have this filtered out, coming from an
-  // ordinary Explorer.
+  // An elevated Nightbarn would otherwise have this filtered out, coming from
+  // an ordinary Explorer.
   ::ChangeWindowMessageFilterEx(window_, taskbar_created_, MSGFLT_ALLOW,
                                 nullptr);
 
@@ -87,9 +87,9 @@ void TrayIcon::SetMicOn(bool on) {
 void TrayIcon::AddToShell() {
   // Failing is not the end of it. At sign-in the taskbar may not be there yet,
   // and TaskbarCreated tries again. Or it is there and too busy to answer in
-  // time, which is when Rift starts --minimized: no TaskbarCreated follows,
-  // and Rift ran with no window and no icon. So a refusal tries again on a
-  // timer too.
+  // time, which is when Nightbarn starts --minimized: no TaskbarCreated
+  // follows, and Nightbarn ran with no window and no icon. So a refusal tries
+  // again on a timer too.
   retries_left_ = kRetries;
   ::KillTimer(window_, kRetryTimer);
   if (!::Shell_NotifyIconW(NIM_ADD, &data_)) {
@@ -110,7 +110,7 @@ void TrayIcon::OpenMenu() {
   if (menu_open_) return;
   HMENU menu = ::CreatePopupMenu();
   if (menu == nullptr) return;
-  ::AppendMenuW(menu, MF_STRING, kMenuShow, L"Show Rift");
+  ::AppendMenuW(menu, MF_STRING, kMenuShow, L"Show Nightbarn");
   ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
   ::AppendMenuW(menu, MF_STRING, kMenuQuit, L"Quit");
 

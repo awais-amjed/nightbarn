@@ -8,6 +8,11 @@ class SupabaseConfig {
   ///
   /// This URL is used to connect to the specific Supabase project
   /// for all API calls and realtime subscriptions.
+  ///
+  /// **Never changes host, whatever the app is called.** An account's identity
+  /// and its DM keys are derived from this host (`CryptoRepository`), so a new
+  /// one would be a different account that can read none of its messages. The
+  /// app was called Rift until Dec 2026, which is where the name comes from.
   static const String supabaseUrl = 'https://api.joinrift.app';
 
   /// The public anon key for Supabase authentication.
@@ -25,7 +30,8 @@ class SupabaseConfig {
   /// notifications on, so changing it is not a private decision — it costs
   /// every operator a re-enable. Behind this name the relay can move between
   /// Supabase, a Worker, Fly.io or a plain VPS as often as it likes, and no
-  /// operator ever learns that it did.
+  /// operator ever learns that it did. It kept its name when the app became
+  /// Nightbarn, for the same reason.
   ///
   /// **It must resolve before push is enabled anywhere.** See
   /// `relay/README.md` in `rift-central` for what has to exist behind it; the client checks it
@@ -51,5 +57,5 @@ class SupabaseConfig {
   /// across one, but the fragment here is a live session token, and an auth
   /// flow is a poor place to lean on that being true everywhere.
   static const String emailConfirmationRedirect =
-      'https://joinrift.app/email-confirmation/';
+      'https://nightbarn.app/email-confirmation/';
 }

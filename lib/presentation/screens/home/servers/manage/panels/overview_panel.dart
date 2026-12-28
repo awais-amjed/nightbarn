@@ -145,7 +145,7 @@ class _OverviewPanelState extends State<OverviewPanel> {
     _listingLoad = _loadListing();
   }
 
-  /// Whether the listing's link needs a Rift account: the server says, for
+  /// Whether the listing's link needs a Nightbarn account: the server says, for
   /// whoever asks, whichever admin made the link.
   Future<void> _loadNeedsAccount() async {
     final link = _listing.listing?.inviteLink;

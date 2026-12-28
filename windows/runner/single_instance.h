@@ -3,8 +3,8 @@
 
 #include <windows.h>
 
-// Posted to the running copy's window when Rift is launched again on the same
-// profile: bring the window back, from the tray too.
+// Posted to the running copy's window when Nightbarn is launched again on the
+// same profile: bring the window back, from the tray too.
 static constexpr UINT kWmShowRunningCopy = WM_APP + 101;
 
 // One running copy per profile.
@@ -36,7 +36,7 @@ class SingleInstance {
   // This copy has begun to quit (Dart's TrayService.quit, over
   // rift/single_instance). It hides the window, saves for up to three
   // seconds and closes, and a launch meanwhile was handed to it, showed the
-  // closing window and exited: Rift was not running, and the person had to
+  // closing window and exited: Nightbarn was not running, and the person had to
   // start it a third time. From now on a launch waits for this copy to end and
   // goes on as the first.
   void Quitting();

@@ -6,8 +6,9 @@ import 'package:equatable/equatable.dart';
 import '../helper_methods.dart';
 import '../services/portal_request.dart';
 
-/// One shortcut to ask the desktop for: an id Rift hears it by, the name the
-/// desktop shows, and the key Rift suggests (null leaves it to the desktop).
+/// One shortcut to ask the desktop for: an id Nightbarn hears it by, the name
+/// the desktop shows, and the key Nightbarn suggests (null leaves it to the
+/// desktop).
 class PortalShortcut extends Equatable {
   final String id;
   final String description;
@@ -32,7 +33,7 @@ class PortalShortcut extends Equatable {
 /// the desktop asks the user once, and from then on reports the key going
 /// down and up whichever window has focus. GNOME 48+, KDE Plasma and
 /// Hyprland have it; where it is missing [bind] returns null and
-/// push-to-talk works only while Rift is focused.
+/// push-to-talk works only while Nightbarn is focused.
 ///
 /// The desktop owns the key from here. While a session is open it grabs it
 /// from every other app, so [close] must run whenever push-to-talk is turned
@@ -41,7 +42,7 @@ class GlobalShortcutsPortal {
   static const _interface = 'org.freedesktop.portal.GlobalShortcuts';
 
   /// Push-to-talk's id, which the desktop has stored its key under since
-  /// Rift first asked for one.
+  /// Nightbarn first asked for one.
   static const pushToTalkId = 'push-to-talk';
 
   /// Tries at binding before giving up on a desktop that keeps failing.
@@ -69,7 +70,7 @@ class GlobalShortcutsPortal {
       code == _otherFailure && waited < _crashAnswersWithin;
 
   /// Whether a bind answered with [code] after [waited] was the person
-  /// saying no in the desktop's dialog, which Rift remembers (see
+  /// saying no in the desktop's dialog, which Nightbarn remembers (see
   /// `LinuxGlobalShortcuts`) — rather than the desktop failing or answering
   /// late, which is asked again next launch.
   static bool declinedBy({required int code, required Duration waited}) =>
@@ -107,9 +108,9 @@ class GlobalShortcutsPortal {
   /// tidy up through [close] instead is how a declined first dialog used to
   /// take the second, accepted binding down with it.
   ///
-  /// [onLost] is called if the session bound here goes without Rift closing
-  /// it: the desktop closed it, or the portal restarted. The keys stop coming
-  /// then, and nothing else would say so.
+  /// [onLost] is called if the session bound here goes without Nightbarn
+  /// closing it: the desktop closed it, or the portal restarted. The keys stop
+  /// coming then, and nothing else would say so.
   Future<({Map<String, String>? triggers, bool declined})> bind({
     required String appId,
     required List<PortalShortcut> shortcuts,
@@ -265,7 +266,7 @@ class GlobalShortcutsPortal {
     session.onLost();
   }
 
-  /// A portal that restarts has forgotten every session and who Rift is,
+  /// A portal that restarts has forgotten every session and who Nightbarn is,
   /// and says nothing on the sessions themselves.
   void _watchPortalRestarts() {
     _portalRestarts ??= _client.nameOwnerChanged.listen((event) {
@@ -319,7 +320,7 @@ class GlobalShortcutsPortal {
   }
 
   /// The user changing the key in the desktop's settings arrives here, so
-  /// what Rift shows follows what actually works.
+  /// what Nightbarn shows follows what actually works.
   StreamSubscription<DBusSignal> _listenForChanges(
     DBusObjectPath session,
     void Function(Map<String, String> triggers) handler,

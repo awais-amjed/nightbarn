@@ -4,7 +4,7 @@
 //! An attachment is decrypted message content and never goes to disk, so the
 //! player reads it from memory: from the app, a block at a time as it plays
 //! ([`source`]), since a big one is fetched as it is watched. Each
-//! platform's own player decodes it, with the system's decoders: Rift ships
+//! platform's own player decodes it, with the system's decoders: Nightbarn ships
 //! none for a chat video (the owner's rule on H264, `CALLS.md`). On Linux
 //! that is GStreamer ([`linux`]), on Windows the Media Engine ([`windows`]),
 //! on the Mac AVFoundation ([`macos`], which plays a chat sound too);
@@ -127,7 +127,7 @@ pub(crate) fn sound_as_wav(bytes: &[u8], max_ms: u32) -> Result<Vec<u8>, String>
 /// call's device. Fails where the system has no decoder for it.
 pub(crate) fn decode_sound(bytes: Vec<u8>, max_ms: u32) -> Result<Pcm, String> {
     // Windows and the Mac have no Ogg reader (`sound_ogg`), and the Mac
-    // none for WebM (`sound_webm`). Rift's WebM reader takes Opus alone, so
+    // none for WebM (`sound_webm`). Nightbarn's WebM reader takes Opus alone, so
     // one it refuses still goes to GStreamer or Media Foundation, which
     // read Matroska with other codecs.
     if sound_ogg::is_ogg(&bytes) {

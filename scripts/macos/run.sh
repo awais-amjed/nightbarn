@@ -1,5 +1,5 @@
 #!/bin/sh
-# Mac side of a dev build: builds or runs the copy push.sh made, as "Rift
+# Mac side of a dev build: builds or runs the copy push.sh made, as "Nightbarn
 # Dev" (bundle id com.codingfries.rift.dev), signed with the dev certificate
 # dev_cert.sh made, its secrets in a file of its own (RIFT_MAC_SECRETS_IN_FILE).
 #
@@ -30,7 +30,7 @@ export PUB_CACHE="$RIFT_MAC_DIR/pub-cache"
 cat > "$REPO/macos/Runner/Configs/Local.xcconfig" <<XC
 // Written by scripts/macos/run.sh for a dev build; never committed.
 PRODUCT_BUNDLE_IDENTIFIER = com.codingfries.rift.dev
-PRODUCT_NAME = Rift Dev
+PRODUCT_NAME = Nightbarn Dev
 CODE_SIGN_IDENTITY = Rift Dev
 OTHER_CODE_SIGN_FLAGS = --keychain $KEYCHAIN
 XC
@@ -46,7 +46,7 @@ cd "$REPO"
 # ("A const constructor can't have a body" in a file nobody changed, twice on
 # Dec 1), so every build starts its Dart from clean.
 rm -rf .dart_tool/flutter_build
-# Rift Dev keeps its secrets in a file in its own folder: the keychain asks
+# Nightbarn Dev keeps its secrets in a file in its own folder: the keychain asks
 # for the login password after every rebuild (no Apple Team ID).
 DEFINE=--dart-define=RIFT_MAC_KEYCHAIN=com.codingfries.rift.dev
 FILE_SECRETS=--dart-define=RIFT_MAC_SECRETS_IN_FILE=true

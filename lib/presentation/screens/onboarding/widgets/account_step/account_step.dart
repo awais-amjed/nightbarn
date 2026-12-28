@@ -7,7 +7,7 @@ import 'auth_view.dart';
 import 'email_confirmation_view.dart';
 import 'vault_password_view.dart';
 
-/// Default onboarding step — sign in to or create a Rift account.
+/// Default onboarding step — sign in to or create a Nightbarn account.
 ///
 /// The vault is handled automatically after auth (see
 /// [SupabaseBackupCubit]): an existing cloud backup is restored, or a fresh

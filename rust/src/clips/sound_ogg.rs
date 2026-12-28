@@ -367,7 +367,7 @@ fn finish(mut samples: Vec<i16>, channels: usize, rate: u32, most: usize) -> Res
 mod tests {
     use super::*;
 
-    // Rift's join sound (2.09 s, 44.1 kHz stereo) made into Ogg by FFmpeg:
+    // Nightbarn's join sound (2.09 s, 44.1 kHz stereo) made into Ogg by FFmpeg:
     // libvorbis at -q:a 0, and libopus at 48 kbps stereo and 24 kbps mono.
     // Kept outside `src`, whose every file cargokit reads as text.
     const VORBIS: &[u8] = include_bytes!("../../testdata/join_vorbis.ogg");

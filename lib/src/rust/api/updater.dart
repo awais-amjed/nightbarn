@@ -10,7 +10,7 @@ import '../frb_generated.dart';
 /// Run once at start, as early as possible. May apply an update downloaded
 /// before and restart into it, in which case it does not return. Returns the
 /// installed version, or `None` when this copy cannot update itself — it was
-/// not installed by Rift's installer, AppImage or Mac package.
+/// not installed by Nightbarn's installer, AppImage or Mac package.
 Future<String?> updaterStartup() =>
     RustLib.instance.api.crateApiUpdaterUpdaterStartup();
 
@@ -48,7 +48,7 @@ Future<String?> updaterPendingVersion() =>
     RustLib.instance.api.crateApiUpdaterUpdaterPendingVersion();
 
 /// Sets the downloaded update to be put in place once this process exits;
-/// Rift then starts again by itself. Quit straight after this succeeds.
+/// Nightbarn then starts again by itself. Quit straight after this succeeds.
 Future<void> updaterApplyOnExit() =>
     RustLib.instance.api.crateApiUpdaterUpdaterApplyOnExit();
 

@@ -41,7 +41,10 @@ class SwitcherHomeRow extends StatelessWidget {
         ),
       ),
       title: 'Home',
-      subtitle: Text('Your Rift DMs', style: SwitcherRow.subtitleStyle(theme)),
+      subtitle: Text(
+        'Your Nightbarn DMs',
+        style: SwitcherRow.subtitleStyle(theme),
+      ),
       trailing: unread > 0 ? UnreadBadge(count: unread) : null,
       onTap: onTap,
     );

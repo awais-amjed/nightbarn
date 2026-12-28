@@ -186,7 +186,7 @@ class _BotListingFormModalState extends State<BotListingFormModal> {
       pageOnPhone: true,
       onBack: widget.onCancel,
       title: editing ? 'Edit listing' : 'List a bot',
-      subtitle: 'Anyone with a Rift account can find it',
+      subtitle: 'Anyone with a Nightbarn account can find it',
       maxWidth: K.dialogWidth,
       content: _form(),
       actions: [
@@ -279,7 +279,7 @@ class _BotListingFormModalState extends State<BotListingFormModal> {
         const HintCard(
           icon: Icons.visibility_outlined,
           text:
-              'Rift checks none of this. What makes a listing worth anything '
+              'Nightbarn checks none of this. What makes a listing worth anything '
               'is the source link — somebody deciding whether to run your bot '
               'has nothing else to go on, and the ones that get liked are the '
               'ones people could read first.',

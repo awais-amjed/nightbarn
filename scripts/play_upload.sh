@@ -16,7 +16,7 @@
 # It signs in as a Google service account whose JSON key lives in the
 # keyring (`secret-tool store --label='Rift Play upload' service
 # rift-play-upload < key.json`), invited in Play Console's Users and
-# permissions with leave to release Rift. scripts/sign_release.sh runs it
+# permissions with leave to release Nightbarn. scripts/sign_release.sh runs it
 # when given --play-notes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -123,7 +123,7 @@ length=$(python3 -c 'import sys; print(len(open(sys.argv[1]).read().strip()))' "
 (( length <= 500 )) ||
   { echo "play: the notes are $length characters, and Play takes 500" >&2; exit 1; }
 version=$(basename "$bundle")
-version=${version#rift-}
+version=${version#nightbarn-}
 version=${version%-android.aab}
 if [[ $version == *-* ]]; then track=beta status=completed; else track=production status=draft; fi
 

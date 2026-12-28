@@ -119,7 +119,7 @@ mixin _SupabaseBackupPasswordResetMixin on Cubit<SupabaseBackupState> {
         state.copyWith(
           clearMessage: true,
           successMessage:
-              '$done Your cloud backup will catch up when Rift can reach it.',
+              '$done Your cloud backup will catch up when Nightbarn can reach it.',
         ),
       );
     }

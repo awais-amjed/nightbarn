@@ -26,7 +26,7 @@ abstract final class PlayableChatSound {
   /// Ogg and WebM where [decodes], made WAV by [toWav]. Null when that fails,
   /// but for a WebM sound where the system reads WebM itself ([systemWebm]),
   /// which then goes as it came: one in Vorbis or AAC, laced, or over the
-  /// length decoded, which Rift's reader refuses.
+  /// length decoded, which Nightbarn's reader refuses.
   static Future<({Uint8List bytes, String mime})?> of(
     Uint8List bytes,
     String mime, {

@@ -1,13 +1,13 @@
-# Contributing to Rift
+# Contributing to Nightbarn
 
 Thanks for wanting to help. Bug reports, questions, fixes and features are all
 welcome.
 
 ## Reporting a bug
 
-Open an [issue](https://github.com/awais-amjed/rift/issues) with your Rift
+Open an [issue](https://github.com/awais-amjed/rift/issues) with your Nightbarn
 version, your system, and what happened. The easiest way is from the app:
-**Settings → Help → Report a bug** attaches Rift's log for you.
+**Settings → Help → Report a bug** attaches Nightbarn's log for you.
 
 **A security problem?** Please report it privately instead: the repository's
 **Security** tab → **Report a vulnerability**.
@@ -43,5 +43,5 @@ here.
 
 ## Licence
 
-Rift is [GPL-3.0](LICENSE). By sending a pull request you agree that your
+Nightbarn is [GPL-3.0](LICENSE). By sending a pull request you agree that your
 change is released under the same licence.

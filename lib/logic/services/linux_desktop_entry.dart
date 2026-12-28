@@ -6,22 +6,22 @@ import 'package:path/path.dart' as p;
 import '../helper_methods.dart';
 import 'storage_namespace.dart';
 
-/// Over the helper budget and one job: Rift's entry in the Linux app menu.
+/// Over the helper budget and one job: Nightbarn's entry in the Linux app menu.
 ///
-/// Rift's entry in the desktop's app menu, `com.codingfries.rift.desktop`.
+/// Nightbarn's entry in the desktop's app menu, `com.codingfries.rift.desktop`.
 ///
-/// Nothing installs Rift on Linux — the AppImage is one file, the `.tar.gz` a
-/// folder — so it puts itself in the app menu, with its icon. The AppImage
-/// does so at every start; the entry names the AppImage file, which an update
-/// replaces in place. A folder copy asks first, once ([offersToAdd]), and
-/// keeps its entry current after a yes. And the global-shortcuts portal will
-/// not talk to an unsandboxed app whose id has no desktop entry — GNOME
+/// Nothing installs Nightbarn on Linux — the AppImage is one file, the
+/// `.tar.gz` a folder — so it puts itself in the app menu, with its icon. The
+/// AppImage does so at every start; the entry names the AppImage file, which an
+/// update replaces in place. A folder copy asks first, once ([offersToAdd]),
+/// and keeps its entry current after a yes. And the global-shortcuts portal
+/// will not talk to an unsandboxed app whose id has no desktop entry — GNOME
 /// checks, and refuses with "An app id is required" — so push-to-talk asks
 /// for one whatever the build.
 ///
 /// Not hidden. GNOME Settings lists only visible entries, and its page for
-/// Rift is the one place the push-to-talk key can be changed once the desktop
-/// owns it — a `NoDisplay` entry made that page unreachable.
+/// Nightbarn is the one place the push-to-talk key can be changed once the
+/// desktop owns it — a `NoDisplay` entry made that page unreachable.
 ///
 /// An entry this wrote before is rewritten for the AppImage, and when the
 /// program it names is gone. An AppImage runs from a folder mounted afresh at
@@ -49,7 +49,7 @@ class LinuxDesktopEntry {
   /// in `APPDIR`; a program started from inside one — a terminal or an IDE
   /// shipped as an AppImage — inherits both, so this copy counts as an
   /// AppImage only when it runs from that folder. Otherwise a build started
-  /// from such a terminal wrote the terminal into Rift's app-menu entry.
+  /// from such a terminal wrote the terminal into Nightbarn's app-menu entry.
   @visibleForTesting
   static String? appImageOf(Map<String, String> env, String executable) {
     final appImage = env['APPIMAGE'];
@@ -66,7 +66,7 @@ class LinuxDesktopEntry {
   /// replaces in place, rather than the folder it is mounted on this time.
   static String get program => _appImage ?? Platform.resolvedExecutable;
 
-  /// Whether to ask "Add Rift to your app menu?": a release folder copy on
+  /// Whether to ask "Add Nightbarn to your app menu?": a release folder copy on
   /// Linux, run as the person's own identity. A `RIFT_PROFILE` copy is a
   /// second identity for testing, and the AppImage adds itself unasked.
   static bool get offersToAdd =>
@@ -76,8 +76,8 @@ class LinuxDesktopEntry {
       _appImage == null &&
       StorageNamespace.explicitProfile == null;
 
-  /// Whether the app menu already has Rift: an entry a package or the person
-  /// made, or one this wrote for a program that is still there.
+  /// Whether the app menu already has Nightbarn: an entry a package or the
+  /// person made, or one this wrote for a program that is still there.
   static Future<bool> inMenu() async {
     for (final dir in _dataDirs()) {
       final file = File(p.join(dir, 'applications', '$appId.desktop'));
@@ -136,13 +136,13 @@ class LinuxDesktopEntry {
     }
   }
 
-  /// Copies the icon the build carries (`data/rift.png`, from
-  /// `linux/packaging/rift.png`) into the person's icon theme, where the entry
+  /// Copies the icon the build carries (`data/nightbarn.png`, from
+  /// `linux/packaging/nightbarn.png`) into the person's icon theme, where the entry
   /// finds it by name. False when there is none to copy.
   static Future<bool> _installIcon(String dataHome) async {
     try {
       final source = File(
-        p.join(p.dirname(Platform.resolvedExecutable), 'data', 'rift.png'),
+        p.join(p.dirname(Platform.resolvedExecutable), 'data', 'nightbarn.png'),
       );
       if (!source.existsSync()) return false;
       final bytes = await source.readAsBytes();
@@ -167,7 +167,7 @@ class LinuxDesktopEntry {
   static String entry(String executable, {bool withIcon = false}) =>
       '[Desktop Entry]\n'
       'Type=Application\n'
-      'Name=Rift\n'
+      'Name=Nightbarn\n'
       'Comment=Voice, video and chat\n'
       'Exec=${quoteExec(executable)}\n'
       '${withIcon ? 'Icon=$appId\n' : ''}'

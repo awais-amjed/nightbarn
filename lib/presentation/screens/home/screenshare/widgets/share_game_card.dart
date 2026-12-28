@@ -16,7 +16,7 @@ class ShareGameCard extends StatelessWidget {
   /// The game's icon, from `RunningGameCubit`; null for one with none.
   final Uint8List? icon;
 
-  /// A picture of its window, where Rift can take one (Windows, X11).
+  /// A picture of its window, where Nightbarn can take one (Windows, X11).
   final Uint8List? thumbnail;
 
   /// Its window was looked for and is not open yet, as while a game loads.

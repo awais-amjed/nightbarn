@@ -1,16 +1,16 @@
-/// Who Windows believes posts Rift's notifications, and which COM class it
+/// Who Windows believes posts Nightbarn's notifications, and which COM class it
 /// asks to handle a press on one.
 ///
-/// A press reaches Rift only through that class: Windows looks its CLSID up
-/// under `HKCU\Software\Classes\CLSID\{guid}\LocalServer32` and either hands
-/// the press to the running Rift that registered the class, or starts Rift
-/// with [launchCommand] to deliver it (see `registerToastActivator`).
+/// A press reaches Nightbarn only through that class: Windows looks its CLSID
+/// up under `HKCU\Software\Classes\CLSID\{guid}\LocalServer32` and either hands
+/// the press to the running Nightbarn that registered the class, or starts
+/// Nightbarn with [launchCommand] to deliver it (see `registerToastActivator`).
 ///
-/// The release identity is the old installer's app id, kept when Rift moved
-/// to Velopack so a press keeps reaching the same class. Every other storage
-/// namespace (debug's `dev`, each `RIFT_PROFILE`) gets its own: one shared
-/// class meant a press on profile A's notification went to whichever profile
-/// had registered last.
+/// The release identity is the old installer's app id, kept when Nightbarn
+/// moved to Velopack so a press keeps reaching the same class. Every other
+/// storage namespace (debug's `dev`, each `RIFT_PROFILE`) gets its own: one
+/// shared class meant a press on profile A's notification went to whichever
+/// profile had registered last.
 class ToastIdentity {
   final String appName;
   final String appUserModelId;
@@ -22,17 +22,21 @@ class ToastIdentity {
 
   factory ToastIdentity.forSuffix(String suffix) {
     if (suffix.isEmpty) {
-      return const ToastIdentity._('Rift', 'CodingFries.Rift', _releaseGuid);
+      return const ToastIdentity._(
+        'Nightbarn',
+        'CodingFries.Rift',
+        _releaseGuid,
+      );
     }
     return ToastIdentity._(
-      'Rift ($suffix)',
+      'Nightbarn ($suffix)',
       'CodingFries.Rift.$suffix',
       '${_releaseGuid.substring(0, 24)}${_fnv48(suffix)}',
     );
   }
 
-  /// What Windows runs to deliver a press when Rift is not running. A profile
-  /// named explicitly comes along as an argument: Windows passes no
+  /// What Windows runs to deliver a press when Nightbarn is not running. A
+  /// profile named explicitly comes along as an argument: Windows passes no
   /// environment, so without it the press would open the default profile.
   static String launchCommand(String executable, {String? profile}) =>
       profile == null || profile.isEmpty

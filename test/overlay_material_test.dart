@@ -35,7 +35,7 @@ class _MemoryStorage implements Storage {
 }
 
 /// The style the framework falls back to when a [Text] has no [Material] above
-/// it — red monospace struck with a double yellow underline. Anything Rift
+/// it — red monospace struck with a double yellow underline. Anything Nightbarn
 /// mounts into the root [Overlay] sits beside the [Navigator] rather than
 /// inside a [Scaffold], so it gets this unless it carries its own Material.
 const _errorDecorationColor = Color(0xFFFFFF00);
@@ -140,7 +140,7 @@ void main() {
         const SizedBox(width: 800, child: AppTitleBar()),
       );
 
-      _expectNoFallback(_paintedStyle(tester, 'Rift'));
+      _expectNoFallback(_paintedStyle(tester, 'Nightbarn'));
       _expectNoFallback(_paintedStyle(tester, 'No internet'));
     });
 

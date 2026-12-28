@@ -35,7 +35,7 @@
          arrives from plugins' manifests, but it is the app's to ask for. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
-    <!-- flutter_foreground_task's start at boot, which Rift never uses: there
+    <!-- flutter_foreground_task's start at boot, which Nightbarn never uses: there
          is no call to hold up then. Left in, Android started the process at
          every boot for nothing. -->
     <uses-permission
@@ -68,7 +68,7 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
 
     <application
-        android:label="Rift"
+        android:label="Nightbarn"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
@@ -97,7 +97,7 @@
               />
             <!-- An invite is app_links' (InviteLinkListener) alone. Left on,
                  Flutter also handed the link to the router as a page, and
-                 https://joinrift.app/join, a path it has no page for, drew
+                 https://nightbarn.app/join, a path it has no page for, drew
                  "Page Not Found" over the home screen. -->
             <meta-data
               android:name="flutter_deeplinking_enabled"
@@ -114,7 +114,7 @@
                  filter has to name one host and prove it owns it
                  (assetlinks.json). No client can do that for an arbitrary
                  self-hosted address, which is why a plain invite link opens a
-                 browser instead of Rift.
+                 browser instead of Nightbarn.
 
                  So this is the half that needs nothing: `rift://` is claimed
                  locally by whoever is installed. The clickable https half
@@ -125,11 +125,15 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="rift" android:host="join"/>
+                <data android:scheme="nightbarn"/>
             </intent-filter>
             <!-- The clickable half. Android fetches
-                 https://joinrift.app/.well-known/assetlinks.json and opens
+                 https://nightbarn.app/.well-known/assetlinks.json and opens
                  this app instead of a browser only if the file names the
-                 certificate that signed the installed copy.
+                 certificate that signed the installed copy. joinrift.app is
+                 where invites pointed before Dec 2026, and Android 11 and
+                 older verify none of the hosts unless all of them answer, so
+                 the file stays up there as well, without a redirect.
 
                  Both signatures have to be listed there: the release keystore
                  for a downloaded APK, and Play's own app signing certificate
@@ -145,8 +149,9 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https"
-                      android:host="joinrift.app"
+                      android:host="nightbarn.app"
                       android:path="/join"/>
+                <data android:host="joinrift.app"/>
                 <!-- The invite page's own address once the site has answered
                      /join with its redirect, and so what a person copies off
                      it and sends on. Android matches the path exactly. -->

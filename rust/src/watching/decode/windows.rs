@@ -1,4 +1,4 @@
-//! Windows: FFmpeg's D3D11 video decoder, in Rift's FFmpeg library
+//! Windows: FFmpeg's D3D11 video decoder, in Nightbarn's FFmpeg library
 //! (`native/ffenc/ffdec.h`), on the runner's own device: the one it draws
 //! watched shares with, on the adapter Flutter draws with. Each picture leaves
 //! as a slice of the decoder's texture array, which the runner draws where it
@@ -109,7 +109,7 @@ fn api() -> Result<&'static Api, String> {
 }
 
 /// The GPU watched shares decode on: adapter 0, the one Flutter's ANGLE takes
-/// (Rift sets no GPU preference), and what its video decoder offers.
+/// (Nightbarn sets no GPU preference), and what its video decoder offers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Gpu {
     /// The adapter's LUID, which the runner's own adapter must be.
@@ -227,7 +227,7 @@ pub(super) fn libwebrtc_plays_on_gpu(_codec: super::Codec) -> bool {
     false
 }
 
-/// Adapter 0 and its video decoder's profiles; an error when it has none Rift
+/// Adapter 0 and its video decoder's profiles; an error when it has none Nightbarn
 /// decodes, or the library is not there to decode with.
 pub(super) fn device() -> Result<Gpu, String> {
     let gpu = adapter_zero().map_err(|e| format!("no D3D11 video decoder: {e}"))?;

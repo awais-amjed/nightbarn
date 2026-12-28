@@ -79,10 +79,10 @@ struct Session {
 // during a start cannot leave a connection open that nobody can reach.
 static SESSION: Mutex<Option<Session>> = Mutex::const_new(None);
 
-/// Whether pictures are wanted at all: off while nobody can see Rift, so the
+/// Whether pictures are wanted at all: off while nobody can see Nightbarn, so the
 /// server stops sending them and nothing is decoded (`CALLS.md`, *Watching
-/// while Rift cannot be seen*). Kept apart from the session, since a share
-/// subscribed while Rift is hidden has to start off.
+/// while Nightbarn cannot be seen*). Kept apart from the session, since a share
+/// subscribed while Nightbarn is hidden has to start off.
 static PICTURES_ON: AtomicBool = AtomicBool::new(true);
 
 fn lock(shares: &Shares) -> std::sync::MutexGuard<'_, HashMap<String, Watched>> {
@@ -709,7 +709,7 @@ async fn follow_room(mut events: tokio::sync::mpsc::UnboundedReceiver<RoomEvent>
                     continue;
                 }
                 // `set_enabled` only reaches a subscribed track, so a picture
-                // subscribed while Rift is hidden is turned off here. Turned
+                // subscribed while Nightbarn is hidden is turned off here. Turned
                 // on again in between, the turning on found it on already
                 // and did nothing, so it is asked once more.
                 if !PICTURES_ON.load(Ordering::SeqCst) {

@@ -11,7 +11,7 @@ import '../../../../theme/theme_context.dart';
 typedef AccountDeleter =
     Future<({bool success, String? error})> Function(String password);
 
-/// Delete the Rift account, after typing its password.
+/// Delete the Nightbarn account, after typing its password.
 ///
 /// Says what goes and what stays before the button, because the one thing
 /// people get wrong about it is the second half: their servers are not the
@@ -73,7 +73,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
     final theme = context.theme;
     final body = AppText.secondary.copyWith(color: theme.textSecondary);
     return AppModal(
-      title: 'Delete your Rift account?',
+      title: 'Delete your Nightbarn account?',
       subtitle: widget.email,
       error: _error,
       content: Column(
@@ -82,7 +82,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
         children: [
           Text(
             'This deletes your account for good: your username, your cloud '
-            'backup, your Rift DMs, your friends and your directory listings. '
+            'backup, your Nightbarn DMs, your friends and your directory listings. '
             'It cannot be undone.',
             style: body,
           ),

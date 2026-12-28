@@ -41,9 +41,9 @@ class InputLevelPanel extends StatelessWidget {
           // routing there — so the sentence would be pointing at nothing.
           HostPlatform.isMobile
               ? 'Test Mic and speak — the bar should move with your voice. If '
-                    'it stays dark, Rift is not hearing your microphone.'
+                    'it stays dark, Nightbarn is not hearing your microphone.'
               : 'Test Mic and speak — the bar should move with your voice. If '
-                    'it stays dark, Rift is not hearing the input device '
+                    'it stays dark, Nightbarn is not hearing the input device '
                     'selected above.',
           style: AppText.secondary.copyWith(color: themeState.textTertiary),
         ),

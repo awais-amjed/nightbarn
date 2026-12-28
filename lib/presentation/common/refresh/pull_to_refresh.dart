@@ -15,7 +15,7 @@ import 'refresh_turns.dart';
 /// message at the bottom, so it is pulled up: pulling it down is how you read
 /// back.
 ///
-/// Rift's own arrow, not Material's spinner, for the reason `LoadingDots`
+/// Nightbarn's own arrow, not Material's spinner, for the reason `LoadingDots`
 /// gives. On a wide window it does nothing: the owner tried buttons in every
 /// panel there, and took them out again (#35).
 ///

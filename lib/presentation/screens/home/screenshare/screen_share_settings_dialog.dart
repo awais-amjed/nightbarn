@@ -136,13 +136,13 @@ class _ScreenShareSettingsDialogState extends State<ScreenShareSettingsDialog> {
       widget.picksSourceInApp ?? HostPlatform.picksShareSourceInApp;
 
   /// Linux shares the sound of the app picked in Advanced, or of every app but
-  /// Rift. Listed before Advanced is opened too, since a pick left from the
-  /// last share may be of an app that has stopped.
+  /// Nightbarn. Listed before Advanced is opened too, since a pick left from
+  /// the last share may be of an app that has stopped.
   bool get _needsAudioSources =>
       HostPlatform.picksShareAudioSource && _draft.shareAudio;
 
   /// Whether the picked app is dropped for a whole screen — only where a
-  /// whole screen takes every app's sound but Rift's instead.
+  /// whole screen takes every app's sound but Nightbarn's instead.
   bool _dropsAudioSource(bool captureFullScreen) =>
       captureFullScreen && !HostPlatform.picksShareAudioSource;
 

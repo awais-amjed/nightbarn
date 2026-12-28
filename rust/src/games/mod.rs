@@ -77,7 +77,7 @@ struct Seen {
 }
 
 /// How long the Steam installs and other launchers' games are trusted before
-/// they are read again for a new process, so a game installed while Rift
+/// they are read again for a new process, so a game installed while Nightbarn
 /// runs is found without reading them for every program started.
 const STALE: Duration = Duration::from_secs(60);
 
@@ -136,7 +136,7 @@ pub(crate) fn running() -> Vec<Game> {
         let pid = pid.as_u32();
         alive.insert(pid);
         let path = exe_path(process.exe());
-        // A process with more rights than Rift's will not say where it runs
+        // A process with more rights than Nightbarn's will not say where it runs
         // from; its name still finds a listed game.
         let exe = path
             .clone()

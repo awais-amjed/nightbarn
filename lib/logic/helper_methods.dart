@@ -72,8 +72,9 @@ class HelperMethods {
   }) {
     toastification.showCustom(
       autoCloseDuration: autoClose ? autoCloseDuration : null,
-      // The timer runs from now, shown or not: one that ran out before Rift
-      // drew it is dropped rather than left up for good ([dismissToast]).
+      // The timer runs from now, shown or not: one that ran out before
+      // Nightbarn drew it is dropped rather than left up for good
+      // ([dismissToast]).
       callbacks: const ToastificationCallbacks(
         onAutoCompleteCompleted: dismissToast,
       ),

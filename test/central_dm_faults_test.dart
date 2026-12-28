@@ -25,7 +25,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
         RealtimeSubscribeStatus,
         User;
 
-/// Rift DMs, from the review of Nov 21: a device signing in with another
+/// Nightbarn DMs, from the review of Nov 21: a device signing in with another
 /// vault, a first page that never came, an answer lost after central stored
 /// a message, where the open peer stands after the graph changes, and a
 /// dropped connection coming back.

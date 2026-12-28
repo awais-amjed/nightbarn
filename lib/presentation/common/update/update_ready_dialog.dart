@@ -44,7 +44,7 @@ class _UpdateReadyDialog extends StatelessWidget {
       listener: (context, _) => Navigator.of(context).pop(),
       child: AppModal(
         staysDialogOnPhone: true,
-        title: 'Rift ${state.version ?? ''} is ready',
+        title: 'Nightbarn ${state.version ?? ''} is ready',
         titleIcon: IconTile.title(
           icon: Icons.system_update_alt_rounded,
           color: CustomColors.success,
@@ -53,7 +53,7 @@ class _UpdateReadyDialog extends StatelessWidget {
         maxHeight: 560,
         content: notes.isEmpty
             ? Text(
-                'Restart Rift to start using it.',
+                'Restart Nightbarn to start using it.',
                 style: AppText.body.copyWith(color: theme.textSecondary),
               )
             // Full width, so the notes start at the left edge rather than

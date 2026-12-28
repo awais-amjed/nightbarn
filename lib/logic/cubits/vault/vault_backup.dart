@@ -321,7 +321,7 @@ mixin _VaultBackupMixin on Cubit<VaultState> {
       final backup = BackupFile.fromJsonString(jsonContent);
       if (backup.version > BackupFile.currentVersion) {
         return fail(
-          'This backup was made by a newer version of Rift. Update Rift, '
+          'This backup was made by a newer version of Nightbarn. Update Nightbarn, '
           'then restore it.',
         );
       }
@@ -455,7 +455,7 @@ mixin _VaultBackupMixin on Cubit<VaultState> {
       // TypeError, and a short ciphertext a RangeError. Caught as Exception
       // alone, either left the spinner running until the app restarted.
       HelperMethods.printDebug('[Vault] importBackup error: $e');
-      return fail('That file is not a Rift backup, or it is damaged.');
+      return fail('That file is not a Nightbarn backup, or it is damaged.');
     }
   }
 }

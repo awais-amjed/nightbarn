@@ -12,19 +12,19 @@ import '../../theme/custom_colors.dart';
 import '../status_chip.dart';
 
 /// "Did your other apps go quiet?" beside the window controls, for a while
-/// after Windows turns the person's other apps down during a Rift call
+/// after Windows turns the person's other apps down during a Nightbarn call
 /// ([DuckingCubit.hintFor]); pressing it shows how to stop it.
 ///
 /// Windows' "ducking" is the first thing people ask about after their first
-/// call on Windows: the music went quiet and nothing in Rift said why. This
-/// was a toast, which was too loud for a hint — and Windows reports a duck
+/// call on Windows: the music went quiet and nothing in Nightbarn said why.
+/// This was a toast, which was too loud for a hint — and Windows reports a duck
 /// even when the person hears none (an app may ignore it, or play on another
 /// device), so a toast also interrupted people for nothing. A chip says it
 /// where it can be found, and goes by itself.
 ///
-/// Rift's own call is the usual cause ([DuckingState.lastByRift]). One while
-/// Rift is in a call for another reason counts too: the music still went
-/// quiet during a Rift call, and the fix is the same.
+/// Nightbarn's own call is the usual cause ([DuckingState.lastByRift]). One
+/// while Nightbarn is in a call for another reason counts too: the music still
+/// went quiet during a Nightbarn call, and the fix is the same.
 class DuckingChip extends StatelessWidget {
   const DuckingChip({super.key});
 

@@ -2,11 +2,11 @@
 //!
 //! flutter_local_notifications cancels a shown toast only for an app with
 //! package identity (an MSIX install): it calls `History().Remove(tag)`,
-//! which needs one. Rift is installed unpackaged, so its cancels did nothing
+//! which needs one. Nightbarn is installed unpackaged, so its cancels did nothing
 //! and a call's "is calling" toast stayed on screen after the call was
 //! answered or over. Without identity a toast can only be removed by tag,
 //! group *and* app id, and the plugin gives its toasts no group, so the ones
-//! Rift has to take down are posted here instead. They go out under the same
+//! Nightbarn has to take down are posted here instead. They go out under the same
 //! app id, so a press still reaches the plugin's activator.
 
 /// Shows the toast in `xml` for the app `app_id` (the AUMID the plugin was

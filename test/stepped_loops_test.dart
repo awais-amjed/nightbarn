@@ -6,7 +6,7 @@ import 'package:rift/presentation/screens/home/participants_grid/participants_ti
 /// The loops step on a timer rather than animate: an animation draws a frame
 /// on every vsync, which for dots waiting minutes on a roster was 16.9% of a
 /// core on screen against 4.2% stepped (Nov 15, Linux). And they stop where
-/// animations do, while nobody can see Rift (`AppSeenListener`'s
+/// animations do, while nobody can see Nightbarn (`AppSeenListener`'s
 /// `TickerMode`), which a timer does not hear by itself.
 void main() {
   final loops = <String, Widget>{

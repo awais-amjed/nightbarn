@@ -19,7 +19,7 @@ import 'web_clip_stream.dart';
 
 /// A chat video played by the browser's own `<video>`, so the browser's
 /// decoders do the work, from a URL the page itself answers: a big one is
-/// fetched as the player reads it, through Rift's service worker
+/// fetched as the player reads it, through Nightbarn's service worker
 /// ([WebClipStream]), and one already in memory, or one played where there
 /// is no worker, from a `blob:` URL over the whole of it. Either way the
 /// decrypted file never leaves memory.

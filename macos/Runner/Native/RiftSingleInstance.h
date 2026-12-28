@@ -10,7 +10,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// is run directly or with `open -n`, as a profile copy is, and the second one
 /// cannot have the profile the first holds (Hive's lock). So a start hands
 /// over to the copy on its profile, which shows its window and takes the
-/// start's `rift:` or joinrift.app link, and exits; copies on different
+/// start's invite link (rift_launch_link), and exits; copies on different
 /// profiles run side by side.
 ///
 /// The running copy listens on a socket in the user's temporary folder, named

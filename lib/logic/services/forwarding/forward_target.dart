@@ -93,7 +93,7 @@ class CentralDmTarget extends ForwardTarget {
   String get label => '@$peerHandle';
 
   @override
-  String get context => 'Rift · direct message';
+  String get context => 'Nightbarn · direct message';
 }
 
 /// Filtering the destination list as somebody types.

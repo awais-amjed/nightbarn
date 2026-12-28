@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rift/logic/services/preferences_file.dart';
 
-/// A shared_preferences file a power cut zeroed stopped Rift starting on
+/// A shared_preferences file a power cut zeroed stopped Nightbarn starting on
 /// Windows, every launch, until the file was moved by hand.
 void main() {
   late Directory dir;

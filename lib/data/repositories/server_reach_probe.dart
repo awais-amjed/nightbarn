@@ -5,10 +5,10 @@ import 'package:http/http.dart' as http;
 /// Whether any of the servers you joined answers at all, for `NetworkCubit`
 /// to settle a platform's "not sure" (`NetworkReading.unsure`).
 ///
-/// Only those servers: Rift asks nobody else whether there is internet. Any
-/// answer below 500 counts — an old server with no status page says 404, and
-/// that is still a server reached over the network. A 5xx does not: it is what
-/// a proxy in the way says when it can't get through, and with Wi-Fi off a
+/// Only those servers: Nightbarn asks nobody else whether there is internet.
+/// Any answer below 500 counts — an old server with no status page says 404,
+/// and that is still a server reached over the network. A 5xx does not: it is
+/// what a proxy in the way says when it can't get through, and with Wi-Fi off a
 /// local proxy answering 502 read as online (seen Oct 3 2026).
 class ServerReachProbe {
   /// Long enough for a slow round trip, short enough that the chip is not

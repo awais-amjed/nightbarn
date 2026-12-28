@@ -21,9 +21,9 @@ import '../theme/theme_context.dart';
 /// The fade is three steps, not an animation. An animation draws a frame on
 /// every vsync, and every frame redraws the whole window: on a 165 Hz laptop
 /// a 140 ms fade was 23 frames, and speech, which flips the ring at every
-/// pause, kept Rift at 29% of a core while its user talked. A ring that showed
-/// at once took 11% (Nov 12, Windows, Iris Xe). Three steps cost three frames
-/// whatever the screen's rate, and still soften the edge of a flip.
+/// pause, kept Nightbarn at 29% of a core while its user talked. A ring that
+/// showed at once took 11% (Nov 12, Windows, Iris Xe). Three steps cost three
+/// frames whatever the screen's rate, and still soften the edge of a flip.
 class SpeakingRing extends StatefulWidget {
   final bool isSpeaking;
   final BorderRadius borderRadius;

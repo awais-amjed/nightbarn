@@ -26,7 +26,7 @@ String? conversationLabel(
         .where((c) => c.peerId == peer)
         .firstOrNull
         ?.peerName;
-    return name == null ? 'Rift DM' : 'Rift DM with $name';
+    return name == null ? 'Nightbarn DM' : 'Nightbarn DM with $name';
   }
   final place = slot.server;
   if (place == null) return null;

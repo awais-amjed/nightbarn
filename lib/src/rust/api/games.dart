@@ -34,7 +34,7 @@ Future<String?> cs2ConfigFolder() =>
 
 /// A game running now.
 class RunningGame {
-  /// What Rift knows the game by, the same on every computer for a Steam
+  /// What Nightbarn knows the game by, the same on every computer for a Steam
   /// game (`steam:730`), or a listed one (`list:valorant`).
   final String key;
 

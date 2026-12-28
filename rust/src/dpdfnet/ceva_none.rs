@@ -1,5 +1,5 @@
 //! Ceva's runtime where it cannot run: the Mac. Its matrix products are AVX2
-//! assembly (`native/dpdfnet`), and Rift's Macs are Apple Silicon, so it is
+//! assembly (`native/dpdfnet`), and Nightbarn's Macs are Apple Silicon, so it is
 //! never available there, and DPDFNet runs on ONNX Runtime ([`super::onnx`]),
 //! which Dart downloads with its own copy of the models.
 

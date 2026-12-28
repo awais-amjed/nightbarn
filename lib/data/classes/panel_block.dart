@@ -43,7 +43,7 @@ enum PanelBlockType {
 
 /// How prominent a button is. Nothing more — a bot picks the weight of an
 /// action, not its colour, so a panel cannot paint itself into looking like
-/// part of Rift's own chrome.
+/// part of Nightbarn's own chrome.
 enum PanelButtonStyle {
   normal,
   primary,

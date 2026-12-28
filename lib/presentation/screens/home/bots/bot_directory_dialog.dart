@@ -22,8 +22,8 @@ enum _Step { browse, add, mine, form }
 /// Opened from two places: the Bots page of the manage-server dialog, where
 /// an admin already goes to see what a bot can reach, and the rail's Add
 /// menu ([AddServerDialog], with [onBack]). The second is for somebody who
-/// wrote a bot and runs no server: listing one needs only a Rift account, and
-/// behind Manage server they had no way to reach it at all.
+/// wrote a bot and runs no server: listing one needs only a Nightbarn account,
+/// and behind Manage server they had no way to reach it at all.
 class BotDirectoryDialog extends StatefulWidget {
   /// Where Back on the first page goes, when this opened as a step of
   /// another dialog (the rail's Add menu); null closes it.

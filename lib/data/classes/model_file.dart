@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// One file Rift downloads rather than ships: a model's weights, or on a
+/// One file Nightbarn downloads rather than ships: a model's weights, or on a
 /// desktop that needs it, the runtime that runs one (`ModelCatalog`).
 ///
 /// The app holds the file's SHA-256, so a downloaded copy is exactly as

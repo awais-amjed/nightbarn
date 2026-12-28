@@ -77,7 +77,7 @@ class SoundboardStaging {
   static String? _rejectionForMime(String fileName, String mime) =>
       _mimes.contains(mime.toLowerCase())
       ? null
-      : '$fileName is not an audio file Rift can play everywhere. '
+      : '$fileName is not an audio file Nightbarn can play everywhere. '
             'Use ${extensions.join(', ')}.';
 
   /// Why a clip that plays for [duration] cannot be added, or null.

@@ -1,4 +1,4 @@
-//! Whether a release feed was signed with Rift's release key.
+//! Whether a release feed was signed with Nightbarn's release key.
 //!
 //! A feed (`releases.<channel>.json`, written by `vpk pack`) lists every
 //! package of a release with its size and SHA-256, and Velopack refuses a

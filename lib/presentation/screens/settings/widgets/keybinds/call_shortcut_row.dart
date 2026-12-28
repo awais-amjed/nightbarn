@@ -29,8 +29,8 @@ class CallShortcutRow extends StatefulWidget {
   final KeyShortcut? keys;
 
   /// The key as the Linux desktop describes it, when the desktop holds it: it
-  /// keeps the one it granted whatever Rift picks, so the key changes on the
-  /// desktop's own page, as push-to-talk's does.
+  /// keeps the one it granted whatever Nightbarn picks, so the key changes on
+  /// the desktop's own page, as push-to-talk's does.
   final String? desktopKey;
 
   const CallShortcutRow({
@@ -113,7 +113,7 @@ class _CallShortcutRowState extends State<CallShortcutRow> {
 
   String get _title => callShortcutTitle(widget.action);
 
-  /// Whether [keys] work with Rift in the background, as the section says
+  /// Whether [keys] work with Nightbarn in the background, as the section says
   /// they do: on Windows and macOS a key the hook can name, on Linux one the
   /// desktop holds (none where there is no portal, or it said no).
   bool _heardAnywhere(KeyShortcut keys) {
@@ -163,11 +163,11 @@ class _CallShortcutRowState extends State<CallShortcutRow> {
                     style: AppText.kbd.copyWith(color: theme.textSecondary),
                   ),
                   if (!_heardAnywhere(keys))
-                    Text('Only while Rift is in front.', style: hint),
+                    Text('Only while Nightbarn is in front.', style: hint),
                   if (_desktopHolds && !DesktopShortcutSettings.canOpen)
                     Text(
                       "To change it, open your computer's settings and look "
-                      "for Rift's keyboard shortcuts.",
+                      "for Nightbarn's keyboard shortcuts.",
                       style: hint,
                     ),
                 ] else

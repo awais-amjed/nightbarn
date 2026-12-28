@@ -241,10 +241,11 @@ class ScreenShareSettings extends Equatable {
   /// so going back to a smaller picture brings 120 back.
   int get fpsToSend => frameRatesAt(resolution).contains(fps) ? fps : 60;
 
-  /// The source picked from Rift's own list, for Rust to find in that list.
-  /// None where the system's picker chooses (`HostPlatform.picksShareSourceInApp`):
-  /// an index kept from a list shown earlier, under X11 or by an older build,
-  /// names nothing there and stopped the share.
+  /// The source picked from Nightbarn's own list, for Rust to find in that
+  /// list. None where the system's picker chooses
+  /// (`HostPlatform.picksShareSourceInApp`): an index kept from a list shown
+  /// earlier, under X11 or by an older build, names nothing there and stopped
+  /// the share.
   int? listedSourceIndex({required bool picksInApp}) =>
       picksInApp ? selectedVideoSourceIndex : null;
 

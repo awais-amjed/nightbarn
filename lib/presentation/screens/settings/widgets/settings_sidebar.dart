@@ -66,7 +66,7 @@ class SettingsSidebar extends StatelessWidget {
         // gradient, ring, padding and radius — so they use the same widget
         // rather than a fork that would drift.
         for (final tab in SettingsTab.available) ...[
-          // Help and About are about Rift, not how you use it.
+          // Help and About are about Nightbarn, not how you use it.
           if (tab == SettingsTab.help) _rule(themeState, top: 9),
           _tab(tab),
         ],

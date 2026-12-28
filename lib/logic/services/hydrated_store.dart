@@ -15,8 +15,8 @@ import 'unreadable_box.dart';
 /// The same box `HydratedStorage.build` opens — its name and file are
 /// unchanged — but opened here, since hydrated_bloc offers no way to list
 /// what is in it, and its storage class can only be built by its own build.
-/// That build also moves a pre-Hive JSON file in, which no Rift install ever
-/// had.
+/// That build also moves a pre-Hive JSON file in, which no Nightbarn install
+/// ever had.
 Future<Storage> openHydratedStore(String? directory) async {
   if (directory != null) Hive.init(directory);
   final box = await _openBox(directory);
@@ -36,7 +36,7 @@ const _boxName = 'hydrated_box';
 /// Opens the box, after rebuilding its file if it is not whole
 /// (`UnreadableBox`): Hive refuses some damage and silently cuts the file at
 /// the rest. A box missing or emptied beside a last good copy that holds
-/// records is filled from the copy too, since nothing in Rift empties the
+/// records is filled from the copy too, since nothing in Nightbarn empties the
 /// box on purpose. A box read whole is copied as the last good one.
 Future<Box<dynamic>> _openBox(String? directory) async {
   if (directory == null) return Hive.openBox<dynamic>(_boxName);
@@ -45,7 +45,7 @@ Future<Box<dynamic>> _openBox(String? directory) async {
   Uint8List? bytes;
   var whole = false;
   try {
-    // Not while another Rift holds the box: what it is writing would look
+    // Not while another Nightbarn holds the box: what it is writing would look
     // cut short. Hive's own open then fails on the lock, as it always did.
     if (!await _heldElsewhere(directory)) {
       bytes = await _readIfThere(file);

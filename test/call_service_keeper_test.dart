@@ -90,43 +90,52 @@ void main() {
     expect(android.shown.last, contains('Raid'));
   });
 
-  test('a share ending out of sight keeps the service until Rift is seen', () async {
-    await join('General');
-    expect(await keeper.screenShareStarting(), isTrue);
-    expect(android.types, contains(ForegroundServiceTypes.mediaProjection));
+  test(
+    'a share ending out of sight keeps the service until Nightbarn is seen',
+    () async {
+      await join('General');
+      expect(await keeper.screenShareStarting(), isTrue);
+      expect(android.types, contains(ForegroundServiceTypes.mediaProjection));
 
-    final stopsWhileSharing = android.stops;
-    inFront = false;
-    await keeper.screenShareStopped();
-    expect(android.running, isTrue);
-    expect(android.stops, stopsWhileSharing);
-    expect(android.shown.last, isNot(contains('Sharing')));
+      final stopsWhileSharing = android.stops;
+      inFront = false;
+      await keeper.screenShareStopped();
+      expect(android.running, isTrue);
+      expect(android.stops, stopsWhileSharing);
+      expect(android.shown.last, isNot(contains('Sharing')));
 
-    inFront = true;
-    await keeper.cameIntoView();
-    expect(android.running, isTrue);
-    expect(android.types, [ForegroundServiceTypes.microphone]);
-  });
+      inFront = true;
+      await keeper.cameIntoView();
+      expect(android.running, isTrue);
+      expect(android.types, [ForegroundServiceTypes.microphone]);
+    },
+  );
 
-  test('a share start is tried even before Rift reports itself in front', () async {
-    await join('General');
-    inFront = false;
-    expect(await keeper.screenShareStarting(), isTrue);
-    expect(android.types, contains(ForegroundServiceTypes.mediaProjection));
-  });
+  test(
+    'a share start is tried even before Nightbarn reports itself in front',
+    () async {
+      await join('General');
+      inFront = false;
+      expect(await keeper.screenShareStarting(), isTrue);
+      expect(android.types, contains(ForegroundServiceTypes.mediaProjection));
+    },
+  );
 
-  test('a refused start is logged, and tried again once Rift is seen', () async {
-    inFront = false;
-    android.refuse = 'ForegroundServiceStartNotAllowedException';
-    await join('General');
-    expect(android.running, isFalse);
-    expect(logged.single, contains('could not start'));
+  test(
+    'a refused start is logged, and tried again once Nightbarn is seen',
+    () async {
+      inFront = false;
+      android.refuse = 'ForegroundServiceStartNotAllowedException';
+      await join('General');
+      expect(android.running, isFalse);
+      expect(logged.single, contains('could not start'));
 
-    android.refuse = null;
-    inFront = true;
-    await keeper.cameIntoView();
-    expect(android.running, isTrue);
-  });
+      android.refuse = null;
+      inFront = true;
+      await keeper.cameIntoView();
+      expect(android.running, isTrue);
+    },
+  );
 
   test('a refused share start says so, and the capture is not tried', () async {
     await join('General');
@@ -145,17 +154,20 @@ void main() {
     expect(android.running, isFalse);
   });
 
-  test('a call only listened to is held up without the microphone type', () async {
-    android.micGrant = false;
-    await join('General');
-    expect(android.types, [ForegroundServiceTypes.mediaPlayback]);
+  test(
+    'a call only listened to is held up without the microphone type',
+    () async {
+      android.micGrant = false;
+      await join('General');
+      expect(android.types, [ForegroundServiceTypes.mediaPlayback]);
 
-    // Unmuted, and the permission granted at that moment.
-    android.micGrant = true;
-    await keeper.micChanged(true);
-    expect(android.types, [ForegroundServiceTypes.microphone]);
-    expect(android.running, isTrue);
-  });
+      // Unmuted, and the permission granted at that moment.
+      android.micGrant = true;
+      await keeper.micChanged(true);
+      expect(android.types, [ForegroundServiceTypes.microphone]);
+      expect(android.running, isTrue);
+    },
+  );
 
   test('a mute keeps the service as it is', () async {
     await join('General');

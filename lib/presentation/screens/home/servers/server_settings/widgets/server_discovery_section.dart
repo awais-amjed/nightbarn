@@ -60,7 +60,7 @@ class ServerDiscoverySection extends StatelessWidget {
         const SectionTitle(label: 'Discovery'),
         const SizedBox(height: 4),
         Text(
-          'A listed server can be found and joined by anyone with a Rift '
+          'A listed server can be found and joined by anyone with a Nightbarn '
           'account, without an invite from you.',
           style: AppText.secondary.copyWith(color: themeState.textTertiary),
         ),
@@ -68,8 +68,8 @@ class ServerDiscoverySection extends StatelessWidget {
         if (!signedIn)
           const NoCentralAccount(
             need:
-                'The directory lives on the Rift central server, so listing a '
-                'server needs a Rift account — that is what makes the listing '
+                'The directory lives on the Nightbarn central server, so listing a '
+                'server needs a Nightbarn account — that is what makes the listing '
                 'yours to edit or remove later, from any device.',
           )
         else if (!draft.known)
@@ -96,7 +96,7 @@ class ServerDiscoverySection extends StatelessWidget {
             const HintCard(
               icon: Icons.people_outline,
               text:
-                  'Another Rift account published this listing — an admin '
+                  'Another Nightbarn account published this listing — an admin '
                   'before you, most likely. Saving here makes it yours.',
             ),
             const SizedBox(height: 14),
@@ -150,7 +150,7 @@ class ServerDiscoverySection extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'People joining from the directory need a Rift account',
+                    'People joining from the directory need a Nightbarn account',
                     style: AppText.row.copyWith(color: themeState.textPrimary),
                   ),
                 ),

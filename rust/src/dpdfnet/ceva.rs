@@ -129,7 +129,7 @@ fn open() -> Result<Runtime, String> {
             .ok_or("the app has no folder")?
             .join(LIBRARY),
     };
-    // SAFETY: the library is Rift's own, built from native/dpdfnet, and runs
+    // SAFETY: the library is Nightbarn's own, built from native/dpdfnet, and runs
     // no code on load.
     let library = unsafe { Library::new(&path) }
         .map_err(|e| crate::logging::load_failure("Ceva's runtime", &path, &e.to_string()))?;

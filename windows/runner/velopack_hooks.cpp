@@ -13,7 +13,7 @@
 namespace {
 
 // The old installer's app id (inno_bundle's `id` in pubspec.yaml, before
-// Rift moved to Velopack), which is also the toast activator's class
+// Nightbarn moved to Velopack), which is also the toast activator's class
 // (ToastIdentity). Every profile's class shares its first 24 characters.
 constexpr wchar_t kLegacyAppId[] = L"919df387-f79b-5d74-bee3-b08f176b2a14";
 constexpr size_t kClassPrefixLength = 24;
@@ -83,7 +83,7 @@ void DeleteSubkeys(const wchar_t* parent, Match match) {
   ::RegCloseKey(key);
 }
 
-// What starts Rift at sign-in (LoginLaunch): `Rift`, and `Rift.<profile>`
+// What starts Nightbarn at sign-in (LoginLaunch): `Rift`, and `Rift.<profile>`
 // for a profile that turned it on.
 void RemoveRunValues() {
   HKEY key;
@@ -99,7 +99,7 @@ void RemoveRunValues() {
     DWORD length = 256;
     const LSTATUS status = ::RegEnumValueW(key, i, name, &length, nullptr,
                                            nullptr, nullptr, nullptr);
-    // A longer name than any of Rift's.
+    // A longer name than any of Nightbarn's.
     if (status == ERROR_MORE_DATA) continue;
     if (status != ERROR_SUCCESS) break;
     const std::wstring value(name, length);
@@ -109,11 +109,12 @@ void RemoveRunValues() {
   ::RegCloseKey(key);
 }
 
-// The registry keys Rift writes for the person, as the old installer's
+// The registry keys Nightbarn writes for the person, as the old installer's
 // uninstall_cleanup.iss removed them:
 // - Software\Classes\CLSID\{<app id's first groups>...}: the class a press on
 //   a notification is delivered to (registerToastActivator), one per profile.
-// - Software\Classes\rift: the rift:// scheme (registerInviteScheme).
+// - Software\Classes\rift and \nightbarn: the link schemes
+//   (registerInviteScheme).
 // - Software\Classes\AppUserModelId\CodingFries.Rift[.<profile>] and the
 //   push notification backup of the same name, which
 //   flutter_local_notifications writes when it registers the app.
@@ -125,6 +126,7 @@ void RemoveRegistryKeys() {
     return StartsWith(name, class_prefix);
   });
   ::RegDeleteTreeW(HKEY_CURRENT_USER, L"Software\\Classes\\rift");
+  ::RegDeleteTreeW(HKEY_CURRENT_USER, L"Software\\Classes\\nightbarn");
   for (const wchar_t* parent :
        {L"Software\\Classes\\AppUserModelId",
         L"Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\"
@@ -183,9 +185,9 @@ void RememberLegacyRemovalRefused() {
 bool HandleVelopackHook() {
   const std::vector<std::wstring> args = Arguments();
   if (args.empty() || !StartsWith(args[0], L"--veloapp-")) return false;
-  // Install and update need nothing here: every start registers what Rift
+  // Install and update need nothing here: every start registers what Nightbarn
   // needs (the rift:// scheme, the notification identity) for wherever it
-  // now lives, and Velopack starts Rift once it is done.
+  // now lives, and Velopack starts Nightbarn once it is done.
   if (::_wcsicmp(args[0].c_str(), L"--veloapp-uninstall") == 0) {
     RemoveRegistryKeys();
   }

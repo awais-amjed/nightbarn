@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Builds the Mac app for a release, on an Apple Silicon Mac: the Rust library,
-# then `flutter build macos --release`, as Rift (com.codingfries.rift), signed
-# only ad hoc. The release workflow runs it on CI's Mac, scripts/vpk_pack.sh osx
-# packs what it builds, and scripts/sign_release.sh signs the app with the Mac
-# release certificate on the release manager's machine (RELEASING.md).
+# then `flutter build macos --release`, as Nightbarn (com.codingfries.rift),
+# signed only ad hoc. The release workflow runs it on CI's Mac,
+# scripts/vpk_pack.sh osx packs what it builds, and scripts/sign_release.sh
+# signs the app with the Mac release certificate on the release manager's
+# machine (RELEASING.md).
 #
 #   RIFT_MACOS_WEBRTC=<unzipped mac-arm64-release> scripts/build_macos.sh
 #
@@ -19,7 +20,7 @@ cd "$(dirname "$0")/.."
 
 [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] ||
   { echo "Run this on an Apple Silicon Mac." >&2; exit 1; }
-# Left by scripts/macos/run.sh, it would build Rift Dev instead.
+# Left by scripts/macos/run.sh, it would build Nightbarn Dev instead.
 [[ ! -e macos/Runner/Configs/Local.xcconfig ]] ||
   { echo "macos/Runner/Configs/Local.xcconfig is a dev build's settings: remove it first." >&2; exit 1; }
 
@@ -50,11 +51,11 @@ cp "$lib" rust_builder/macos/rust_lib_rift/Frameworks/librust_lib_rift.a
 flutter config --enable-swift-package-manager
 flutter build macos --release
 
-# What goes into a feed must be Rift, never Rift Dev.
-app=build/macos/Build/Products/Release/Rift.app
+# What goes into a feed must be Nightbarn, never Nightbarn Dev.
+app=build/macos/Build/Products/Release/Nightbarn.app
 plist=$app/Contents/Info.plist
 id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")
 exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")
-[[ $id == com.codingfries.rift && $exe == RiftChat ]] ||
-  { echo "Built $id ($exe), not com.codingfries.rift (RiftChat)" >&2; exit 1; }
+[[ $id == com.codingfries.rift && $exe == Nightbarn ]] ||
+  { echo "Built $id ($exe), not com.codingfries.rift (Nightbarn)" >&2; exit 1; }
 echo "$app"

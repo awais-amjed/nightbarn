@@ -1,4 +1,4 @@
-//! Where a Mac copy of Rift may replace itself.
+//! Where a Mac copy of Nightbarn may replace itself.
 //!
 //! macOS opens an app that was downloaded and never moved from a read-only
 //! copy of its own (App Translocation), at a new random path each launch.
@@ -10,7 +10,7 @@
 //! unpacks an update in `~/Library/Caches/velopack` and moves it over the app
 //! with a rename, and a rename cannot cross drives: the update failed with
 //! "Cross-device link" and the old version opened again (seen Dec 2 2026,
-//! Rift on an external SSD).
+//! Nightbarn on an external SSD).
 
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
@@ -50,7 +50,7 @@ mod tests {
     #[test]
     fn an_unreadable_path_is_not_another_drive() {
         assert!(!on_another_drive(
-            Path::new("/no/such/Rift.app"),
+            Path::new("/no/such/Nightbarn.app"),
             &std::env::temp_dir()
         ));
     }
@@ -58,24 +58,24 @@ mod tests {
     #[test]
     fn a_translocated_copy_is_recognised() {
         assert!(translocated(Path::new(
-            "/private/var/folders/x1/abc/T/AppTranslocation/0A1B2C3D-4E5F-6789-ABCD-EF0123456789/d/Rift.app/Contents/MacOS/RiftChat"
+            "/private/var/folders/x1/abc/T/AppTranslocation/0A1B2C3D-4E5F-6789-ABCD-EF0123456789/d/Nightbarn.app/Contents/MacOS/Nightbarn"
         )));
     }
 
     #[test]
     fn a_moved_copy_is_not() {
         assert!(!translocated(Path::new(
-            "/Applications/Rift.app/Contents/MacOS/RiftChat"
+            "/Applications/Nightbarn.app/Contents/MacOS/Nightbarn"
         )));
         assert!(!translocated(Path::new(
-            "/Users/someone/Downloads/Rift.app/Contents/MacOS/RiftChat"
+            "/Users/someone/Downloads/Nightbarn.app/Contents/MacOS/Nightbarn"
         )));
     }
 
     #[test]
     fn only_a_whole_folder_name_counts() {
         assert!(!translocated(Path::new(
-            "/Users/someone/AppTranslocation-notes/Rift.app/Contents/MacOS/RiftChat"
+            "/Users/someone/AppTranslocation-notes/Nightbarn.app/Contents/MacOS/Nightbarn"
         )));
     }
 }

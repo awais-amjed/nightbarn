@@ -53,7 +53,7 @@ pub(crate) fn options(source_type: DesktopCaptureSourceType) -> DesktopCapturerO
 }
 
 /// Whether a screen here is captured with Windows Graphics Capture: the rest are
-/// duplicated with DXGI (see [`options`]), by Rift on the GPU where the share's
+/// duplicated with DXGI (see [`options`]), by Nightbarn on the GPU where the share's
 /// encoder takes textures, by libwebrtc otherwise.
 #[cfg(target_os = "windows")]
 pub(crate) fn screens_on_wgc() -> bool {
@@ -122,9 +122,9 @@ fn window_type() -> DesktopCaptureSourceType {
     DesktopCaptureSourceType::Window
 }
 
-/// The source a running share captures, as it was picked from a list Rift
+/// The source a running share captures, as it was picked from a list Nightbarn
 /// showed. None while nothing is shared, or when the desktop's own picker
-/// chose it (Wayland), when Rift cannot say which of its sources it is.
+/// chose it (Wayland), when Nightbarn cannot say which of its sources it is.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Sharing {
     pub kind: DesktopCaptureSourceType,
@@ -271,7 +271,7 @@ impl Owners {
 /// The capturer's screens with the one being shared put back in its place.
 ///
 /// On Windows 10 libwebrtc lists screens by duplicating each GPU's outputs,
-/// and an output is duplicated once per process: while Rift's own duplication
+/// and an output is duplicated once per process: while Nightbarn's own duplication
 /// holds the shared screen, that GPU's screens were left out, and with one
 /// screen left the switch dialog took it as the only one and switched to it
 /// (Nov 20 2026). A screen's id is its place among the display devices, so it
@@ -366,14 +366,14 @@ mod tests {
 
     #[test]
     fn a_source_the_desktop_picks_is_never_the_one_shared() {
-        // Under Wayland nothing is chosen from Rift's list, on either side.
+        // Under Wayland nothing is chosen from Nightbarn's list, on either side.
         assert!(!same_source(None, None));
         assert!(!same_source(None, sharing(DesktopCaptureSourceType::Screen, 5)));
     }
 
     #[test]
     fn a_shared_screen_the_capturer_left_out_is_listed_in_its_place() {
-        // Windows 10, Nov 20 2026: Rift's own duplication held screen 0, and
+        // Windows 10, Nov 20 2026: Nightbarn's own duplication held screen 0, and
         // libwebrtc's list had only screen 1.
         let now = sharing(DesktopCaptureSourceType::Screen, 0);
         assert_eq!(

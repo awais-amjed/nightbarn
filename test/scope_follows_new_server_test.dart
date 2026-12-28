@@ -95,7 +95,7 @@ void main() {
   testWidgets('a server joined and selected at once is the one drawn', (
     tester,
   ) async {
-    final riftTest = _server('rift-test', 'Rift Test', 'Switcher');
+    final riftTest = _server('rift-test', 'Nightbarn Test', 'Switcher');
     final servers = _StubServerCubit(
       ServerState(servers: [riftTest], selectedServerId: 'rift-test'),
     );
@@ -125,7 +125,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Rift Test'), findsOneWidget);
+    expect(find.text('Nightbarn Test'), findsOneWidget);
 
     servers.land(
       ServerState(

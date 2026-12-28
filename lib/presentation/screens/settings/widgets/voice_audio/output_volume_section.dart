@@ -9,8 +9,8 @@ import '../section_title.dart';
 import 'volume_row.dart';
 
 /// How loud every call is here, on top of each person's own volume, which
-/// stays on their profile and in their right-click menu. Calls only: Rift's
-/// own sounds and the soundboard have their volumes further down.
+/// stays on their profile and in their right-click menu. Calls only:
+/// Nightbarn's own sounds and the soundboard have their volumes further down.
 class OutputVolumeSection extends StatelessWidget {
   const OutputVolumeSection({super.key});
 

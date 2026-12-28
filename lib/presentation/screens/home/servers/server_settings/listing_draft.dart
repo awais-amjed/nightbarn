@@ -31,7 +31,7 @@ class ListingDraft {
   /// cancelling the dialog must leave it working.
   bool resetLink = false;
 
-  /// Whether the listing's join link needs a Rift account, as this dialog
+  /// Whether the listing's join link needs a Nightbarn account, as this dialog
   /// will save it, and as the server last said it was ([savedNeedsAccount]).
   /// The server is asked when the dialog opens (`resolve_invite`), since the
   /// link may have been made by another admin and only its maker can read it.
@@ -57,9 +57,9 @@ class ListingDraft {
   /// Why central could not be asked, for the section to say with a retry.
   String? loadError;
 
-  /// [listing] was published by another Rift account — an admin before you.
-  /// Saving takes it over (central's `publish_server_as` lets any admin the
-  /// server vouches for), which the section says before it happens.
+  /// [listing] was published by another Nightbarn account — an admin before
+  /// you. Saving takes it over (central's `publish_server_as` lets any admin
+  /// the server vouches for), which the section says before it happens.
   bool ownedElsewhere = false;
 
   /// The listing is this account's own, so its picture is in our folder.

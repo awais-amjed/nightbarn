@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rift/logic/services/app_restart.dart';
 
-/// Rift quits for a restart only when the runner says the new copy is on its
-/// way; any other answer leaves it running.
+/// Nightbarn quits for a restart only when the runner says the new copy is on
+/// its way; any other answer leaves it running.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('rift/relaunch');

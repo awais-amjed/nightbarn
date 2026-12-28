@@ -14,7 +14,7 @@ class WindowsDucking {
   static bool get supported => !kIsWeb && Platform.isWindows;
 
   /// The choice in Windows' Sound window, read fresh: the person changes it
-  /// there, outside Rift. Null off Windows.
+  /// there, outside Nightbarn. Null off Windows.
   static DuckingPreference? preference() {
     if (!supported) return null;
     try {

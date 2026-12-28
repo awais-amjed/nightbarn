@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rift/data/classes/resolved_invite.dart';
 import 'package:rift/data/repositories/server_pass_repository.dart';
 
-/// A link can need a Rift account (an admin's switch on the server). The app
-/// says so before signing in when there is no account, and otherwise asks
+/// A link can need a Nightbarn account (an admin's switch on the server). The
+/// app says so before signing in when there is no account, and otherwise asks
 /// central for a pass that vouches for it.
 void main() {
   // Central makes the tag from the address it is given, and anybody handed a
@@ -71,7 +71,7 @@ void main() {
           'schema cache',
           needsAccount: true,
         ),
-        'This server needs a console update before a link can need a Rift '
+        'This server needs a console update before a link can need a Nightbarn '
         'account.',
       );
     });
@@ -122,14 +122,14 @@ void main() {
     test('an unconfirmed email says what to do', () {
       expect(
         passFromResponse({'error': 'email_unconfirmed'}).error,
-        "Confirm your Rift account's email first, then join again.",
+        "Confirm your Nightbarn account's email first, then join again.",
       );
     });
 
     test('a lost sign-in says what to do', () {
       expect(
         passFromResponse({'error': 'not_authenticated'}).error,
-        'Sign in to Rift again, then join again.',
+        'Sign in to Nightbarn again, then join again.',
       );
     });
 
@@ -138,7 +138,7 @@ void main() {
       expect(answer.pass, isNull);
       expect(
         answer.error,
-        "Rift couldn't vouch for your account. Try joining again.",
+        "Nightbarn couldn't vouch for your account. Try joining again.",
       );
       expect(passFromResponse('nonsense').pass, isNull);
     });

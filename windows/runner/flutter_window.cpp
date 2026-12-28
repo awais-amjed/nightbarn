@@ -83,7 +83,7 @@ bool FlutterWindow::OnCreate() {
   // The first frame is where a start counts as finished (startup_guard.h).
   // A start at sign-in that should stay in the tray never shows the window:
   // LoginLaunch puts `--minimized` in the Run value when the person asked for
-  // that, and the tray's Show Rift shows it through window_manager.
+  // that, and the tray's Show Nightbarn shows it through window_manager.
   const bool minimized = StartedMinimized();
   flutter_controller_->engine()->SetNextFrameCallback([this, minimized]() {
     MarkStartFinished();
@@ -375,9 +375,9 @@ void FlutterWindow::SetupGpuWatch() {
           // sign-in waiting in the tray stays there.
           const bool minimized = !::IsWindowVisible(GetHandle());
           const bool started = RelaunchAfterExit(minimized);
-          StreamLog(started ? "gpu: started Rift again, to take over once "
+          StreamLog(started ? "gpu: started Nightbarn again, to take over once "
                               "this copy leaves"
-                            : "gpu: could not start Rift again");
+                            : "gpu: could not start Nightbarn again");
           result->Success(flutter::EncodableValue(started));
         } else {
           result->NotImplemented();

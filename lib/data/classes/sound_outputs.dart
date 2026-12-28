@@ -4,10 +4,11 @@ import 'package:equatable/equatable.dart';
 ///
 /// - [calls]: people's voices, sound shares and the soundboard — what the
 ///   call's own connection plays, and the clips pressed in it.
-/// - [streams]: a watched screen share's sound, where Rift plays it itself
+/// - [streams]: a watched screen share's sound, where Nightbarn plays it itself
 ///   (`RustWatch.playsSound`). A share it cannot play that way comes through
 ///   the call, and so plays with [calls].
-/// - [dings]: Rift's own cues — joining and leaving, push-to-talk, the ring,
+/// - [dings]: Nightbarn's own cues — joining and leaving, push-to-talk, the
+///   ring,
 ///   a new message.
 enum SoundKind { calls, streams, dings }
 

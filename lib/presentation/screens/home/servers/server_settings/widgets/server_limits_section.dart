@@ -14,9 +14,9 @@ import 'server_soundboard_limits.dart';
 /// The limits half of the server settings dialog.
 ///
 /// Every field here is off by default and says so, because that is the honest
-/// framing: a self-hosted server is the operator's hardware and Rift imposes
-/// nothing on it. These exist so an operator who *does* want a ceiling has
-/// somewhere to say it, not because the software thinks they should.
+/// framing: a self-hosted server is the operator's hardware and Nightbarn
+/// imposes nothing on it. These exist so an operator who *does* want a ceiling
+/// has somewhere to say it, not because the software thinks they should.
 class ServerLimitsSection extends StatelessWidget {
   final ServerLimitsControllers controllers;
   final bool enabled;

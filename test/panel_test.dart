@@ -10,8 +10,8 @@ import 'package:rift/presentation/theme/app_theme.dart';
 
 import 'support/memory_storage.dart';
 
-/// A panel is the one thing in Rift drawn from something a *bot* wrote, so the
-/// tests that matter are the ones about what it cannot make happen.
+/// A panel is the one thing in Nightbarn drawn from something a *bot* wrote, so
+/// the tests that matter are the ones about what it cannot make happen.
 void main() {
   setUpAll(() => HydratedBloc.storage = MemoryStorage());
 
@@ -47,8 +47,8 @@ void main() {
   group('what a bot can and cannot draw', () {
     test('an unknown block type is dropped, not drawn', () {
       // The safety property, and the reason the vocabulary is fixed. A bot
-      // built against a newer Rift loses the block this client does not have
-      // and keeps the rest, rather than the panel failing whole.
+      // built against a newer Nightbarn loses the block this client does not
+      // have and keeps the rest, rather than the panel failing whole.
       final panel = parse([
         {'type': 'heading', 'text': 'Now playing'},
         {'type': 'iframe', 'url': 'https://example.com'},
@@ -137,7 +137,8 @@ void main() {
     test('a style is a weight, never a colour', () {
       // A bot picks how prominent an action is and nothing else. Anything it
       // does not recognise falls back to normal rather than being honoured,
-      // so a panel cannot paint itself into looking like Rift's own chrome.
+      // so a panel cannot paint itself into looking like Nightbarn's own
+      // chrome.
       final panel = parse([
         {
           'type': 'actions',

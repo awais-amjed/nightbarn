@@ -6,7 +6,7 @@ import '../helper_methods.dart';
 /// LiveKit's own lines, in the app's log.
 ///
 /// The SDK logs through `package:logging` and nobody listened, so a report
-/// showed what Rift did about a call and nothing of what the SDK did under
+/// showed what Nightbarn did about a call and nothing of what the SDK did under
 /// it. A friend's call sat half-connected for an hour, every unmute failing
 /// with "publisher is closed", and the log could not say whether LiveKit was
 /// still trying to reconnect, had given up, or was stuck (report 7b46f54f,

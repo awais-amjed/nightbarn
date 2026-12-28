@@ -178,7 +178,7 @@ class _CreateServerModalState extends State<CreateServerModal> {
           // even somebody running one rarely needs this form.
           MessageBanner(
             message:
-                'Not sure what these are? You need your own Rift server '
+                'Not sure what these are? You need your own Nightbarn server '
                 'first. The self-hosting guide sets one up on any machine with '
                 'Docker, and its console creates the server for you: join with '
                 'the invite link it gives you, with none of this to fill in.',

@@ -8,7 +8,7 @@ import '../../../../settings/widgets/settings_tab.dart';
 import '../change_handle_dialog.dart';
 import 'central_account_card.dart';
 
-/// Your Rift account as a sheet, from a phone's Home ([anchor]). A desktop
+/// Your Nightbarn account as a sheet, from a phone's Home ([anchor]). A desktop
 /// shows it on the Friends page instead (`CentralAccountBanner`).
 ///
 /// What the card offers that leads elsewhere — changing the handle, the

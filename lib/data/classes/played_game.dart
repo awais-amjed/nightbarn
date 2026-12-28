@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 /// A game running on this computer, as `rust/src/games` found it (#23).
 class PlayedGame extends Equatable {
-  /// What Rift knows the game by: `steam:<appid>`, the same on every
+  /// What Nightbarn knows the game by: `steam:<appid>`, the same on every
   /// computer; `epic:<app>`, `list:<key>`, or `steamdir:<folder>` for a Steam
   /// game no manifest names.
   final String key;

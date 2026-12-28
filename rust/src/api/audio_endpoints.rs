@@ -39,7 +39,7 @@ pub struct AudioEndpoint {
     pub sample_rate: u32,
     /// Whether Windows accepts any of the formats WebRTC's device module asks
     /// for. Asked of Windows rather than inferred from the mix format: inside
-    /// Rift's own process a 2 channel endpoint has been seen reporting an 8
+    /// Nightbarn's own process a 2 channel endpoint has been seen reporting an 8
     /// channel mix, which the module opened without trouble. Always true on
     /// Linux and the Mac, whose sound systems convert any format.
     pub opens: bool,

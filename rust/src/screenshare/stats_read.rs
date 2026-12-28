@@ -1,6 +1,6 @@
 //! A WebRTC stats read that failed, said once in the log.
 //!
-//! LiveKit's Rust SDK used to abort Rift on a stats report it could not parse
+//! LiveKit's Rust SDK used to abort Nightbarn on a stats report it could not parse
 //! (a decimal comma on Linux, `CALLS.md` *The number format on Linux*). The
 //! fork now returns an error instead (`RIFT.md`), and every read here treats
 //! an error as no reading. On its own that is silent: a share would go on

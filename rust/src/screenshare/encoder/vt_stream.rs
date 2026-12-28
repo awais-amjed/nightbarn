@@ -11,7 +11,7 @@
 use super::{EncoderSettings, GpuCodec};
 use crate::api::screenshare::types::VideoCodec;
 
-/// Whether a Mac share runs on Rift's own ScreenCaptureKit stream
+/// Whether a Mac share runs on Nightbarn's own ScreenCaptureKit stream
 /// (`capture_sck.rs`): GPU capture on, in a codec the Mac's hardware encoder
 /// makes (`encodes`). Elsewhere libwebrtc's capturer, with its own picker,
 /// takes it: VP8 and VP9 are libwebrtc's to encode, from the pictures it

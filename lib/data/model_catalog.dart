@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'classes/model_file.dart';
 
-/// Every file Rift downloads instead of shipping, each pinned to its hash.
+/// Every file Nightbarn downloads instead of shipping, each pinned to its hash.
 ///
 /// They were in the installers until Nov 2026, most of the download for
 /// models only some people use. Now each one is fetched the first time

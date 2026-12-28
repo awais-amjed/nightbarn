@@ -3,7 +3,7 @@
 //! flutter_rust_bridge installs a logger for Android, iOS and macOS but has
 //! none for Linux or Windows, where it would otherwise be silently dropped.
 //! On macOS its logger writes to the unified log only, which a bug report
-//! never carries, so there Rift's own takes its place, as on Linux and
+//! never carries, so there Nightbarn's own takes its place, as on Linux and
 //! Windows.
 //!
 //! Every line is also kept in a file, so that someone whose share stopped or
@@ -241,7 +241,7 @@ fn rotate(sink: &mut Sink) {
     sink.written = 0;
 }
 
-/// Deletes all but the newest [KEPT_FILES] of Rift's logs in `dir`.
+/// Deletes all but the newest [KEPT_FILES] of Nightbarn's logs in `dir`.
 fn prune(dir: &Path) {
     let Ok(entries) = fs::read_dir(dir) else {
         return;

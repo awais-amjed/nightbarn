@@ -39,7 +39,7 @@ class _Servers extends Cubit<ServerState> implements ServerCubit {
           servers: [
             Server(
               id: 's1',
-              name: 'Rift Test',
+              name: 'Nightbarn Test',
               supabaseUrl: 'http://localhost',
               token: 't',
               channels: [

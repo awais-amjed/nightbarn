@@ -14,7 +14,7 @@ import 'support/memory_storage.dart';
 /// A toast goes by itself, and stacked ones stand apart.
 ///
 /// toastification shows a toast only after the next frame but starts its
-/// timer at once, so one asked for while Rift drew nothing (in the
+/// timer at once, so one asked for while Nightbarn drew nothing (in the
 /// background on Windows) ran out unseen, then went up and never left.
 void main() {
   setUpAll(() => HydratedBloc.storage = MemoryStorage());
@@ -80,7 +80,7 @@ void main() {
     await frames(tester, const Duration(seconds: 3));
     expect(toasts, findsNothing);
 
-    // Rift draws nothing for 4 s after they are asked for: their 3 s run
+    // Nightbarn draws nothing for 4 s after they are asked for: their 3 s run
     // out before they are listed. They are dropped, not left up for good.
     showTwo();
     await tester.pump(const Duration(seconds: 4));

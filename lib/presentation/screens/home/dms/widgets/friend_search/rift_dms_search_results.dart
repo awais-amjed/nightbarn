@@ -13,9 +13,9 @@ import '../../open_central_conversation.dart';
 import 'friend_hit_row.dart';
 import 'friend_search_results.dart';
 
-/// What "Find a friend or chat" finds, in the Rift DMs column: your friends
-/// that match, under the chats it finds with people who are not friends any
-/// more, which the friends search cannot.
+/// What "Find a friend or chat" finds, in the Nightbarn DMs column: your
+/// friends that match, under the chats it finds with people who are not friends
+/// any more, which the friends search cannot.
 class RiftDmsSearchResults extends StatelessWidget {
   /// After a result is opened, so the column goes back to how it was, with
   /// that conversation in it.

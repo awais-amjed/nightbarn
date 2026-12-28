@@ -19,7 +19,8 @@ class MicAccess {
   /// Whether a join must wait for [askOnMac]: on a Mac only. Read before
   /// awaiting, so that everywhere else a join starts in the same turn as
   /// before. Asked at every join rather than once a run: permission reset
-  /// while Rift runs (`tccutil reset Microphone`) brings the question back.
+  /// while Nightbarn runs (`tccutil reset Microphone`) brings the question
+  /// back.
   static bool get mustAsk =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
 

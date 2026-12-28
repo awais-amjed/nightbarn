@@ -117,9 +117,7 @@ class _AppTitleBarState extends State<AppTitleBar> {
               // const constructor can't have a body" (dart-lang/sdk#64487),
               // so `flutter test` failed after any edit until its cache went.
               // ignore: prefer_const_constructors
-              Positioned.fill(
-                child: DragToMoveArea(child: SizedBox.expand()),
-              ),
+              Positioned.fill(child: DragToMoveArea(child: SizedBox.expand())),
               ListenableBuilder(
                 listenable: WindowDim.changes,
                 builder: (context, _) => TweenAnimationBuilder<Color?>(
@@ -163,7 +161,7 @@ class _AppTitleBarState extends State<AppTitleBar> {
         const AppMark(),
         const SizedBox(width: 8),
         Text(
-          'Rift',
+          'Nightbarn',
           style: AppText.row.copyWith(letterSpacing: 0.2, color: ink),
         ),
       ],
@@ -259,7 +257,7 @@ class _ConnectionChip extends StatelessWidget {
             label: "Can't reach $server",
             color: CustomColors.error,
             tooltip:
-                'Rift has lost its connection to this server and keeps '
+                'Nightbarn has lost its connection to this server and keeps '
                 "trying. New messages and calls won't arrive until it is "
                 'back.',
           )

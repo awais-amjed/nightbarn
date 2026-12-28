@@ -5,7 +5,7 @@
 //! ScreenCaptureKit capturer puts up as it starts (`picker_mac`). Whatever
 //! went wrong there, libwebrtc says only that the capture failed for good: a
 //! person closing the picker, a picker that could not open and a stream
-//! macOS would not start all look the same to Rift. So the picker's answer is
+//! macOS would not start all look the same to Nightbarn. So the picker's answer is
 //! heard beside it, and decides the words.
 
 /// A picker closed without a choice: the person chose nothing and knows it,

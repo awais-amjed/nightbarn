@@ -122,7 +122,7 @@ void main() {
       expect(clippedText('Sam', 1), 'Sam clipped the last second');
     });
 
-    test('your own clip, told while Rift is behind something', () {
+    test('your own clip, told while Nightbarn is behind something', () {
       expect(
         clippedBackgroundText(60),
         "Kept the last minute of the call. It's in Clips.",

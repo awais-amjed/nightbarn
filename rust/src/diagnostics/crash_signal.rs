@@ -2,7 +2,7 @@
 //! it happens.
 //!
 //! Linux keeps no record of a crash that every distribution has (systemd's
-//! coredumps, Ubuntu's apport, or nothing), so Rift catches the signal itself.
+//! coredumps, Ubuntu's apport, or nothing), so Nightbarn catches the signal itself.
 //! macOS does keep one (`~/Library/Logs/DiagnosticReports`), but in a file the
 //! person would have to find and send; caught here, the crash is in the log
 //! a bug report from the next session already carries, and Apple's report is

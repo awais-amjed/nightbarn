@@ -17,7 +17,7 @@ import 'member_profile_dialog.dart';
 /// Open somebody's profile.
 ///
 /// Two functions rather than one, because there are two kinds of person in
-/// Rift and nothing links them: a **membership** of one server, and a
+/// Nightbarn and nothing links them: a **membership** of one server, and a
 /// **central account**. They carry different material, answer to different
 /// permissions, and a dialog that tried to be both would have to guess which
 /// one it was looking at. The surface knows, so the surface says.

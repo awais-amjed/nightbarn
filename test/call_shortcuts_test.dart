@@ -332,17 +332,18 @@ void main() {
       );
     });
 
-    testWidgets("a desktop key Rift cannot read is shown as the desktop's", (
-      tester,
-    ) async {
-      final app = await pump(tester);
-      app.setCallShortcut(CallShortcut.mute, ctrlShiftM);
-      app.setDesktopCallShortcuts({CallShortcut.mute: 'Press <Super>Print'});
-      await tester.pump();
+    testWidgets(
+      "a desktop key Nightbarn cannot read is shown as the desktop's",
+      (tester) async {
+        final app = await pump(tester);
+        app.setCallShortcut(CallShortcut.mute, ctrlShiftM);
+        app.setDesktopCallShortcuts({CallShortcut.mute: 'Press <Super>Print'});
+        await tester.pump();
 
-      expect(find.text('<Super>Print'), findsOneWidget);
-      expect(find.text('Ctrl+Shift+M'), findsNothing);
-    });
+        expect(find.text('<Super>Print'), findsOneWidget);
+        expect(find.text('Ctrl+Shift+M'), findsNothing);
+      },
+    );
 
     testWidgets('Leave call has a row of its own', (tester) async {
       await pump(tester);
@@ -363,7 +364,7 @@ void main() {
       await pump(tester);
       expect(
         find.text(
-          'These work from anywhere, even with Rift in the background.',
+          'These work from anywhere, even with Nightbarn in the background.',
         ),
         findsOneWidget,
       );
@@ -392,7 +393,7 @@ void main() {
           expect(
             find.text(
               "To change it, open your computer's settings and look for "
-              "Rift's keyboard shortcuts.",
+              "Nightbarn's keyboard shortcuts.",
             ),
             findsOneWidget,
           );

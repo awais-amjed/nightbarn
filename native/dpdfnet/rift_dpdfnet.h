@@ -1,4 +1,4 @@
-// DPDFNet on Ceva's own runtime: the two 48 kHz models Rift runs on the
+// DPDFNet on Ceva's own runtime: the two 48 kHz models Nightbarn runs on the
 // microphone, in the code their maker wrote for exactly these two
 // (third_party/dpdfnet/RIFT_PATCHES.md), where ONNX Runtime ran them as a
 // graph of some 470 small steps. It takes a quarter of the time: in a call

@@ -74,7 +74,7 @@ abstract final class RefreshPlaces {
     ], stillThere: () => dms.state.openPeerId == peerId);
   }
 
-  /// Rift DMs: the conversations and your friends.
+  /// Nightbarn DMs: the conversations and your friends.
   static Future<void> riftDms(BuildContext context) => _reported([
     context.read<CentralDmCubit>().refreshLists(),
   ], stillThere: () => context.mounted);

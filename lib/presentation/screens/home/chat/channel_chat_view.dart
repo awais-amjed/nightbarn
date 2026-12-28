@@ -562,8 +562,8 @@ class _ChannelChatViewState extends State<ChannelChatView>
         final failure = chatState.failure ?? const ChatFailure.unknown();
         return ChatStatusView(
           // An unreachable server is worth its own icon: the error glyph reads
-          // as "Rift broke", and this one is almost always the server being
-          // down rather than anything wrong with the channel.
+          // as "Nightbarn broke", and this one is almost always the server
+          // being down rather than anything wrong with the channel.
           icon: failure.offline ? Icons.cloud_off_rounded : Icons.error_outline,
           title: failure.title,
           message: failure.message,

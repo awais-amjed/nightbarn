@@ -38,11 +38,11 @@ class PushWakeService {
   /// What to say when there is a doorbell but no way to answer it — no seed,
   /// nothing readable, a network that is down. It is worth saying: something
   /// did arrive, and the alternative is silence about a real message.
-  static const fallbackTitle = 'Rift';
+  static const fallbackTitle = 'Nightbarn';
   static const fallbackBody = 'You have a new message';
 
-  /// The `kind` central's relay puts on its own doorbells — a Rift DM, not a
-  /// ring a server forwarded (`wake`).
+  /// The `kind` central's relay puts on its own doorbells — a Nightbarn DM, not
+  /// a ring a server forwarded (`wake`).
   static const centralKind = 'central';
 
   /// [aboutCentral] is a doorbell central rang for one of its own DMs. With
@@ -99,7 +99,7 @@ class PushWakeService {
       final names = {for (final s in index.servers) s.id: s.name};
       for (final read in callReads) {
         for (final change in read.changes) {
-          await _post(change, names[change.serverId] ?? 'Rift');
+          await _post(change, names[change.serverId] ?? 'Nightbarn');
         }
       }
       await calls.save();

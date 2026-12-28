@@ -3,7 +3,7 @@
 //! A capture that only hands over what changed sends nothing on a still
 //! screen, and WebRTC needs a picture to answer a viewer's keyframe request
 //! with: a Wayland compositor's stream (`capture_pw.rs`), and Windows 10's
-//! screen capturer once Rift leaves out the pictures it marks unchanged
+//! screen capturer once Nightbarn leaves out the pictures it marks unchanged
 //! (`capture.rs`). Both send the last picture again on this clock.
 
 use std::time::{Duration, Instant};

@@ -23,7 +23,7 @@ class _AppMenuRowState extends State<AppMenuRow> {
     await LinuxDesktopEntry.ensure(replace: true);
     if (!mounted) return;
     context.read<AppCubit>().setAddToAppMenu(true);
-    HelperMethods.showSuccess(message: 'Rift is in your app menu.');
+    HelperMethods.showSuccess(message: 'Nightbarn is in your app menu.');
     setState(() => _inMenu = LinuxDesktopEntry.inMenu());
   }
 
@@ -36,8 +36,8 @@ class _AppMenuRowState extends State<AppMenuRow> {
         return SettingRow(
           title: 'App menu',
           description: inMenu
-              ? 'Rift is in your app menu.'
-              : 'Open Rift from your apps like anything else, with its icon.',
+              ? 'Nightbarn is in your app menu.'
+              : 'Open Nightbarn from your apps like anything else, with its icon.',
           control: inMenu
               ? const SizedBox.shrink()
               : AppButton(

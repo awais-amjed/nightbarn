@@ -6,10 +6,10 @@ project(rift LANGUAGES CXX)
 # the on-disk name of your application.
 #
 # Not "rift": rift.exe is the RIFT MMO's, and Windows, Discord and GPU tools
-# recognise games by the executable's name, so Rift was shown as playing
-# RIFT and given a game's treatment. Everything that registers the program
+# recognise games by the executable's name, so the app, called Rift then, was
+# shown as playing RIFT and given a game's treatment. Everything that registers the program
 # (invite links, notifications, start at sign-in) reads the path at runtime.
-set(BINARY_NAME "RiftChat")
+set(BINARY_NAME "Nightbarn")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.

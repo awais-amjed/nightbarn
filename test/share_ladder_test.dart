@@ -72,7 +72,7 @@ void main() {
       );
     });
 
-    test('an old Rift, which says nothing, brings H265 down to H264', () {
+    test('an old Nightbarn, which says nothing, brings H265 down to H264', () {
       expect(
         ShareLadder.rungFor(
           top: h265,

@@ -66,7 +66,8 @@ class _BrowseBotsModalState extends State<BrowseBotsModal> {
   }
 
   /// Open a listing's source. Outside the app on purpose — reading the code
-  /// is the only check anybody gets, and it is not one Rift can do for them.
+  /// is the only check anybody gets, and it is not one Nightbarn can do for
+  /// them.
   Future<void> _openSource(PublicBot bot) async {
     if (!await openExternalLink(bot.sourceUrl)) {
       HelperMethods.showError(error: 'Could not open that link.');
@@ -95,8 +96,8 @@ class _BrowseBotsModalState extends State<BrowseBotsModal> {
           ? _browser()
           : const NoCentralAccount(
               need:
-                  'The bot directory lives on the Rift central server, so '
-                  'finding a bot in it needs a Rift account.',
+                  'The bot directory lives on the Nightbarn central server, so '
+                  'finding a bot in it needs a Nightbarn account.',
             ),
       actions: [
         AppButton(
@@ -163,7 +164,7 @@ class _BrowseBotsModalState extends State<BrowseBotsModal> {
             const SizedBox(height: 12),
             HintCard(
               text: widget.canAdd
-                  ? 'Anyone can list a bot here, and Rift checks none of it. '
+                  ? 'Anyone can list a bot here, and Nightbarn checks none of it. '
                         'A bot is a member of your server that reads only what '
                         'it is addressed — but it is still somebody else\'s '
                         'program, so read the source before you run it.'

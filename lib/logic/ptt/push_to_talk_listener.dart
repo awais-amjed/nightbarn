@@ -22,7 +22,7 @@ import 'win32_key_codes.dart';
 /// key event through [KeyHook] so PTT continues to work while the app is
 /// running in the background. It is in only while a key is bound, and the
 /// mouse's hook only while push-to-talk is on a button ([hooksWantedFor]).  Flutter's [HardwareKeyboard] reports the key
-/// too while Rift has focus; the two agree, and the cubit takes a press it
+/// too while Nightbarn has focus; the two agree, and the cubit takes a press it
 /// already holds as nothing.
 ///
 /// On a Mac the runner's event tap reports keys and buttons the same way, in
@@ -39,7 +39,7 @@ import 'win32_key_codes.dart';
 /// A mouse button keybind ([MouseButtonBind]) is heard the same two ways: the
 /// Windows hook reports buttons alongside keys, and in the window every
 /// pointer event passes [_handlePointer]. The portal only takes keys, so on
-/// Linux a button works while Rift has the pointer and nowhere else.
+/// Linux a button works while Nightbarn has the pointer and nowhere else.
 class PushToTalkListener extends StatefulWidget {
   final Widget child;
 
@@ -56,7 +56,7 @@ class _PushToTalkListenerState extends State<PushToTalkListener>
   StreamSubscription<bool>? _accessSub;
   LinuxGlobalShortcuts? _linux;
 
-  /// Whether the hook has reported anything since Rift started. On a Mac a
+  /// Whether the hook has reported anything since Nightbarn started. On a Mac a
   /// tap can be in and hear nothing, and only a key it reports proves it
   /// will report the push-to-talk key's release too.
   bool _hookHeard = false;
@@ -125,10 +125,10 @@ class _PushToTalkListenerState extends State<PushToTalkListener>
     // leave the debounce believing the key is still held.
     if (_linux?.isPushToTalkBound ?? false) return;
     // So does the Windows hook. There a mouse button pressed over another
-    // window takes the focus from Rift, and this let go of the key the moment
-    // it went down: both tones at once, and the mic shut while still held.
-    // Not a key the hook cannot name (an ü, AZERTY's top row): that one is
-    // heard only in the window, so its release outside it is never heard.
+    // window takes the focus from Nightbarn, and this let go of the key the
+    // moment it went down: both tones at once, and the mic shut while still
+    // held. Not a key the hook cannot name (an ü, AZERTY's top row): that one
+    // is heard only in the window, so its release outside it is never heard.
     if (_bgSub != null && _hookHearsPushToTalk) return;
     if (state != AppLifecycleState.resumed) {
       context.read<LiveKitCubit>().setPushToTalkPressed(

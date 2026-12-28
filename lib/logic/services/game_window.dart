@@ -1,8 +1,8 @@
 import '../../data/classes/played_game.dart';
 import '../../src/rust/api/screenshare/types.dart';
 
-/// Which of the windows Rift lists is a game's, for the dock's game
-/// card (#26). Only where Rift lists windows itself: Windows and X11.
+/// Which of the windows Nightbarn lists is a game's, for the dock's game
+/// card (#26). Only where Nightbarn lists windows itself: Windows and X11.
 class GameWindow {
   const GameWindow._();
 

@@ -1,8 +1,8 @@
-//! A Wayland share's PipeWire stream, read in Rift's FFmpeg library
+//! A Wayland share's PipeWire stream, read in Nightbarn's FFmpeg library
 //! (`native/ffenc/pipewire.c`, from OBS Studio's) so that a picture can reach
 //! the GPU encoder as the compositor's DMA-BUF, never coming to the CPU
 //! (`docs/gpu-codecs/STEP2_LINUX.md`). It lives there rather than in a crate
-//! that links libpipewire into this library, which every Linux Rift would then
+//! that links libpipewire into this library, which every Linux Nightbarn would then
 //! need to start: the FFmpeg library is opened at run time, and a computer it
 //! does not load on shares through libwebrtc's capturer as before.
 //!
@@ -115,7 +115,7 @@ fn api() -> Result<&'static Api, String> {
     .map_err(Clone::clone)
 }
 
-/// Whether Rift's FFmpeg library is here with its stream, so a Wayland share
+/// Whether Nightbarn's FFmpeg library is here with its stream, so a Wayland share
 /// can run on it rather than on libwebrtc's capturer.
 pub(crate) fn available() -> bool {
     api().is_ok()

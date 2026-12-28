@@ -43,8 +43,8 @@ part 'channel_presence_tracking.dart';
 /// Each server's context holds one (`ServerContext`), and holding it is what
 /// keeps us there: our presence entry, and the location our call is announced
 /// at. Every server on the list is held (`ServerHub`), so we are online on
-/// each of them while Rift is open, nobody on the call's server sees us leave
-/// a call we are still talking in while we read another, and a server is
+/// each of them while Nightbarn is open, nobody on the call's server sees us
+/// leave a call we are still talking in while we read another, and a server is
 /// never told we are in a channel it does not have.
 ///
 /// Two questions, and — the point of this class — **two transports**, because

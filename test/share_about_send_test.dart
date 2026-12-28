@@ -6,7 +6,7 @@ import 'package:rift/logic/services/share_about_seal.dart';
 import 'package:rift/logic/services/share_about_send.dart';
 import 'package:rift_crypto/rift_crypto.dart';
 
-/// What a sharer's Rift puts on its share's connection (#24).
+/// What a sharer's Nightbarn puts on its share's connection (#24).
 void main() {
   final crypto = CryptoRepository();
   final key = Uint8List.fromList(List.filled(32, 5));

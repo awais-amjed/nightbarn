@@ -1,6 +1,6 @@
 //! How libwebrtc's capturer keeps up, for the log.
 //!
-//! A share Rift's own capture does not take (VP9, an encoder that reads
+//! A share Nightbarn's own capture does not take (VP9, an encoder that reads
 //! memory, a screen on another GPU than the encoder's) is captured by libwebrtc
 //! on the share's capture thread, one call a tick: for a screen on Windows 10 a
 //! DXGI duplication, a copy to memory and a wait for the GPU. Beside a game that fills the GPU a tick can outlast its interval, and

@@ -668,7 +668,7 @@ async fn live_gpu_share_resizes_rejoins_and_falls_back() {
 /// An encoder that fails on a still Wayland screen, as on a GPU that is gone:
 /// its repeat of the last picture fails (`FAIL_REPEAT`), and the share moves
 /// to VP9 at once. Before Nov 19 2026 nothing noticed until the screen
-/// changed, since only a new picture asked the encoder. Needs Rift's own
+/// changed, since only a new picture asked the encoder. Needs Nightbarn's own
 /// stream (`RIFT_PORTAL_TOKEN`, as `pw_stream`'s tests) and a screen nothing
 /// moves on: a moving one gives the encoder nothing to repeat.
 #[cfg(target_os = "linux")]
@@ -726,7 +726,7 @@ async fn live_gpu_encoder_failing_on_a_still_screen_moves_to_vp9() {
 /// with a new encoder, and the old encoder closes before it opens: a card at
 /// its limit of sessions refuses a second, and the share would fall to VP9.
 /// Until Nov 19 2026 the old one stayed open until the new track was
-/// published. Needs Rift's own stream (`RIFT_PORTAL_TOKEN`) and a GPU that
+/// published. Needs Nightbarn's own stream (`RIFT_PORTAL_TOKEN`) and a GPU that
 /// makes H264 and H265.
 #[cfg(target_os = "linux")]
 #[tokio::test(flavor = "multi_thread")]
@@ -1170,7 +1170,7 @@ fn live_gpu_stream_moves_to_memory_and_back() {
     assert!(made >= 700, "only {made} frames in 15 s");
 }
 
-// ── Windows: Rift's own capture ──────────────────────────
+// ── Windows: Nightbarn's own capture ──────────────────────────
 
 /// A window of the test's own, as any app's: gray with a white bar that moves
 /// a step every timer tick when `moving`, so a share of it has something new,
@@ -1448,8 +1448,8 @@ fn live_room(name: &str) -> String {
     )
 }
 
-/// The settings switch keeps a share entirely out of Rift's own capture: on,
-/// the share opens one device and runs on Rift's session; off, it opens
+/// The settings switch keeps a share entirely out of Nightbarn's own capture: on,
+/// the share opens one device and runs on Nightbarn's session; off, it opens
 /// neither and still shows the window.
 #[cfg(target_os = "windows")]
 #[tokio::test(flavor = "multi_thread")]
@@ -1477,7 +1477,7 @@ async fn live_wgc_switch_keeps_the_share_off_the_gpu() {
             counts::SESSIONS.load(Ordering::Relaxed) - sessions,
         );
         log::info!(
-            "wgc share, switch {}: {} frames in 3 s, {} devices and {} of Rift's sessions opened",
+            "wgc share, switch {}: {} frames in 3 s, {} devices and {} of Nightbarn's sessions opened",
             if gpu_capture { "on" } else { "off" },
             seen.frames,
             opened.0,
@@ -1490,8 +1490,8 @@ async fn live_wgc_switch_keeps_the_share_off_the_gpu() {
     viewer.close().await.unwrap();
 }
 
-/// An H265 share moved to VP9 leaves Rift's capture for libwebrtc's, since VP9
-/// reads its pictures from memory, and moved back to H265 comes back to Rift's
+/// An H265 share moved to VP9 leaves Nightbarn's capture for libwebrtc's, since VP9
+/// reads its pictures from memory, and moved back to H265 comes back to Nightbarn's
 /// session on the same device, its new encoder taking the GPU's pictures again:
 /// what FFmpeg's AMF logs as "AMF via D3D11." once more. Before, the share stayed
 /// on libwebrtc's capturer and its encoder read memory to the end, and the rate
@@ -1545,7 +1545,7 @@ async fn live_wgc_share_comes_back_from_vp9() {
         counts::TEXTURE_FEEDS.load(Ordering::Relaxed) - feeds,
     );
     log::info!(
-        "wgc share, H265 to VP9 and back: {} devices, {} of Rift's sessions, {} encoders on the GPU's pictures",
+        "wgc share, H265 to VP9 and back: {} devices, {} of Nightbarn's sessions, {} encoders on the GPU's pictures",
         opened.0,
         opened.1,
         opened.2
@@ -1587,7 +1587,7 @@ async fn live_wgc_window_share_ends_when_the_window_closes() {
         assert_eq!(
             counts::SESSIONS.load(Ordering::Relaxed),
             sessions + 1,
-            "round {round}: not on Rift's capture"
+            "round {round}: not on Nightbarn's capture"
         );
         let closing = Instant::now();
         window.close();
@@ -1642,7 +1642,7 @@ async fn live_wgc_still_window_reaches_a_late_viewer() {
     assert_eq!(
         counts::SESSIONS.load(Ordering::Relaxed),
         sessions + 1,
-        "not on Rift's capture"
+        "not on Nightbarn's capture"
     );
     // How many depends on the desktop: Windows also sends a still window's
     // picture as the screen around it is drawn, 20 a second here (Nov 2 2026).
@@ -1735,7 +1735,7 @@ async fn live_wgc_silent_session_moves_to_libwebrtc() {
 /// A session that gives nothing for a while and then pictures again, as once a
 /// driver reset has settled: run with `RIFT_WGC_SILENT_AFTER=60` and
 /// `RIFT_WGC_SILENT_FOR=5000`. A later new session gives the pictures, the
-/// share stays on Rift's session, and the viewer sees the window move again.
+/// share stays on Nightbarn's session, and the viewer sees the window move again.
 #[cfg(target_os = "windows")]
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs a LiveKit server, a display, a hardware H264 encoder that takes textures, RIFT_WGC_SILENT_AFTER and RIFT_WGC_SILENT_FOR"]
@@ -1847,7 +1847,7 @@ async fn live_wgc_failing_gpu_moves_to_vp9() {
 
 /// A game swapping its window mid-share, whose new window is refused its first
 /// session (`hooks::REFUSE_WINDOWS`), as one only just opened may be: the share
-/// looks again and goes on with the new window, on Rift's session.
+/// looks again and goes on with the new window, on Nightbarn's session.
 #[cfg(target_os = "windows")]
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs a LiveKit server, a display and a hardware H264 encoder that takes textures"]
@@ -1901,7 +1901,7 @@ async fn live_wgc_swapped_window_refused_once_is_followed() {
     viewer.close().await.unwrap();
 }
 
-/// A game swapping its window, and the share then moving off Rift's capture:
+/// A game swapping its window, and the share then moving off Nightbarn's capture:
 /// run with `RIFT_D3D11_FAIL_AFTER=240`, which fails the converter some seconds
 /// after the swap. Libwebrtc's capturer goes on with the window followed to, not
 /// the one picked, which is gone, and the viewer sees it on VP9.

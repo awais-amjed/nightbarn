@@ -4,7 +4,7 @@
 /// shape, and chat is full of dotted words that are not addresses:
 /// `main.dart`, `config.yml`, `v2.0`, `node.js`. So a bare word links only
 /// when its last part is one of these, or it starts with `www.` — which
-/// catches `flutter.dev` and `joinrift.app` and leaves the filenames alone.
+/// catches `flutter.dev` and `nightbarn.app` and leaves the filenames alone.
 /// Exotic domains get pasted with their scheme anyway.
 ///
 /// One place, so extending it is a line.

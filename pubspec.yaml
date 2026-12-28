@@ -55,12 +55,12 @@ dependencies:
 
   json_annotation: ^4.11.0
   meta: ^1.17.0
-  # Back on pub.dev as of 2.13.0. Rift ran a fork of this from Aug 2026 for a
-  # Linux use-after-free that froze every call leave — the plugin's task runner
-  # handed a raw `this` to GLib, and we tap the mic track for the level meter,
-  # so a callback was always in flight. Upstream landed an independent fix of
-  # the same shape in 2.12.0 (#1177), so the fork is retired; see FORK.md in
-  # awais-amjed/livekit-client-sdk-flutter for what it carried.
+  # Back on pub.dev as of 2.13.0. Nightbarn ran a fork of this from Aug 2026 for
+  # a Linux use-after-free that froze every call leave — the plugin's task
+  # runner handed a raw `this` to GLib, and we tap the mic track for the level
+  # meter, so a callback was always in flight. Upstream landed an independent
+  # fix of the same shape in 2.12.0 (#1177), so the fork is retired; see FORK.md
+  # in awais-amjed/livekit-client-sdk-flutter for what it carried.
   livekit_client: ^2.13.0
   logging: ^1.3.0
   flutter_webrtc: ^1.6.2
@@ -176,7 +176,7 @@ dependency_overrides:
   audioplayers_linux:
     path: third_party/audioplayers_linux
   # The Windows side of audioplayers, kept here so disposing a player while
-  # its sound is still loading does not crash Rift.
+  # its sound is still loading does not crash Nightbarn.
   # third_party/audioplayers_windows/RIFT_PATCHES.md says what differs and
   # when this can go.
   audioplayers_windows:

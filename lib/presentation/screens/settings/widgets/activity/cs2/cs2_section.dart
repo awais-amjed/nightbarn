@@ -9,8 +9,8 @@ import '../../section_title.dart';
 import 'cs2_report_toggle.dart';
 import 'dead_choice.dart';
 
-/// CS2's dead players (#27): whether your Rift tells the call when you die,
-/// how dead players sound to you, and what you ask of others while you are
+/// CS2's dead players (#27): whether your Nightbarn tells the call when you
+/// die, how dead players sound to you, and what you ask of others while you are
 /// dead. Windows and Linux, where CS2 runs.
 ///
 /// The two choices come only with telling the call yourself: you mute or

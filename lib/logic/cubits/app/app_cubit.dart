@@ -634,7 +634,7 @@ class AppCubit extends HydratedCubit<AppState> {
   void setChatVideoMuted(bool muted) =>
       emit(state.copyWith(chatVideoMuted: muted));
 
-  // ── Persisted: Rift's own sounds ─────────────────────────
+  // ── Persisted: Nightbarn's own sounds ─────────────────────────
 
   void setSoundMuted(AppSound sound, bool muted) =>
       _setSound(sound, muted: muted);
@@ -697,14 +697,14 @@ class AppCubit extends HydratedCubit<AppState> {
 
   // ── Persisted: the call to rejoin after a restart ───────
 
-  /// Saved just before Rift quits to restart itself: for an update, or after
-  /// a GPU reset.
+  /// Saved just before Nightbarn quits to restart itself: for an update, or
+  /// after a GPU reset.
   void rememberCallToResume(CallToResume call) {
     emit(state.copyWith(callToResume: call));
   }
 
-  /// The call to rejoin at this start, if Rift restarted out of one moments
-  /// ago. Cleared whatever the answer, so it is rejoined once at most.
+  /// The call to rejoin at this start, if Nightbarn restarted out of one
+  /// moments ago. Cleared whatever the answer, so it is rejoined once at most.
   CallToResume? takeCallToResume(DateTime now) {
     final call = state.callToResume;
     if (call == null) return null;

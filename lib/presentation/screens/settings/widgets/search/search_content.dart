@@ -111,7 +111,7 @@ class _SearchContentState extends State<SearchContent> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Rift keeps a sealed copy of your messages on this device so you '
+            'Nightbarn keeps a sealed copy of your messages on this device so you '
             'can search them. What you search never leaves it.',
             style: AppText.body.copyWith(color: theme.textTertiary),
           ),

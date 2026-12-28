@@ -172,7 +172,7 @@ pub async fn chat_sound_as_wav(bytes: Vec<u8>, max_ms: u32) -> Result<Vec<u8>, S
     #[cfg(not(desktop))]
     {
         let _ = (bytes, max_ms);
-        Err("Ogg and WebM are decoded by Rift only on the desktop".to_string())
+        Err("Ogg and WebM are decoded by Nightbarn only on the desktop".to_string())
     }
 }
 
@@ -186,7 +186,7 @@ pub struct SoundToEdit {
     pub longer: bool,
 }
 
-/// [bytes], a sound file in any format the system or Rift decodes, for
+/// [bytes], a sound file in any format the system or Nightbarn decodes, for
 /// somebody to cut a soundboard clip from: the first [max_ms] of it. Fails
 /// where nothing here can decode it.
 pub async fn sound_to_edit(bytes: Vec<u8>, max_ms: u32) -> Result<SoundToEdit, String> {

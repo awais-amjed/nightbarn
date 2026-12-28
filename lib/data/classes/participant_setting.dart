@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 
 /// This device's own mute and volume for one person, one shared sound, or one
-/// of Rift's own sounds (`AppSound`). Nobody else sees it and no server stores
-/// it; it persists in `AppState`.
+/// of Nightbarn's own sounds (`AppSound`). Nobody else sees it and no server
+/// stores it; it persists in `AppState`.
 class ParticipantSetting extends Equatable {
   final bool muted;
   final double volume;

@@ -9,7 +9,7 @@ import '../linux_desktop_entry.dart';
 import '../storage_namespace.dart';
 import 'run_key.dart';
 
-/// Starting Rift when the person signs in to their computer, on Windows,
+/// Starting Nightbarn when the person signs in to their computer, on Windows,
 /// Linux and macOS.
 ///
 /// Windows starts what its `Run` key names (`HKCU\…\CurrentVersion\Run`);
@@ -30,7 +30,7 @@ import 'run_key.dart';
 /// so a profile copy cannot have one, and the runner keeps "start minimized"
 /// itself and says whether a start stayed hidden ([askRunnerOnMac]). An item
 /// the person took out there stays out: at a start the runner leaves one it
-/// registered before and finds gone, and Rift's setting follows ([apply]'s
+/// registered before and finds gone, and Nightbarn's setting follows ([apply]'s
 /// answer); driven on a Mac Dec 5 2026, though not a real start at login.
 ///
 /// Over the helper budget and one job: starting at sign-in, on each desktop's
@@ -38,8 +38,9 @@ import 'run_key.dart';
 class LoginLaunch {
   const LoginLaunch._();
 
-  /// What the entry passes when Rift should start out of sight. The runners
-  /// read it too, and then never show the window — it waits in the tray.
+  /// What the entry passes when Nightbarn should start out of sight. The
+  /// runners read it too, and then never show the window — it waits in the
+  /// tray.
   static const minimizedFlag = '--minimized';
 
   static bool _startedMinimized = false;
@@ -79,7 +80,7 @@ class LoginLaunch {
   /// On Windows and Linux, not for a debug build run as the default
   /// identity: its entry would have the installed copy's name, and replace or
   /// remove that one. On macOS the entry is the app bundle's, and a debug
-  /// build is Rift Dev, a bundle of its own; but a profile copy shares its
+  /// build is Nightbarn Dev, a bundle of its own; but a profile copy shares its
   /// bundle, and with it the one entry.
   @visibleForTesting
   static bool supportedOn(
@@ -124,7 +125,7 @@ class LoginLaunch {
   static bool get onByDefault =>
       kReleaseMode && StorageNamespace.explicitProfile == null;
 
-  /// Makes the computer start Rift at sign-in, or stop. Never throws: a
+  /// Makes the computer start Nightbarn at sign-in, or stop. Never throws: a
   /// failure costs the setting, not the app. [atStart] at the app's start,
   /// when on the Mac an item taken out in System Settings is left out. False
   /// when the entry is off though [enabled] asked for it, so the setting can
@@ -185,7 +186,7 @@ class LoginLaunch {
   static String autostartEntry(String executable, List<String> args) =>
       '[Desktop Entry]\n'
       'Type=Application\n'
-      'Name=Rift\n'
+      'Name=Nightbarn\n'
       'Comment=Voice, video and chat\n'
       'Exec=${[LinuxDesktopEntry.quoteExec(executable), ...args].join(' ')}\n'
       'TryExec=$executable\n'

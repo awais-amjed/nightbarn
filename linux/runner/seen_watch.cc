@@ -12,9 +12,9 @@ namespace {
 
 // How often the watch looks.
 constexpr guint kTickMs = 500;
-// A frame asked for and not given for this long: nobody can see Rift.
+// A frame asked for and not given for this long: nobody can see Nightbarn.
 constexpr gint64 kUnseenAfterUs = 1500 * G_TIME_SPAN_MILLISECOND;
-// Two frames given this close together: Rift can be seen again.
+// Two frames given this close together: Nightbarn can be seen again.
 constexpr gint64 kSeenPairUs = 600 * G_TIME_SPAN_MILLISECOND;
 
 struct Watch {
@@ -53,7 +53,7 @@ void OnFrame(void*, wl_callback* frame, uint32_t) {
     Report(true);
   } else {
     // Perhaps GNOME's one frame for a hidden window; ask again at once, and
-    // a second soon after says Rift is back.
+    // a second soon after says Nightbarn is back.
     AskForFrame();
   }
   watch.last_given = now;
@@ -62,7 +62,7 @@ void OnFrame(void*, wl_callback* frame, uint32_t) {
 const wl_callback_listener kFrameListener = {OnFrame};
 
 // The request goes out with the window's next commit, so a pixel is
-// repainted to make one: an idle Rift commits nothing, and a request
+// repainted to make one: an idle Nightbarn commits nothing, and a request
 // nothing carries is never answered.
 void AskForFrame() {
   if (watch.window == nullptr) return;

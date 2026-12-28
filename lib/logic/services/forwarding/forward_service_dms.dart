@@ -67,7 +67,7 @@ mixin _ForwardDmsMixin on _ForwardBlobsMixin {
   ) async {
     final me = central.currentUser?.id;
     final peerKey = target.peerChatPublicKey;
-    if (me == null) return 'You are not signed in to Rift.';
+    if (me == null) return 'You are not signed in to Nightbarn.';
     if (CryptoRepository.chatPublicKeyOrNull(peerKey) == null) {
       return '@${target.peerHandle} has no key published.';
     }

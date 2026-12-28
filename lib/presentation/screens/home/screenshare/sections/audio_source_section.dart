@@ -8,14 +8,14 @@ import '../../../../theme/app_text.dart';
 import '../../../../theme/theme_context.dart';
 import '../widgets/settings_section.dart';
 
-/// Which apps a Linux screen share is heard from: every app but Rift — no
+/// Which apps a Linux screen share is heard from: every app but Nightbarn — no
 /// source, and the first choice — or the one app picked.
 class AudioSourceSection extends StatelessWidget {
   final List<AudioSource>? audioSources;
   final AudioSource? selectedAudioSource;
   final bool isLoading;
 
-  /// Null for every app but Rift.
+  /// Null for every app but Nightbarn.
   final ValueChanged<AudioSource?> onChanged;
   final Future<void> Function() onRefresh;
   final String label;
@@ -30,7 +30,7 @@ class AudioSourceSection extends StatelessWidget {
     required this.onRefresh,
   });
 
-  static const allApps = 'All apps (except Rift)';
+  static const allApps = 'All apps (except Nightbarn)';
 
   String _buildLabel(AudioSource source) {
     final mainLabel = source.mediaName.isNotEmpty

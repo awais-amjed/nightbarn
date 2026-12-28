@@ -159,9 +159,9 @@ void main() {
   group('deduplicate', () {
     test('heals a list already holding the same server several times', () {
       final duplicated = [
-        server('a', 'Rift'),
-        server('a', 'Rift'),
-        server('a', 'Rift'),
+        server('a', 'Nightbarn'),
+        server('a', 'Nightbarn'),
+        server('a', 'Nightbarn'),
         server('b', 'S3', url: other),
       ];
       final healed = ServerImportMerge.deduplicate(duplicated);
@@ -170,10 +170,10 @@ void main() {
 
     test('keeps one row per id, whatever its address', () {
       final healed = ServerImportMerge.deduplicate([
-        server('a', 'Rift'),
+        server('a', 'Nightbarn'),
         server('a', 'Impostor', url: other),
       ]);
-      expect(healed.map((s) => s.name), ['Rift']);
+      expect(healed.map((s) => s.name), ['Nightbarn']);
     });
 
     test('leaves a clean list exactly as it is', () {

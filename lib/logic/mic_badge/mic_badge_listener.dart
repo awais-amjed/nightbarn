@@ -10,15 +10,15 @@ import '../cubits/app/app_cubit.dart';
 import '../cubits/livekit/livekit_cubit.dart';
 import '../helper_methods.dart';
 
-/// Puts a mic on Rift's taskbar button and its tray icon while people in the
-/// call can hear you, so it can be seen with a game in front of Rift. Windows
-/// and macOS, where it is on the Dock icon (`RiftMicBadge.m`; not yet driven
-/// on a Mac): GNOME has no taskbar, and KDE's badges are numbers.
+/// Puts a mic on Nightbarn's taskbar button and its tray icon while people in
+/// the call can hear you, so it can be seen with a game in front of Nightbarn.
+/// Windows and macOS, where it is on the Dock icon (`RiftMicBadge.m`; not yet
+/// driven on a Mac): GNOME has no taskbar, and KDE's badges are numbers.
 ///
 /// Live is [LiveKitState.micLive], the same rule the call sends the mic by, so
 /// under push-to-talk it shows only while the key is held. The runner draws it
 /// (`mic_badge.cpp`, and the tray's `TrayIcon::SetMicOn`) and keeps it through
-/// the taskbar button being made again, as it is when Rift comes back from
+/// the taskbar button being made again, as it is when Nightbarn comes back from
 /// the tray.
 class MicBadgeListener extends StatefulWidget {
   final Widget child;

@@ -177,8 +177,8 @@ void main() {
     played = recordAudioPlayerCalls();
   });
 
-  /// The button in a chat on the first of [list], or in a Rift DM with that
-  /// server selected behind it.
+  /// The button in a chat on the first of [list], or in a Nightbarn DM with
+  /// that server selected behind it.
   Future<void> pump(
     WidgetTester tester,
     List<Server> list, {
@@ -317,7 +317,7 @@ void main() {
     expect(button, findsOneWidget);
   });
 
-  testWidgets('from a Rift DM it goes on the one server they manage', (
+  testWidgets('from a Nightbarn DM it goes on the one server they manage', (
     tester,
   ) async {
     await pump(tester, riftDm: true, [
@@ -334,7 +334,7 @@ void main() {
     await toastGone(tester);
   });
 
-  testWidgets('from a Rift DM it asks which, of those they manage', (
+  testWidgets('from a Nightbarn DM it asks which, of those they manage', (
     tester,
   ) async {
     await pump(tester, riftDm: true, [

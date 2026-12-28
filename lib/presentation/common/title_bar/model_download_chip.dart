@@ -36,7 +36,7 @@ class ModelDownloadChip extends StatelessWidget {
                   '${(fraction * 100).floor()}%',
         color: context.theme.primary,
         tooltip:
-            'Rift is downloading its ${names(loading)} '
+            'Nightbarn is downloading its ${names(loading)} '
             '(${megabytes(loading)}). It is fetched once and kept.',
       );
     } else if (failed.isNotEmpty) {
@@ -47,7 +47,7 @@ class ModelDownloadChip extends StatelessWidget {
             : "${failed.length} models didn't download",
         color: CustomColors.warning,
         tooltip:
-            "Rift couldn't download its ${names(failed)}. "
+            "Nightbarn couldn't download its ${names(failed)}. "
             'Click to try again.',
         onTap: () => context.read<ModelsCubit>().retryFailed(),
       );

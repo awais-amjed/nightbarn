@@ -2,8 +2,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Starting Rift when the person logs in, on `rift/login_item` (LoginLaunch
-/// in Dart), and keeping that start out of sight.
+/// Starting Nightbarn when the person logs in, on `rift/login_item`
+/// (LoginLaunch in Dart), and keeping that start out of sight.
 ///
 /// The login item is the app itself (`SMAppService.mainAppService`), the one
 /// macOS lists in System Settings > General > Login Items. It is one per app

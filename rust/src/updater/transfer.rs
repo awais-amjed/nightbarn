@@ -24,7 +24,7 @@ pub(crate) const CANCELLED: &str = "The download was cancelled";
 /// How long a connection or a server's first answer may take, and how long
 /// a read may wait for the next bytes: a connection that died without a word
 /// (the laptop slept, the network changed) otherwise left the read waiting
-/// for ever, and the download on its last count until Rift was restarted.
+/// for ever, and the download on its last count until Nightbarn was restarted.
 const ANSWER_WAIT: Duration = Duration::from_secs(30);
 
 /// How many times in a row a cut connection is asked again for the rest
@@ -230,7 +230,7 @@ impl Transfer {
             if have > 0 && have >= size {
                 return Ok(());
             }
-            let mut request = agent.get(url).header("User-Agent", "Rift");
+            let mut request = agent.get(url).header("User-Agent", "Nightbarn");
             if have > 0 {
                 request = request.header("Range", format!("bytes={have}-"));
             }

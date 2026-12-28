@@ -1,4 +1,4 @@
-//! Rift updating itself (see `crate::updater`). Windows, Linux and macOS
+//! Nightbarn updating itself (see `crate::updater`). Windows, Linux and macOS
 //! only; elsewhere every call reports that there is nothing to update.
 
 use crate::frb_generated::StreamSink;
@@ -26,7 +26,7 @@ pub struct UpdateDownloadProgress {
 /// Run once at start, as early as possible. May apply an update downloaded
 /// before and restart into it, in which case it does not return. Returns the
 /// installed version, or `None` when this copy cannot update itself — it was
-/// not installed by Rift's installer, AppImage or Mac package.
+/// not installed by Nightbarn's installer, AppImage or Mac package.
 pub fn updater_startup() -> Option<String> {
     #[cfg(desktop)]
     {
@@ -61,7 +61,7 @@ pub fn updater_download(sink: StreamSink<UpdateDownloadProgress>) {
     }
     #[cfg(not(desktop))]
     {
-        let _ = sink.add_error("Rift updates itself only on Windows, Linux and macOS".to_string());
+        let _ = sink.add_error("Nightbarn updates itself only on Windows, Linux and macOS".to_string());
     }
 }
 
@@ -109,7 +109,7 @@ pub fn updater_pending_version() -> Option<String> {
 }
 
 /// Sets the downloaded update to be put in place once this process exits;
-/// Rift then starts again by itself. Quit straight after this succeeds.
+/// Nightbarn then starts again by itself. Quit straight after this succeeds.
 pub fn updater_apply_on_exit() -> Result<(), String> {
     #[cfg(desktop)]
     {
@@ -117,6 +117,6 @@ pub fn updater_apply_on_exit() -> Result<(), String> {
     }
     #[cfg(not(desktop))]
     {
-        Err("Rift updates itself only on Windows, Linux and macOS".to_string())
+        Err("Nightbarn updates itself only on Windows, Linux and macOS".to_string())
     }
 }

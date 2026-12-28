@@ -83,8 +83,8 @@ mixin _VaultIdentityMixin on Cubit<VaultState> {
   /// Register on a server with an invite code.
   ///
   /// [serverUrl] in the answer is the address joined, for the server to be
-  /// kept under: a link that needs a Rift account is joined at the server's
-  /// own address, which may not be the link's (`joinAddress`).
+  /// kept under: a link that needs a Nightbarn account is joined at the
+  /// server's own address, which may not be the link's (`joinAddress`).
   ///
   /// [invite] is the server's answer for this link when the join form
   /// already has it, so it is not asked again. It changes nothing a server
@@ -154,7 +154,7 @@ mixin _VaultIdentityMixin on Cubit<VaultState> {
         if (!there.success) {
           return _failed(
             "This server couldn't be reached at its own address, $ownHost, "
-            'which a link that needs a Rift account joins through.',
+            'which a link that needs a Nightbarn account joins through.',
           );
         }
         if (there.serverId != resolved.serverId) {

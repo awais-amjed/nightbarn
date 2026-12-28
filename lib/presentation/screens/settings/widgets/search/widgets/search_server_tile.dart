@@ -113,11 +113,11 @@ class SearchServerTile extends StatelessWidget {
   String get _detail => switch (row.state) {
     SearchServerState.needsUpdate =>
       row.server == null
-          ? "Rift's account service can't be searched yet."
+          ? "Nightbarn's account service can't be searched yet."
           : 'Its owner needs to update the server. Until then search '
                 "can't find anything there.",
     SearchServerState.notChecked =>
-      'Rift asks whether it can be searched the next time it reaches it.',
+      'Nightbarn asks whether it can be searched the next time it reaches it.',
     SearchServerState.searchable => switch (SearchProgressWords.reach(
       progress,
       _key,

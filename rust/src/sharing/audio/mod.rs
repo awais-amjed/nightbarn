@@ -89,9 +89,9 @@ impl Pcm {
 pub(crate) struct AudioSelection {
     /// Linux: the application picked, as the dialog listed it, which names
     /// the program whose streams to capture (`linux_app`); none means
-    /// everything but Rift.
+    /// everything but Nightbarn.
     pub app: Option<AudioSource>,
-    /// Windows: the process whose audio to capture; none means everything but Rift.
+    /// Windows: the process whose audio to capture; none means everything but Nightbarn.
     pub pid: Option<u32>,
     /// Mac: what Apple's picker chose for the share's capture, whose sound
     /// is captured (`macos.rs`); none when no pick was heard, and then there

@@ -3,11 +3,11 @@ import 'package:equatable/equatable.dart';
 import '../../src/rust/api/screenshare/types.dart';
 
 /// The sound a window share of one app goes out with, kept when the user
-/// ticks Remember: every app's but Rift's, or one app's. One app is found
+/// ticks Remember: every app's but Nightbarn's, or one app's. One app is found
 /// again by its binary and name, never by its stream, which is a new one
 /// each time it starts playing.
 class ShareSoundChoice extends Equatable {
-  /// Every app but Rift, rather than the one named.
+  /// Every app but Nightbarn, rather than the one named.
   final bool allApps;
   final String binary;
   final String appName;

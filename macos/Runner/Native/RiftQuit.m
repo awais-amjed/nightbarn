@@ -2,7 +2,7 @@
 
 #import "RiftNative.h"
 
-// Rift's log, in the Rust library.
+// Nightbarn's log, in the Rust library.
 extern void rift_runner_log(const char *line);
 
 // How long a quit waits for Dart: above the work's own limit
@@ -39,7 +39,7 @@ NSApplicationTerminateReply RiftShouldTerminate(void) {
       dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kQuitLimit * NSEC_PER_SEC)),
       dispatch_get_main_queue(), ^{
         if (!waiting) return;
-        rift_runner_log("quit: Rift's work before quitting did not answer in time");
+        rift_runner_log("quit: Nightbarn's work before quitting did not answer in time");
         LetQuit();
       });
   return NSTerminateLater;
@@ -53,7 +53,7 @@ NSApplicationTerminateReply RiftShouldTerminate(void) {
   [registrar addMethodCallDelegate:[[RiftQuit alloc] init] channel:channel];
 }
 
-// Rift's own quit, its work done. On the next turn of the run loop, not
+// Nightbarn's own quit, its work done. On the next turn of the run loop, not
 // inside Dart's call: macOS's quit from inside one held Dart there while
 // the quit waited for it, and then shut the engine down under it (SIGABRT
 // in Dart_EnterIsolate, Dec 5 2026).

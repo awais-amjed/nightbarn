@@ -5,9 +5,9 @@
 // app/streaming/video/ffmpeg-renderers/cuda.cpp, CUDAGLInteropHelper): the
 // decoder's context pushed, each plane's texture registered for writing,
 // mapped, copied into and unmapped for every picture. mpv's
-// (video/out/hwdec/hwdec_cuda*.c, LGPL-2.1+) does the same. Changed for Rift:
-// the registration kept between pictures and made again only for other
-// textures or another context; the copy waited for on the decoder's own
+// (video/out/hwdec/hwdec_cuda*.c, LGPL-2.1+) does the same. Changed for
+// Nightbarn: the registration kept between pictures and made again only for
+// other textures or another context; the copy waited for on the decoder's own
 // stream, as nvenc_gl.c waits for its copy the other way, so the picture can
 // go back to the decoder at once; and every decoder on FFmpeg's CUDA primary
 // context, which the runner's copy shares.
@@ -15,9 +15,9 @@
 // Windows decodes with FFmpeg's d3d11va on the runner's own device, the way
 // Moonlight's d3d11va.cpp (moonlight-qt, GPL-3.0) does on its own: the
 // decoder's surfaces made shader resources as well where the GPU allows it,
-// so the runner draws each slice where it lies. Changed for Rift: the device
-// is the caller's, and its own multithread lock is FFmpeg's, so the runner's
-// drawing and the decoder never use the immediate context at once.
+// so the runner draws each slice where it lies. Changed for Nightbarn: the
+// device is the caller's, and its own multithread lock is FFmpeg's, so the
+// runner's drawing and the decoder never use the immediate context at once.
 #if defined(_WIN32)
 #define COBJMACROS
 #endif

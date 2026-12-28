@@ -59,7 +59,7 @@ class InvitesApi {
     return (success: true, inviteCode: inviteCode, error: null);
   }
 
-  /// Mark or unmark one of this server's links as needing a Rift account.
+  /// Mark or unmark one of this server's links as needing a Nightbarn account.
   /// Admins only; the server refuses anybody else.
   Future<({bool success, String? error})> setNeedsAccount({
     required String inviteCode,

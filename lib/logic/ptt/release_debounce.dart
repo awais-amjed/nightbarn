@@ -18,7 +18,7 @@ import 'dart:async';
 ///
 /// Presses and releases arrive on two separate signal streams, and a backlog
 /// of both is not delivered in the order it happened. A window that has sat
-/// covered can leave Rift's thread waiting about a second per frame, and
+/// covered can leave Nightbarn's thread waiting about a second per frame, and
 /// then a hold's queued repeat presses land *after* its release. Taken as
 /// they come, the last of them reopened the mic with no release left to close
 /// it — for over three minutes in one test, across several more holds. So an

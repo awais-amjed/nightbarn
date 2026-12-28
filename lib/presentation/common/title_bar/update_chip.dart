@@ -8,7 +8,7 @@ import '../../theme/custom_colors.dart';
 import '../status_chip.dart';
 import '../update/update_ready_dialog.dart';
 
-/// "Update ready" beside the window controls, once a newer Rift has
+/// "Update ready" beside the window controls, once a newer Nightbarn has
 /// downloaded; pressing it shows what is new and the restart.
 class UpdateChip extends StatelessWidget {
   const UpdateChip({super.key});
@@ -27,7 +27,8 @@ class UpdateChip extends StatelessWidget {
           icon: Icons.system_update_alt_rounded,
           label: 'Update ready',
           color: CustomColors.success,
-          tooltip: 'Rift $version has downloaded. Restart to start using it.',
+          tooltip:
+              'Nightbarn $version has downloaded. Restart to start using it.',
           // The bar sits above the navigator, so the dialog opens on the
           // navigator's own context.
           onTap: () => showUpdateReadyDialog(AppRoutes.context),

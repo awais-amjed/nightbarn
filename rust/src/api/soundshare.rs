@@ -23,9 +23,9 @@ pub struct SoundShareConfig {
     pub livekit_url: String,
     pub livekit_token: String,
     /// Linux: the application picked, as it was listed, which names the
-    /// program whose streams to capture; none means everything but Rift.
+    /// program whose streams to capture; none means everything but Nightbarn.
     pub selected_audio_source: Option<AudioSource>,
-    /// Windows: the process whose audio to capture; none means everything but Rift.
+    /// Windows: the process whose audio to capture; none means everything but Nightbarn.
     pub selected_audio_source_pid: Option<u32>,
 
     /// What the application calls itself, published as the track's name so

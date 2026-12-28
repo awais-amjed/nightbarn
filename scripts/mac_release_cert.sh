@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Rift's Mac release certificate: the code-signing certificate of Rift's own
-# that every Mac release is signed with (docs/macos/DESIGN.md).
+# Nightbarn's Mac release certificate: the code-signing certificate of
+# Nightbarn's own that every Mac release is signed with (docs/macos/DESIGN.md).
 #
 #   scripts/mac_release_cert.sh generate          # make it, once, into the keyring
 #   scripts/mac_release_cert.sh fingerprint       # its SHA-256, for macos/release_certificate.sha256
 #   scripts/mac_release_cert.sh export FILE       # a passphrase-protected backup
 #   scripts/mac_release_cert.sh import FILE       # put a backup back in the keyring
-#   scripts/mac_release_cert.sh sign APP ENTITLEMENTS   # sign a Rift.app in place
+#   scripts/mac_release_cert.sh sign APP ENTITLEMENTS   # sign a Nightbarn.app in place
 #
-# macOS ties Rift's keychain items and its microphone, camera and
+# macOS ties Nightbarn's keychain items and its microphone, camera and
 # screen-recording permissions to the certificate the app is signed with, so
 # every release is signed with this one: signed with another, an update would
 # start without its permissions and could not read the seed in the keychain.
 # Like the release key (scripts/release_key.sh) it lives in the system keyring
 # (secret-tool, service "rift-mac-signing"), one PEM holding the private key
 # and the certificate, and nowhere else: not in the repository, not in CI.
-# Whoever holds it can make an app macOS treats as Rift. It is not Apple's,
+# Whoever holds it can make an app macOS treats as Nightbarn. It is not Apple's,
 # so Gatekeeper still warns on first open.
 #
 # Signing goes through rcodesign (apple-codesign 0.29, `cargo install --locked
@@ -105,8 +105,8 @@ case ${1:-} in
     entitlements=${3:?usage: scripts/mac_release_cert.sh sign APP ENTITLEMENTS}
     command -v "$rcodesign" >/dev/null ||
       { echo "rcodesign not found: cargo install --locked apple-codesign, or set RCODESIGN" >&2; exit 1; }
-    # Only Rift itself: a dev build (com.codingfries.rift.dev) signed with
-    # this would be an app macOS treats as Rift.
+    # Only Nightbarn itself: a dev build (com.codingfries.rift.dev) signed with
+    # this would be an app macOS treats as Nightbarn.
     read -r id executable < <(python3 -I -c '
 import plistlib, sys
 info = plistlib.load(open(sys.argv[1], "rb"))

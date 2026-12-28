@@ -53,7 +53,7 @@ class WakeServer {
     if (id is! String || url is! String || user is! String) return null;
     return WakeServer(
       id: id,
-      name: json['name'] as String? ?? 'Rift',
+      name: json['name'] as String? ?? 'Nightbarn',
       supabaseUrl: url,
       anonKey: json['key'] as String? ?? '',
       userId: user,

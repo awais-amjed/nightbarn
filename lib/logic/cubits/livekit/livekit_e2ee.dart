@@ -7,10 +7,10 @@ part of 'livekit_cubit.dart';
 /// End-to-end encryption for a call (ARCHITECTURE.md §5).
 ///
 /// Media used to be DTLS-SRTP only: encrypted to the server and readable by it,
-/// which is how every SFU works and was the one place in Rift where the server
-/// could see what members said to each other. Frames are now encrypted with the
-/// channel's own key — the same key the text keyring already distributes,
-/// sealed per member, and never sent anywhere.
+/// which is how every SFU works and was the one place in Nightbarn where the
+/// server could see what members said to each other. Frames are now encrypted
+/// with the channel's own key — the same key the text keyring already
+/// distributes, sealed per member, and never sent anywhere.
 ///
 /// **Per-participant key mode, not shared-key.** LiveKit offers a simpler mode
 /// where one key encrypts the whole room, and it would put BOTS.md §2 in the

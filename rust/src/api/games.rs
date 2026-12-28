@@ -3,7 +3,7 @@
 
 /// A game running now.
 pub struct RunningGame {
-    /// What Rift knows the game by, the same on every computer for a Steam
+    /// What Nightbarn knows the game by, the same on every computer for a Steam
     /// game (`steam:730`), or a listed one (`list:valorant`).
     pub key: String,
     /// Its name as its store gives it ("Counter-Strike 2").

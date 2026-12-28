@@ -410,7 +410,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.codingfries.rift.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Rift.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RiftChat";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Nightbarn.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Nightbarn";
 			};
 			name = Debug;
 		};
@@ -424,7 +424,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.codingfries.rift.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Rift.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RiftChat";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Nightbarn.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Nightbarn";
 			};
 			name = Release;
 		};
@@ -438,7 +438,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.codingfries.rift.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Rift.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RiftChat";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Nightbarn.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Nightbarn";
 			};
 			name = Profile;
 		};

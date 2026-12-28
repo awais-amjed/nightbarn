@@ -49,7 +49,7 @@ void main() {
         if (call.contains('rowsOf')) opened.add(file.path);
       }
     }
-    // A channel's, a server DM's and a Rift DM's saved copy.
+    // A channel's, a server DM's and a Nightbarn DM's saved copy.
     expect(opened, hasLength(3));
   });
 }

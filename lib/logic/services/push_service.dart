@@ -18,7 +18,7 @@ import 'push_wake/push_wake_service.dart';
 /// background long enough. Only a push can wake it.
 ///
 /// **The push carries nothing** but which of two doorbells it is: central's
-/// own (`central`, a Rift DM) or one a server forwarded (`wake`). Not the
+/// own (`central`, a Nightbarn DM) or one a server forwarded (`wake`). Not the
 /// sender, not the text, not which server — not even encrypted bytes. It is a doorbell, and the same reasoning
 /// applies as to the Realtime doorbells the app already uses: the database is
 /// the source of truth, so a ping only has to say "look again".

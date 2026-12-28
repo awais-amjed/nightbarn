@@ -63,7 +63,7 @@ class SwitcherHeader extends StatelessWidget {
     final onHome = surface == HomeSurface.centralDms;
     final elsewhere = _unreadElsewhere(context, onHome ? null : server?.id);
 
-    final title = onHome ? 'Rift DMs' : (server?.name ?? 'No server');
+    final title = onHome ? 'Nightbarn DMs' : (server?.name ?? 'No server');
 
     return Container(
       height: height,

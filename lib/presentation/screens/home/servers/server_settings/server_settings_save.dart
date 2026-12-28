@@ -13,9 +13,10 @@ import 'listing_draft.dart';
 ///
 /// A named place for the sequence, because the order is the interesting part.
 /// The settings live in the server's own project and are written on the server's
-/// JWT; the listing lives on central under the user's Rift account. Doing them
-/// this way round means a central outage can never cost the settings, and the two
-/// halves fail as two different sentences instead of one "Saved" that isn't true.
+/// JWT; the listing lives on central under the user's Nightbarn account. Doing
+/// them this way round means a central outage can never cost the settings, and
+/// the two halves fail as two different sentences instead of one "Saved" that
+/// isn't true.
 class ServerSettingsSave {
   /// Returns null when everything landed, or the sentence to show when it didn't.
   ///

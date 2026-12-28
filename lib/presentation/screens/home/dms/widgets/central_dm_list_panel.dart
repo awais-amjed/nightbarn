@@ -127,7 +127,7 @@ class _CentralDmListPanelState extends State<CentralDmListPanel> {
           child: HintCard(
             icon: Icons.cloud_off_outlined,
             text:
-                'Sign in to your Rift account to message people across '
+                'Sign in to your Nightbarn account to message people across '
                 'servers.',
             action: AppButton(
               label: 'Sign in',

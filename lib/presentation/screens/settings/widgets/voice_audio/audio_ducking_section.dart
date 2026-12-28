@@ -25,7 +25,7 @@ import 'ducking/windows_ducking_choices.dart';
 /// comes back into focus), and walks through the change, since it is made in
 /// Windows' own Sound window rather than here: the choice is Windows', covers
 /// every calling app, and only takes effect at once when made there — see
-/// [WindowsSoundSettings]. "Fix it" on the notice Rift shows when it
+/// [WindowsSoundSettings]. "Fix it" on the notice Nightbarn shows when it
 /// happens opens Settings here with [highlight] set.
 ///
 /// Windows only; the Voice & Audio tab omits it elsewhere.
@@ -119,9 +119,9 @@ class _AudioDuckingSectionState extends State<AudioDuckingSection> {
         ],
         Text(
           lowers
-              ? 'Windows does this for every calling app, not just Rift. Turn '
+              ? 'Windows does this for every calling app, not just Nightbarn. Turn '
                     'it off if music or a game gets too quiet while you talk.'
-              : 'Other apps keep their volume in calls, in Rift and in every '
+              : 'Other apps keep their volume in calls, in Nightbarn and in every '
                     'other calling app.',
           style: body,
         ),

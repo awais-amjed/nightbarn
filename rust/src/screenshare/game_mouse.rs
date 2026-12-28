@@ -13,7 +13,7 @@
 //! cursor too, so a Windows Graphics Capture share also leaves the cursor out
 //! while it is hidden over a window that fills its screen (the review of a
 //! friend's RDR2 share, Nov 18 2026). A hidden cursor is on nobody's screen,
-//! and libwebrtc's DXGI capture and Rift's own (`capture_wgc::dxgi`) leave it
+//! and libwebrtc's DXGI capture and Nightbarn's own (`capture_wgc::dxgi`) leave it
 //! out already. Not any hidden cursor: Windows hides it while you type, and
 //! the share would follow every pause.
 use std::time::{Duration, Instant};

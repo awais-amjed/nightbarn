@@ -31,7 +31,7 @@ class _MemoryStorage implements Storage {
 
 Server _server() => Server(
   id: 'srv-1',
-  name: 'Rift HQ',
+  name: 'Nightbarn HQ',
   supabaseUrl: 'https://hq.example.co',
   token: 't',
 );
@@ -67,7 +67,7 @@ void main() {
     testWidgets('does not invite when the name is tapped', (tester) async {
       final opened = await _pumpHeader(tester);
 
-      await tester.tap(find.text('Rift HQ'));
+      await tester.tap(find.text('Nightbarn HQ'));
       await tester.pump();
 
       // The identity is a label. Opening a dialog from it gives no warning

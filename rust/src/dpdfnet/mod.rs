@@ -4,7 +4,7 @@
 //! or a bundle without its library.
 //!
 //! It keeps more of the voice than DeepFilterNet, which it grew out of and
-//! which Rift offered until Oct 21, for more work. On ONNX Runtime, the only
+//! which Nightbarn offered until Oct 21, for more work. On ONNX Runtime, the only
 //! runtime until Nov 12, DPDFNet-8, the one that sounded best, took 3.4 ms a
 //! frame on a performance core of an i7-12700H and 7.7 on one of its
 //! efficiency cores, where libwebrtc's capture thread sometimes runs: there a
@@ -23,7 +23,7 @@
 //! that laptop's Windows the capture thread took 5% of a core on DPDFNet-2
 //! where ONNX Runtime took 21%, and 12% on DPDFNet-8 where it took 48%, with
 //! no frame of DPDFNet-8 over 5 ms where a quarter of them had been (Nov 12,
-//! `CALLS.md`, *Rift beside a game*). On the same laptop's Linux, timed in a
+//! `CALLS.md`, *Nightbarn beside a game*). On the same laptop's Linux, timed in a
 //! test on made-up voice frames, a frame took 0.8 ms of DPDFNet-8 on a performance core
 //! against 3.5, and 2.8 on an efficiency core against 7.9 (Nov 13). So the
 //! change-over above should be rare; it stays for the computers that need it.
@@ -34,7 +34,7 @@
 //! priority, because a tester's CS2 stuttered in a call, but on that thread
 //! testers heard a Windows friend's voice crackle and cut out, and Time
 //! critical sounded best when the owner compared the placements by ear
-//! (`CALLS.md`, *Rift beside a game*). On an efficiency core DPDFNet-2 takes
+//! (`CALLS.md`, *Nightbarn beside a game*). On an efficiency core DPDFNet-2 takes
 //! over, which still beats RNNoise.
 //! tract, which ran DeepFilterNet, runs these too, but its GRU layers took
 //! DPDFNet-8 to 12 ms a frame.

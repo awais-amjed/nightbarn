@@ -16,14 +16,14 @@ import '../settings_tab.dart';
 /// files failed to upload.
 typedef BugReportSender = Future<APIResponse> Function(String description);
 
-/// Tell the Rift team something went wrong, with the app's logs attached.
+/// Tell the Nightbarn team something went wrong, with the app's logs attached.
 ///
 /// Words only, no category: the person sending it knows what happened, not
 /// which part of the app did it, and the logs say the rest.
 class BugReportDialog extends StatefulWidget {
   final BugReportSender onSend;
 
-  /// False when there is no Rift account to send it from; the dialog then
+  /// False when there is no Nightbarn account to send it from; the dialog then
   /// offers the way to sign in instead of a send that would fail.
   final bool signedIn;
 
@@ -95,7 +95,7 @@ class _BugReportDialogState extends State<BugReportDialog> {
   Widget _modal(ThemeState theme, TextStyle note) {
     return AppModal(
       title: 'Report a bug',
-      subtitle: 'Tell the Rift team what went wrong',
+      subtitle: 'Tell the Nightbarn team what went wrong',
       error: _error,
       // Closed mid-send, the answer had nowhere to land, and a report that
       // failed read as sent.
@@ -120,8 +120,8 @@ class _BugReportDialogState extends State<BugReportDialog> {
                 ? "This app's logs from its last few sessions go with it: the "
                       'version, your system and graphics card, errors and '
                       'crashes, and the names of windows you shared. Never '
-                      'your messages or keys. The Rift team sees your handle.'
-                : 'Sign in to your Rift account to send a report.',
+                      'your messages or keys. The Nightbarn team sees your handle.'
+                : 'Sign in to your Nightbarn account to send a report.',
             style: note,
           ),
         ],

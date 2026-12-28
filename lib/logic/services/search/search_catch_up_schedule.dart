@@ -8,8 +8,8 @@ import 'search_catch_up.dart';
 /// after, for a server as it comes back in reach or is signed in on the list
 /// (a new device lists the account's servers before each has signed in, and
 /// one not signed in has nothing to ask with), and for
-/// central as Rift DMs become ready (`docs/message-search/DESIGN.md`, *When
-/// the app catches up*). Each catch-up is followed by the background
+/// central as Nightbarn DMs become ready (`docs/message-search/DESIGN.md`,
+/// *When the app catches up*). Each catch-up is followed by the background
 /// download's pass over the same server ([SearchBackfill], which keeps to
 /// one an hour): it needs the catch-up's answer to whether the server can be
 /// searched at all.
@@ -75,7 +75,7 @@ class SearchCatchUpSchedule {
     unawaited(_backfill.central());
   }
 
-  /// Rift DMs signed in and ready.
+  /// Nightbarn DMs signed in and ready.
   void centralReady() => unawaited(_central());
 
   /// The download only after a catch-up that went through: one that

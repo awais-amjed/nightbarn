@@ -7,15 +7,15 @@ import '../../../../theme/app_text.dart';
 import '../../../../theme/theme_context.dart';
 
 /// What the push-to-talk section shows where the desktop has the say over
-/// the key: while Rift is waiting to hear it, or once it is known.
+/// the key: while Nightbarn is waiting to hear it, or once it is known.
 ///
 /// Waiting replaces the key controls rather than sitting beside them. The
 /// desktop answers with the key it keeps, so a key picked in the meantime
 /// would be quietly swapped out — better not to offer the choice at all.
 /// A mouse button is the exception: the desktop never sees one, so switching
-/// to a button stays Rift's to offer ([onUseMouse]). So is [onClear], as on
-/// the call shortcuts: it hands the key back to the desktop, and Rift's own
-/// key controls return to pick another, which the desktop is asked for.
+/// to a button stays Nightbarn's to offer ([onUseMouse]). So is [onClear], as
+/// on the call shortcuts: it hands the key back to the desktop, and Nightbarn's
+/// own key controls return to pick another, which the desktop is asked for.
 class DesktopKeyNotice extends StatelessWidget {
   /// True while the desktop has not answered yet.
   final bool pending;
@@ -54,7 +54,7 @@ class DesktopKeyNotice extends StatelessWidget {
       message =
           'This key works even while you are in other apps. To use a '
           "different key, open your computer's settings and look for "
-          "Rift's keyboard shortcuts.";
+          "Nightbarn's keyboard shortcuts.";
     }
 
     return Column(

@@ -17,7 +17,7 @@ import 'voice_attributes.dart';
 /// WebRTC is asked about VP8 and VP9, and about H264 on phones and in browsers,
 /// whose decoders are the system's or the browser's. On Linux and Windows H264 is
 /// only said where the GPU decodes it: libwebrtc lists it there too, but would decode
-/// it on the CPU, which Rift does not use, so such a viewer brings the share down to
+/// it on the CPU, which Nightbarn does not use, so such a viewer brings the share down to
 /// VP9. On Linux and Windows H265 is said only by the Rust watch connection on a GPU
 /// that decodes it, whatever WebRTC lists; on a Mac only by the watch connection
 /// too, whose libwebrtc decodes it with VideoToolbox where the hardware does (not

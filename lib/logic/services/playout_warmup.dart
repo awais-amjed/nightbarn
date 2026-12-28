@@ -34,9 +34,9 @@ import 'noise_filter.dart';
 /// then holds until the app quits, so this runs once per session.
 ///
 /// Linux and Windows ([HostPlatform.playoutFollowsMicRate]). Windows joined
-/// the list on Nov 5 2026, when Rift stopped using its system echo canceller
-/// (windows/runner/echo_canceller.h). Without a microphone to open this cannot
-/// run, and the call stays at 16 kHz.
+/// the list on Nov 5 2026, when Nightbarn stopped using its system echo
+/// canceller (windows/runner/echo_canceller.h). Without a microphone to open
+/// this cannot run, and the call stays at 16 kHz.
 class PlayoutWarmup {
   const PlayoutWarmup._();
 

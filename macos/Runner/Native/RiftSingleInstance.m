@@ -11,7 +11,7 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-// Rift's log, in the Rust library; lines before it starts are dropped.
+// Nightbarn's log, in the Rust library; lines before it starts are dropped.
 extern void rift_runner_log(const char *line);
 
 // How long a start waits for a copy on its way out (TrayService.quit gives its
@@ -218,7 +218,7 @@ static void Listen(const struct sockaddr_un *address) {
   fcntl(fd, F_SETFL, O_NONBLOCK);
   if (bind(fd, (const struct sockaddr *)address, sizeof *address) != 0 ||
       listen(fd, 8) != 0) {
-    NSLog(@"Rift: a later start will not reach this copy (%d)", errno);
+    NSLog(@"Nightbarn: a later start will not reach this copy (%d)", errno);
     close(fd);
     return;
   }
@@ -244,7 +244,7 @@ BOOL RiftClaimSingleInstance(void) {
     // A copy holding the lock is starting, and listens in a moment.
     if (answer == RiftNobody && TakeLock(&address)) break;
     if (giveUp.timeIntervalSinceNow < 0) {
-      NSLog(@"Rift: another copy on this profile is running and does not answer");
+      NSLog(@"Nightbarn: another copy on this profile is running and does not answer");
       return NO;
     }
     usleep(kRetry);

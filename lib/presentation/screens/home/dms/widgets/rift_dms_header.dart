@@ -26,7 +26,7 @@ class RiftDmsHeader extends StatelessWidget {
         spacing: 1,
         children: [
           Text(
-            'Rift DMs',
+            'Nightbarn DMs',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppText.panelTitle.copyWith(color: theme.textPrimary),

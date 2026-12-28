@@ -1,5 +1,5 @@
 name: rift_crypto
-description: Rift's key ladder, message envelopes and signing. Flutter-free.
+description: Nightbarn's key ladder, message envelopes and signing. Flutter-free.
 version: 0.1.0
 publish_to: none
 
