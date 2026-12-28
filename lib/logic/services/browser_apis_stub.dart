@@ -22,3 +22,6 @@ Future<void> setBrowserFullscreen(bool on) async {}
 
 /// Whether the browser encodes H264 in hardware. Never off the web.
 Future<bool> browserEncodesH264InHardware() async => false;
+
+/// Leaves this page for [url]. Does nothing off the web.
+void leavePageFor(Uri url) {}

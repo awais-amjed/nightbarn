@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/enums/auth_status.dart';
+import '../../data/web_app_move.dart';
 import '../../logic/cubits/vault/vault_cubit.dart';
 import '../../logic/services/open_popover.dart';
 import '../../logic/services/window_dim.dart';
@@ -10,6 +11,7 @@ import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/recovery_key/recovery_key_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/vault_unreadable/vault_unreadable_screen.dart';
+import '../screens/web_app_moved/web_app_moved_screen.dart';
 
 /// The app's routes, and the redirect that sends a new user to onboarding and
 /// an unacknowledged recovery key to its own screen. It re-runs whenever the
@@ -71,7 +73,10 @@ class AppRoutes {
       GoRoute(path: home, builder: (context, state) => const HomeScreen()),
       GoRoute(
         path: onboarding,
-        builder: (context, state) => const OnboardingScreen(),
+        builder: (context, state) => switch (webAppMovedTo(Uri.base)) {
+          final movedTo? => WebAppMovedScreen(movedTo: movedTo),
+          null => const OnboardingScreen(),
+        },
       ),
       GoRoute(
         path: recoveryKey,

@@ -353,15 +353,18 @@ changes with the first full release instead, in this order:
    projects moved to that branch (its README, *Deploying*).
 4. `rift-central`: the emails, with the new sender address once it is verified,
    and the monitor. Then `rift-admin`.
-5. The forwards from joinrift.app, last, and only once web.joinrift.app tells
-   people their account stays at that address.
+5. The forwards from joinrift.app, last. Never one for web.joinrift.app: the keys
+   of whoever uses it are in the browser under that address, and the app served
+   there says how to take them along (`webAppMovedTo`).
 
 ## The web app
 
 The web app is on Cloudflare Pages, on the nightbarn.app account: a release at
 `web.nightbarn.app` (the Pages project `rift-web`), a pre-release at
 `beta-web.nightbarn.app` (`rift-web-beta`), so a beta never reaches the people
-using the web app. Pages cannot build Flutter, so `release.yml` builds it
+using the web app. The addresses from before the new name, `web.joinrift.app` and
+`beta-web.joinrift.app`, belong to the same two projects and show the same build.
+Pages cannot build Flutter, so `release.yml` builds it
 (`scripts/build_web.sh`), attaches `nightbarn-<version>-web.zip` to the release for
 whoever hosts their own copy, and once the release is published deploys it to
 the project its version belongs to. It needs two secrets on the GitHub mirror:

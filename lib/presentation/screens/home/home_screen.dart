@@ -8,6 +8,7 @@ import '../../../data/constants.dart';
 import '../../../data/enums/home_surface.dart';
 import '../../../data/enums/layout_mode.dart';
 import '../../../data/invite_link.dart';
+import '../../../data/web_app_move.dart';
 import '../../../logic/cubits/app/app_cubit.dart';
 import '../../../logic/cubits/central_dm/central_dm_cubit.dart';
 import '../../../logic/cubits/channel_chat/channel_chat_cubit.dart';
@@ -37,6 +38,7 @@ import 'servers/add_server/add_server_dialog.dart';
 import 'sidebar/sidebar.dart';
 import 'sidebar/sidebar_peek.dart';
 import 'sidebar/widgets/sidebar_header.dart';
+import 'web_app_moved/web_app_moved_notice.dart';
 
 /// Over the widget budget and one job: the home screen, on a phone and on a
 /// desktop. Most of it is the desktop row of panes and the overlays that open
@@ -289,31 +291,34 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ],
       child: Scaffold(
-        body: VoiceConnectionListener(
-          // Back into the call an update's restart left.
-          child: CallResumer(
-            // Presses on a call's notification, whichever shell is up.
-            child: CallNotificationRouter(
-              // And on a message's: back to the window, into the
-              // conversation.
-              child: ConversationNotificationRouter(
-                // What a focused window says in place of a notification.
-                child: InAppMessageToasts(
-                  // The trim view for a clip of the call, once Nightbarn is
-                  // seen.
-                  child: CallClipOpener(
-                    // A phone is a different shell, not a squeezed desktop:
-                    // the list is the screen and everything else is pushed
-                    // over it.
-                    child: context.layoutMode.isCompact
-                        ? QuickSwitcherShortcut(
-                            open: openQuickSwitcher,
-                            child: _buildPhone(),
-                          )
-                        : QuickSwitcherShortcut(
-                            open: openQuickSwitcher,
-                            child: _buildDesktop(context),
-                          ),
+        body: WebAppMovedNotice(
+          movedTo: webAppMovedTo(Uri.base),
+          child: VoiceConnectionListener(
+            // Back into the call an update's restart left.
+            child: CallResumer(
+              // Presses on a call's notification, whichever shell is up.
+              child: CallNotificationRouter(
+                // And on a message's: back to the window, into the
+                // conversation.
+                child: ConversationNotificationRouter(
+                  // What a focused window says in place of a notification.
+                  child: InAppMessageToasts(
+                    // The trim view for a clip of the call, once Nightbarn is
+                    // seen.
+                    child: CallClipOpener(
+                      // A phone is a different shell, not a squeezed desktop:
+                      // the list is the screen and everything else is pushed
+                      // over it.
+                      child: context.layoutMode.isCompact
+                          ? QuickSwitcherShortcut(
+                              open: openQuickSwitcher,
+                              child: _buildPhone(),
+                            )
+                          : QuickSwitcherShortcut(
+                              open: openQuickSwitcher,
+                              child: _buildDesktop(context),
+                            ),
+                    ),
                   ),
                 ),
               ),

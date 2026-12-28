@@ -116,3 +116,7 @@ Future<bool> browserEncodesH264InHardware() async {
     return false;
   }
 }
+
+/// Leaves this page for [url], which takes its place in the tab's history:
+/// Back would otherwise return to a page that only sends you on again.
+void leavePageFor(Uri url) => web.window.location.replace(url.toString());

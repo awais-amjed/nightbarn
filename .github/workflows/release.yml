@@ -456,11 +456,15 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          host=web.nightbarn.app
-          [[ $VERSION == *-* ]] && host=beta-web.nightbarn.app
-          header=$(curl -fsSI "https://$host/main.dart.js" | grep -i '^cache-control:' || true)
-          echo "$header"
-          if [[ $header != *no-cache* ]]; then
-            echo "::error::https://$host/main.dart.js is not served with no-cache"
-            exit 1
-          fi
+          # The old address too: it shows the same build, to whoever has not
+          # moved from it yet, and each zone has a rule of its own.
+          for zone in nightbarn.app joinrift.app; do
+            host=web.$zone
+            [[ $VERSION == *-* ]] && host=beta-web.$zone
+            header=$(curl -fsSI "https://$host/main.dart.js" | grep -i '^cache-control:' || true)
+            echo "$host $header"
+            if [[ $header != *no-cache* ]]; then
+              echo "::error::https://$host/main.dart.js is not served with no-cache"
+              exit 1
+            fi
+          done

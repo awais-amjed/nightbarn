@@ -132,6 +132,14 @@ changed and which account's password wraps the seed (`BackupFile.wraps`).
 Losing both the password and the recovery key loses all of it, and that is the
 trade being made rather than a gap.
 
+**In a browser the vault belongs to the address it was made at.** Browsers keep
+storage per address, so moving the web app from web.joinrift.app to
+web.nightbarn.app moves nobody's keys. The old address goes on serving the app
+rather than forwarding, which would leave somebody without an account cut off
+from theirs. There the app says it has moved and how to take the vault along: by
+signing in, or with a backup file (`WebAppMovedNotice`). A browser with nothing
+saved there is sent straight on (`WebAppMovedScreen`).
+
 **The newer wraps win, wherever they meet.** Each device uploads the wraps it
 holds, so a phone that never heard of a recovery key replaced on the desktop put
 the old one back with its next backup: the new key stopped working and the retired
