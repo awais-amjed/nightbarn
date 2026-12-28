@@ -361,11 +361,10 @@ pub(crate) fn redact(message: &str) -> String {
             i = end;
             continue;
         }
-        // An invite: `rift://join#<server>#<code>`, or the same on a website.
-        if i > 0 && bytes[i - 1] == b'/' && starts_word(bytes, i, b"join#") {
-            out.push_str(&message[i..i + 5]);
-            let end = value_end(bytes, i + 5);
-            if end > i + 5 {
+        if let Some(value_start) = invite_at(bytes, i) {
+            out.push_str(&message[i..value_start]);
+            let end = value_end(bytes, value_start);
+            if end > value_start {
                 out.push_str("[redacted]");
             }
             i = end;
@@ -425,6 +424,24 @@ fn jwt_at(bytes: &[u8], i: usize) -> Option<usize> {
         }
     }
     Some(j)
+}
+
+/// An invite at `i`: `rift://join#<server>#<code>`, or the same on a website,
+/// with a slash before the `#` or the `#` escaped. Returns where the server
+/// starts.
+fn invite_at(bytes: &[u8], i: usize) -> Option<usize> {
+    if i == 0 || bytes[i - 1] != b'/' || !starts_word(bytes, i, b"join") {
+        return None;
+    }
+    let mut j = i + 4;
+    if bytes.get(j) == Some(&b'/') {
+        j += 1;
+    }
+    match &bytes[j..] {
+        [b'#', ..] => Some(j + 1),
+        [b'%', b'2', b'3', ..] => Some(j + 3),
+        _ => None,
+    }
 }
 
 /// A name from [SECRET_NAMES] at `i`, followed by `=`, `:` or `":`, and the
@@ -530,7 +547,16 @@ mod tests {
             redact("https://nightbarn.app/join#https://a.example%23ab12 failed"),
             "https://nightbarn.app/join#[redacted] failed"
         );
+        assert_eq!(
+            redact("nightbarn://join/#https://a.example#ab12"),
+            "nightbarn://join/#[redacted]"
+        );
+        assert_eq!(
+            redact("https://nightbarn.app/join/%23https://a.example%23ab12 x"),
+            "https://nightbarn.app/join/%23[redacted] x"
+        );
         assert_eq!(redact("rejoin#4 and /join"), "rejoin#4 and /join");
+        assert_eq!(redact("GET /join/4 #2"), "GET /join/4 #2");
     }
 
     #[test]
