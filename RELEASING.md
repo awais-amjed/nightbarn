@@ -351,9 +351,12 @@ changes with the first full release instead, in this order:
 2. The release, signed as usual.
 3. `rift-website`: `nightbarn` into `production`, and nightbarn.app's own
    projects moved to that branch (its README, *Deploying*).
-4. `rift-central`: the emails, with the new sender address once it is verified,
+4. `rift-self-host`: its `nightbarn` branch as a console release, and with it
+   `rift-website`'s `console-name`, which quotes the console's new texts. The
+   image stays `rift-console`: a console up to 1.9.7 updates by that name alone.
+5. `rift-central`: the emails, with the new sender address once it is verified,
    and the monitor. Then `rift-admin`.
-5. The forwards from joinrift.app, last. Never one for web.joinrift.app: the keys
+6. The forwards from joinrift.app, last. Never one for web.joinrift.app: the keys
    of whoever uses it are in the browser under that address, and the app served
    there says how to take them along (`webAppMovedTo`).
 
