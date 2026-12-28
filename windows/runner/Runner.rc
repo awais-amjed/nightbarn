@@ -75,6 +75,9 @@ IDI_MIC_BADGE           ICON                    "resources\\mic_badge.ico"
 #define VERSION_AS_STRING "1.0.0"
 #endif
 
+// ProductName stays "Rift", the name before Dec 2026: CompanyName\ProductName is
+// the folder under %AppData% where path_provider and flutter_secure_storage keep
+// everything a person has. Another name opens an empty one.
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION VERSION_AS_NUMBER
  PRODUCTVERSION VERSION_AS_NUMBER
@@ -98,7 +101,7 @@ BEGIN
             VALUE "InternalName", "Nightbarn" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.codingfries. All rights reserved." "\0"
             VALUE "OriginalFilename", "Nightbarn.exe" "\0"
-            VALUE "ProductName", "Nightbarn" "\0"
+            VALUE "ProductName", "Rift" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -27,7 +27,8 @@ update. **Never rename:**
   from the host (`CryptoRepository`).
 - The sign-in text a key signs (`Sign in to Rift.`), and every wire string and domain separator
   (`rift.msg`, `rift.clip`, `rift-safety-code-v1`, `rift-update-feed-v1`, … — `WIRE.md`).
-- App ids (`com.codingfries.rift`, `CodingFries.Rift`), storage folders, `HydratedKeys`, keychain
+- App ids (`com.codingfries.rift`, `CodingFries.Rift`), storage folders (on Windows that is
+  `ProductName` in `Runner.rc`: `test/kept_names_test.dart`), `HydratedKeys`, keychain
   and keyring services, the Windows `Run` value, `X-Rift-*`, `RIFT_*`.
 - The `rift://` scheme and joinrift.app's `/join` and `assetlinks.json`: installed copies and
   invites already sent use them. `nightbarn://` and nightbarn.app are claimed beside them.
