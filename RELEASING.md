@@ -251,6 +251,10 @@ then a delta, keeping its microphone permission. Not yet run: the workflow's
 `macos` and `macos-smoke` jobs, and a release signed with the real
 certificate.
 
+An update keeps the app's file where it is and as it is called, so a copy
+installed as `Rift.app` stays `Rift.app` with Nightbarn inside (seen Dec 28
+2026). Renaming it in Finder is up to the person.
+
 Applications means the one on the startup disk: Velopack moves the new
 version in from its cache in the home folder, and a rename cannot cross
 drives. A Nightbarn kept on another drive failed to update and opened the old
