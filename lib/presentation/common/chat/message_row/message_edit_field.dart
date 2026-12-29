@@ -6,6 +6,8 @@ import '../../../responsive/shell_scope.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 import '../../context_menu/text_field_context_menu.dart';
+import '../../emoji_text.dart';
+import '../../markup/markup_field.dart';
 
 /// Inline editor that replaces a message's text while it is being edited —
 /// Discord-style, rather than lifting the message into a dialog.
@@ -31,9 +33,12 @@ class MessageEditField extends StatefulWidget {
 }
 
 class _MessageEditFieldState extends State<MessageEditField> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.initialText,
-  )..selection = TextSelection.collapsed(offset: widget.initialText.length);
+  late final EmojiTextEditingController _controller =
+      EmojiTextEditingController()
+        ..value = TextEditingValue(
+          text: widget.initialText,
+          selection: TextSelection.collapsed(offset: widget.initialText.length),
+        );
   final FocusNode _focusNode = FocusNode();
 
   @override
@@ -88,31 +93,38 @@ class _MessageEditFieldState extends State<MessageEditField> {
       children: [
         Focus(
           onKeyEvent: _onKey,
-          child: TextField(
-            contextMenuBuilder: TextFieldContextMenu.builder,
+          child: MarkupField(
             controller: _controller,
             focusNode: _focusNode,
-            maxLines: null,
-            style: AppText.body.copyWith(color: theme.textSecondary),
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: theme.bgTertiary,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 8,
+            child: TextField(
+              contextMenuBuilder: TextFieldContextMenu.message(
+                onMark: (marker) =>
+                    MarkupField.toggle(_controller, marker, null),
               ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(K.radiusRow),
-                borderSide: BorderSide(color: theme.borderPrimary),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(K.radiusRow),
-                borderSide: BorderSide(color: theme.borderPrimary),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(K.radiusRow),
-                borderSide: BorderSide(color: theme.primary, width: 1.5),
+              controller: _controller,
+              focusNode: _focusNode,
+              maxLines: null,
+              style: AppText.body.copyWith(color: theme.textSecondary),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: theme.bgTertiary,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(K.radiusRow),
+                  borderSide: BorderSide(color: theme.borderPrimary),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(K.radiusRow),
+                  borderSide: BorderSide(color: theme.borderPrimary),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(K.radiusRow),
+                  borderSide: BorderSide(color: theme.primary, width: 1.5),
+                ),
               ),
             ),
           ),

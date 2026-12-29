@@ -103,7 +103,34 @@ List<MarkupSpan> parseMessageMarkup(String input) {
   return _merge(out);
 }
 
-void _parse(String s, Set<Marker> marks, List<MarkupSpan> out) {
+/// Every mark in [input] and where it sits, outermost first.
+///
+/// Read by the same pass as [parseMessageMarkup], so what a field shows while
+/// somebody types is what the message will be.
+List<MarkupRegion> markupRegions(String input) {
+  if (!input.contains(_anyDelimiter)) return const [];
+  final regions = <MarkupRegion>[];
+  _parse(input, const {}, [], regions: regions);
+  return regions;
+}
+
+/// [input] as it reads, with the characters that only mark it up taken out:
+/// for a quote or a notification, which draw one plain line.
+String markupAsPlainText(String input) => input.contains(_anyDelimiter)
+    ? parseMessageMarkup(input).map((span) => span.text).join()
+    : input;
+
+final RegExp _anyDelimiter = RegExp(r'[*_~`]');
+
+/// [regions], where given, collects each mark with its place in the whole
+/// text; [base] is where [s] starts in it.
+void _parse(
+  String s,
+  Set<Marker> marks,
+  List<MarkupSpan> out, {
+  List<MarkupRegion>? regions,
+  int base = 0,
+}) {
   final buffer = StringBuffer();
   void flush() {
     if (buffer.isEmpty) return;
@@ -131,6 +158,13 @@ void _parse(String s, Set<Marker> marks, List<MarkupSpan> out) {
       if (fence.text.isNotEmpty) {
         out.add(MarkupSpan(fence.text, marks: {...marks, Marker.code}));
       }
+      regions?.add((
+        marker: Marker.code,
+        start: base + i,
+        contentStart: base + i + fence.token,
+        contentEnd: base + fence.end - fence.token,
+        end: base + fence.end,
+      ));
       i = fence.end;
       continue;
     }
@@ -138,7 +172,20 @@ void _parse(String s, Set<Marker> marks, List<MarkupSpan> out) {
     final marked = _markedSpan(s, i, marks);
     if (marked != null) {
       flush();
-      _parse(marked.text, {...marks, marked.marker!}, out);
+      regions?.add((
+        marker: marked.marker!,
+        start: base + i,
+        contentStart: base + i + marked.token,
+        contentEnd: base + marked.end - marked.token,
+        end: base + marked.end,
+      ));
+      _parse(
+        marked.text,
+        {...marks, marked.marker!},
+        out,
+        regions: regions,
+        base: base + i + marked.token,
+      );
       i = marked.end;
       continue;
     }
@@ -177,8 +224,11 @@ void _parse(String s, Set<Marker> marks, List<MarkupSpan> out) {
 class _Match {
   final String text;
   final int end;
+
+  /// How many characters the delimiter is, at either end.
+  final int token;
   final Marker? marker;
-  const _Match(this.text, this.end, [this.marker]);
+  const _Match(this.text, this.end, this.token, [this.marker]);
 }
 
 /// A fenced block or an inline code span starting at [i], or null.
@@ -191,7 +241,7 @@ _Match? _codeSpan(String s, int i) {
     // A fenced block usually arrives with newlines hugging the fences, and a
     // leading blank line in the rendered box looks like a bug.
     if (fence == '```') text = text.replaceAll(RegExp(r'^\n|\n$'), '');
-    return _Match(text, close + fence.length);
+    return _Match(text, close + fence.length, fence.length);
   }
   return null;
 }
@@ -206,8 +256,9 @@ _Match? _markedSpan(String s, int i, Set<Marker> marks) {
 
     var from = i + token.length;
     while (from < s.length) {
-      final close = s.indexOf(token, from);
+      var close = s.indexOf(token, from);
       if (close < 0) break;
+      if (token == '**' && _leavesOneBehind(s, i + 2, close)) close++;
       if (close == i + token.length) {
         // Empty inner. `**` with nothing in it is two asterisks.
         from = close + token.length;
@@ -220,12 +271,23 @@ _Match? _markedSpan(String s, int i, Set<Marker> marks) {
       return _Match(
         s.substring(i + token.length, close),
         close + token.length,
+        token.length,
         marker,
       );
     }
   }
   return null;
 }
+
+/// Whether the `**` at [close] is the front of a `***` that also has to close
+/// an italic run opened since [from]: `***both***`, `**bold *both***`. The
+/// bold then ends one character on, and the asterisk before it is left for the
+/// italic. Without this the first two of the three were taken and the bold
+/// kept a stray asterisk.
+bool _leavesOneBehind(String s, int from, int close) =>
+    close + 2 < s.length &&
+    s[close + 2] == '*' &&
+    '*'.allMatches(s.substring(from, close)).length.isOdd;
 
 bool _isSpace(String s, int at) =>
     at < 0 || at >= s.length || RegExp(r'\s').hasMatch(s[at]);

@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../logic/services/host_platform.dart';
+import '../../../logic/services/markup_shortcuts.dart';
+import '../../../logic/services/message_markup.dart';
 import '../../theme/app_text.dart';
 import '../../theme/theme_context.dart';
 import 'context_menu_item.dart';
@@ -17,7 +19,7 @@ import 'context_menu_panel.dart';
 /// Flutter's own menu lists only what applies at that moment, so an empty
 /// field with no text on the clipboard had nothing to list and the
 /// right-click did nothing at all. Every `TextField` passes
-/// [TextFieldContextMenu.builder] or [TextFieldContextMenu.pasting];
+/// [TextFieldContextMenu.builder] or [TextFieldContextMenu.message];
 /// `test/text_field_menu_test.dart` fails on one that forgets. A phone keeps
 /// the toolbar its long press expects, and the web the browser's own menu.
 class TextFieldContextMenu extends StatelessWidget {
@@ -40,13 +42,34 @@ class TextFieldContextMenu extends StatelessWidget {
       ? TextFieldContextMenu(field: field)
       : AdaptiveTextSelectionToolbar.editableText(editableTextState: field);
 
-  /// [builder] for a field whose Paste can take more than text.
-  static EditableTextContextMenuBuilder pasting(
-    Future<bool> Function() takeClipboard,
-  ) =>
-      (context, field) => HostPlatform.isDesktop
-      ? TextFieldContextMenu(field: field, takeClipboard: takeClipboard)
-      : AdaptiveTextSelectionToolbar.editableText(editableTextState: field);
+  /// [builder] for a field a message is written in: Paste can take more than
+  /// text ([takeClipboard]), and a phone's selection toolbar offers the marks
+  /// ([onMark]), which a desktop has in its format bar (`MarkupField`).
+  static EditableTextContextMenuBuilder message({
+    Future<bool> Function()? takeClipboard,
+    required ValueChanged<Marker> onMark,
+  }) => (context, field) {
+    final selected = !field.textEditingValue.selection.isCollapsed;
+    if (!HostPlatform.typesOnScreen || !selected) {
+      return HostPlatform.isDesktop
+          ? TextFieldContextMenu(field: field, takeClipboard: takeClipboard)
+          : AdaptiveTextSelectionToolbar.editableText(editableTextState: field);
+    }
+    return AdaptiveTextSelectionToolbar.buttonItems(
+      anchors: field.contextMenuAnchors,
+      buttonItems: [
+        ...field.contextMenuButtonItems,
+        for (final marker in Marker.values)
+          ContextMenuButtonItem(
+            label: MarkupShortcuts.nameOf(marker),
+            onPressed: () {
+              onMark(marker);
+              field.hideToolbar();
+            },
+          ),
+      ],
+    );
+  };
 
   void _run(VoidCallback action) {
     action();

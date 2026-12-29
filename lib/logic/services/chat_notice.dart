@@ -34,8 +34,10 @@ class ChatNotice {
   /// blank body reads as a bug.
   static const attachmentPreview = 'Sent an attachment';
 
+  /// Without the characters that only mark it up: a notification draws no
+  /// bold, and showed `**` instead.
   static String preview(String text) =>
-      text.isNotEmpty ? text : attachmentPreview;
+      text.isNotEmpty ? markupAsPlainText(text) : attachmentPreview;
 
   /// A message in a channel. [mentionable] is the set of names that count as
   /// "you" — being named is the one thing worth distinguishing from being in

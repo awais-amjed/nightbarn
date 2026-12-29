@@ -1,4 +1,5 @@
 import '../../data/classes/dm_conversation.dart';
+import 'chat_notice.dart';
 import 'notification_ids.dart';
 import 'notification_service.dart';
 import 'window_focus_service.dart';
@@ -65,7 +66,7 @@ class NewMessageNotifier {
     for (final convo in fresh) {
       NotificationService.instance.showMessage(
         title: titleFor(convo),
-        body: convo.lastMessage!.text,
+        body: ChatNotice.preview(convo.lastMessage!.text),
         target: targetFor?.call(convo),
         messageId: int.tryParse(convo.lastMessage!.id),
       );

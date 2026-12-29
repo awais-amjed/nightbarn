@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../emoji_text.dart';
 import 'composer_add_button.dart';
 import 'composer_command_backdrop.dart';
 import 'composer_icon_button.dart';
@@ -14,7 +15,7 @@ import 'emoji_picker_popup.dart';
 /// nothing but what is passed to it — and because the bar it sits in has two
 /// contents (this, and the recording bar) that should be two things.
 class ComposerInputRow extends StatelessWidget {
-  final TextEditingController controller;
+  final EmojiTextEditingController controller;
   final FocusNode focusNode;
 
   /// Passed straight to [ComposerTextField] — see its doc.

@@ -53,6 +53,65 @@ void main() {
     });
   });
 
+  group('three asterisks are bold and italic', () {
+    test('round the same words', () {
+      expect(
+        parse('***both***').single,
+        const MarkupSpan('both', marks: {Marker.bold, Marker.italic}),
+      );
+    });
+
+    test('closing two runs at once', () {
+      final spans = parse('**bold *both*** after');
+      expect(spans.map((s) => s.text), ['bold ', 'both', ' after']);
+      expect(spans[1].marks, {Marker.bold, Marker.italic});
+    });
+
+    test('and a bold run beside asterisks of its own ends where it did', () {
+      final spans = parse('**a***b*');
+      expect(spans, [
+        const MarkupSpan('a', marks: {Marker.bold}),
+        const MarkupSpan('*b*'),
+      ]);
+    });
+  });
+
+  group('where each mark sits', () {
+    test('nested marks are placed in the whole text', () {
+      const text = r'a **b _c_** `d*` \*e*';
+      expect(
+        [
+          for (final r in markupRegions(text))
+            (
+              r.marker,
+              text.substring(r.start, r.end),
+              text.substring(r.contentStart, r.contentEnd),
+            ),
+        ],
+        [
+          (Marker.bold, '**b _c_**', 'b _c_'),
+          (Marker.italic, '_c_', 'c'),
+          (Marker.code, '`d*`', 'd*'),
+        ],
+      );
+    });
+
+    test('a fence keeps its line breaks, being what was typed', () {
+      const text = '```\na\n```';
+      final r = markupRegions(text).single;
+      expect(text.substring(r.contentStart, r.contentEnd), '\na\n');
+    });
+
+    test('none in ordinary text', () {
+      expect(markupRegions('2 * 3 snake_case ~ ok'), isEmpty);
+    });
+  });
+
+  test('as plain text, only the marks go', () {
+    expect(markupAsPlainText('**hi** _you_ 2 * 3 `a*`'), 'hi you 2 * 3 a*');
+    expect(markupAsPlainText('**unclosed'), '**unclosed');
+  });
+
   group('what must survive untouched', () {
     test('an unclosed delimiter is literal', () {
       expect(flat('**not bold'), '**not bold');

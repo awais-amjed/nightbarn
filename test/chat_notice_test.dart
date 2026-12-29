@@ -136,4 +136,18 @@ void main() {
       expect(ChatNotice.direct(author: 'noor', text: 'hi').mentioned, isFalse);
     });
   });
+
+  test(
+    'what only marks the words up is left out, and the mention still counts',
+    () {
+      final notice = ChatNotice.channel(
+        author: 'Alice',
+        channel: 'general',
+        text: '**hey @bob** it is `a*b`',
+        mentionable: const {'bob'},
+      );
+      expect(notice.body, 'hey @bob it is a*b');
+      expect(notice.mentioned, isTrue);
+    },
+  );
 }

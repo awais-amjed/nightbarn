@@ -1,8 +1,8 @@
-import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/constants.dart';
 import '../../../theme/theme_context.dart';
+import '../../find_render_editable.dart';
 
 /// Where a bot command sits in the composer's text: the verb, the argument,
 /// and what the verb says it wants (`BotCommands.shapeOf`).
@@ -86,7 +86,9 @@ class _ComposerCommandBackdropState extends State<ComposerCommandBackdrop> {
   void _measure() {
     final shape = widget.shape;
     final me = context.findRenderObject() as RenderBox?;
-    final editable = _findEditable(_field.currentContext?.findRenderObject());
+    final editable = findRenderEditable(
+      _field.currentContext?.findRenderObject(),
+    );
     final text = widget.controller.text;
     if (shape == null ||
         me == null ||
@@ -133,14 +135,6 @@ class _ComposerCommandBackdropState extends State<ComposerCommandBackdrop> {
       if (a[i] != b[i]) return false;
     }
     return true;
-  }
-
-  static RenderEditable? _findEditable(RenderObject? node) {
-    if (node == null) return null;
-    if (node is RenderEditable) return node;
-    RenderEditable? found;
-    node.visitChildren((child) => found ??= _findEditable(child));
-    return found;
   }
 
   @override

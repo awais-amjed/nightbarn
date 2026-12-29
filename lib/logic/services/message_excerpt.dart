@@ -1,6 +1,7 @@
 import '../../data/classes/attachment.dart';
 import '../../data/classes/chat_message.dart';
 import '../../data/text_cut.dart';
+import 'message_markup.dart';
 
 /// One line standing in for a whole message — what a reply quotes and what
 /// the phone's action sheet shows above the menu.
@@ -23,7 +24,11 @@ class MessageExcerpt {
   static String of(ChatMessage message) {
     if (message.isLocked) return 'Message you cannot open yet';
 
-    final text = _oneLine(message.text);
+    // A quote is drawn plain, so what marked the words up goes. A bot
+    // command's line is not markup and keeps every character.
+    final text = _oneLine(
+      message.isCommand ? message.text : markupAsPlainText(message.text),
+    );
     if (text.isNotEmpty) return _clip(text);
     if (message.attachments.isNotEmpty) return _forAttachments(message);
     if (message.panel != null) return 'Panel';

@@ -5,6 +5,7 @@ import '../../../../../data/constants.dart';
 import '../../../../../data/enums/notification_level.dart';
 import '../../../../../logic/services/conversation_time.dart';
 import '../../../../../logic/services/message_excerpt.dart';
+import '../../../../../logic/services/message_markup.dart';
 import '../../../../common/context_menu/context_menu_panel.dart';
 import '../../../../common/context_menu/context_menu_scope.dart';
 import '../../../../common/context_menu_region.dart';
@@ -131,9 +132,11 @@ class DmConversationTile extends StatelessWidget {
     final last = conversation.lastMessage;
     // A locked message says so, rather than leaving the line blank as if the
     // conversation had nothing in it.
-    final preview = last != null && last.isLocked
+    final preview = last == null
+        ? null
+        : last.isLocked
         ? MessageExcerpt.of(last)
-        : last?.text;
+        : markupAsPlainText(last.text);
     final compact = context.layoutMode.isCompact;
     final sentAt = last?.sentAt;
 

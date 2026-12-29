@@ -87,17 +87,20 @@ TextStyle? _styleFor(
   if (mention != null && mentionable.contains(mention.toLowerCase())) {
     return mentionStyle(base, theme);
   }
-  if (span.marks.isEmpty) return null;
-
-  return base.copyWith(
-    fontWeight: span.marks.contains(Marker.bold) ? FontWeight.w700 : null,
-    fontStyle: span.marks.contains(Marker.italic) ? FontStyle.italic : null,
-    decoration: span.marks.contains(Marker.strike)
-        ? TextDecoration.lineThrough
-        : null,
-    decorationColor: theme.textTertiary,
-  );
+  return span.marks.isEmpty ? null : markStyle(span.marks, base, theme);
 }
+
+/// [base] with [marks] on it: how a message draws them, and how the field it
+/// is typed in does.
+TextStyle markStyle(Set<Marker> marks, TextStyle base, ThemeState theme) =>
+    base.copyWith(
+      fontWeight: marks.contains(Marker.bold) ? FontWeight.w700 : null,
+      fontStyle: marks.contains(Marker.italic) ? FontStyle.italic : null,
+      decoration: marks.contains(Marker.strike)
+          ? TextDecoration.lineThrough
+          : null,
+      decorationColor: theme.textTertiary,
+    );
 
 TextStyle _codeStyle(TextStyle base, ThemeState theme) => base.copyWith(
   fontFamily: AppText.mono,

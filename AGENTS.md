@@ -267,8 +267,14 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   `MouseRegion(cursor: SystemMouseCursors.click)` (`test/clickable_cursor_test.dart`).
 - **Every text field gets the app's right-click menu.** A raw `TextField` or `SelectableText`
   passes `contextMenuBuilder: TextFieldContextMenu.builder` as its first argument (`AppTextField`
-  already does), or `TextFieldContextMenu.pasting(...)` where Paste can attach more than text
+  already does), or `TextFieldContextMenu.message(...)` where a message is written, whose Paste can
+  attach more than text and whose phone toolbar has the formatting
   (`test/text_field_menu_test.dart`).
+- **A field a message is written in is an `EmojiTextEditingController` inside a `MarkupField`**
+  (the composer, a message being edited): the formatting keys, the bar over a selection, and marks
+  drawn as they are typed. What a mark is comes from `message_markup.dart` alone, for the field and
+  the sent message both. A place that shows a message's words on one plain line (a quote, a
+  notification, the DM list) takes them through `markupAsPlainText`.
 - **Shared UI to reuse before hand-rolling:** `AppPanel` (a floating panel), `CanvasBackdrop`
   (the lit ground), `NavRow` (any navigable sidebar row), `NavButton` (a sidebar button to a
   place, with a line under its name), `SquircleAvatar` (the initial alone) / `UserAvatar` (a

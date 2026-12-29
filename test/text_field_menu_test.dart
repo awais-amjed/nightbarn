@@ -139,10 +139,13 @@ void main() {
       tester,
       TextField(
         controller: controller,
-        contextMenuBuilder: TextFieldContextMenu.pasting(() async {
-          asked++;
-          return true;
-        }),
+        contextMenuBuilder: TextFieldContextMenu.message(
+          takeClipboard: () async {
+            asked++;
+            return true;
+          },
+          onMark: (_) {},
+        ),
       ),
     );
     await rightClick(tester, find.byType(TextField));

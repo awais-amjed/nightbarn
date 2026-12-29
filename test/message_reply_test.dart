@@ -111,6 +111,10 @@ void main() {
   });
 
   group('MessageExcerpt', () {
+    test('leaves out what only marks the words up', () {
+      expect(MessageExcerpt.of(msg(text: '**hi** _you_')), 'hi you');
+    });
+
     test('collapses a message to one line', () {
       expect(MessageExcerpt.of(msg(text: 'a\n\nb   c')), 'a b c');
     });

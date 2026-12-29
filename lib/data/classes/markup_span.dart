@@ -9,6 +9,20 @@ library;
 /// A formatting mark applied to a stretch of text.
 enum Marker { bold, italic, strike, code }
 
+/// Where one mark sits in the text as typed: `**bold**` from its first
+/// asterisk to its last, and the words between them.
+///
+/// What a field needs to draw a mark while it is being typed, and to take one
+/// off again; a sent message is drawn from [MarkupSpan]s, which have let go of
+/// the characters.
+typedef MarkupRegion = ({
+  Marker marker,
+  int start,
+  int contentStart,
+  int contentEnd,
+  int end,
+});
+
 /// One stretch of a message body that renders with a single set of marks.
 class MarkupSpan {
   final String text;
