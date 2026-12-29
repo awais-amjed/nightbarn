@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,6 +65,11 @@ class _CreateServerModalState extends State<CreateServerModal> {
   /// The address warned of ([unprotectedWarning]), which the next press
   /// goes on with. Null again once the address is edited.
   String? _warnedOf;
+
+  /// How long the button waits once the warning is up. It is the button just
+  /// pressed, so a double-click went on past a warning nobody had seen.
+  static const _warningHold = Duration(seconds: 1);
+  Timer? _warningTimer;
   final _warningKey = GlobalKey();
 
   /// The form is spent once the server exists; what is left is its account.
@@ -77,8 +84,13 @@ class _CreateServerModalState extends State<CreateServerModal> {
           _apiKeyCtrl.text.trim().isNotEmpty &&
           _secretKeyCtrl.text.trim().isNotEmpty;
 
+  /// The warning came up a moment ago ([_warningHold]).
+  bool get _warningJustShown =>
+      _warnedOf != null && (_warningTimer?.isActive ?? false);
+
   @override
   void dispose() {
+    _warningTimer?.cancel();
     _nameCtrl.dispose();
     _supabaseUrlCtrl.dispose();
     _setupSecretCtrl.dispose();
@@ -89,13 +101,15 @@ class _CreateServerModalState extends State<CreateServerModal> {
   }
 
   Future<void> _submit() async {
-    if (!_canSubmit) return;
+    if (!_canSubmit || _warningJustShown) return;
     final created = _created;
     if (created != null) return _makeAccount(created);
 
     final supabaseUrl = _supabaseUrlCtrl.text.trim();
     // Before the service key is sent there.
     if (isUnprotectedAddress(supabaseUrl) && _warnedOf != supabaseUrl) {
+      _warningTimer?.cancel();
+      _warningTimer = Timer(_warningHold, () => setState(() {}));
       setState(() => _warnedOf = supabaseUrl);
       // The form scrolls, and the button pressed is not beside the field.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -303,7 +317,9 @@ class _CreateServerModalState extends State<CreateServerModal> {
               : _warnedOf != null
               ? 'Create anyway'
               : 'Create server',
-          onPressed: _canSubmit && !_isLoading ? _submit : null,
+          onPressed: _canSubmit && !_isLoading && !_warningJustShown
+              ? _submit
+              : null,
           isLoading: _isLoading,
         ),
       ],

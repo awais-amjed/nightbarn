@@ -90,17 +90,18 @@ mixin _VaultIdentityMixin on Cubit<VaultState> {
   /// already has it, so it is not asked again. It changes nothing a server
   /// checks: `register_user` reads the code for itself.
   ///
-  /// [unprotectedOk] once the person has read [unprotectedWarning] and gone
-  /// on. Without it nothing is signed in to at an [isUnprotectedAddress]: the
-  /// keys come from the host alone, so whoever answers there gets a sign-in
-  /// that is good on the `https` server of that name.
+  /// [warnedOf] holds the addresses whose [unprotectedWarning] the person has
+  /// read and gone on from. Nothing is signed in to at any other
+  /// [isUnprotectedAddress]: the keys come from the host alone, so whoever
+  /// answers there gets a sign-in that is good on the `https` server of that
+  /// name.
   Future<JoinOutcome> registerOnServer({
     required String supabaseUrl,
     required String inviteCode,
     required String username,
     required String displayName,
     ResolvedInvite? invite,
-    bool unprotectedOk = false,
+    Set<String> warnedOf = const {},
   }) async {
     try {
       // 1. Resolve the invite to its server id BEFORE deriving the identity:
@@ -126,7 +127,7 @@ mixin _VaultIdentityMixin on Cubit<VaultState> {
         return _failed(resolved.error ?? 'Invalid invite');
       }
       Future<JoinOutcome> joinAt(String url, {required bool withPass}) async =>
-          !unprotectedOk && isUnprotectedAddress(url)
+          isUnprotectedAddress(url) && !warnedOf.contains(url)
           ? _failed(unprotectedAddressText)
           : await _joinAt(
               url,

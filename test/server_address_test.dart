@@ -116,10 +116,9 @@ void main() {
     );
 
     test("is the link's own address", () {
-      expect(
-        invite('http://chat.example.com:8000').unprotectedAddress,
+      expect(invite('http://chat.example.com:8000').unprotectedAddresses, {
         'http://chat.example.com:8000',
-      );
+      });
     });
 
     test('is the address the server sends the join to', () {
@@ -127,19 +126,19 @@ void main() {
         invite(
           'https://chat.example.com',
           joinUrl: 'http://other.example',
-        ).unprotectedAddress,
-        'http://other.example',
+        ).unprotectedAddresses,
+        {'http://other.example'},
       );
     });
 
     test('is nothing on https or a private network', () {
-      expect(invite('https://chat.example.com').unprotectedAddress, isNull);
+      expect(invite('https://chat.example.com').unprotectedAddresses, isEmpty);
       expect(
         invite(
           'http://192.168.1.6:18000',
           joinUrl: 'https://chat.example.com',
-        ).unprotectedAddress,
-        isNull,
+        ).unprotectedAddresses,
+        isEmpty,
       );
     });
   });

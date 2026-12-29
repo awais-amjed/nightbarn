@@ -1209,9 +1209,9 @@ joining is still the person's to press. The keys a person has on a server come
 from its host alone (§1), so whoever answers at that name gets their sign-in,
 and at plain `http` anybody on the way can answer. The app says so before it joins
 or creates a server at one outside a private network (`isUnprotectedAddress`,
-`unprotectedWarning`), the link's address or the one the server sends the join to,
-and leaves going on to the person; `VaultCubit.registerOnServer` signs in at none
-nobody was warned of. This was a refusal for a day (Dec 29 2026), which also shut
+`unprotectedWarning`), the link's address and the one the server sends the join to,
+and leaves going on to the person; `VaultCubit.registerOnServer` is told which
+addresses they were warned of and signs in at no other. This was a refusal for a day (Dec 29 2026), which also shut
 out private networks under names of their own. The Join window names a port or an
 `http` that sets an address apart. A server already joined is not checked again. A link never signs anybody
 in to a central account (`centralAuthOptions`): an `access_token` in a link would be

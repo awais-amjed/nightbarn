@@ -86,8 +86,9 @@ class _JoinServerModalState extends State<JoinServerModal> {
   /// asked central for a pass before the note saying it would had shown.
   bool _askingAccount = false;
 
-  /// The address the form warns of, if there is one to warn of.
-  String? get _unprotected => (_answered ?? widget.invite).unprotectedAddress;
+  /// The addresses the form warns of, if there are any to warn of.
+  Set<String> get _unprotected =>
+      (_answered ?? widget.invite).unprotectedAddresses;
 
   bool get _canSubmit =>
       ServerUsername.isValid(_usernameCtrl.text) &&
@@ -150,7 +151,7 @@ class _JoinServerModalState extends State<JoinServerModal> {
       username: _usernameCtrl.text.trim(),
       displayName: _displayNameCtrl.text.trim(),
       invite: _answered,
-      unprotectedOk: _unprotected != null,
+      warnedOf: _unprotected,
     );
 
     if (!result.success) {
@@ -245,11 +246,11 @@ class _JoinServerModalState extends State<JoinServerModal> {
                 kind: MessageBannerKind.error,
               ),
             ),
-          if (unprotected != null)
+          for (final address in unprotected)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: MessageBanner(
-                message: unprotectedWarning(unprotected),
+                message: unprotectedWarning(address),
                 kind: MessageBannerKind.caution,
               ),
             ),
@@ -303,7 +304,7 @@ class _JoinServerModalState extends State<JoinServerModal> {
             onChanged: (_) => setState(() => _error = null),
             // Not past a warning: both names may be filled in already, and
             // Enter would then join before it had been read.
-            onEditingComplete: _canSubmit && !_isLoading && unprotected == null
+            onEditingComplete: _canSubmit && !_isLoading && unprotected.isEmpty
                 ? _submit
                 : null,
           ),
@@ -320,7 +321,7 @@ class _JoinServerModalState extends State<JoinServerModal> {
         AppButton(
           label: _isLoading
               ? 'Joining…'
-              : unprotected != null
+              : unprotected.isNotEmpty
               ? 'Join anyway'
               : 'Join server',
           onPressed: _canSubmit && !_isLoading && !_askingAccount

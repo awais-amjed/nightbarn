@@ -48,8 +48,8 @@ class _CentralDms extends Cubit<CentralDmState> implements CentralDmCubit {
 class _Vault extends Cubit<VaultState> implements VaultCubit {
   _Vault() : super(const VaultState());
 
-  /// Whether each join was told the person had been warned.
-  final joins = <bool>[];
+  /// The addresses each join was told the person had been warned of.
+  final joins = <Set<String>>[];
 
   @override
   Future<JoinOutcome> registerOnServer({
@@ -58,9 +58,9 @@ class _Vault extends Cubit<VaultState> implements VaultCubit {
     required String username,
     required String displayName,
     ResolvedInvite? invite,
-    bool unprotectedOk = false,
+    Set<String> warnedOf = const {},
   }) async {
-    joins.add(unprotectedOk);
+    joins.add(warnedOf);
     return (
       success: false,
       error: 'Refused',
@@ -140,6 +140,7 @@ void main() {
     await pump(
       tester,
       JoinServerModal(
+        key: ValueKey(url),
         invite: ResolvedInvite(
           serverUrl: url,
           inviteCode: 'abc',
@@ -172,7 +173,9 @@ void main() {
 
     await tester.tap(find.text('Join anyway'));
     await tester.pumpAndSettle();
-    expect(vault.joins, [true]);
+    expect(vault.joins, [
+      {url},
+    ]);
   });
 
   testWidgets("a join warns of the server's own address too", (tester) async {
@@ -183,6 +186,23 @@ void main() {
     expect(find.text('Join anyway'), findsOneWidget);
   });
 
+  testWidgets('a join warns of both addresses when neither is protected', (
+    tester,
+  ) async {
+    const link = 'http://chat.example.com';
+    const own = 'http://own.example';
+    await join(tester, link, joinUrl: own);
+
+    expect(find.text(unprotectedWarning(link)), findsOneWidget);
+    expect(find.text(unprotectedWarning(own)), findsOneWidget);
+
+    await tester.tap(find.text('Join anyway'));
+    await tester.pumpAndSettle();
+    expect(vault.joins, [
+      {link, own},
+    ]);
+  });
+
   testWidgets('a join on a private network or https has no warning', (
     tester,
   ) async {
@@ -190,11 +210,12 @@ void main() {
       await join(tester, url);
       expect(find.text(unprotectedWarning(url)), findsNothing);
       expect(find.text('Join anyway'), findsNothing);
-    }
 
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    expect(vault.joins, [false]);
+      vault.joins.clear();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(vault.joins, [<String>{}], reason: url);
+    }
   });
 
   testWidgets('making a server warns before its key is sent, once for an '
@@ -218,7 +239,10 @@ void main() {
     await fill('Secret key', 'secret');
     await tester.pump();
 
+    // A second click straight after, before the warning can have been read.
     await tester.tap(find.text('Create server').last);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Create anyway'));
     await tester.pumpAndSettle();
     expect(find.text(unprotectedWarning(url)), findsOneWidget);
     expect(repository.created, isEmpty);
@@ -231,6 +255,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.created, isEmpty);
 
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('Create anyway'));
     await tester.pumpAndSettle();
     expect(repository.created, ['http://other.example']);

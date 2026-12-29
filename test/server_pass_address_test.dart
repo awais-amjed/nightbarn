@@ -45,14 +45,14 @@ void main() {
 
   Future<({bool success, String? error, String? serverUrl})> join(
     String link, {
-    bool unprotectedOk = false,
+    Set<String> warnedOf = const {},
   }) async {
     final result = await vault.registerOnServer(
       supabaseUrl: link,
       inviteCode: code,
       username: 'cara',
       displayName: 'Cara',
-      unprotectedOk: unprotectedOk,
+      warnedOf: warnedOf,
     );
     return (
       success: result.success,
@@ -179,7 +179,7 @@ void main() {
     expect(vault.signedInAt, isEmpty);
     expect(servers.registers, isEmpty);
 
-    final warned = await join(link, unprotectedOk: true);
+    final warned = await join(link, warnedOf: {link});
 
     expect(warned.success, isTrue, reason: warned.error);
     expect(servers.registers, [(link, null)]);
@@ -202,10 +202,28 @@ void main() {
     expect(unwarned.error, unprotectedAddressText);
     expect(vault.signedInAt, isEmpty);
 
-    final warned = await join(link, unprotectedOk: true);
+    final warned = await join(link, warnedOf: {own});
 
     expect(warned.success, isTrue, reason: warned.error);
     expect(warned.serverUrl, own);
+  });
+
+  test('a yes to one unprotected address is not a yes to another', () async {
+    const link = 'http://rift.example';
+    const own = 'http://own.example';
+    for (final origin in [link, own]) {
+      servers.invite[origin] = {
+        'server_id': serverId,
+        'needs_account': true,
+        'public_url': own,
+      };
+    }
+
+    final result = await join(link, warnedOf: {link});
+
+    expect(result.success, isFalse);
+    expect(result.error, unprotectedAddressText);
+    expect(vault.signedInAt, isEmpty);
   });
 
   test('an invite the join form has read is not asked again, and its key '

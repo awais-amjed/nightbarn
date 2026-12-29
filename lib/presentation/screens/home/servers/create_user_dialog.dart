@@ -66,7 +66,7 @@ class _CreateUserDialogState extends State<CreateUserDialog> {
       username: _usernameCtrl.text.trim(),
       displayName: _displayNameCtrl.text.trim(),
       // The page that made the server warned of its address.
-      unprotectedOk: true,
+      warnedOf: {widget.supabaseUrl},
     );
 
     if (!mounted) return;
