@@ -147,7 +147,10 @@ class MarkupEdit {
     List<MarkupRegion> regions,
   ) {
     for (final region in regions.reversed) {
-      final typing = caret >= region.contentStart && caret <= region.contentEnd;
+      // Past its opening mark, as long as the closing one: a code block's
+      // language comes after that, and nothing is marked up in it either.
+      final opened = region.start + region.end - region.contentEnd;
+      final typing = caret >= opened && caret <= region.contentEnd;
       if (region.marker == marker && typing) {
         return _value(text, region.end, region.end);
       }
@@ -293,7 +296,7 @@ class MarkupEdit {
     var kept = whole
         ? text.substring(region.contentStart, region.contentEnd)
         : text.substring(from, to);
-    if (whole && open == '```') {
+    if (whole && close == '```') {
       kept = kept.replaceAll(RegExp(r'^\n|\n$'), '');
     }
     final at = region.start + left.length;

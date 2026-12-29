@@ -279,7 +279,7 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   older message is edited (`MessageEditScope`), until the caret is in the composer. What a mark is comes from `message_markup.dart` alone, and what makes a
   line an item from `markup_blocks.dart`, for the field and the sent message both. A colour behind
   words that can be selected is a tint, never solid: the selection is painted under it. A message
-  shown whole is a `MessageMarkupBody`, where a code block is a box with a Copy button; one cut to
+  shown whole is a `MessageMarkupBody`, where a code block is a box with a Copy button (without the language it names, "```js"); one cut to
   a few lines, a `messageMarkupSpan`; a place that shows its words on one plain line (a quote, a
   notification, the DM list) takes them through `markupAsPlainText`.
 - **Whatever reads or draws a message does it in time that grows with its length, no faster.** Its

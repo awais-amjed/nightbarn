@@ -218,7 +218,7 @@ void _parse(
       regions?.add((
         marker: Marker.code,
         start: base + i,
-        contentStart: base + i + fence.token,
+        contentStart: base + i + fence.token + fence.language,
         contentEnd: base + fence.end - fence.token,
         end: base + fence.end,
       ));
@@ -285,8 +285,25 @@ class _Match {
   /// How many characters the delimiter is, at either end.
   final int token;
   final Marker? marker;
-  const _Match(this.text, this.end, this.token, [this.marker]);
+
+  /// How long the word after a fence is, where it names the code's language.
+  final int language;
+  const _Match(
+    this.text,
+    this.end,
+    this.token, {
+    this.marker,
+    this.language = 0,
+  });
 }
+
+/// The `js` in "```js": one word that begins with a letter, alone on the line
+/// the fence opens, with code under it. It says what the code is written in,
+/// for apps that colour it. Anything else there is code, and so is the word
+/// when nothing follows it: a message is never empty for having been read.
+final RegExp _language = RegExp(
+  r'([A-Za-z][A-Za-z0-9_+#.-]{0,19}[ \t]*)\n(?=[\s>]*[^\s>])',
+);
 
 /// A fenced block or an inline code span starting at [i], or null.
 _Match? _codeSpan(String s, int i) {
@@ -295,10 +312,14 @@ _Match? _codeSpan(String s, int i) {
     final close = s.indexOf(fence, i + fence.length);
     if (close < 0) continue; // unclosed: it is a literal backtick
     var text = s.substring(i + fence.length, close);
-    // A fenced block usually arrives with newlines hugging the fences, and a
-    // leading blank line in the rendered box looks like a bug.
-    if (fence == '```') text = text.replaceAll(RegExp(r'^\n|\n$'), '');
-    return _Match(text, close + fence.length, fence.length);
+    var language = 0;
+    if (fence == '```') {
+      language = _language.matchAsPrefix(text)?.group(1)!.length ?? 0;
+      // A fenced block usually arrives with newlines hugging the fences, and a
+      // leading blank line in the rendered box looks like a bug.
+      text = text.substring(language).replaceAll(RegExp(r'^\n|\n$'), '');
+    }
+    return _Match(text, close + fence.length, fence.length, language: language);
   }
   return null;
 }
@@ -318,7 +339,7 @@ _Match? _markedSpan(String s, int i, Set<Marker> marks, _Closers closers) {
       s.substring(from, close),
       close + token.length,
       token.length,
-      marker,
+      marker: marker,
     );
   }
   return null;

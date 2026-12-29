@@ -12,7 +12,8 @@ import 'package:equatable/equatable.dart';
 enum Marker { bold, italic, strike, code, spoiler }
 
 /// Where one mark sits in the text as typed: `**bold**` from its first
-/// asterisk to its last, and the words between them.
+/// asterisk to its last, and the words between them. The language a code block
+/// names ("```js") belongs to its opening, not to the code.
 ///
 /// What a field needs to draw a mark while it is being typed, and to take one
 /// off again; a sent message is drawn from [MarkupSpan]s, which have let go of

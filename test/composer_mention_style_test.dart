@@ -45,11 +45,11 @@ void main() {
     ], reason: 'a name nobody picked is not lit up');
   });
 
-  testWidgets('the marks of a list and a quote are drawn faint', (
+  testWidgets('the marks of a list, a quote and a code block are drawn faint', (
     tester,
   ) async {
     final controller = EmojiTextEditingController()
-      ..text = 'a\n- b **c** ||e||\n> d';
+      ..text = 'a\n- b **c** ||e||\n> d\n```js\nf\n```';
     addTearDown(controller.dispose);
     late TextSpan span;
     late ThemeState theme;
@@ -85,5 +85,8 @@ void main() {
     expect(colours['||'], theme.textQuaternary);
     expect(colours['e'], theme.textPrimary);
     expect(colours['d'], theme.textPrimary);
+    // The language is not shown once sent, so it looks like the fence.
+    expect(colours['```js'], theme.textQuaternary);
+    expect(colours['\nf\n'], theme.textPrimary);
   });
 }

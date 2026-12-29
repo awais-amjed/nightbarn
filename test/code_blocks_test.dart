@@ -26,10 +26,19 @@ void main() {
     expect(cut('```\n- a\n```\n- b'), [(code, '- a'), (BlockKind.bullet, 'b')]);
   });
 
+  test("a block's language is not in the box", () {
+    expect(cut('run:\n```js\nlet a;\n```\nok'), [
+      (plain, 'run:'),
+      (code, 'let a;'),
+      (plain, 'ok'),
+    ]);
+  });
+
   test('each piece knows where it is in the message', () {
-    const text = '- a\nrun ```ls``` ok';
-    for (final block in withCodeBlocks(markupBlocks(text)).skip(1)) {
-      expect(text.substring(block.contentStart, block.end), block.text);
+    for (final text in ['- a\nrun ```ls``` ok', '- a\n```js\nx\n```']) {
+      for (final block in withCodeBlocks(markupBlocks(text)).skip(1)) {
+        expect(text.substring(block.contentStart, block.end), block.text);
+      }
     }
   });
 

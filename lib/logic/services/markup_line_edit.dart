@@ -101,6 +101,7 @@ class MarkupLineEdit {
       ]);
     }
     var TextSelection(:start, :end) = value.selection;
+    final languages = <(int, int)>[];
     if (start != end) {
       // An item's own mark goes into the code with it, not half of it.
       final lines = _touched(value);
@@ -111,12 +112,17 @@ class MarkupLineEdit {
         if (!_isFence(r) || r.end <= start || r.start >= end) continue;
         start = math.min(start, r.start);
         end = math.max(end, r.end);
+        languages.add((r.start + 3, r.contentStart));
       }
     }
     final before = start == 0 || text[start - 1] == '\n' ? '' : '\n';
     final after = end == text.length || text[end] == '\n' ? '' : '\n';
     final open = '$before```\n';
-    final code = text.substring(start, end).replaceAll(_fenceMarks, '');
+    var code = text.substring(start, end);
+    for (final (from, to) in languages.reversed) {
+      code = code.replaceRange(from - start, to - start, '');
+    }
+    code = code.replaceAll(_fenceMarks, '');
     return TextEditingValue(
       text: text.replaceRange(start, end, '$open$code\n```$after'),
       selection: TextSelection(
@@ -168,7 +174,7 @@ class MarkupLineEdit {
   }
 
   static bool _isFence(MarkupRegion r) =>
-      r.marker == Marker.code && r.contentStart - r.start == 3;
+      r.marker == Marker.code && r.end - r.contentEnd == 3;
 
   /// The two fences of a block, with the line each has to itself.
   static final RegExp _fenceMarks = RegExp(
@@ -189,7 +195,8 @@ class MarkupLineEdit {
     final TextSelection(:isValid, :start, :end) = value.selection;
     if (!isValid) return null;
     for (final r in markupRegions(value.text)) {
-      if (_isFence(r) && start >= r.contentStart && end <= r.contentEnd) {
+      // From the fence itself: a caret in the language it names is in it too.
+      if (_isFence(r) && start >= r.start + 3 && end <= r.contentEnd) {
         return r;
       }
     }

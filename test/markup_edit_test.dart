@@ -96,6 +96,9 @@ void main() {
 
     test('a fence goes with its line breaks', () {
       expect(press('```\n[a\nb]\n```', Marker.code), '[a\nb]');
+      expect(press('```js\n[a\nb]\n```', Marker.code), '[a\nb]');
+      expect(press('```[js]\na\n```', Marker.bold), '```[js]\na\n```');
+      expect(press('```j|s\na\n```', Marker.bold), '```j|s\na\n```');
     });
   });
 

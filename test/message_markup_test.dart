@@ -102,6 +102,19 @@ void main() {
       expect(text.substring(r.contentStart, r.contentEnd), '\na\n');
     });
 
+    test("a block's language goes with its fence", () {
+      for (final text in ['```js\na\n```', '> ```js\n> a\n> ```']) {
+        final r = markupRegions(text).single;
+        expect(text.substring(r.start, r.contentStart), '```js');
+        expect(text.substring(r.contentEnd, r.end), '```');
+      }
+      // Nothing under it yet: what is sent now would show the word.
+      for (final text in ['```js\n```', '> ```js\n> ```']) {
+        final r = markupRegions(text).single;
+        expect(text.substring(r.start, r.contentStart), '```');
+      }
+    });
+
     test('none in ordinary text', () {
       expect(markupRegions('2 * 3 snake_case ~ ok'), isEmpty);
     });
@@ -212,6 +225,34 @@ void main() {
       final spans = parse('```\nline one\n```');
       expect(spans.single.text, 'line one');
       expect(spans.single.isCode, isTrue);
+    });
+
+    test("a word naming a block's language is not part of the code", () {
+      for (final word in ['js', 'C++', 'c#', 'objective-c', 'js ']) {
+        final spans = parse('```$word\na\nb\n```');
+        expect(spans.single.text, 'a\nb', reason: word);
+        expect(spans.single.marks, {Marker.code}, reason: word);
+      }
+      expect(parse('```js\r\na\r\n```').single.text, 'a');
+      expect(parse('> ```js\n> a\n> ```').last.text, 'a');
+      expect(markupAsPlainText('```js\na\n```'), 'a');
+    });
+
+    test('a first line that names no language stays', () {
+      for (final code in [
+        'js',
+        'let a;\nb',
+        '5\n6',
+        '-x\ny',
+        '${'a' * 21}\nb',
+        '\njs\na',
+      ]) {
+        final shown = code.replaceFirst(RegExp(r'^\n'), '');
+        expect(parse('```$code\n```').single.text, shown, reason: code);
+      }
+      // With no code under it, the word is all there is to show.
+      expect(parse('```js\n```').single.text, 'js');
+      expect(parse('`js\na`').single.text, 'js\na');
     });
 
     test('an unclosed backtick is a backtick', () {
@@ -403,6 +444,8 @@ void main() {
       'a.b-',
       'http:///',
       'http://a:b/',
+      '```a\n',
+      '```a\n > ```',
     ]) {
       final text = (unit * 12000).substring(0, 12000);
       final watch = Stopwatch()..start();

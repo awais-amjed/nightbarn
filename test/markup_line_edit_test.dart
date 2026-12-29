@@ -160,6 +160,7 @@ void main() {
       expect(code('[a\n```\nb\n```\nc]'), '```\n[a\nb\nc]\n```');
       expect(code('[a\n```\nb]\n```\nc'), '```\n[a\nb]\n```\nc');
       expect(code('```\na\n[b\n```\nc]'), '```\n[a\nb\nc]\n```');
+      expect(code('[a\n```js\nb\n```\nc]'), '```\n[a\nb\nc]\n```');
       expect(code('a[\n]b'), 'a\n```\n[\n]\n```\nb');
     });
     test('and takes the block off', () {
@@ -167,9 +168,14 @@ void main() {
       expect(code('x\n```\n[a\nb]\n```\ny'), 'x\n[a\nb]\ny');
       expect(code('```\n|\n```'), '|');
       expect(code('> ```\n> l|s\n> ```'), '> l|s');
+      expect(code('```js\nl|s\n```'), 'l|s');
+      expect(code('```j|s\nls\n```'), '|ls');
+      expect(code('> ```js\n> l|s\n> ```'), '> l|s');
     });
     test('is lit inside one, not inside `code`', () {
       expect(MarkupLineEdit.inCodeBlock(field('```\na|\n```')), isTrue);
+      expect(MarkupLineEdit.inCodeBlock(field('```js\na|\n```')), isTrue);
+      expect(MarkupLineEdit.inCodeBlock(field('```j|s\na\n```')), isTrue);
       expect(MarkupLineEdit.inCodeBlock(field('`a|`')), isFalse);
       expect(MarkupLineEdit.inCodeBlock(field('a|')), isFalse);
     });
