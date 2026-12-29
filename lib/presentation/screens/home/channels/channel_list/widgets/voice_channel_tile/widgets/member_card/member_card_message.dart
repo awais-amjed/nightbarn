@@ -3,17 +3,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:toastification/toastification.dart';
 
+import '../../../../../../../../../data/constants.dart';
 import '../../../../../../../../../logic/cubits/dm/dm_cubit.dart';
 import '../../../../../../../../../logic/helper_methods.dart';
+import '../../../../../../../../../logic/services/host_platform.dart';
 import '../../../../../../../../common/app_text_field.dart';
+import '../../../../../../../../common/chat/composer/composer_send_button.dart';
 
 /// A message box on the member card: a server DM to them, without leaving
 /// the call, or the stream being watched, for their conversation.
 ///
 /// Enter sends and Shift+Enter starts a new line, as in the composer. No
-/// send button: beside a box this small it read as clutter, and Enter is
-/// how the composer sends too. The words stay in the box until the server has the
-/// message, so a refusal loses nothing.
+/// send button on a computer: beside a box this small it read as clutter, and
+/// Enter is how the composer sends too. An on-screen keyboard's Enter is only
+/// ever a new line, so there it has one. The words stay in the box until the
+/// server has the message, so a refusal loses nothing.
 class MemberCardMessage extends StatefulWidget {
   final String userId;
   final String name;
@@ -88,6 +92,19 @@ class _MemberCardMessageState extends State<MemberCardMessage> {
         hint: 'Message ${widget.name}',
         minLines: 1,
         maxLines: 3,
+        trailing: HostPlatform.typesOnScreen
+            ? SizedBox(
+                height: K.fieldHeight,
+                child: Center(
+                  widthFactor: 1,
+                  child: ListenableBuilder(
+                    listenable: _controller,
+                    builder: (context, _) =>
+                        ComposerSendButton(enabled: _canSend, onPressed: _send),
+                  ),
+                ),
+              )
+            : null,
       ),
     );
   }

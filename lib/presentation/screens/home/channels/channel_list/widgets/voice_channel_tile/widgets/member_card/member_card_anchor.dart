@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,7 +69,8 @@ class MemberCardAnchor extends StatefulWidget {
   State<MemberCardAnchor> createState() => _MemberCardAnchorState();
 }
 
-class _MemberCardAnchorState extends State<MemberCardAnchor> {
+class _MemberCardAnchorState extends State<MemberCardAnchor>
+    with WidgetsBindingObserver {
   final _portal = OverlayPortalController();
 
   /// The sidebar's scroll, listened to while the card is open: the card is
@@ -87,13 +90,34 @@ class _MemberCardAnchorState extends State<MemberCardAnchor> {
   Rect? _anchor;
   bool _measureQueued = false;
 
+  /// What of the overlay the card keeps off: the keyboard and the system's
+  /// bars. Asked of the overlay, not of the row, whose page may have made
+  /// room for them already; and read rather than depended on, or every page
+  /// in the overlay would be built again with each step of the keyboard.
+  EdgeInsets _covered() {
+    final media = Overlay.of(
+      context,
+    ).context.getInheritedWidgetOfExactType<MediaQuery>()?.data;
+    if (media == null) return EdgeInsets.zero;
+    final bars = media.viewPadding;
+    return bars.copyWith(
+      bottom: math.max(bars.bottom, media.viewInsets.bottom),
+    );
+  }
+
+  /// The keyboard coming up or going, while the card is open.
+  @override
+  void didChangeMetrics() => setState(() {});
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scroll?.removeListener(_close);
     super.dispose();
   }
 
   void _close() {
+    WidgetsBinding.instance.removeObserver(this);
     _scroll?.removeListener(_close);
     _scroll = null;
     _anchor = null;
@@ -109,6 +133,7 @@ class _MemberCardAnchorState extends State<MemberCardAnchor> {
       // is not one of.
       context.read<ServerMembersCubit>().resolve([widget.userId]);
       _anchor = _rowIn();
+      WidgetsBinding.instance.addObserver(this);
       _portal.show();
     }
   }
@@ -171,7 +196,11 @@ class _MemberCardAnchorState extends State<MemberCardAnchor> {
         if (rect == null) return const SizedBox.shrink();
         return Positioned.fill(
           child: CustomSingleChildLayout(
-            delegate: MemberCardLayout(anchor: rect, side: side),
+            delegate: MemberCardLayout(
+              anchor: rect,
+              side: side,
+              covered: _covered(),
+            ),
             child: TapRegion(
               groupId: _tapGroup,
               onTapOutside: (_) => _close(),

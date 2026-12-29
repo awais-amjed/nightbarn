@@ -19,6 +19,7 @@ import 'package:rift/logic/cubits/server_members/server_members_cubit.dart';
 import 'package:rift/logic/cubits/share_about/share_about_cubit.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
 import 'package:rift/logic/cubits/voice_listeners/voice_listeners_cubit.dart';
+import 'package:rift/presentation/common/chat/composer/composer_send_button.dart';
 import 'package:rift/presentation/common/server_scope.dart';
 import 'package:rift/presentation/screens/home/channels/channel_list/widgets/voice_channel_tile/widgets/member_card/member_card.dart';
 import 'package:rift/presentation/screens/home/channels/channel_list/widgets/voice_channel_tile/widgets/member_card/member_card_anchor.dart';
@@ -470,6 +471,67 @@ void main() {
     expect(find.byTooltip('Server mute'), findsNothing);
   });
 
+  // An on-screen keyboard's Enter is a new line and never a key press, so
+  // there the box needs a button to send with.
+  testWidgets('on a phone a button sends the message', (tester) async {
+    await pump(tester, sharing: true);
+    await tester.tap(find.text('Alice'));
+    await tester.pumpAndSettle();
+
+    final send = find.byType(ComposerSendButton);
+    expect(send, findsOneWidget);
+    await tester.tap(send);
+    await tester.pump();
+    expect(dms.sent, isEmpty);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Message Alice'),
+      'nice stream',
+    );
+    await tester.pump();
+    await tester.tap(send);
+    await tester.pump();
+    expect(dms.sent, ['alice: nice stream']);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('on a computer Enter is enough, and there is no button', (
+    tester,
+  ) async {
+    await pump(tester, sharing: true);
+    await tester.tap(find.text('Alice'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ComposerSendButton), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+  testWidgets('the keyboard does not cover the message box', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(
+      tester,
+      sharing: true,
+      place: (row) => Align(alignment: Alignment.bottomCenter, child: row()),
+    );
+    await tester.tap(find.text('Alice'));
+    await tester.pumpAndSettle();
+    final box = find.widgetWithText(TextField, 'Message Alice');
+    await tester.showKeyboard(box);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(box).bottom, lessThanOrEqualTo(844 - 320));
+    expect(
+      tester.getRect(find.byType(MemberCard)).bottom,
+      lessThanOrEqualTo(844 - 320 - MemberCardLayout.margin),
+    );
+
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(MemberCard)).bottom, greaterThan(524));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
   group('from a members-sidebar row', () {
     testWidgets('a well opens it, and it finds their call and their share', (
       tester,
@@ -601,6 +663,28 @@ void main() {
       expect(at.dx, (390 - card.width) / 2);
       expect(at.dy, 132 + MemberCardLayout.gap / 2);
     });
+  });
+
+  test('the card keeps off what covers the window: a keyboard, the bars', () {
+    const covered = EdgeInsets.only(top: 40, bottom: 300);
+    const layout = MemberCardLayout(
+      anchor: Rect.fromLTWH(0, 700, 390, 32),
+      side: MemberCardSide.below,
+      covered: covered,
+    );
+    const phone = Size(390, 844);
+    const margin = MemberCardLayout.margin;
+    const card = Size(264, 300);
+    expect(
+      layout.getPositionForChild(phone, card).dy,
+      844 - 300 - 300 - margin,
+    );
+    expect(
+      layout.getConstraintsForChild(BoxConstraints.tight(phone)).maxHeight,
+      844 - 340 - margin * 2,
+    );
+    const tall = Size(264, 480);
+    expect(layout.getPositionForChild(phone, tall).dy, 40 + margin);
   });
 
   test('a stream asked for is forgotten with the call', () {
