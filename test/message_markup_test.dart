@@ -348,4 +348,51 @@ void main() {
       expect(spans.single.marks, {Marker.bold});
     });
   });
+
+  group('what closes a mark', () {
+    test('is not in code, nor behind a backslash', () {
+      expect(parse('||a `x||y` b||'), [
+        const MarkupSpan('a ', marks: {Marker.spoiler}),
+        const MarkupSpan('x||y', marks: {Marker.spoiler, Marker.code}),
+        const MarkupSpan(' b', marks: {Marker.spoiler}),
+      ]);
+      expect(parse(r'||a \|| b||').single.text, 'a || b');
+      expect(parse('**a `**` b**').first.marks, {Marker.bold});
+    });
+
+    test('is there all the same when a stray backtick pairs past it', () {
+      final spans = parse('||it`s|| and `code`');
+      expect(spans.first, const MarkupSpan('it`s', marks: {Marker.spoiler}));
+    });
+  });
+
+  // As long as a message can be, from somebody who wants to hold everybody's
+  // app up. Each took from a second to half a minute; now a few milliseconds.
+  test('no message takes long to read', () {
+    for (final unit in [
+      ' **a *** *',
+      '*a ',
+      '_a ',
+      '||a ',
+      '**a ~~b ||c _d ',
+      ' ||a`|| ||b ` ||',
+      'a.',
+      'a.b-',
+      'http:///',
+      'http://a:b/',
+    ]) {
+      final text = (unit * 12000).substring(0, 12000);
+      final watch = Stopwatch()..start();
+      parseMessageMarkup(text);
+      markupRegions(text);
+      expect(watch.elapsedMilliseconds, lessThan(1000), reason: unit);
+    }
+  });
+
+  test('a line ends the same whatever wrote it', () {
+    expect(
+      parse('> a\r\n>\r\n> b\r\n```\r\nx\r\n```'),
+      parse('> a\n>\n> b\n```\nx\n```'),
+    );
+  });
 }

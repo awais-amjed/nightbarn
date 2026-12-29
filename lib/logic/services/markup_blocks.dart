@@ -13,6 +13,11 @@ library;
 
 import '../../data/classes/markup_span.dart';
 
+/// [text] with every line ending as `\n`: what is pasted on Windows, or sent
+/// by a bot, may come with others, and a `\r` left on a line is part of it.
+String plainNewlines(String text) =>
+    text.contains('\r') ? text.replaceAll(RegExp(r'\r\n?'), '\n') : text;
+
 /// What makes a line an item: the mark, and the space that ends it.
 final RegExp _item = RegExp(r'(?:-|\d{1,3}\.|>) ');
 

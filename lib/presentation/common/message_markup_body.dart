@@ -29,8 +29,8 @@ class MessageMarkupBody extends StatefulWidget {
   final Map<String, String> displayNames;
   final GestureRecognizer Function(String url)? onLink;
 
-  /// The message the words are from, as they stand: its id, and another one
-  /// after an edit, which can move or change what a spoiler hides. Null for
+  /// The message the words are from, as they stand: `ChatMessage.wordsId`,
+  /// another one after an edit, which can move or change what a spoiler hides. Null for
   /// words that are no message, whose spoilers stay open while on screen.
   final String? spoilersOf;
 
@@ -68,6 +68,11 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
   static const double _quoteLineWidth = 3;
   static const double _quoteGap = 10;
   static const double _itemGap = 4;
+
+  /// More pieces than this are drawn as lines of one text, their marks as
+  /// typed. Each piece is a widget or several, and a message can hold
+  /// thousands: `- a` over and over took seconds to lay out.
+  static const int _mostPieces = 200;
 
   final _ItemsSelection _selection = _ItemsSelection();
 
@@ -114,11 +119,14 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
 
   @override
   Widget build(BuildContext context) {
-    final blocks = withCodeBlocks(markupBlocks(widget.text));
+    final lines = markupBlocks(plainNewlines(widget.text));
+    final blocks = withCodeBlocks(lines);
     if (blocks.every((block) => block.kind == BlockKind.plain)) {
       return _text(blocks, last: true);
     }
     final runs = _runs(blocks);
+    if (runs.length > _mostPieces) return _text(lines, last: true, marks: true);
+    final markWidth = _markWidth(blocks);
     _selection.runs = runs;
     return SelectionContainer(
       delegate: _selection,
@@ -130,6 +138,7 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
             _run(
               run,
               first: i == 0,
+              markWidth: markWidth,
               next: i + 1 < runs.length ? runs[i + 1] : null,
             ),
           // Nothing goes in a code block that is not its code.
@@ -159,6 +168,7 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
   Widget _run(
     List<MarkupBlock> run, {
     required bool first,
+    required double markWidth,
     required List<MarkupBlock>? next,
   }) {
     final theme = context.theme;
@@ -201,7 +211,7 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              width: _markWidth(),
+              width: markWidth,
               child: SelectionContainer.disabled(
                 child: MessageListMark(run.single, base: widget.base),
               ),
@@ -218,8 +228,8 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
 
   /// One width for every item in the message, so their words line up: enough
   /// for its longest number.
-  double _markWidth() {
-    final digits = markupBlocks(widget.text)
+  double _markWidth(List<MarkupBlock> blocks) {
+    final digits = blocks
         .where((block) => block.kind == BlockKind.numbered)
         .fold(
           1,
@@ -228,10 +238,17 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
     return MessageListMark.widthFor(context, digits);
   }
 
-  Widget _text(List<MarkupBlock> blocks, {required bool last}) {
+  /// [marks] says to write what makes a line an item in front of it.
+  Widget _text(
+    List<MarkupBlock> blocks, {
+    required bool last,
+    bool marks = false,
+  }) {
     final spans = [
       for (final (i, block) in blocks.indexed) ...[
         if (i > 0) const MarkupSpan('\n'),
+        if (marks && block.kind != BlockKind.plain)
+          MarkupSpan('${block.mark} '),
         ...parseBlockMarkup(block),
       ],
     ];

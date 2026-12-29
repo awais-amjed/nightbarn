@@ -376,6 +376,30 @@ void main() {
       expect(covered(piece(tester, 'one')), isTrue);
     });
 
+    testWidgets('is one button to a screen reader, with a name', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await host(tester, 'it ||so **b** 🎉|| ok', width: 600);
+      final buttons = <String>[];
+      void visit(SemanticsNode node) {
+        if (node.getSemanticsData().hasAction(SemanticsAction.tap)) {
+          buttons.add(node.label);
+        }
+        node.visitChildren((child) {
+          visit(child);
+          return true;
+        });
+      }
+
+      visit(tester.getSemantics(find.byType(MarkupBars)));
+      expect(buttons, ['Spoiler']);
+      await tapWords(tester, 'b');
+      await tester.pump();
+      expect(covered(piece(tester, 'so ')), isFalse);
+      handle.dispose();
+    });
+
     testWidgets('is covered again once the message is edited', (tester) async {
       await host(tester, '||one||');
       await tapWords(tester, 'one');
@@ -384,6 +408,20 @@ void main() {
       await host(tester, '||two||');
       expect(covered(piece(tester, 'two')), isTrue);
     });
+  });
+
+  testWidgets('thousands of items are lines of one text', (tester) async {
+    for (final (unit, line) in [('- a\n', '- a'), ('```a```\n', 'a')]) {
+      await host(tester, unit * 1500, trailing: const TextSpan(text: ' end'));
+      expect(find.byType(RichText), findsOneWidget);
+      expect(
+        find.textContaining('$line\n$line\n', findRichText: true),
+        findsOneWidget,
+      );
+    }
+    await host(tester, '- ||x||\n' * 1500);
+    final p = tester.renderObject<RenderParagraph>(find.byType(RichText));
+    expect(p.text.toPlainText(), startsWith('- Spoiler\n- Spoiler'));
   });
 
   testWidgets('what follows the text follows the last item', (tester) async {

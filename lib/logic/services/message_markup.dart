@@ -24,12 +24,14 @@
 /// a running app.
 library;
 
+import 'dart:typed_data';
+
 import '../../data/classes/markup_span.dart';
 import 'link_tlds.dart';
 import 'markup_blocks.dart';
 
 export '../../data/classes/markup_span.dart';
-export 'markup_blocks.dart' show markupBlocks;
+export 'markup_blocks.dart' show markupBlocks, plainNewlines;
 
 /// Longest first, so `**` is never read as two `*`.
 const List<(String, Marker)> _delimiters = [
@@ -48,19 +50,30 @@ const Set<String> _escapable = {'*', '_', '~', '`', '|', '@', r'\'};
 ///
 /// Liberal on purpose — resolution happens later. Matching narrowly here would
 /// mean a name this parser had never heard of silently losing its highlight.
-final RegExp _mention = RegExp(r'^@([A-Za-z0-9_.-]{1,32})');
+final RegExp _mention = RegExp(r'@([A-Za-z0-9_.-]{1,32})');
 
 /// An address with its scheme: `http(s)://` and whatever follows, short of a
 /// `||`, which no address holds and which hides what comes after it.
 final RegExp _schemed = RegExp(
-  r'''^https?://(?:(?!\|\|)[^\s<>"'])+''',
+  r'''https?://(?:(?!\|\|)[^\s<>"'])+''',
   caseSensitive: false,
 );
 
+/// The host in one, as far as a host can run, and what ends a sentence after
+/// it. Looked at first: an address without a good one is no link however long
+/// it goes on, and `http:///http:///…` went on from every one of them.
+final RegExp _schemedHost = RegExp(
+  r'''https?://(?:(?!\|\|)[^\s<>"'/?#]){1,300}''',
+  caseSensitive: false,
+);
+final RegExp _sentenceEnd = RegExp(r'[.,;:!?)\]}]+$');
+
 /// A bare address: `www.` or a dotted host, then an optional port and path.
-/// The last label is checked against [linkTopLevelDomains] afterwards.
+/// The last label is checked against [linkTopLevelDomains] afterwards. No host
+/// is longer than this allows, and without an end to it `a.a.a.a…` was read to
+/// its last letter from every one of them.
 final RegExp _bare = RegExp(
-  r'''^(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d{2,5})?(?:/(?:(?!\|\|)[^\s<>"'])*)?''',
+  r'''(?:www\.)?(?:[a-z0-9-]{1,63}\.){1,126}[a-z]{2,63}(?::\d{2,5})?(?:/(?:(?!\|\|)[^\s<>"'])*)?''',
   caseSensitive: false,
 );
 
@@ -71,11 +84,14 @@ final RegExp _bare = RegExp(
 /// off the end; a closing bracket stays when it balances one inside the
 /// address, which is how Wikipedia writes half its URLs.
 ({String text, String url})? linkAt(String s, int i) {
-  final rest = s.substring(i);
-  var raw = _schemed.firstMatch(rest)?.group(0);
+  final host = _schemedHost.matchAsPrefix(s, i)?.group(0);
+  if (host != null && !_hasHost(host.replaceFirst(_sentenceEnd, ''))) {
+    return null;
+  }
+  var raw = host == null ? null : _schemed.matchAsPrefix(s, i)?.group(0);
   var bare = false;
   if (raw == null) {
-    raw = _bare.firstMatch(rest)?.group(0);
+    raw = _bare.matchAsPrefix(s, i)?.group(0);
     if (raw == null) return null;
     bare = true;
   }
@@ -84,19 +100,19 @@ final RegExp _bare = RegExp(
     raw = raw.substring(0, raw.length - 1);
   }
   if (bare) {
-    final host = raw.split(RegExp(r'[/:]')).first.toLowerCase();
-    final tld = host.substring(host.lastIndexOf('.') + 1);
-    if (!host.startsWith('www.') && !linkTopLevelDomains.contains(tld)) {
+    final name = raw.split(RegExp(r'[/:]')).first.toLowerCase();
+    final tld = name.substring(name.lastIndexOf('.') + 1);
+    if (!name.startsWith('www.') && !linkTopLevelDomains.contains(tld)) {
       return null;
     }
     // A word glued straight on after the match is not the end of a link.
     if (_isWordish(s, i + raw.length)) return null;
   }
   final url = bare ? 'https://$raw' : raw;
-  final uri = Uri.tryParse(url);
-  if (uri == null || uri.host.isEmpty) return null;
-  return (text: raw, url: url);
+  return _hasHost(url) ? (text: raw, url: url) : null;
 }
+
+bool _hasHost(String url) => Uri.tryParse(url)?.host.isNotEmpty ?? false;
 
 /// Splits [input] into the stretches it reads as, one after the other: an
 /// item of a list or a quote begins with what makes it one (`• `, `3. `, `> `).
@@ -106,7 +122,7 @@ final RegExp _bare = RegExp(
 /// didn't mean, and an unclosed `**` is just two asterisks.
 List<MarkupSpan> parseMessageMarkup(String input) {
   final out = <MarkupSpan>[];
-  for (final block in markupBlocks(input)) {
+  for (final block in markupBlocks(plainNewlines(input))) {
     if (block.start > 0) out.add(const MarkupSpan('\n'));
     if (block.kind != BlockKind.plain) {
       out.add(MarkupSpan('${block.shownMark} '));
@@ -171,6 +187,7 @@ void _parse(
   List<MarkupRegion>? regions,
   int base = 0,
 }) {
+  final closers = _Closers(s);
   final buffer = StringBuffer();
   void flush() {
     if (buffer.isEmpty) return;
@@ -184,7 +201,7 @@ void _parse(
     // character *is* markup. Escaping anything at all would eat the separators
     // out of `C:\Users\me`, and someone pasting a path has not asked for any
     // of this.
-    if (s[i] == r'\' && i + 1 < s.length && _escapable.contains(s[i + 1])) {
+    if (_isEscape(s, i)) {
       buffer.write(s[i + 1]);
       i += 2;
       continue;
@@ -209,7 +226,7 @@ void _parse(
       continue;
     }
 
-    final marked = _markedSpan(s, i, marks);
+    final marked = _markedSpan(s, i, marks, closers);
     if (marked != null) {
       flush();
       regions?.add((
@@ -246,7 +263,7 @@ void _parse(
     // Not preceded by a word character, or `a@b.com` reads as a mention of
     // "b.com" and every email address in a message lights up.
     if (s[i] == '@' && !_isWordish(s, i - 1)) {
-      final m = _mention.firstMatch(s.substring(i));
+      final m = _mention.matchAsPrefix(s, i);
       if (m != null) {
         flush();
         out.add(MarkupSpan(m.group(0)!, marks: marks, mention: m.group(1)));
@@ -287,47 +304,120 @@ _Match? _codeSpan(String s, int i) {
 }
 
 /// A `**bold**`-style run starting at [i], or null.
-_Match? _markedSpan(String s, int i, Set<Marker> marks) {
+_Match? _markedSpan(String s, int i, Set<Marker> marks, _Closers closers) {
   for (final (token, marker) in _delimiters) {
     if (!s.startsWith(token, i)) continue;
     // Already inside this mark: the closer is the outer call's business.
     if (marks.contains(marker) && token != '_') continue;
     if (!_canOpen(s, i, token)) continue;
 
-    var from = i + token.length;
-    while (from < s.length) {
-      var close = s.indexOf(token, from);
-      if (close < 0) break;
-      if (token == '**' && _leavesOneBehind(s, i + 2, close)) close++;
-      if (close == i + token.length) {
-        // Empty inner. `**` with nothing in it is two asterisks.
-        from = close + token.length;
-        continue;
-      }
-      if (!_canClose(s, close, token)) {
-        from = close + token.length;
-        continue;
-      }
-      return _Match(
-        s.substring(i + token.length, close),
-        close + token.length,
-        token.length,
-        marker,
-      );
-    }
+    final from = i + token.length;
+    final close = closers.after(from, token);
+    if (close == null) continue;
+    return _Match(
+      s.substring(from, close),
+      close + token.length,
+      token.length,
+      marker,
+    );
   }
   return null;
 }
 
-/// Whether the `**` at [close] is the front of a `***` that also has to close
-/// an italic run opened since [from]: `***both***`, `**bold *both***`. The
-/// bold then ends one character on, and the asterisk before it is left for the
-/// italic. Without this the first two of the three were taken and the bold
-/// kept a stray asterisk.
-bool _leavesOneBehind(String s, int from, int close) =>
-    close + 2 < s.length &&
-    s[close + 2] == '*' &&
-    '*'.allMatches(s.substring(from, close)).length.isOdd;
+/// Where the marks opened in one text end.
+///
+/// It remembers what it has looked for, because anybody can write a message
+/// and everybody in the channel reads it: searched to the end again for every
+/// `*a *a *a`, one message held the app for half a minute.
+class _Closers {
+  final String s;
+  _Closers(this.s);
+
+  /// Searches past code that may come to nothing before it is given up: each
+  /// can run to the end of the text.
+  static const int _tries = 8;
+  int _failed = 0;
+
+  /// What no longer closes anywhere further on. A `**` is told apart by the
+  /// asterisks before it, on which [_leavesOneBehind] turns.
+  final Set<(String, bool)> _unclosed = {};
+
+  /// For each place, whether the asterisks before it are odd in number.
+  late final Uint8List _odd = () {
+    final odd = Uint8List(s.length + 1);
+    for (var i = 0; i < s.length; i++) {
+      odd[i + 1] = s[i] == '*' ? 1 - odd[i] : odd[i];
+    }
+    return odd;
+  }();
+
+  /// Where the [token] is that closes the one whose words start at [from].
+  ///
+  /// One in code, or behind a backslash, is a character like any other. With
+  /// no other to be found it closes all the same: a lone backtick further on
+  /// must not take the cover off a spoiler.
+  int? after(int from, String token) {
+    final key = (token, token == '**' && _odd[from] == 1);
+    if (_unclosed.contains(key)) return null;
+    if (_failed < _tries) {
+      final close = _outsideCode(from, token);
+      if (close != null) return close;
+      _failed++;
+    }
+    final close = _anywhere(from, token);
+    if (close == null) _unclosed.add(key);
+    return close;
+  }
+
+  int? _anywhere(int from, String token) {
+    var at = from;
+    while (true) {
+      var close = s.indexOf(token, at);
+      if (close < 0) return null;
+      final odd = token == '**' && _odd[from] != _odd[close];
+      if (_leavesOneBehind(close, odd: odd)) close++;
+      if (_closes(close, from, token)) return close;
+      at = close + token.length;
+    }
+  }
+
+  int? _outsideCode(int from, String token) {
+    var odd = false;
+    var at = from;
+    while (at < s.length) {
+      if (_isEscape(s, at)) {
+        at += 2;
+      } else if (_codeSpan(s, at) case final code?) {
+        at = code.end;
+      } else if (s.startsWith(token, at)) {
+        final behind = token == '**' && _leavesOneBehind(at, odd: odd);
+        final close = behind ? at + 1 : at;
+        if (_closes(close, from, token)) return close;
+        at = close + token.length;
+      } else {
+        if (s[at] == '*') odd = !odd;
+        at++;
+      }
+    }
+    return null;
+  }
+
+  /// Not right after the opener: `**` with nothing in it is two asterisks.
+  bool _closes(int close, int from, String token) =>
+      close != from && _canClose(s, close, token);
+
+  /// Whether the `**` at [close] is the front of a `***` that also has to
+  /// close an italic run opened since, the asterisks between being [odd]:
+  /// `***both***`, `**bold *both***`. The bold then ends one character on, and
+  /// the asterisk before it is left for the italic. Without this the first two
+  /// of the three were taken and the bold kept a stray asterisk.
+  bool _leavesOneBehind(int close, {required bool odd}) =>
+      odd && close + 2 < s.length && s[close + 2] == '*';
+}
+
+/// Whether the backslash at [i] makes the character after it literal.
+bool _isEscape(String s, int i) =>
+    s[i] == r'\' && i + 1 < s.length && _escapable.contains(s[i + 1]);
 
 bool _isSpace(String s, int at) =>
     at < 0 || at >= s.length || RegExp(r'\s').hasMatch(s[at]);

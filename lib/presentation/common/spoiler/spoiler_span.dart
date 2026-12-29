@@ -25,24 +25,34 @@ class SpoilerSpan extends TextSpan {
     GestureRecognizer? recognizer,
   ) {
     // Said once, by the first piece with words in it.
-    var label = 'Spoiler';
+    String? label = 'Spoiler';
     TextSpan hide(TextSpan span) {
-      final said = span.text == null ? null : label;
-      if (said != null) label = '';
-      return TextSpan(
-        text: span.text,
-        style: (span.style ?? const TextStyle()).copyWith(
-          color: Colors.transparent,
-          backgroundColor: Colors.transparent,
-          decoration: TextDecoration.none,
-        ),
-        semanticsLabel: said,
-        recognizer: recognizer,
-        children: [
-          for (final child in span.children ?? const <InlineSpan>[])
-            hide(child as TextSpan),
-        ],
+      final style = (span.style ?? const TextStyle()).copyWith(
+        color: Colors.transparent,
+        backgroundColor: Colors.transparent,
+        decoration: TextDecoration.none,
       );
+      final says = label != null && span.text != null;
+      final said = label;
+      if (says) label = null;
+      final children = [
+        for (final child in span.children ?? const <InlineSpan>[])
+          hide(child as TextSpan),
+      ];
+      return says || span.text == null
+          ? TextSpan(
+              text: span.text,
+              style: style,
+              semanticsLabel: says ? said : null,
+              recognizer: recognizer,
+              children: children,
+            )
+          : _UnsaidSpan(
+              text: span.text,
+              style: style,
+              recognizer: recognizer,
+              children: children,
+            );
     }
 
     return [for (final piece in pieces) hide(piece)];
@@ -54,4 +64,24 @@ class SpoilerSpan extends TextSpan {
 
   @override
   int get hashCode => Object.hash(super.hashCode, covered);
+}
+
+/// Hidden words after the first of a spoiler. They are pressed like it, but a
+/// screen reader has been told of the spoiler already: said nothing of, each
+/// would still be a button to it, one without a name.
+class _UnsaidSpan extends TextSpan {
+  const _UnsaidSpan({super.text, super.style, super.recognizer, super.children})
+    : super(semanticsLabel: '');
+
+  @override
+  void computeSemanticsInformation(
+    List<InlineSpanSemanticsInformation> collector, {
+    Locale? inheritedLocale,
+    bool inheritedSpellOut = false,
+  }) {
+    collector.add(InlineSpanSemanticsInformation(text!, semanticsLabel: ''));
+    for (final child in children ?? const <InlineSpan>[]) {
+      child.computeSemanticsInformation(collector);
+    }
+  }
 }
