@@ -363,6 +363,7 @@ changes with the first full release instead, in this order:
    and `@joinrift/rtc-node`, and a last `rift-bot` whose README names the new
    crate, since crates.io has no such mark. `@joinrift/rtc-ffi-bindings`, its
    platform packages and `joinrift-livekit` stay: the new ones depend on them.
+   `BOTS.md` §10 names the new packages once they can be installed, not before.
 7. The forwards from joinrift.app, last. Never one for web.joinrift.app: the keys
    of whoever uses it are in the browser under that address, and the app served
    there says how to take them along (`webAppMovedTo`).
