@@ -5,6 +5,7 @@ import '../../../../../data/apis/joining_api.dart';
 import '../../../../../data/constants.dart';
 import '../../../../../data/repositories/session_repository.dart';
 import '../../../../../data/rift_links.dart';
+import '../../../../../data/server_address.dart';
 import '../../../../../logic/services/open_link.dart';
 import '../../../../common/app_button.dart';
 import '../../../../common/app_modal.dart';
@@ -59,6 +60,11 @@ class _CreateServerModalState extends State<CreateServerModal> {
   /// and Create again made a second one.
   ({String url, String inviteCode})? _created;
 
+  /// The address warned of ([unprotectedWarning]), which the next press
+  /// goes on with. Null again once the address is edited.
+  String? _warnedOf;
+  final _warningKey = GlobalKey();
+
   /// The form is spent once the server exists; what is left is its account.
   bool get _fieldsOpen => !_isLoading && _created == null;
 
@@ -87,12 +93,22 @@ class _CreateServerModalState extends State<CreateServerModal> {
     final created = _created;
     if (created != null) return _makeAccount(created);
 
+    final supabaseUrl = _supabaseUrlCtrl.text.trim();
+    // Before the service key is sent there.
+    if (isUnprotectedAddress(supabaseUrl) && _warnedOf != supabaseUrl) {
+      setState(() => _warnedOf = supabaseUrl);
+      // The form scrolls, and the button pressed is not beside the field.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final warning = _warningKey.currentContext;
+        if (warning != null) Scrollable.ensureVisible(warning, alignment: 0.5);
+      });
+      return;
+    }
+
     setState(() {
       _isLoading = true;
       _error = null;
     });
-
-    final supabaseUrl = _supabaseUrlCtrl.text.trim();
 
     final response = await JoiningApi(context.read<SessionRepository>())
         .createServer(
@@ -212,15 +228,24 @@ class _CreateServerModalState extends State<CreateServerModal> {
               // rather than restating its own label, which is the only thing
               // somebody stuck on this form actually needs.
               CredentialGroup(
-                label: 'Supabase — where messages and accounts live',
+                label: 'Supabase — messages and accounts',
                 fields: [
                   AppTextField(
                     controller: _supabaseUrlCtrl,
                     label: 'Project URL',
                     hint: 'https://xxxxx.supabase.co',
                     enabled: _fieldsOpen,
-                    onChanged: (_) => setState(() => _error = null),
+                    onChanged: (_) => setState(() {
+                      _error = null;
+                      _warnedOf = null;
+                    }),
                   ),
+                  if (_warnedOf case final address? when _created == null)
+                    MessageBanner(
+                      key: _warningKey,
+                      message: unprotectedWarning(address),
+                      kind: MessageBannerKind.caution,
+                    ),
                   AppTextField(
                     controller: _setupSecretCtrl,
                     label: 'Service role key',
@@ -232,7 +257,7 @@ class _CreateServerModalState extends State<CreateServerModal> {
                 ],
               ),
               CredentialGroup(
-                label: 'LiveKit — where calls run',
+                label: 'LiveKit — calls',
                 fields: [
                   AppTextField(
                     controller: _livekitUrlCtrl,
@@ -275,6 +300,8 @@ class _CreateServerModalState extends State<CreateServerModal> {
               ? 'Creating…'
               : _created != null
               ? 'Create your account'
+              : _warnedOf != null
+              ? 'Create anyway'
               : 'Create server',
           onPressed: _canSubmit && !_isLoading ? _submit : null,
           isLoading: _isLoading,

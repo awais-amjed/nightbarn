@@ -65,6 +65,8 @@ class _CreateUserDialogState extends State<CreateUserDialog> {
       inviteCode: widget.inviteCode,
       username: _usernameCtrl.text.trim(),
       displayName: _displayNameCtrl.text.trim(),
+      // The page that made the server warned of its address.
+      unprotectedOk: true,
     );
 
     if (!mounted) return;

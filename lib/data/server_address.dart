@@ -1,10 +1,19 @@
-/// Which server addresses the app will join at, and how one is shown.
+/// Which server addresses somebody is warned of before joining, and how one
+/// is shown.
 library;
 
-/// Why a join or a new server at an [isUnprotectedAddress] is refused.
+/// What somebody reads before joining or making a server at [url], an
+/// [isUnprotectedAddress]. They may go on: it is their call to make.
+String unprotectedWarning(String url) =>
+    '${shownServerAddress(url)} is not protected. Somebody between you and '
+    'the server could pretend to be it and use your account there. Go on only '
+    'if you know this server and trust the network.';
+
+/// Why a join stopped at an [isUnprotectedAddress] nobody was warned of: the
+/// server could not say where the join would go until it was under way.
 const unprotectedAddressText =
-    'This address starts with http://, which is not protected. Outside a '
-    'private network, a server needs an https:// address.';
+    "This server's address starts with http://, which is not protected. Open "
+    'its invite again to see the details and join.';
 
 /// Whether [url] is plain `http://` to somewhere outside a private network.
 ///

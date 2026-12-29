@@ -1,15 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/testing.dart';
-import 'package:rift/data/apis/joining_api.dart';
 import 'package:rift/data/classes/resolved_invite.dart';
-import 'package:rift/data/repositories/server_pass_repository.dart';
-import 'package:rift/data/repositories/server_repository.dart';
-import 'package:rift/data/repositories/session_repository.dart';
 import 'package:rift/data/server_address.dart';
 
 /// The keys somebody uses on a server come from its host alone, so the same
-/// name over `http://` is the same person to whoever answers there. Plain
-/// `http://` is therefore only for addresses nobody outside can answer for.
+/// name over `http://` is the same person to whoever answers there. Somebody
+/// is therefore warned of plain `http://` before they join, except at an
+/// address nobody outside can answer for.
 void main() {
   group('isUnprotectedAddress', () {
     test('https is always fine', () {
@@ -110,42 +106,41 @@ void main() {
     });
   });
 
-  test("a server's own address is not taken when it is unprotected", () {
-    expect(
-      joinAddress(
-        linkUrl: 'https://chat.example.com',
-        data: {'needs_account': true, 'public_url': 'http://other.example'},
-      ),
-      'https://chat.example.com',
-    );
-    expect(
-      joinAddress(
-        linkUrl: 'https://chat.example.com',
-        data: {'needs_account': true, 'public_url': 'http://192.168.1.6:18000'},
-      ),
-      'http://192.168.1.6:18000',
-    );
-  });
-
-  test('a server is not made at an address nobody could join it at', () async {
-    final api = JoiningApi(
-      SessionRepository(
-        servers: ServerRepository(
-          client: MockClient((_) => fail('the server was asked')),
-        ),
-      ),
+  group('what somebody is warned of before joining', () {
+    ResolvedInvite invite(String url, {String? joinUrl}) => ResolvedInvite(
+      serverUrl: url,
+      inviteCode: 'abc',
+      serverId: 's',
+      serverName: 'S',
+      joinUrl: joinUrl,
     );
 
-    final made = await api.createServer(
-      supabaseUrl: 'http://chat.example.com',
-      serviceKey: 'key',
-      name: 'S',
-      livekitUrl: 'wss://chat.example.com',
-      livekitApiKey: 'key',
-      livekitSecretKey: 'secret',
-    );
+    test("is the link's own address", () {
+      expect(
+        invite('http://chat.example.com:8000').unprotectedAddress,
+        'http://chat.example.com:8000',
+      );
+    });
 
-    expect(made.success, isFalse);
-    expect(made.error, unprotectedAddressText);
+    test('is the address the server sends the join to', () {
+      expect(
+        invite(
+          'https://chat.example.com',
+          joinUrl: 'http://other.example',
+        ).unprotectedAddress,
+        'http://other.example',
+      );
+    });
+
+    test('is nothing on https or a private network', () {
+      expect(invite('https://chat.example.com').unprotectedAddress, isNull);
+      expect(
+        invite(
+          'http://192.168.1.6:18000',
+          joinUrl: 'https://chat.example.com',
+        ).unprotectedAddress,
+        isNull,
+      );
+    });
   });
 }

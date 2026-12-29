@@ -63,6 +63,12 @@ class ResolvedInvite extends Equatable {
   /// The one line of provenance to show before asking for a username.
   String get host => shownServerAddress(serverUrl);
 
+  /// The address to warn of before joining ([unprotectedWarning]): the
+  /// link's, or the one the server sends the join to. Null when neither is
+  /// an [isUnprotectedAddress].
+  String? get unprotectedAddress =>
+      [serverUrl, ?joinUrl].where(isUnprotectedAddress).firstOrNull;
+
   @override
   List<Object?> get props => [
     serverUrl,

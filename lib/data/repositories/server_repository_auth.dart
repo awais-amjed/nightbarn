@@ -58,9 +58,6 @@ mixin _AuthApiMixin {
   /// consuming it.
   /// Needed before login/register so the per-(host, serverId) SIWS identity can
   /// be derived when several servers share one Supabase project.
-  ///
-  /// Every way in to a server asks this first, so an address that must not be
-  /// joined at ([isUnprotectedAddress]) is refused here, before it is asked.
   Future<
     ({
       bool success,
@@ -74,11 +71,9 @@ mixin _AuthApiMixin {
     })
   >
   resolveInvite(String supabaseUrl, String inviteCode) async {
-    final response = isUnprotectedAddress(supabaseUrl)
-        ? APIResponse(success: false, error: unprotectedAddressText)
-        : await _post(supabaseUrl, 'resolve_invite', {
-            'invite_code': inviteCode,
-          });
+    final response = await _post(supabaseUrl, 'resolve_invite', {
+      'invite_code': inviteCode,
+    });
     if (!response.success || response.data is! Map) {
       return (
         success: false,

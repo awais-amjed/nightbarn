@@ -89,12 +89,18 @@ mixin _VaultIdentityMixin on Cubit<VaultState> {
   /// [invite] is the server's answer for this link when the join form
   /// already has it, so it is not asked again. It changes nothing a server
   /// checks: `register_user` reads the code for itself.
+  ///
+  /// [unprotectedOk] once the person has read [unprotectedWarning] and gone
+  /// on. Without it nothing is signed in to at an [isUnprotectedAddress]: the
+  /// keys come from the host alone, so whoever answers there gets a sign-in
+  /// that is good on the `https` server of that name.
   Future<JoinOutcome> registerOnServer({
     required String supabaseUrl,
     required String inviteCode,
     required String username,
     required String displayName,
     ResolvedInvite? invite,
+    bool unprotectedOk = false,
   }) async {
     try {
       // 1. Resolve the invite to its server id BEFORE deriving the identity:
@@ -119,17 +125,19 @@ mixin _VaultIdentityMixin on Cubit<VaultState> {
       if (!resolved.success || resolved.serverId == null) {
         return _failed(resolved.error ?? 'Invalid invite');
       }
-      Future<JoinOutcome> joinAt(String url, {required bool withPass}) =>
-          _joinAt(
-            url,
-            serverId: resolved.serverId!,
-            serverName: resolved.serverName,
-            anonKey: resolved.supabaseKey,
-            withPass: withPass,
-            inviteCode: inviteCode,
-            username: username,
-            displayName: displayName,
-          );
+      Future<JoinOutcome> joinAt(String url, {required bool withPass}) async =>
+          !unprotectedOk && isUnprotectedAddress(url)
+          ? _failed(unprotectedAddressText)
+          : await _joinAt(
+              url,
+              serverId: resolved.serverId!,
+              serverName: resolved.serverName,
+              anonKey: resolved.supabaseKey,
+              withPass: withPass,
+              inviteCode: inviteCode,
+              username: username,
+              displayName: displayName,
+            );
 
       // A pass goes only to the address it names, so a link that needs an
       // account and reached the server another way is joined, whole, at the

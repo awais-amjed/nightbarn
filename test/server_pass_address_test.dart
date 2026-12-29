@@ -44,13 +44,15 @@ void main() {
   tearDown(() => vault.close());
 
   Future<({bool success, String? error, String? serverUrl})> join(
-    String link,
-  ) async {
+    String link, {
+    bool unprotectedOk = false,
+  }) async {
     final result = await vault.registerOnServer(
       supabaseUrl: link,
       inviteCode: code,
       username: 'cara',
       displayName: 'Cara',
+      unprotectedOk: unprotectedOk,
     );
     return (
       success: result.success,
@@ -165,17 +167,45 @@ void main() {
     },
   );
 
-  test('an unprotected address is not asked, signed in to or joined', () async {
+  test('an unprotected address is signed in to only by somebody warned of '
+      'it', () async {
     const link = 'http://rift.example';
     servers.invite[link] = {'server_id': serverId};
 
-    final result = await join(link);
+    final unwarned = await join(link);
 
-    expect(result.success, isFalse);
-    expect(result.error, unprotectedAddressText);
-    expect(servers.resolves, isEmpty);
+    expect(unwarned.success, isFalse);
+    expect(unwarned.error, unprotectedAddressText);
     expect(vault.signedInAt, isEmpty);
     expect(servers.registers, isEmpty);
+
+    final warned = await join(link, unprotectedOk: true);
+
+    expect(warned.success, isTrue, reason: warned.error);
+    expect(servers.registers, [(link, null)]);
+  });
+
+  test("so is a server's own address, when the link's was protected", () async {
+    const link = 'https://rift.example';
+    const own = 'http://own.example';
+    for (final origin in [link, own]) {
+      servers.invite[origin] = {
+        'server_id': serverId,
+        'needs_account': true,
+        'public_url': own,
+      };
+    }
+
+    final unwarned = await join(link);
+
+    expect(unwarned.success, isFalse);
+    expect(unwarned.error, unprotectedAddressText);
+    expect(vault.signedInAt, isEmpty);
+
+    final warned = await join(link, unprotectedOk: true);
+
+    expect(warned.success, isTrue, reason: warned.error);
+    expect(warned.serverUrl, own);
   });
 
   test('an invite the join form has read is not asked again, and its key '

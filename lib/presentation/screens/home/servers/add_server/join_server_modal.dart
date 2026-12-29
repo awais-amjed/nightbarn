@@ -7,6 +7,7 @@ import '../../../../../data/classes/resolved_invite.dart';
 import '../../../../../data/constants.dart';
 import '../../../../../data/invite_link.dart';
 import '../../../../../data/repositories/session_repository.dart';
+import '../../../../../data/server_address.dart';
 import '../../../../../logic/cubits/central_dm/central_dm_cubit.dart';
 import '../../../../../logic/cubits/server/server_cubit.dart';
 import '../../../../../logic/cubits/supabase_backup/supabase_backup_cubit.dart';
@@ -85,6 +86,9 @@ class _JoinServerModalState extends State<JoinServerModal> {
   /// asked central for a pass before the note saying it would had shown.
   bool _askingAccount = false;
 
+  /// The address the form warns of, if there is one to warn of.
+  String? get _unprotected => (_answered ?? widget.invite).unprotectedAddress;
+
   bool get _canSubmit =>
       ServerUsername.isValid(_usernameCtrl.text) &&
       _displayNameCtrl.text.trim().isNotEmpty;
@@ -146,6 +150,7 @@ class _JoinServerModalState extends State<JoinServerModal> {
       username: _usernameCtrl.text.trim(),
       displayName: _displayNameCtrl.text.trim(),
       invite: _answered,
+      unprotectedOk: _unprotected != null,
     );
 
     if (!result.success) {
@@ -213,6 +218,7 @@ class _JoinServerModalState extends State<JoinServerModal> {
   }
 
   Widget _modal(ResolvedInvite invite, bool blocked) {
+    final unprotected = _unprotected;
     return AppModal(
       pageOnPhone: true,
       onBack: widget.onCancel,
@@ -237,6 +243,14 @@ class _JoinServerModalState extends State<JoinServerModal> {
               child: MessageBanner(
                 message: _error!,
                 kind: MessageBannerKind.error,
+              ),
+            ),
+          if (unprotected != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: MessageBanner(
+                message: unprotectedWarning(unprotected),
+                kind: MessageBannerKind.caution,
               ),
             ),
           if (blocked) ...[
@@ -287,7 +301,11 @@ class _JoinServerModalState extends State<JoinServerModal> {
             enabled: !_isLoading,
             autofocus: _usernameCtrl.text.isNotEmpty,
             onChanged: (_) => setState(() => _error = null),
-            onEditingComplete: _canSubmit && !_isLoading ? _submit : null,
+            // Not past a warning: both names may be filled in already, and
+            // Enter would then join before it had been read.
+            onEditingComplete: _canSubmit && !_isLoading && unprotected == null
+                ? _submit
+                : null,
           ),
         ],
       ),
@@ -300,7 +318,11 @@ class _JoinServerModalState extends State<JoinServerModal> {
           onPressed: _isLoading ? null : widget.onCancel,
         ),
         AppButton(
-          label: _isLoading ? 'Joining…' : 'Join server',
+          label: _isLoading
+              ? 'Joining…'
+              : unprotected != null
+              ? 'Join anyway'
+              : 'Join server',
           onPressed: _canSubmit && !_isLoading && !_askingAccount
               ? _submit
               : null,
