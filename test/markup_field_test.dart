@@ -222,6 +222,30 @@ void main() {
     expect(controller.text, '**word**');
   }, variant: _android);
 
+  testWidgets('and has them before what other apps put there', (tester) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      SystemChannels.processText,
+      (call) async => call.method == 'ProcessText.queryTextActions'
+          ? {'other': 'Ask another app'}
+          : null,
+    );
+    addTearDown(
+      () =>
+          messenger.setMockMethodCallHandler(SystemChannels.processText, null),
+    );
+    await host(tester, 'be there at nine');
+    await tester.pump();
+    controller.selection = const TextSelection(baseOffset: 0, extentOffset: 2);
+    final field = tester.state<EditableTextState>(find.byType(EditableText));
+    final toolbar =
+        TextFieldContextMenu.message(onMark: (_) {})(field.context, field)
+            as AdaptiveTextSelectionToolbar;
+    final labels = [for (final b in toolbar.buttonItems!) b.label];
+    expect(labels.last, 'Ask another app');
+    expect(labels.indexOf('Bold'), greaterThan(0));
+  }, variant: _android);
+
   group('drawn while typing', () {
     Map<String, TextStyle?> stylesOf(
       WidgetTester tester, {

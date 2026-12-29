@@ -56,19 +56,26 @@ class TextFieldContextMenu extends StatelessWidget {
           ? TextFieldContextMenu(field: field, takeClipboard: takeClipboard)
           : AdaptiveTextSelectionToolbar.editableText(editableTextState: field);
     }
+    // Flutter's own entries come first, then what other apps offer to do with
+    // the words (all `custom`), which on a real phone is a screenful: the
+    // marks go in between.
+    final items = field.contextMenuButtonItems;
+    final others = items.indexWhere(
+      (item) => item.type == ContextMenuButtonType.custom,
+    );
     return AdaptiveTextSelectionToolbar.buttonItems(
       anchors: field.contextMenuAnchors,
-      buttonItems: [
-        ...field.contextMenuButtonItems,
-        for (final marker in Marker.values)
-          ContextMenuButtonItem(
-            label: MarkupShortcuts.nameOf(marker),
-            onPressed: () {
-              onMark(marker);
-              field.hideToolbar();
-            },
-          ),
-      ],
+      buttonItems: [...items]
+        ..insertAll(others < 0 ? items.length : others, [
+          for (final marker in Marker.values)
+            ContextMenuButtonItem(
+              label: MarkupShortcuts.nameOf(marker),
+              onPressed: () {
+                onMark(marker);
+                field.hideToolbar();
+              },
+            ),
+        ]),
     );
   };
 

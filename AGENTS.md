@@ -268,7 +268,7 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
 - **Every text field gets the app's right-click menu.** A raw `TextField` or `SelectableText`
   passes `contextMenuBuilder: TextFieldContextMenu.builder` as its first argument (`AppTextField`
   already does), or `TextFieldContextMenu.message(...)` where a message is written, whose Paste can
-  attach more than text and whose phone toolbar has the formatting
+  attach more than text and whose phone toolbar has the formatting, before other apps' entries
   (`test/text_field_menu_test.dart`).
 - **A field a message is written in is an `EmojiTextEditingController` inside a `MarkupField`**
   (the composer, a message being edited), with `messageFormatters` as its `inputFormatters`: the
