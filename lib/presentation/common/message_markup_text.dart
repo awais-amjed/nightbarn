@@ -7,7 +7,8 @@ import '../theme/app_text.dart';
 import 'emoji_text.dart';
 import 'mention_style.dart';
 
-/// Draws a message body: markup, mentions and emoji in one span tree.
+/// Draws a message's words: markup, mentions and emoji in one span tree. A
+/// message shown whole is a `MessageMarkupBody`, which also lays out its lists.
 ///
 /// The parsing lives in `logic/services/message_markup.dart`, which knows
 /// nothing about Flutter. This is only the half that needs a theme — which
@@ -27,8 +28,25 @@ TextSpan messageMarkupSpan(
   Set<String> mentionable = const {},
   Map<String, String> displayNames = const {},
   GestureRecognizer Function(String url)? onLink,
+}) => markupTextSpan(
+  parseMessageMarkup(text),
+  base: base,
+  theme: theme,
+  mentionable: mentionable,
+  displayNames: displayNames,
+  onLink: onLink,
+);
+
+/// [messageMarkupSpan] for text already parsed: one item of a list, which
+/// `MessageMarkupBody` lays out by itself.
+TextSpan markupTextSpan(
+  List<MarkupSpan> spans, {
+  required TextStyle base,
+  required ThemeState theme,
+  Set<String> mentionable = const {},
+  Map<String, String> displayNames = const {},
+  GestureRecognizer Function(String url)? onLink,
 }) {
-  final spans = parseMessageMarkup(text);
   return TextSpan(
     style: base,
     children: [

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/constants.dart';
+import '../../../../logic/services/markup_line_edit.dart';
 import '../../../responsive/shell_scope.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
@@ -55,7 +56,7 @@ class _MessageEditFieldState extends State<MessageEditField> {
   }
 
   void _save() {
-    final text = _controller.text.trim();
+    final text = MarkupLineEdit.withoutEmptyEnd(_controller.text).trim();
     // An empty edit would silently delete the message; make the user use
     // Delete for that instead.
     if (text.isEmpty) {
@@ -103,6 +104,7 @@ class _MessageEditFieldState extends State<MessageEditField> {
               ),
               controller: _controller,
               focusNode: _focusNode,
+              inputFormatters: const [ListContinuation()],
               maxLines: null,
               style: AppText.body.copyWith(color: theme.textSecondary),
               decoration: InputDecoration(

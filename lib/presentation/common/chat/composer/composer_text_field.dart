@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/constants.dart';
+import '../../../../logic/services/markup_line_edit.dart';
 import '../../../responsive/shell_scope.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
@@ -157,6 +158,7 @@ class ComposerTextField extends StatelessWidget {
                     focusNode: focusNode,
                     enabled: enabled,
                     onChanged: onChanged,
+                    inputFormatters: const [ListContinuation()],
                     minLines: 1,
                     maxLines: _maxLines,
                     style: AppText.input.copyWith(

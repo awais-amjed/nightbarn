@@ -1,0 +1,235 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/constants.dart';
+import '../../logic/services/message_markup.dart';
+import '../theme/theme_context.dart';
+import 'message_markup_text.dart';
+
+/// Over the widget budget and one job: laying a message's lines out, and
+/// copying them back as lines.
+///
+/// A message body in full: its text, and its lists and quotes each laid out so
+/// that a long line wraps beside its bullet and a quote has its line down the
+/// side. A place with room for a few lines only draws [messageMarkupSpan]
+/// instead, where an item is a line like any other.
+class MessageMarkupBody extends StatefulWidget {
+  final String text;
+  final TextStyle base;
+
+  /// The rest as in [messageMarkupSpan].
+  final Set<String> mentionable;
+  final Map<String, String> displayNames;
+  final GestureRecognizer Function(String url)? onLink;
+
+  /// Said after the last word, on its line: "(edited)".
+  final InlineSpan? trailing;
+
+  const MessageMarkupBody(
+    this.text, {
+    super.key,
+    required this.base,
+    this.mentionable = const {},
+    this.displayNames = const {},
+    this.onLink,
+    this.trailing,
+  });
+
+  @visibleForTesting
+  static const Key quoteLine = ValueKey('quote-line');
+
+  @override
+  State<MessageMarkupBody> createState() => _MessageMarkupBodyState();
+}
+
+class _MessageMarkupBodyState extends State<MessageMarkupBody> {
+  static const double _quoteLineWidth = 3;
+  static const double _quoteGap = 10;
+
+  final _ItemsSelection _selection = _ItemsSelection();
+
+  @override
+  void dispose() {
+    _selection.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final blocks = markupBlocks(widget.text);
+    if (blocks.every((block) => block.kind == BlockKind.plain)) {
+      return _text(blocks, last: true);
+    }
+    final runs = _runs(blocks);
+    _selection.runs = runs;
+    return SelectionContainer(
+      delegate: _selection,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [for (final run in runs) _run(run, last: run == runs.last)],
+      ),
+    );
+  }
+
+  /// [blocks] with the lines of one quote together, being drawn as one.
+  static List<List<MarkupBlock>> _runs(List<MarkupBlock> blocks) {
+    final runs = <List<MarkupBlock>>[];
+    for (final block in blocks) {
+      if (block.kind == BlockKind.quote &&
+          runs.isNotEmpty &&
+          runs.last.last.kind == BlockKind.quote) {
+        runs.last.add(block);
+      } else {
+        runs.add([block]);
+      }
+    }
+    return runs;
+  }
+
+  Widget _run(List<MarkupBlock> run, {required bool last}) {
+    final theme = context.theme;
+    return switch (run.first.kind) {
+      BlockKind.plain => _text(run, last: last),
+      BlockKind.quote => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Stack(
+          children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: _quoteLineWidth,
+              child: DecoratedBox(
+                key: MessageMarkupBody.quoteLine,
+                decoration: BoxDecoration(
+                  color: theme.borderElevated,
+                  borderRadius: BorderRadius.circular(K.radiusPill),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: _quoteLineWidth + _quoteGap),
+              child: _text(
+                run,
+                last: last,
+                style: widget.base.copyWith(color: theme.textTertiary),
+              ),
+            ),
+          ],
+        ),
+      ),
+      BlockKind.bullet || BlockKind.numbered => Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: _markWidth(),
+            padding: const EdgeInsets.only(right: 6),
+            alignment: AlignmentDirectional.topEnd,
+            child: SelectionContainer.disabled(
+              child: Text(
+                run.single.shownMark,
+                softWrap: false,
+                style: widget.base.copyWith(color: theme.textTertiary),
+              ),
+            ),
+          ),
+          Flexible(child: _text(run, last: last)),
+        ],
+      ),
+    };
+  }
+
+  /// One width for every item in the message, so their words line up: enough
+  /// for its longest number, at the size the text is drawn.
+  double _markWidth() {
+    final digits = markupBlocks(widget.text)
+        .where((block) => block.kind == BlockKind.numbered)
+        .fold(
+          1,
+          (most, b) => b.mark.length > most + 1 ? b.mark.length - 1 : most,
+        );
+    return 6 + MediaQuery.textScalerOf(context).scale(6 + 9.0 * digits);
+  }
+
+  Widget _text(
+    List<MarkupBlock> blocks, {
+    required bool last,
+    TextStyle? style,
+  }) {
+    final spans = [
+      for (final (i, block) in blocks.indexed) ...[
+        if (i > 0) const MarkupSpan('\n'),
+        ...parseBlockMarkup(block),
+      ],
+    ];
+    final body = markupTextSpan(
+      spans,
+      base: style ?? widget.base,
+      theme: context.theme,
+      mentionable: widget.mentionable,
+      displayNames: widget.displayNames,
+      onLink: widget.onLink,
+    );
+    return Text.rich(
+      last && widget.trailing != null
+          ? TextSpan(children: [body, widget.trailing!])
+          : body,
+    );
+  }
+}
+
+/// What a selection over several items copies: a line each, with the mark that
+/// was typed. Flutter's own runs the texts together into one line.
+class _ItemsSelection extends StaticSelectionContainerDelegate {
+  List<List<MarkupBlock>> runs = const [];
+
+  static bool _blank(List<MarkupBlock> run) =>
+      run.length == 1 && run.single.text.isEmpty;
+
+  @override
+  SelectedContent? getSelectedContent() {
+    // A blank text has nothing to select, so it is not among the selectables;
+    // the others are, top to bottom.
+    if (runs.where((run) => !_blank(run)).length != selectables.length) {
+      return super.getSelectedContent();
+    }
+    final lines = <String>[];
+    var taken = 0;
+    var blanks = 0;
+    var next = 0;
+    for (final run in runs) {
+      if (_blank(run)) {
+        blanks++;
+        continue;
+      }
+      final selectable = selectables[next++];
+      final words = selectable.getSelectedContent()?.plainText;
+      if (words != null) {
+        if (taken++ > 0) lines.addAll(List.filled(blanks, ''));
+        lines.add(_marked(run.first, words, selectable.getSelection()));
+      }
+      blanks = 0;
+    }
+    // Words out of one item are only words.
+    if (taken < 2) return super.getSelectedContent();
+    return SelectedContent(plainText: lines.join('\n'));
+  }
+
+  /// [words] with the item's mark, unless they begin partway into it.
+  static String _marked(
+    MarkupBlock item,
+    String words,
+    SelectedContentRange? range,
+  ) {
+    final fromStart = range?.startOffset == 0 || range?.endOffset == 0;
+    if (item.kind == BlockKind.plain || !fromStart) return words;
+    final mark = '${item.mark} ';
+    return item.kind == BlockKind.quote
+        ? '$mark${words.replaceAll('\n', '\n$mark')}'
+        : '$mark$words';
+  }
+}

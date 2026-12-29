@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/classes/chat_message.dart';
 import '../../../../data/constants.dart';
+import '../../../../logic/services/message_excerpt.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 
@@ -15,7 +16,6 @@ class MessageSheetPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final text = message.text.isEmpty ? 'Attachment' : message.text;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
@@ -32,7 +32,7 @@ class MessageSheetPreview extends StatelessWidget {
             style: AppText.strong.copyWith(color: theme.textPrimary),
           ),
           Text(
-            text,
+            MessageExcerpt.of(message),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: AppText.secondary.copyWith(color: theme.textSecondary),

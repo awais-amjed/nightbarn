@@ -1,33 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rift/logic/services/markup_edit.dart';
 import 'package:rift/logic/services/message_markup.dart';
 
-/// A field written with its selection between `[` and `]`, or its caret at
-/// `|`: `say [this] now`.
-TextEditingValue field(String s) {
-  final caret = s.indexOf('|');
-  if (caret >= 0) {
-    return TextEditingValue(
-      text: s.replaceFirst('|', ''),
-      selection: TextSelection.collapsed(offset: caret),
-    );
-  }
-  final start = s.indexOf('[');
-  final end = s.indexOf(']') - 1;
-  return TextEditingValue(
-    text: s.replaceFirst('[', '').replaceFirst(']', ''),
-    selection: TextSelection(baseOffset: start, extentOffset: end),
-  );
-}
-
-String show(TextEditingValue v) {
-  final s = v.selection;
-  if (s.isCollapsed) return v.text.replaceRange(s.start, s.start, '|');
-  return v.text
-      .replaceRange(s.end, s.end, ']')
-      .replaceRange(s.start, s.start, '[');
-}
+import 'support/marked_field.dart';
 
 void main() {
   String press(String s, Marker m) => show(MarkupEdit.toggle(field(s), m));
@@ -143,5 +118,32 @@ void main() {
     expect(MarkupEdit.marksOf(field('**a [b] c**')), {Marker.bold});
     expect(MarkupEdit.marksOf(field('[**a** c]')), isEmpty);
     expect(MarkupEdit.marksOf(field('[**a**]')), {Marker.bold});
+  });
+
+  group('over lines with marks of their own', () {
+    test('each item is marked by itself, its mark left alone', () {
+      expect(press('[- a\n- b]', Marker.bold), '- **[a**\n- **b]**');
+      expect(press('- o[ne\n- tw]o', Marker.strike), '- o~~[ne~~\n- ~~tw]~~o');
+      expect(press('[1. a\n\n> b]', Marker.italic), '1. _[a_\n\n> _b]_');
+    });
+
+    test('and comes off again when all of them have it', () {
+      expect(press('- **[a**\n- **b]**', Marker.bold), '- [a\n- b]');
+      expect(press('- **[a**\n- b]', Marker.bold), '- **[a**\n- **b]**');
+      expect(MarkupEdit.marksOf(field('- **[a**\n- **b]**')), {Marker.bold});
+      expect(MarkupEdit.marksOf(field('- **[a**\n- b]')), isEmpty);
+    });
+
+    test('lines of plain text are still one run', () {
+      expect(press('[a\nb]', Marker.bold), '**[a\nb]**');
+    });
+
+    test('code over items takes the lines whole', () {
+      expect(press('- [a\n- b]', Marker.code), '```\n[- a\n- b]\n```');
+    });
+
+    test('a caret before the item starts the mark after it', () {
+      expect(press('|- a', Marker.bold), '- **|**a');
+    });
   });
 }

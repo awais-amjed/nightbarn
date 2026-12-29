@@ -271,11 +271,15 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   attach more than text and whose phone toolbar has the formatting
   (`test/text_field_menu_test.dart`).
 - **A field a message is written in is an `EmojiTextEditingController` inside a `MarkupField`**
-  (the composer, a message being edited): the formatting keys, the bar over a selection, and marks
-  drawn as they are typed. The composer's Aa button opens the same buttons as a row that stays
-  (`ComposerFormatRow`, `AppState.formatRowOpen`), and the bar keeps away while it is there. What a mark is comes from `message_markup.dart` alone, for the field and
-  the sent message both. A place that shows a message's words on one plain line (a quote, a
-  notification, the DM list) takes them through `markupAsPlainText`.
+  (the composer, a message being edited), with `ListContinuation` among its `inputFormatters`: the
+  formatting keys, the bar over a selection, lists that go on with a new line, and marks drawn as
+  they are typed. The composer's Aa button opens the same buttons and the list, quote and code
+  block ones as a row that stays (`ComposerFormatRow`, `AppState.formatRowOpen`), and the bar keeps
+  away while it is there. What a mark is comes from `message_markup.dart` alone, and what makes a
+  line an item from `markup_blocks.dart`, for the field and the sent message both. A message shown
+  whole is a `MessageMarkupBody`; one cut to a few lines, a `messageMarkupSpan`; a place that shows
+  its words on one plain line (a quote, a notification, the DM list) takes them through
+  `markupAsPlainText`.
 - **Shared UI to reuse before hand-rolling:** `AppPanel` (a floating panel), `CanvasBackdrop`
   (the lit ground), `NavRow` (any navigable sidebar row), `NavButton` (a sidebar button to a
   place, with a line under its name), `SquircleAvatar` (the initial alone) / `UserAvatar` (a

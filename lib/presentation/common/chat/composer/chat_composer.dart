@@ -23,6 +23,7 @@ import '../../../../logic/services/file_save/save_target.dart';
 import '../../../../logic/services/host_platform.dart';
 import '../../../../logic/services/link_preview_fetcher.dart';
 import '../../../../logic/services/link_preview_parser.dart';
+import '../../../../logic/services/markup_line_edit.dart';
 import '../../../../logic/services/mention_suggestions.dart';
 import '../../../../logic/services/voice_note_recorder.dart';
 import '../../../responsive/shell_scope.dart';
@@ -316,7 +317,10 @@ class _ChatComposerState extends State<ChatComposer>
   @override
   void _send() {
     // The field holds display names; a mention has to travel as a username.
-    final text = MentionSuggestions.toWire(_controller.text, _picked).trim();
+    final text = MentionSuggestions.toWire(
+      MarkupLineEdit.withoutEmptyEnd(_controller.text),
+      _picked,
+    ).trim();
     if (!widget.enabled || !widget.canSend) return;
     if (text.isEmpty && _staged.isEmpty) return;
     final attachments = List<PendingAttachment>.from(_staged);

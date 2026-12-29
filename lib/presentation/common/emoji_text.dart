@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../logic/cubits/theme/theme_cubit.dart';
 import '../../logic/services/emoji_text.dart';
-import '../../logic/services/markup_edit.dart';
 import '../../logic/services/mention_suggestions.dart';
 import '../../logic/services/message_markup.dart';
 import '../theme/app_text.dart';
@@ -162,10 +161,10 @@ class EmojiTextEditingController extends TextEditingController {
     );
   }
 
-  /// Put [marker] on the selection, or take it off. Nothing in a bot's
-  /// command, whose characters the bot is handed as they are.
-  void toggleMark(Marker marker) {
-    if (command == null) value = MarkupEdit.toggle(value, marker);
+  /// Mark the text up with [change] (`MarkupEdit`, `MarkupLineEdit`). Nothing
+  /// in a bot's command, whose characters the bot is handed as they are.
+  void markUp(TextEditingValue Function(TextEditingValue value) change) {
+    if (command == null) value = change(value);
   }
 
   /// A message as it will read once sent, with the characters that mark it up
@@ -181,7 +180,14 @@ class EmojiTextEditingController extends TextEditingController {
   ) {
     final mentions = MentionSuggestions.pickedRanges(text, picked.keys);
     final regions = markupRegions(text);
-    if (mentions.isEmpty && regions.isEmpty && composing.isCollapsed) {
+    final items = [
+      for (final block in markupBlocks(text))
+        if (block.kind != BlockKind.plain) block,
+    ];
+    if (mentions.isEmpty &&
+        regions.isEmpty &&
+        items.isEmpty &&
+        composing.isCollapsed) {
       return emojiTextSpan(text, style: style);
     }
     final base = style ?? const TextStyle();
@@ -197,12 +203,22 @@ class EmojiTextEditingController extends TextEditingController {
         r.contentEnd,
         r.end,
       ],
+      for (final item in items) ...[item.start, item.contentStart, item.end],
     }.toList()..sort();
 
     final children = <InlineSpan>[];
     for (var i = 0; i + 1 < cuts.length; i++) {
       final piece = TextRange(start: cuts[i], end: cuts[i + 1]);
-      var drawn = _styleOf(piece, mentions, regions, base, theme);
+      final item = items
+          .where((i) => piece.start >= i.start && piece.end <= i.end)
+          .firstOrNull;
+      // A quote is a step quieter than the words round it, as once sent.
+      final words = item?.kind == BlockKind.quote
+          ? base.copyWith(color: theme.textSecondary)
+          : base;
+      var drawn = item != null && piece.end <= item.contentStart
+          ? base.copyWith(color: theme.textQuaternary)
+          : _styleOf(piece, mentions, regions, words, theme);
       if (_covers(composing, piece)) {
         drawn = drawn.copyWith(
           decoration: TextDecoration.combine([

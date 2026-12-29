@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/constants.dart';
 import '../../../../logic/cubits/app/app_cubit.dart';
 import '../../../../logic/services/markup_edit.dart';
+import '../../../../logic/services/markup_line_edit.dart';
 import '../../../../logic/services/message_markup.dart';
 import '../../../responsive/shell_scope.dart';
 import '../../../theme/app_motion.dart';
@@ -30,8 +31,14 @@ class ComposerFormatRow extends StatelessWidget {
     required this.onChanged,
   });
 
-  void _toggle(Marker marker) {
-    MarkupField.toggle(controller, marker, onChanged);
+  static const Map<BlockKind, (IconData, String)> _items = {
+    BlockKind.bullet: (Icons.format_list_bulleted_rounded, 'Bulleted list'),
+    BlockKind.numbered: (Icons.format_list_numbered_rounded, 'Numbered list'),
+    BlockKind.quote: (Icons.format_quote_rounded, 'Quote'),
+  };
+
+  void _press(TextEditingValue Function(TextEditingValue value) change) {
+    MarkupField.markUp(controller, change, onChanged);
     focusNode.requestFocus();
   }
 
@@ -63,18 +70,47 @@ class ComposerFormatRow extends StatelessWidget {
           child: ListenableBuilder(
             listenable: controller,
             builder: (context, _) {
-              final active = MarkupEdit.marksOf(controller.value);
-              return Row(
-                spacing: 2,
-                children: [
-                  for (final marker in Marker.values)
+              final value = controller.value;
+              final active = MarkupEdit.marksOf(value);
+              final kind = MarkupLineEdit.kindOf(value);
+              final inBlock = MarkupLineEdit.inCodeBlock(value);
+              // Wider than a phone, whose finger moves it along.
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  spacing: 2,
+                  children: [
+                    for (final marker in Marker.values)
+                      FormatButton.mark(
+                        marker,
+                        // In a code block the block's own button is lit.
+                        active:
+                            active.contains(marker) &&
+                            !(inBlock && marker == Marker.code),
+                        size: size,
+                        onPressed: () =>
+                            _press((v) => MarkupEdit.toggle(v, marker)),
+                      ),
+                    const _Divider(),
+                    for (final MapEntry(key: item, value: (icon, name))
+                        in _items.entries)
+                      FormatButton(
+                        icon: icon,
+                        tooltip: name,
+                        active: kind == item,
+                        size: size,
+                        onPressed: () =>
+                            _press((v) => MarkupLineEdit.toggle(v, item)),
+                      ),
                     FormatButton(
-                      marker: marker,
-                      active: active.contains(marker),
+                      icon: Icons.data_object_rounded,
+                      tooltip: 'Code block',
+                      active: inBlock,
                       size: size,
-                      onPressed: () => _toggle(marker),
+                      onPressed: () => _press(MarkupLineEdit.toggleCodeBlock),
                     ),
-                ],
+                  ],
+                ),
               );
             },
           ),
@@ -82,4 +118,17 @@ class ComposerFormatRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Between what marks words and what makes lines something.
+class _Divider extends StatelessWidget {
+  const _Divider();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 1,
+    height: 18,
+    margin: const EdgeInsets.symmetric(horizontal: 4),
+    color: context.theme.borderElevated,
+  );
 }

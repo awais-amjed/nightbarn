@@ -4,7 +4,7 @@ import '../../../../data/classes/forwarded_message.dart';
 import '../../../../data/constants.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
-import '../../message_markup_text.dart';
+import '../../message_markup_body.dart';
 import '../attachments/attachment_loader.dart';
 import '../attachments/message_attachments.dart';
 import 'guarded_message_text.dart';
@@ -76,12 +76,9 @@ class MessageForwardedCard extends StatelessWidget {
               GuardedMessageText(
                 messageId: '$messageId:forwarded',
                 text: forwarded.text,
-                child: Text.rich(
-                  messageMarkupSpan(
-                    forwarded.text,
-                    base: AppText.body.copyWith(color: theme.textSecondary),
-                    theme: theme,
-                  ),
+                child: MessageMarkupBody(
+                  forwarded.text,
+                  base: AppText.body.copyWith(color: theme.textSecondary),
                 ),
               ),
             ],

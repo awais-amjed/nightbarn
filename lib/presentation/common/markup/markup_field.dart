@@ -47,12 +47,19 @@ class MarkupField extends StatefulWidget {
     EmojiTextEditingController controller,
     Marker marker,
     ValueChanged<String>? onChanged,
+  ) => markUp(controller, (v) => MarkupEdit.toggle(v, marker), onChanged);
+
+  /// [toggle] for any [change] to the text, a list as well as a mark.
+  static void markUp(
+    EmojiTextEditingController controller,
+    TextEditingValue Function(TextEditingValue value) change,
+    ValueChanged<String>? onChanged,
   ) {
     final before = controller.text;
     if (!controller.selection.isValid) {
       controller.selection = TextSelection.collapsed(offset: before.length);
     }
-    controller.toggleMark(marker);
+    controller.markUp(change);
     if (controller.text != before) onChanged?.call(controller.text);
   }
 

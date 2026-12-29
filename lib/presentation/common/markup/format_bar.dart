@@ -35,8 +35,8 @@ class FormatBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (final marker in Marker.values)
-                  FormatButton(
-                    marker: marker,
+                  FormatButton.mark(
+                    marker,
                     active: active.contains(marker),
                     size: _button,
                     onPressed: () => onPressed(marker),

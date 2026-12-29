@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -24,6 +25,8 @@ void main() {
   });
   tearDown(() => app.close());
 
+  String? sent;
+
   Future<void> host(WidgetTester tester, {double width = 900}) async {
     tester.view.physicalSize = Size(width, 800);
     tester.view.devicePixelRatio = 1;
@@ -40,7 +43,12 @@ void main() {
             home: Scaffold(
               body: Align(
                 alignment: Alignment.bottomCenter,
-                child: ChatComposer(onSend: (_, _, _, _) async => false),
+                child: ChatComposer(
+                  onSend: (text, _, _, _) async {
+                    sent = text;
+                    return false;
+                  },
+                ),
               ),
             ),
           ),
@@ -68,7 +76,7 @@ void main() {
     final height = tester.getSize(find.byType(ChatComposer)).height;
 
     await press(tester, aa);
-    expect(find.byType(FormatButton), findsNWidgets(4));
+    expect(find.byType(FormatButton), findsNWidgets(8));
     expect(field(tester).focusNode.hasFocus, isTrue);
     expect(
       tester.getRect(find.byType(FormatButton).first).bottom,
@@ -116,6 +124,81 @@ void main() {
     expect(value.text, '****');
     expect(value.selection, const TextSelection.collapsed(offset: 2));
     expect(field(tester).focusNode.hasFocus, isTrue);
+  }, variant: _android);
+
+  testWidgets('a list goes on with each new line and is sent without the '
+      'item left empty', (tester) async {
+    app.toggleFormatRow();
+    await host(tester);
+    await press(tester, find.byIcon(Icons.format_list_bulleted_rounded));
+    expect(field(tester).controller.text, '- ');
+
+    await tester.enterText(find.byType(EditableText), '- cones');
+    // Shift+Enter: the platform puts the line break in the text.
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: '- cones\n',
+        selection: TextSelection.collapsed(offset: 8),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(field(tester).controller.text, '- cones\n- ');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(sent, '- cones');
+  }, variant: _linux);
+
+  testWidgets('each line button does its own thing and lights up', (
+    tester,
+  ) async {
+    app.toggleFormatRow();
+    await host(tester);
+    for (final (icon, text) in [
+      (Icons.format_list_bulleted_rounded, '- hi'),
+      (Icons.format_list_numbered_rounded, '1. hi'),
+      (Icons.format_quote_rounded, '> hi'),
+      (Icons.data_object_rounded, '```\nhi\n```'),
+    ]) {
+      await tester.enterText(find.byType(EditableText), 'hi');
+      field(tester).controller.selection = const TextSelection(
+        baseOffset: 0,
+        extentOffset: 2,
+      );
+      await tester.pumpAndSettle();
+      await press(tester, find.byIcon(icon));
+      expect(field(tester).controller.text, text);
+      expect(
+        tester
+            .widgetList<FormatButton>(find.byType(FormatButton))
+            .where((b) => b.active)
+            .map((b) => b.icon),
+        [icon],
+      );
+    }
+  }, variant: _linux);
+
+  testWidgets('on a phone the row slides to the buttons past its edge', (
+    tester,
+  ) async {
+    app.toggleFormatRow();
+    await host(tester, width: 390);
+    final last = find.byType(FormatButton).last;
+    final edge = tester
+        .getRect(
+          find.ancestor(of: last, matching: find.byType(SingleChildScrollView)),
+        )
+        .right;
+    expect(tester.getRect(last).right, greaterThan(edge));
+    await tester.drag(
+      find.byIcon(Icons.format_bold_rounded),
+      const Offset(-200, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(last).right, lessThanOrEqualTo(edge));
+    await tester.tap(last);
+    await tester.pumpAndSettle();
+    expect(field(tester).controller.text, '```\n\n```');
   }, variant: _android);
 
   testWidgets('a phone puts the mic away while there is text', (tester) async {

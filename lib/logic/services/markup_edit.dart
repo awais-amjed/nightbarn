@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 
+import 'markup_line_edit.dart';
 import 'message_markup.dart';
 
 /// Putting a mark on what is selected in a field, and taking it off: what
@@ -19,10 +20,19 @@ class MarkupEdit {
   static Set<Marker> marksOf(TextEditingValue value) {
     final selection = value.selection;
     if (!selection.isValid) return const {};
-    final (:start, :end) = _trimmed(value.text, selection.start, selection.end);
+    final regions = markupRegions(value.text);
+    final parts = selection.isCollapsed
+        ? [(start: selection.start, end: selection.end)]
+        : _partsOf(value);
+    if (parts.isEmpty) return const {};
     return {
-      for (final region in markupRegions(value.text))
-        if (_inside(region, start, end)) region.marker,
+      for (final marker in Marker.values)
+        if (parts.every(
+          (part) => regions.any(
+            (r) => r.marker == marker && _inside(r, part.start, part.end),
+          ),
+        ))
+          marker,
     };
   }
 
@@ -32,18 +42,75 @@ class MarkupEdit {
   /// With nothing selected it opens an empty pair with the caret in it, and
   /// pressed again steps out past the end of the run being typed. Inside code
   /// nothing but code does anything: code is not marked up.
+  ///
+  /// Over several items of a list or a quote each is marked by itself: a mark
+  /// does not reach from one into the next. Code takes their lines whole.
   static TextEditingValue toggle(TextEditingValue value, Marker marker) {
     final selection = value.selection;
     if (!selection.isValid) return value;
-    final regions = markupRegions(value.text);
-    final text = value.text;
-
     if (selection.isCollapsed) {
-      return _toggleAtCaret(text, selection.start, marker, regions);
+      final caret = markupBlocks(value.text)
+          .where((b) => b.start <= selection.start)
+          .fold(selection.start, (at, b) => math.max(at, b.contentStart));
+      return _toggleAtCaret(
+        value.text,
+        caret,
+        marker,
+        markupRegions(value.text),
+      );
     }
+    final parts = _partsOf(value);
+    if (parts.isEmpty) return value;
+    if (parts.length == 1) {
+      final done = _toggleIn(value.text, parts.single, marker);
+      return done.text == value.text ? value : done;
+    }
+    if (marker == Marker.code) return MarkupLineEdit.toggleCodeBlock(value);
 
-    var (:start, :end) = _trimmed(text, selection.start, selection.end);
-    if (start == end) return value;
+    final off = marksOf(value).contains(marker);
+    var text = value.text;
+    int? start;
+    var end = 0;
+    var grown = 0;
+    // Last to first, so the parts still to do stay where they were.
+    for (final part in parts.reversed) {
+      final has = markupRegions(
+        text,
+      ).any((r) => r.marker == marker && _inside(r, part.start, part.end));
+      final before = text.length;
+      final done = has == off
+          ? _toggleIn(text, part, marker)
+          : _value(text, part.start, part.end);
+      text = done.text;
+      grown += text.length - before;
+      if (start == null) end = done.selection.end - grown;
+      start = done.selection.start;
+    }
+    return _value(text, start!, end + grown);
+  }
+
+  /// The stretches of [value]'s selection a mark can go on: its words, item
+  /// by item, without the marks that make them items or the space round them.
+  static List<({int start, int end})> _partsOf(TextEditingValue value) {
+    final TextSelection(:start, :end) = value.selection;
+    return [
+      for (final block in markupBlocks(value.text))
+        if (block.contentStart < end && block.end > start)
+          _trimmed(
+            value.text,
+            math.max(start, block.contentStart),
+            math.min(end, block.end),
+          ),
+    ].where((part) => part.start < part.end).toList();
+  }
+
+  static TextEditingValue _toggleIn(
+    String text,
+    ({int start, int end}) part,
+    Marker marker,
+  ) {
+    final regions = markupRegions(text);
+    var (:start, :end) = part;
 
     // Grown until no mark is cut in two: half of `**ab**` wrapped in italics
     // would leave neither.
@@ -63,7 +130,7 @@ class MarkupEdit {
     final inCode = regions.any(
       (r) => r.marker == Marker.code && _inside(r, start, end),
     );
-    if (inCode && marker != Marker.code) return value;
+    if (inCode && marker != Marker.code) return _value(text, start, end);
 
     for (final region in regions.reversed) {
       if (region.marker == marker && _inside(region, start, end)) {

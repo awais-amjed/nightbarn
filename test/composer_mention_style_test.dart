@@ -44,4 +44,42 @@ void main() {
       '@Benny',
     ], reason: 'a name nobody picked is not lit up');
   });
+
+  testWidgets('a list is drawn with its marks faint, a quote a step quieter', (
+    tester,
+  ) async {
+    final controller = EmojiTextEditingController()..text = 'a\n- b **c**\n> d';
+    addTearDown(controller.dispose);
+    late TextSpan span;
+    late ThemeState theme;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: [ThemeState()]),
+        home: Builder(
+          builder: (context) {
+            theme = context.theme;
+            span = controller.buildTextSpan(
+              context: context,
+              style: TextStyle(color: theme.textPrimary),
+              withComposing: false,
+            );
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final colours = <String, Color?>{};
+    span.visitChildren((child) {
+      if (child is TextSpan && child.text != null && child.text!.isNotEmpty) {
+        colours[child.text!] = child.style?.color;
+      }
+      return true;
+    });
+    expect(span.toPlainText(), controller.text);
+    expect(colours['- '], theme.textQuaternary);
+    expect(colours['b '], theme.textPrimary);
+    expect(colours['c'], theme.textPrimary);
+    expect(colours['> '], theme.textQuaternary);
+    expect(colours['d'], theme.textSecondary);
+  });
 }

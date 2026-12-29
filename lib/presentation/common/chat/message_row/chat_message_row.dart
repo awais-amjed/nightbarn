@@ -20,7 +20,7 @@ import '../../../theme/app_motion.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 import '../../confirm_dialog.dart';
-import '../../message_markup_text.dart';
+import '../../message_markup_body.dart';
 import '../attachments/attachment_download.dart';
 import '../attachments/attachment_loader.dart';
 import '../attachments/message_attachments.dart';
@@ -390,6 +390,12 @@ class _ChatMessageRowState extends State<ChatMessageRow>
     // own: taking `ADD_REACTIONS` away must not blank the tally everybody
     // else can see.
     final showReactions = _canReactAtAll && message.reactions.isNotEmpty;
+    final edited = message.isEdited
+        ? TextSpan(
+            text: '  (edited)',
+            style: AppText.meta.copyWith(color: themeState.textTertiary),
+          )
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -462,44 +468,37 @@ class _ChatMessageRowState extends State<ChatMessageRow>
             GuardedMessageText(
               messageId: message.id,
               text: message.text,
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    if (message.isCommand)
-                      commandMessageSpan(
-                        message.text,
-                        base: AppText.body.copyWith(
-                          color: themeState.textSecondary,
-                        ),
-                        theme: themeState,
-                        onLink: _links.forUrl,
-                      )
-                    else
-                      messageMarkupSpan(
-                        message.text,
-                        base: AppText.body.copyWith(
-                          color: themeState.textSecondary,
-                        ),
-                        theme: themeState,
-                        // `@all` lights up only where the server kept it.
-                        mentionable: message.mentionsAll
-                            ? widget.mentionable
-                            : widget.mentionable.difference(const {
-                                Mentions.everyone,
-                              }),
-                        displayNames: widget.mentionNames,
-                        onLink: _links.forUrl,
-                      ),
-                    if (message.isEdited)
+              child: message.isCommand
+                  ? Text.rich(
                       TextSpan(
-                        text: '  (edited)',
-                        style: AppText.meta.copyWith(
-                          color: themeState.textTertiary,
-                        ),
+                        children: [
+                          commandMessageSpan(
+                            message.text,
+                            base: AppText.body.copyWith(
+                              color: themeState.textSecondary,
+                            ),
+                            theme: themeState,
+                            onLink: _links.forUrl,
+                          ),
+                          ?edited,
+                        ],
                       ),
-                  ],
-                ),
-              ),
+                    )
+                  : MessageMarkupBody(
+                      message.text,
+                      base: AppText.body.copyWith(
+                        color: themeState.textSecondary,
+                      ),
+                      // `@all` lights up only where the server kept it.
+                      mentionable: message.mentionsAll
+                          ? widget.mentionable
+                          : widget.mentionable.difference(const {
+                              Mentions.everyone,
+                            }),
+                      displayNames: widget.mentionNames,
+                      onLink: _links.forUrl,
+                      trailing: edited,
+                    ),
             ),
         ],
         if (message.uploadProgress case final progress?

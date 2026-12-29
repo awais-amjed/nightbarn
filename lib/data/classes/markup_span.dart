@@ -6,6 +6,8 @@
 /// them.
 library;
 
+import 'package:equatable/equatable.dart';
+
 /// A formatting mark applied to a stretch of text.
 enum Marker { bold, italic, strike, code }
 
@@ -22,6 +24,42 @@ typedef MarkupRegion = ({
   int contentEnd,
   int end,
 });
+
+/// What a line of a message is.
+enum BlockKind { plain, bullet, numbered, quote }
+
+/// One item of a list, one line of a quote, or the plain text between them.
+class MarkupBlock extends Equatable {
+  final BlockKind kind;
+
+  /// What makes it an item, without the space after: `-`, `3.`, `>`. Empty
+  /// for plain text.
+  final String mark;
+
+  /// The words, without [mark], still holding their own marks (`**bold**`).
+  final String text;
+
+  /// Where it sits in the whole message; [contentStart] is past the mark.
+  /// What a field needs, which still shows the mark.
+  final int start;
+  final int contentStart;
+  final int end;
+
+  const MarkupBlock({
+    required this.kind,
+    required this.mark,
+    required this.text,
+    required this.start,
+    required this.contentStart,
+    required this.end,
+  });
+
+  /// [mark] as a reader sees it.
+  String get shownMark => kind == BlockKind.bullet ? '•' : mark;
+
+  @override
+  List<Object?> get props => [kind, mark, text, start, contentStart, end];
+}
 
 /// One stretch of a message body that renders with a single set of marks.
 class MarkupSpan {

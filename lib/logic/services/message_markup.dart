@@ -7,9 +7,12 @@
 /// `**bold**`, `*italic*`, `_italic_`, `~~strike~~`, `` `code` `` and fenced
 /// blocks — plus `@mentions`, parsed in the same pass because a mention can sit
 /// inside bold and two passes would have to agree about which one owned it.
+/// Lists and quotes are lines rather than stretches of one, so they are cut
+/// apart first (`markup_blocks.dart`) and each is read here by itself: a mark
+/// opened in one item never closes in the next.
 ///
-/// Deliberately not a Markdown implementation. There is no `[text](url)`,
-/// no headings, no lists: a chat line is not a document, and every construct
+/// Deliberately not a Markdown implementation. There is no `[text](url)`, no
+/// headings, no nesting: a chat line is not a document, and every construct
 /// added here is one more way for someone's plain text to come out looking
 /// like something they did not write. An address is the one exception —
 /// `http(s)://` anything, or a bare `flutter.dev` under a well-known
@@ -23,8 +26,10 @@ library;
 
 import '../../data/classes/markup_span.dart';
 import 'link_tlds.dart';
+import 'markup_blocks.dart';
 
 export '../../data/classes/markup_span.dart';
+export 'markup_blocks.dart' show markupBlocks;
 
 /// Longest first, so `**` is never read as two `*`.
 const List<(String, Marker)> _delimiters = [
@@ -91,15 +96,29 @@ final RegExp _bare = RegExp(
   return (text: raw, url: url);
 }
 
-/// Splits [input] into the stretches it should be drawn as.
+/// Splits [input] into the stretches it reads as, one after the other: an
+/// item of a list or a quote begins with what makes it one (`• `, `3. `, `> `).
 ///
 /// Anything that doesn't parse is returned as the literal text that was typed.
 /// That is the whole contract: a message never loses characters to markup it
 /// didn't mean, and an unclosed `**` is just two asterisks.
 List<MarkupSpan> parseMessageMarkup(String input) {
-  if (input.isEmpty) return const [];
   final out = <MarkupSpan>[];
-  _parse(input, const {}, out);
+  for (final block in markupBlocks(input)) {
+    if (block.start > 0) out.add(const MarkupSpan('\n'));
+    if (block.kind != BlockKind.plain) {
+      out.add(MarkupSpan('${block.shownMark} '));
+    }
+    _parse(block.text, const {}, out);
+  }
+  return _merge(out);
+}
+
+/// [parseMessageMarkup] for the words of one [MarkupBlock], which are not cut
+/// into items again: `- 1. a` is one item that says "1. a".
+List<MarkupSpan> parseBlockMarkup(MarkupBlock block) {
+  final out = <MarkupSpan>[];
+  _parse(block.text, const {}, out);
   return _merge(out);
 }
 
@@ -110,13 +129,17 @@ List<MarkupSpan> parseMessageMarkup(String input) {
 List<MarkupRegion> markupRegions(String input) {
   if (!input.contains(_anyDelimiter)) return const [];
   final regions = <MarkupRegion>[];
-  _parse(input, const {}, [], regions: regions);
+  for (final block in markupBlocks(input)) {
+    final text = input.substring(block.contentStart, block.end);
+    _parse(text, const {}, [], regions: regions, base: block.contentStart);
+  }
   return regions;
 }
 
 /// [input] as it reads, with the characters that only mark it up taken out:
 /// for a quote or a notification, which draw one plain line.
-String markupAsPlainText(String input) => input.contains(_anyDelimiter)
+String markupAsPlainText(String input) =>
+    input.contains(_anyDelimiter) || mayHaveItems(input)
     ? parseMessageMarkup(input).map((span) => span.text).join()
     : input;
 

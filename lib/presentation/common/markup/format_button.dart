@@ -6,24 +6,39 @@ import '../../../logic/services/markup_shortcuts.dart';
 import '../../../logic/services/message_markup.dart';
 import '../../theme/theme_context.dart';
 
-/// One mark, as a button: in the [FormatBar] over a selection and in the
-/// composer's own row. It names its keys, which is how anybody learns there
-/// are some, except where there is no keyboard to press them on.
+/// One way to format a message, as a button: in the [FormatBar] over a
+/// selection and in the composer's own row.
 class FormatButton extends StatelessWidget {
-  final Marker marker;
+  final IconData icon;
+  final String tooltip;
 
-  /// What the selection already carries, lit: pressing it takes the mark off.
+  /// What the selection already carries, lit: pressing it takes it off.
   final bool active;
   final double size;
   final VoidCallback onPressed;
 
   const FormatButton({
     super.key,
-    required this.marker,
+    required this.icon,
+    required this.tooltip,
     required this.active,
     required this.size,
     required this.onPressed,
   });
+
+  /// A mark on words. It names its keys, which is how anybody learns there
+  /// are some, except where there is no keyboard to press them on.
+  FormatButton.mark(
+    Marker marker, {
+    super.key,
+    required this.active,
+    required this.size,
+    required this.onPressed,
+  }) : icon = _icon(marker),
+       tooltip = HostPlatform.typesOnScreen
+           ? MarkupShortcuts.nameOf(marker)
+           : '${MarkupShortcuts.nameOf(marker)} '
+                 '(${MarkupShortcuts.keysOf(marker)})';
 
   static IconData _icon(Marker marker) => switch (marker) {
     Marker.bold => Icons.format_bold_rounded,
@@ -35,11 +50,8 @@ class FormatButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final name = MarkupShortcuts.nameOf(marker);
     return Tooltip(
-      message: HostPlatform.typesOnScreen
-          ? name
-          : '$name (${MarkupShortcuts.keysOf(marker)})',
+      message: tooltip,
       waitDuration: K.tooltipDelay,
       child: InkWell(
         mouseCursor: WidgetStateMouseCursor.clickable,
@@ -54,7 +66,7 @@ class FormatButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(K.radiusRow),
           ),
           child: Icon(
-            _icon(marker),
+            icon,
             size: K.iconRow,
             color: active ? theme.primary : theme.textSecondary,
           ),
