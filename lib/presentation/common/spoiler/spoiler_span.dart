@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One spoiler in a line of text, covered or pressed open. `SpoilerBars`,
+/// One spoiler in a line of text, covered or pressed open. `MarkupBars`,
 /// round the text, draws what is behind it.
 class SpoilerSpan extends TextSpan {
   final bool covered;

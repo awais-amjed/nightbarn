@@ -8,6 +8,7 @@ import '../../../../common/app_modal.dart';
 import '../../../../common/context_menu/text_field_context_menu.dart';
 import '../../../../common/field_label.dart';
 import '../../../../common/icon_tile.dart';
+import '../../../../common/markup/markup_bars.dart';
 import '../../../../common/message_markup_text.dart';
 import '../../../../theme/app_text.dart';
 import '../../../../theme/custom_colors.dart';
@@ -82,12 +83,14 @@ class _ConsoleUpdateDialogState extends State<ConsoleUpdateDialog> {
             const SizedBox(height: 18),
             FieldLabel(label: 'What\'s new', textColor: theme.textTertiary),
             const SizedBox(height: 6),
-            SelectableText.rich(
-              contextMenuBuilder: TextFieldContextMenu.builder,
-              messageMarkupSpan(
-                notes,
-                base: AppText.body.copyWith(color: theme.textSecondary),
-                theme: theme,
+            MarkupBars(
+              child: SelectableText.rich(
+                contextMenuBuilder: TextFieldContextMenu.builder,
+                messageMarkupSpan(
+                  notes,
+                  base: AppText.body.copyWith(color: theme.textSecondary),
+                  theme: theme,
+                ),
               ),
             ),
           ],

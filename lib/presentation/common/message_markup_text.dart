@@ -5,6 +5,7 @@ import '../../logic/cubits/theme/theme_cubit.dart';
 import '../../logic/services/message_markup.dart';
 import '../theme/app_text.dart';
 import 'emoji_text.dart';
+import 'markup/code_span.dart';
 import 'mention_style.dart';
 import 'spoiler/spoiler_span.dart';
 
@@ -23,7 +24,7 @@ import 'spoiler/spoiler_span.dart';
 /// caller owns and disposes it, because a span cannot. Without it, links are
 /// styled but inert — which is what a preview or a test wants. Spoilers here
 /// are covered for good: the message itself is where they open. The text goes
-/// in a `SpoilerBars`, which draws what covers them.
+/// in a `MarkupBars`, which draws what covers them and what is behind code.
 TextSpan messageMarkupSpan(
   String text, {
   required TextStyle base,
@@ -56,11 +57,12 @@ TextSpan markupTextSpan(
   bool Function(int spoiler)? spoilerShown,
   GestureRecognizer Function(int spoiler)? onSpoiler,
 }) {
-  TextSpan draw(MarkupSpan span, {required bool covered}) {
+  TextSpan draw(int at, {required bool covered}) {
+    final span = spans[at];
     if (span.isCode) {
       // Code is one span with no emoji pass: inside code, a run of
       // characters that happens to look like an emoji is characters.
-      return TextSpan(text: span.text, style: _codeStyle(base, theme));
+      return CodeSpan(span.text, style: _codeStyle(base, theme));
     }
     if (span.link case final link?) {
       return TextSpan(
@@ -69,23 +71,25 @@ TextSpan markupTextSpan(
         recognizer: covered ? null : onLink?.call(link),
       );
     }
-    return emojiTextSpan(
-      _display(span, displayNames),
-      style: _styleFor(span, base, theme, mentionable),
-    );
+    final text = _display(span, displayNames);
+    final style = _styleFor(span, base, theme, mentionable);
+    TextSpan words(String text) => emojiTextSpan(text, style: style);
+    return at + 1 < spans.length && spans[at + 1].isCode
+        ? CodeSpan.beforeCode(text, style ?? base, words)
+        : words(text);
   }
 
   final children = <TextSpan>[];
   var spoiler = 0;
   for (var i = 0; i < spans.length; i++) {
     if (!spans[i].isSpoiler) {
-      children.add(draw(spans[i], covered: false));
+      children.add(draw(i, covered: false));
       continue;
     }
     final covered = !(spoilerShown?.call(spoiler) ?? false);
     final pieces = [
       for (; i < spans.length && spans[i].isSpoiler; i++)
-        draw(spans[i], covered: covered),
+        draw(i, covered: covered),
     ];
     i--;
     children.add(
@@ -148,9 +152,5 @@ TextStyle markStyle(Set<Marker> marks, TextStyle base, ThemeState theme) =>
       decorationColor: theme.textTertiary,
     );
 
-/// A tint and not a solid colour: a selection's highlight is painted under it.
-TextStyle _codeStyle(TextStyle base, ThemeState theme) => base.copyWith(
-  fontFamily: AppText.mono,
-  color: theme.textPrimary,
-  backgroundColor: theme.bgActive,
-);
+TextStyle _codeStyle(TextStyle base, ThemeState theme) =>
+    base.copyWith(fontFamily: AppText.mono, color: theme.textPrimary);

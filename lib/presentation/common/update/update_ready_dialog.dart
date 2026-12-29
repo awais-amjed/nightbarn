@@ -9,6 +9,7 @@ import '../../theme/theme_context.dart';
 import '../app_button.dart';
 import '../app_modal.dart';
 import '../icon_tile.dart';
+import '../markup/markup_bars.dart';
 import '../message_markup_text.dart';
 import 'restart_to_update.dart';
 
@@ -60,11 +61,13 @@ class _UpdateReadyDialog extends StatelessWidget {
             // centring as a narrow block. The modal scrolls them when long.
             : SizedBox(
                 width: double.infinity,
-                child: SelectableText.rich(
-                  messageMarkupSpan(
-                    notes,
-                    base: AppText.body.copyWith(color: theme.textSecondary),
-                    theme: theme,
+                child: MarkupBars(
+                  child: SelectableText.rich(
+                    messageMarkupSpan(
+                      notes,
+                      base: AppText.body.copyWith(color: theme.textSecondary),
+                      theme: theme,
+                    ),
                   ),
                 ),
               ),

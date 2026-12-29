@@ -4,8 +4,8 @@ import '../../../../data/classes/chat_message.dart';
 import '../../../../data/constants.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
+import '../../markup/markup_bars.dart';
 import '../../message_markup_text.dart';
-import '../../spoiler/spoiler_bars.dart';
 import '../message_row/guarded_message_text.dart';
 import 'pinned_attachments_line.dart';
 import 'pinned_poll_summary.dart';
@@ -57,7 +57,7 @@ class PinnedMessagePreview extends StatelessWidget {
         GuardedMessageText(
           messageId: message.id,
           text: text,
-          child: SpoilerBars(
+          child: MarkupBars(
             child: Text.rich(
               messageMarkupSpan(
                 text,

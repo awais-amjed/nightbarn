@@ -7,9 +7,10 @@ import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rift/data/constants.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
+import 'package:rift/presentation/common/markup/markup_bars.dart';
 import 'package:rift/presentation/common/message_code_block.dart';
 import 'package:rift/presentation/common/message_markup_body.dart';
-import 'package:rift/presentation/common/spoiler/spoiler_bars.dart';
+import 'package:rift/presentation/common/message_markup_text.dart';
 import 'package:rift/presentation/theme/app_text.dart';
 import 'package:rift/presentation/theme/theme_context.dart';
 
@@ -111,16 +112,89 @@ void main() {
     expect((box.decoration as BoxDecoration).color, theme.textQuaternary);
   });
 
-  testWidgets('a selection shows through the tint behind code', (tester) async {
-    await host(tester, 'type `join 4` now');
-    late TextSpan code;
-    tester.widget<RichText>(find.byType(RichText)).text.visitChildren((span) {
-      if (span is TextSpan && span.text == 'join 4') code = span;
+  /// The bars drawn, and what they cover: a hair shorter than its line.
+  void expectBars(
+    WidgetTester tester,
+    List<Rect> Function(Rect Function(String)) of,
+  ) {
+    final text = find.byType(RichText);
+    final p = tester.renderObject<RenderParagraph>(text);
+    final words = p.text.toPlainText(includeSemanticsLabels: false);
+    Rect at(String part) => p
+        .getBoxesForSelection(
+          TextSelection(
+            baseOffset: words.indexOf(part),
+            extentOffset: words.indexOf(part) + part.length,
+          ),
+        )
+        .map((box) => box.toRect())
+        .reduce((a, b) => a.expandToInclude(b));
+    final paint = paints;
+    for (final bar in of(at)) {
+      paint.something((method, arguments) {
+        if (method != #drawRRect) return false;
+        final drawn = (arguments.first as RRect).outerRect;
+        expect(drawn.left, closeTo(bar.left, 0.5));
+        expect(drawn.right, closeTo(bar.right, 0.5));
+        return true;
+      });
+    }
+    expect(find.byType(MarkupBars), paint);
+  }
+
+  testWidgets('code has room round it, inside its bar and out', (tester) async {
+    await host(tester, 'type `join 4` now', width: 600);
+    expect(find.byType(MessageCodeBlock), findsNothing);
+    final p = tester.renderObject<RenderParagraph>(find.byType(RichText));
+    // Painted behind the text, so a selection shows over it.
+    p.text.visitChildren((span) {
+      expect(span.style?.backgroundColor, isNull);
       return true;
     });
-    // The highlight is painted first and the tint over it.
-    expect(code.style!.backgroundColor!.a, lessThan(0.3));
-    expect(find.byType(MessageCodeBlock), findsNothing);
+    expectBars(tester, (at) {
+      final code = at('join 4');
+      // The room is in the line: without it these would be a space apart.
+      expect(
+        code.left - at('type').right,
+        greaterThan(at(' now').width / 4 + 3),
+      );
+      return [Rect.fromLTRB(code.left - 4, code.top, code.right, code.bottom)];
+    });
+    // The letters keep clear of the bar's right end.
+    final four = p.getBoxesForSelection(
+      const TextSelection(baseOffset: 10, extentOffset: 11),
+    );
+    final n = p.getBoxesForSelection(
+      const TextSelection(baseOffset: 8, extentOffset: 9),
+    );
+    expect(
+      four.single.toRect().width,
+      closeTo(n.single.toRect().width + 4, 0.5),
+    );
+  });
+
+  testWidgets('code in selectable notes has its bar too', (tester) async {
+    await tester.pumpWidget(
+      BlocProvider<ThemeCubit>(
+        create: (_) => ThemeCubit(),
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => MarkupBars(
+                child: SelectableText.rich(
+                  messageMarkupSpan(
+                    'run `up` now',
+                    base: AppText.body,
+                    theme: context.theme,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(MarkupBars), paintsExactlyCountTimes(#drawRRect, 1));
   });
 
   testWidgets('a code block is a box of its own between the words', (
@@ -193,7 +267,7 @@ void main() {
       final before = tester.getSize(find.byType(RichText));
       // Nor read aloud.
       expect(says('it Spoiler or Spoiler'), findsOneWidget);
-      expect(find.byType(SpoilerBars), findsOneWidget);
+      expect(find.byType(MarkupBars), findsOneWidget);
 
       await tapWords(tester, 'was him');
       await tester.pump();
@@ -219,7 +293,7 @@ void main() {
           .first
           .toRect();
       expect(
-        find.byType(SpoilerBars),
+        find.byType(MarkupBars),
         paints..something((method, arguments) {
           if (method != #drawRRect) return false;
           final bar = (arguments.first as RRect).outerRect;
@@ -229,7 +303,7 @@ void main() {
           return true;
         }),
       );
-      expect(find.byType(SpoilerBars), paintsExactlyCountTimes(#drawRRect, 1));
+      expect(find.byType(MarkupBars), paintsExactlyCountTimes(#drawRRect, 1));
     });
 
     testWidgets('covers what is marked up in it, all of it at one press', (
@@ -242,7 +316,7 @@ void main() {
         width: 600,
         onLink: (url) => TapGestureRecognizer()..onTap = () => opened.add(url),
       );
-      final inside = ['so ', 'x', 'b', '🎉', 'https://a.dev'];
+      final inside = ['so', 'x', 'b', '🎉', 'https://a.dev'];
       for (final text in inside) {
         expect(covered(piece(tester, text)), isTrue, reason: text);
       }

@@ -6,9 +6,9 @@ import '../../data/constants.dart';
 import '../../logic/services/code_blocks.dart';
 import '../../logic/services/message_markup.dart';
 import '../theme/theme_context.dart';
+import 'markup/markup_bars.dart';
 import 'message_code_block.dart';
 import 'message_markup_text.dart';
-import 'spoiler/spoiler_bars.dart';
 
 /// Over the widget budget and one job: laying a message's lines out, copying
 /// them back as lines, and opening the spoilers in them.
@@ -208,7 +208,8 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
           ? TextSpan(children: [body, widget.trailing!])
           : body,
     );
-    return spans.any((s) => s.isSpoiler) ? SpoilerBars(child: text) : text;
+    final barred = spans.any((s) => s.isSpoiler || s.isCode);
+    return barred ? MarkupBars(child: text) : text;
   }
 }
 
