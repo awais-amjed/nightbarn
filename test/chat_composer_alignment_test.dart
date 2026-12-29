@@ -74,7 +74,15 @@ void main() {
           reason: '${control.key} is off the text centre line',
         );
       }
-    });
+    }, variant: const TargetPlatformVariant({TargetPlatform.linux}));
+
+    testWidgets('a phone has no emoji button: its keyboard has the emoji', (
+      tester,
+    ) async {
+      await _pumpComposer(tester);
+      expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.sentiment_satisfied_alt_rounded), findsNothing);
+    }, variant: const TargetPlatformVariant({TargetPlatform.android}));
 
     testWidgets('typing does not change the bar height', (tester) async {
       await _pumpComposer(tester);

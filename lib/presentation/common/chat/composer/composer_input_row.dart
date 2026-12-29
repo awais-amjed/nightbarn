@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../logic/cubits/app/app_cubit.dart';
+import '../../../../logic/services/host_platform.dart';
 import '../../../responsive/shell_scope.dart';
 import '../../emoji_text.dart';
 import 'composer_add_button.dart';
@@ -12,7 +13,7 @@ import 'composer_text_field.dart';
 import 'emoji_picker_popup.dart';
 
 /// The row of controls inside the composer bar: attach, the text field,
-/// formatting, emoji, mic, send.
+/// formatting, emoji (where there is a real keyboard), mic, send.
 ///
 /// A widget rather than a method on the composer's State, because it reads
 /// nothing but what is passed to it — and because the bar it sits in has two
@@ -115,15 +116,17 @@ class ComposerInputRow extends StatelessWidget {
           active: formatRowOpen,
           onPressed: enabled ? () => _toggleFormatRow(context) : null,
         ),
-        // Builder so the popover can anchor to the button's own box.
-        Builder(
-          builder: (buttonContext) => ComposerIconButton(
-            icon: Icons.sentiment_satisfied_alt_rounded,
-            tooltip: 'Emoji',
+        // An on-screen keyboard has the emoji, and the text needs the room.
+        if (!HostPlatform.typesOnScreen)
+          // Builder so the popover can anchor to the button's own box.
+          Builder(
+            builder: (buttonContext) => ComposerIconButton(
+              icon: Icons.sentiment_satisfied_alt_rounded,
+              tooltip: 'Emoji',
 
-            onPressed: enabled ? () => _openEmojiPicker(buttonContext) : null,
+              onPressed: enabled ? () => _openEmojiPicker(buttonContext) : null,
+            ),
           ),
-        ),
         if (showsMic)
           ComposerIconButton(
             icon: Icons.mic_none_rounded,
