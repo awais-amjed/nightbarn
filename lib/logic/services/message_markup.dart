@@ -364,6 +364,9 @@ class _Closers {
       if (close != null) return close;
       _failed++;
     }
+    // Words set off by spaces are not enough to go on in code: `a || b` there
+    // is an "or", and so is a `||` in the sentence about it.
+    if (token == '||' && _isSpace(s, from)) return null;
     final close = _anywhere(from, token);
     if (close == null) _unclosed.add(key);
     return close;
@@ -376,7 +379,8 @@ class _Closers {
       if (close < 0) return null;
       final odd = token == '**' && _odd[from] != _odd[close];
       if (_leavesOneBehind(close, odd: odd)) close++;
-      if (_closes(close, from, token)) return close;
+      final loose = token == '||' && _isSpace(s, close - 1);
+      if (!loose && _closes(close, from, token)) return close;
       at = close + token.length;
     }
   }
@@ -402,9 +406,12 @@ class _Closers {
     return null;
   }
 
-  /// Not right after the opener: `**` with nothing in it is two asterisks.
+  /// Not right after the opener: `**` with nothing in it is two asterisks, and
+  /// `||  ||` hides nothing.
   bool _closes(int close, int from, String token) =>
-      close != from && _canClose(s, close, token);
+      close != from &&
+      _canClose(s, close, token) &&
+      (token != '||' || s.substring(from, close).trim().isNotEmpty);
 
   /// Whether the `**` at [close] is the front of a `***` that also has to
   /// close an italic run opened since, the asterisks between being [odd]:
@@ -437,10 +444,14 @@ bool _isWordish(String s, int at) =>
 /// emphasised nothing. CommonMark calls it flanking; without it, ordinary
 /// prose quietly loses its punctuation to formatting nobody asked for.
 ///
+/// A spoiler may have the spaces, as on Discord: better that `a || b || c`
+/// loses its b than that somebody's `|| secret ||` is there to read.
+///
 /// Underscores carry a second rule: never inside a word. Otherwise
 /// `snake_case_name` comes out half italic, and so does most of what people
 /// pick for a username.
 bool _canOpen(String s, int i, String token) {
+  if (token == '||') return true;
   if (_isSpace(s, i + token.length)) return false;
   if (token == '_' && _isWordish(s, i - 1)) return false;
   if (_partOfLongerRun(s, i, token)) return false;
@@ -449,6 +460,7 @@ bool _canOpen(String s, int i, String token) {
 
 /// Whether a delimiter at [i] can end a run: the mirror of [_canOpen].
 bool _canClose(String s, int i, String token) {
+  if (token == '||') return true;
   if (_isSpace(s, i - 1)) return false;
   if (token == '_' && _isWordish(s, i + token.length)) return false;
   if (_partOfLongerRun(s, i, token)) return false;

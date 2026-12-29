@@ -117,7 +117,7 @@ void main() {
     });
 
     test('ordinary bars are not one', () {
-      for (final text in ['a | b', 'a || b || c', '||', '||||', '||open']) {
+      for (final text in ['a | b', 'a || b', '||', '||||', '||open']) {
         expect(parse(text), [MarkupSpan(text)], reason: text);
       }
       expect(parse('`a||b||`').single.marks, {Marker.code});
@@ -349,6 +349,27 @@ void main() {
     });
   });
 
+  test('a spoiler may have spaces inside its bars, but not in code', () {
+    const hidden = {Marker.spoiler};
+    expect(parse('|| the cat ||'), [
+      const MarkupSpan(' the cat ', marks: hidden),
+    ]);
+    expect(parse('it was || him||!')[1].marks, hidden);
+    expect(markupAsPlainText('|| a ||'), '(spoiler)');
+    for (final plain in ['||  ||', '||||', 'a || b', '|| a']) {
+      expect(parse(plain), [MarkupSpan(plain)], reason: plain);
+    }
+    for (final code in [
+      '`a || b || c`',
+      '```if (a || b || c) d```',
+      'use || like `a || b`',
+      '`a || b` or `c || d`',
+      'the || in `a || b` and `c || d`',
+    ]) {
+      expect(parse(code).any((s) => s.isSpoiler), isFalse, reason: code);
+    }
+  });
+
   group('what closes a mark', () {
     test('is not in code, nor behind a backslash', () {
       expect(parse('||a `x||y` b||'), [
@@ -374,6 +395,8 @@ void main() {
       '*a ',
       '_a ',
       '||a ',
+      '|| a ',
+      '|| `|| ` ',
       '**a ~~b ||c _d ',
       ' ||a`|| ||b ` ||',
       'a.',

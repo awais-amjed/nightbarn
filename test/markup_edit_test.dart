@@ -54,6 +54,11 @@ void main() {
       }
     });
 
+    test('a spoiler typed with spaces in it comes off again', () {
+      expect(press('|| a [b] c ||', Marker.spoiler), ' ||a|| [b] ||c|| ');
+      expect(press('[|| a ||]', Marker.spoiler), '[ a ]');
+    });
+
     test('nothing is marked up inside code', () {
       expect(press('`a [b] c`', Marker.bold), '`a [b] c`');
     });

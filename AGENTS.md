@@ -289,7 +289,8 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
 - **What is remembered of a message outside its conversation is kept by `ChatMessage.revealId`**
   (`wordsId` where an edit should forget it), never by its id: every server counts from one, and
   its channels and its DMs each do.
-- **A spoiler (`||words||`) is covered everywhere until somebody presses it in the message.** It
+- **A spoiler (`||words||`, or `|| words ||`, but never a `||` in code, which is an "or") is
+  covered everywhere until somebody presses it in the message.** It
   then stays open there until the app closes, as a sensitive message does (`spoilersOf`). The two
   ways of showing a message above do it by themselves; a `messageMarkupSpan` goes in a
   `MarkupBars`, which draws the cover (and what is behind code). Anything that shows a message's
