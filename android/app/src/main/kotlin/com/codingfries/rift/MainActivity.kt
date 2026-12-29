@@ -4,6 +4,7 @@ import android.app.PictureInPictureParams
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
+import android.os.Bundle
 import android.util.Rational
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -41,9 +42,20 @@ class MainActivity : FlutterActivity() {
     private var exitReasons: MethodChannel? = null
     private var screenRates: MethodChannel? = null
     private var chatClips: ChatClips? = null
+    private var keyboardSpace: KeyboardSpace? = null
 
     /** Whether there is currently something worth floating. */
     private var autoEnter = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) keyboardSpace = KeyboardSpace(this)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) keyboardSpace?.check()
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -86,6 +98,8 @@ class MainActivity : FlutterActivity() {
         screenRates = null
         chatClips?.dispose()
         chatClips = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) keyboardSpace?.dispose()
+        keyboardSpace = null
         super.onDestroy()
     }
 
