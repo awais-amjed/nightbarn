@@ -3,17 +3,19 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/constants.dart';
+import '../../logic/services/code_blocks.dart';
 import '../../logic/services/message_markup.dart';
 import '../theme/theme_context.dart';
+import 'message_code_block.dart';
 import 'message_markup_text.dart';
 import 'spoiler/spoiler_bars.dart';
 
 /// Over the widget budget and one job: laying a message's lines out, copying
 /// them back as lines, and opening the spoilers in them.
 ///
-/// A message body in full: its text, and its lists and quotes each laid out so
-/// that a long line wraps beside its bullet and a quote has its line down the
-/// side. A place with room for a few lines only draws [messageMarkupSpan]
+/// A message body in full: its text, and its lists, quotes and code blocks each
+/// laid out so that a long line wraps beside its bullet, a quote has its line
+/// down the side and code its box. A place with room for a few lines only draws [messageMarkupSpan]
 /// instead, where an item is a line like any other.
 ///
 /// A spoiler is covered until pressed, and stays open while the message is on
@@ -82,7 +84,7 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
 
   @override
   Widget build(BuildContext context) {
-    final blocks = markupBlocks(widget.text);
+    final blocks = withCodeBlocks(markupBlocks(widget.text));
     if (blocks.every((block) => block.kind == BlockKind.plain)) {
       return _text(blocks, last: true);
     }
@@ -93,7 +95,13 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        children: [for (final run in runs) _run(run, last: run == runs.last)],
+        children: [
+          for (final run in runs) _run(run, last: run == runs.last),
+          // Nothing goes in a code block that is not its code.
+          if (widget.trailing case final trailing?
+              when runs.last.last.kind == BlockKind.code)
+            SelectionContainer.disabled(child: Text.rich(trailing)),
+        ],
       ),
     );
   }
@@ -117,6 +125,7 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
     final theme = context.theme;
     return switch (run.first.kind) {
       BlockKind.plain => _text(run, last: last),
+      BlockKind.code => MessageCodeBlock(run.single.text, base: widget.base),
       BlockKind.quote => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
         child: Stack(
@@ -129,18 +138,14 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
               child: DecoratedBox(
                 key: MessageMarkupBody.quoteLine,
                 decoration: BoxDecoration(
-                  color: theme.borderElevated,
+                  color: theme.textQuaternary,
                   borderRadius: BorderRadius.circular(K.radiusPill),
                 ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.only(left: _quoteLineWidth + _quoteGap),
-              child: _text(
-                run,
-                last: last,
-                style: widget.base.copyWith(color: theme.textTertiary),
-              ),
+              child: _text(run, last: last),
             ),
           ],
         ),
@@ -180,11 +185,7 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
     return 6 + MediaQuery.textScalerOf(context).scale(6 + 9.0 * digits);
   }
 
-  Widget _text(
-    List<MarkupBlock> blocks, {
-    required bool last,
-    TextStyle? style,
-  }) {
+  Widget _text(List<MarkupBlock> blocks, {required bool last}) {
     final spans = [
       for (final (i, block) in blocks.indexed) ...[
         if (i > 0) const MarkupSpan('\n'),
@@ -194,7 +195,7 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
     final start = blocks.first.start;
     final body = markupTextSpan(
       spans,
-      base: style ?? widget.base,
+      base: widget.base,
       theme: context.theme,
       mentionable: widget.mentionable,
       displayNames: widget.displayNames,
@@ -248,14 +249,16 @@ class _ItemsSelection extends StaticSelectionContainerDelegate {
     return SelectedContent(plainText: lines.join('\n'));
   }
 
-  /// [words] with the item's mark, unless they begin partway into it.
+  /// [words] with the item's mark, unless they begin partway into it. Code
+  /// goes bare: it is wanted somewhere that runs it.
   static String _marked(
     MarkupBlock item,
     String words,
     SelectedContentRange? range,
   ) {
     final fromStart = range?.startOffset == 0 || range?.endOffset == 0;
-    if (item.kind == BlockKind.plain || !fromStart) return words;
+    final bare = item.kind == BlockKind.plain || item.kind == BlockKind.code;
+    if (bare || !fromStart) return words;
     final mark = '${item.mark} ';
     return item.kind == BlockKind.quote
         ? '$mark${words.replaceAll('\n', '\n$mark')}'

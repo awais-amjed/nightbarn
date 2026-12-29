@@ -25,8 +25,9 @@ typedef MarkupRegion = ({
   int end,
 });
 
-/// What a line of a message is.
-enum BlockKind { plain, bullet, numbered, quote }
+/// What a line of a message is. [code] is a whole fenced block, told apart only
+/// where a message is drawn whole (`withCodeBlocks`).
+enum BlockKind { plain, bullet, numbered, quote, code }
 
 /// One item of a list, one line of a quote, or the plain text between them.
 class MarkupBlock extends Equatable {

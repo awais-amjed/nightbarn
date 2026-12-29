@@ -148,8 +148,9 @@ TextStyle markStyle(Set<Marker> marks, TextStyle base, ThemeState theme) =>
       decorationColor: theme.textTertiary,
     );
 
+/// A tint and not a solid colour: a selection's highlight is painted under it.
 TextStyle _codeStyle(TextStyle base, ThemeState theme) => base.copyWith(
   fontFamily: AppText.mono,
   color: theme.textPrimary,
-  backgroundColor: theme.bgTertiary,
+  backgroundColor: theme.bgActive,
 );

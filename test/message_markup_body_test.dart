@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rift/data/constants.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
+import 'package:rift/presentation/common/message_code_block.dart';
 import 'package:rift/presentation/common/message_markup_body.dart';
 import 'package:rift/presentation/common/spoiler/spoiler_bars.dart';
 import 'package:rift/presentation/theme/app_text.dart';
@@ -86,23 +88,67 @@ void main() {
     );
   });
 
-  testWidgets('a quote is one block, quieter, with a line down its left', (
+  testWidgets('a quote is one block, with a line down its left', (
     tester,
   ) async {
     await host(tester, '> what\n> time?\nNine.');
     final quote = says('what\ntime?');
     expect(quote, findsOneWidget);
-    expect(
-      (tester.widget<RichText>(quote).text as TextSpan)
-          .children!
-          .first
-          .style!
-          .color,
-      theme.textTertiary,
-    );
+    // Read like any other words: the line is what sets it apart.
+    Color? colorOf(Finder text) =>
+        (tester.widget<RichText>(text).text as TextSpan)
+            .children!
+            .first
+            .style!
+            .color;
+    expect(colorOf(quote), colorOf(says('Nine.')));
     final line = tester.getRect(find.byKey(MessageMarkupBody.quoteLine));
     expect(line.height, tester.getRect(quote).height);
     expect(line.right, lessThan(tester.getRect(quote).left));
+    final box = tester.widget<DecoratedBox>(
+      find.byKey(MessageMarkupBody.quoteLine),
+    );
+    expect((box.decoration as BoxDecoration).color, theme.textQuaternary);
+  });
+
+  testWidgets('a selection shows through the tint behind code', (tester) async {
+    await host(tester, 'type `join 4` now');
+    late TextSpan code;
+    tester.widget<RichText>(find.byType(RichText)).text.visitChildren((span) {
+      if (span is TextSpan && span.text == 'join 4') code = span;
+      return true;
+    });
+    // The highlight is painted first and the tint over it.
+    expect(code.style!.backgroundColor!.a, lessThan(0.3));
+    expect(find.byType(MessageCodeBlock), findsNothing);
+  });
+
+  testWidgets('a code block is a box of its own between the words', (
+    tester,
+  ) async {
+    await host(
+      tester,
+      'run:\n```\nls -la\ncd ..\n```\nthen **ask**',
+      trailing: const TextSpan(text: ' (edited)'),
+      width: 400,
+    );
+    final box = tester.getRect(find.byType(MessageCodeBlock));
+    expect(says('ls -la\ncd ..'), findsOneWidget);
+    expect(tester.getRect(says('run:')).bottom, lessThanOrEqualTo(box.top));
+    expect(
+      tester.getRect(says('then ask (edited)')).top,
+      greaterThanOrEqualTo(box.bottom),
+    );
+
+    await host(tester, '```x```', trailing: const TextSpan(text: ' (edited)'));
+    expect(find.byType(MessageCodeBlock), findsOneWidget);
+    expect(says(' (edited)'), findsOneWidget);
+  });
+
+  testWidgets('a code block inside a spoiler stays covered', (tester) async {
+    await host(tester, '||a ```b``` c||');
+    expect(find.byType(MessageCodeBlock), findsNothing);
+    expect(says('Spoiler'), findsOneWidget);
   });
 
   group('a spoiler', () {
@@ -265,5 +311,20 @@ void main() {
     final cones = tester.getRect(says('cones'));
     await drag(cones.centerLeft, cones.centerRight);
     expect(copied, 'cones');
+
+    // A code block is copied bare: it is wanted somewhere that runs it.
+    await host(tester, 'run:\n```\nls\ncd ..\n```\nok', width: 300);
+    await tester.pumpAndSettle();
+    final run = tester.getRect(says('run:'));
+    final ok = tester.getRect(says('ok'));
+    await drag(run.topLeft + const Offset(0, 4), ok.bottomRight);
+    expect(copied, 'run:\nls\ncd ..\nok');
+
+    await tester.tap(find.byTooltip('Copy'));
+    await tester.pump();
+    expect(copied, 'ls\ncd ..');
+    expect(find.byTooltip('Copied'), findsOneWidget);
+    await tester.pump(K.copiedHold);
+    expect(find.byTooltip('Copy'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 }

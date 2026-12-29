@@ -212,13 +212,9 @@ class EmojiTextEditingController extends TextEditingController {
       final item = items
           .where((i) => piece.start >= i.start && piece.end <= i.end)
           .firstOrNull;
-      // A quote is a step quieter than the words round it, as once sent.
-      final words = item?.kind == BlockKind.quote
-          ? base.copyWith(color: theme.textSecondary)
-          : base;
       var drawn = item != null && piece.end <= item.contentStart
           ? base.copyWith(color: theme.textQuaternary)
-          : _styleOf(piece, mentions, regions, words, theme);
+          : _styleOf(piece, mentions, regions, base, theme);
       if (_covers(composing, piece)) {
         drawn = drawn.copyWith(
           decoration: TextDecoration.combine([
@@ -251,17 +247,15 @@ class EmojiTextEditingController extends TextEditingController {
       marks.add(r.marker);
     }
     if (marks.isEmpty) return base;
-    final marked = markStyle(marks, base, theme).copyWith(
-      // Its words show to whoever is writing it; the tint says they will not.
-      backgroundColor: marks.contains(Marker.spoiler) ? theme.bgActive : null,
+    // A tint, as the sent message has: solid, it hid the selection under it.
+    // A spoiler's words show to whoever is writing it, and it says they will
+    // not.
+    final tinted =
+        marks.contains(Marker.spoiler) || marks.contains(Marker.code);
+    return markStyle(marks, base, theme).copyWith(
+      fontFamily: marks.contains(Marker.code) ? AppText.mono : null,
+      backgroundColor: tinted ? theme.bgActive : null,
     );
-    // Recessed into the field, which is itself what a message's code sits on.
-    return marks.contains(Marker.code)
-        ? marked.copyWith(
-            fontFamily: AppText.mono,
-            backgroundColor: theme.bgContent,
-          )
-        : marked;
   }
 
   static bool _covers(TextRange range, TextRange piece) =>

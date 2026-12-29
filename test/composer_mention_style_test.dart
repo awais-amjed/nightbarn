@@ -45,10 +45,11 @@ void main() {
     ], reason: 'a name nobody picked is not lit up');
   });
 
-  testWidgets('a list is drawn with its marks faint, a quote a step quieter', (
+  testWidgets('the marks of a list and a quote are drawn faint', (
     tester,
   ) async {
-    final controller = EmojiTextEditingController()..text = 'a\n- b **c** ||e||\n> d';
+    final controller = EmojiTextEditingController()
+      ..text = 'a\n- b **c** ||e||\n> d';
     addTearDown(controller.dispose);
     late TextSpan span;
     late ThemeState theme;
@@ -83,6 +84,6 @@ void main() {
     // A spoiler shows its words to whoever is writing it.
     expect(colours['||'], theme.textQuaternary);
     expect(colours['e'], theme.textPrimary);
-    expect(colours['d'], theme.textSecondary);
+    expect(colours['d'], theme.textPrimary);
   });
 }

@@ -44,7 +44,7 @@ class MarkupLineEdit {
     for (final line in wanted) {
       final mark = switch (kind) {
         _ when off => '',
-        BlockKind.plain => '',
+        BlockKind.plain || BlockKind.code => '',
         BlockKind.bullet => '- ',
         BlockKind.numbered => '${++number}. ',
         BlockKind.quote => '> ',

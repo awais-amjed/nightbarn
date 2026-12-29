@@ -276,10 +276,11 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   they are typed. The composer's Aa button opens the same buttons and the list, quote and code
   block ones as a row that stays (`ComposerFormatRow`, `AppState.formatRowOpen`), and the bar keeps
   away while it is there. What a mark is comes from `message_markup.dart` alone, and what makes a
-  line an item from `markup_blocks.dart`, for the field and the sent message both. A message shown
-  whole is a `MessageMarkupBody`; one cut to a few lines, a `messageMarkupSpan`; a place that shows
-  its words on one plain line (a quote, a notification, the DM list) takes them through
-  `markupAsPlainText`.
+  line an item from `markup_blocks.dart`, for the field and the sent message both. A colour behind
+  words that can be selected is a tint, never solid: the selection is painted under it. A message
+  shown whole is a `MessageMarkupBody`, where a code block is a box with a Copy button; one cut to
+  a few lines, a `messageMarkupSpan`; a place that shows its words on one plain line (a quote, a
+  notification, the DM list) takes them through `markupAsPlainText`.
 - **A spoiler (`||words||`) is covered everywhere until somebody presses it in the message.** The
   two ways of showing a message above do it by themselves; a `messageMarkupSpan` goes in a
   `SpoilerBars`, which draws the cover. Anything that shows a message's words another way covers
