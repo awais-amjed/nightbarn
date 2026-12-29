@@ -16,12 +16,16 @@ import '../../../../../theme/theme_context.dart';
 /// dialog would be a bad way to learn it.
 class WebhookSecretCard extends StatelessWidget {
   final WebhookSecret created;
+
+  /// The channel it posts into.
+  final String channelName;
   final bool copied;
   final VoidCallback onCopy;
 
   const WebhookSecretCard({
     super.key,
     required this.created,
+    required this.channelName,
     required this.copied,
     required this.onCopy,
   });
@@ -60,7 +64,7 @@ class WebhookSecretCard extends StatelessWidget {
             ],
           ),
           Text(
-            'Anyone with this URL can post to this channel. The server keeps '
+            'Anyone with this URL can post to #$channelName. The server keeps '
             'only a hash of it, so it cannot be shown again — if you lose it, '
             'revoke this webhook and make another.',
             style: AppText.meta.copyWith(color: themeState.textSecondary),

@@ -67,6 +67,12 @@ class K {
   /// Text fields, dropdowns and segmented options.
   static const double fieldHeight = controlHeight;
 
+  /// The channel choice beside a new webhook's name on the server's page (and
+  /// the filter over the list), and the narrowest that row gets before the
+  /// choice moves under the name.
+  static const double webhookChannelPickerWidth = 200;
+  static const double webhookCreateRowMinWidth = 490;
+
   /// The ring a button or switch draws while it has keyboard focus. Painted
   /// in `textPrimary`, which stands out on the accent fill as well as on
   /// the quiet one — the accent itself would vanish on a primary button.

@@ -7,27 +7,30 @@ part of 'server_repository.dart';
 /// (`app.can_manage_channels()` alone on a server from before Nov 22 2026).
 /// Creating one is not: minting the secret is the whole operation, and a secret
 /// the caller chose is not a secret — so it goes through `create_webhook`,
-/// which is also where the per-channel ceiling lives.
+/// which is also where the per-channel ceiling lives. Renaming one is
+/// `rename_webhook`, since nobody may write the row itself.
 ///
 /// Nothing here can read a secret back. `secret_hash` has no column grant at
 /// all, so it never leaves the database even for the admin who made it.
 mixin _WebhookApiMixin {
   ServerDb get _db;
 
-  /// Every webhook posting into [channelId], newest first.
+  /// Every webhook posting into [channelId], or into the server when null,
+  /// newest first.
   Future<APIResponse> listWebhooks(
     String supabaseUrl, {
     required String anonKey,
     String? bearerToken,
-    required String channelId,
+    String? channelId,
   }) {
     return ServerDb.run(() async {
       final db = _db.client(supabaseUrl, anonKey, bearerToken);
-      final rows = await db
+      final read = db
           .from('webhooks')
-          .select('id, channel_id, name, created_at, last_used_at')
-          .eq('channel_id', channelId)
-          .order('created_at', ascending: false);
+          .select('id, channel_id, name, created_at, last_used_at');
+      final rows =
+          await (channelId == null ? read : read.eq('channel_id', channelId))
+              .order('created_at', ascending: false);
       return {'webhooks': (rows as List).cast<Map<String, dynamic>>()};
     });
   }
@@ -47,6 +50,26 @@ mixin _WebhookApiMixin {
           .rpc(
             'create_webhook',
             params: {'p_channel_id': channelId, 'p_name': name},
+          );
+      return (result as Map).cast<String, dynamic>();
+    });
+  }
+
+  /// Change one's name; its URL keeps working. Returns `{reason}`. A server
+  /// from before `rename_webhook` answers `PGRST202`.
+  Future<APIResponse> renameWebhook(
+    String supabaseUrl, {
+    required String anonKey,
+    String? bearerToken,
+    required String webhookId,
+    required String name,
+  }) {
+    return ServerDb.run(() async {
+      final result = await _db
+          .client(supabaseUrl, anonKey, bearerToken)
+          .rpc(
+            'rename_webhook',
+            params: {'p_webhook': webhookId, 'p_name': name},
           );
       return (result as Map).cast<String, dynamic>();
     });

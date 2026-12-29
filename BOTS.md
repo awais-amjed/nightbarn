@@ -800,15 +800,19 @@ POST https://<server>/functions/v1/webhook/<secret>
 | `id`, `server_id`, `channel_id` | one webhook posts to one channel |
 | `created_by` | who minted it, so it can be managed under RLS like an invite |
 | `secret_hash` | the URL is the credential; store a hash, show the URL once |
-| `name`, `avatar` | how it appears — never a person's name |
+| `name`, `avatar` | how it appears — never a person's name. `rename_webhook` changes the name and the URL stays good; a message keeps the name it was posted under |
 | `last_used_at` | so a dead integration is visible |
 
 Rate-limited per webhook, because the credential is a URL and a URL leaks.
 
-Listing, making and revoking them takes `MANAGE_CHANNELS` and `MANAGE_WEBHOOKS` together
+Listing, making, renaming and revoking them takes `MANAGE_CHANNELS` and `MANAGE_WEBHOOKS` together
 (`app.can_manage_webhooks`), or an administrator. Before Nov 22 2026 the server asked only the
 first, so taking the webhook bit off a role stopped nobody; a server from before that still
 does, and the app gates its pages on both either way.
+
+The webhooks page of Manage server lists every channel's at once, and a channel's settings list its
+own. A webhook in a private channel the member isn't in is left off the page: `webhooks_select` lets a
+manager read it, but the channel's existence is hidden from them everywhere else.
 
 An edge function rather than PostgREST: it runs before any caller is authenticated, which is the
 same reason `resolve_invite` and `register` are functions.

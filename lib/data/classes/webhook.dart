@@ -37,6 +37,14 @@ class Webhook extends Equatable {
     lastUsedAt: DateTime.tryParse('${json['last_used_at']}'),
   );
 
+  Webhook renamed(String name) => Webhook(
+    id: id,
+    channelId: channelId,
+    name: name,
+    createdAt: createdAt,
+    lastUsedAt: lastUsedAt,
+  );
+
   @override
   List<Object?> get props => [id, channelId, name, createdAt, lastUsedAt];
 }

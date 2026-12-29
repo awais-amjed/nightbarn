@@ -20,10 +20,10 @@ class WebhooksApi {
 
   ServerRepository get _repository => _session.repository;
 
-  /// Every webhook posting into [channelId].
-  Future<({List<Webhook> webhooks, String? error})> listWebhooks(
-    String channelId,
-  ) async {
+  /// Every webhook posting into [channelId], or into the server when null.
+  Future<({List<Webhook> webhooks, String? error})> listWebhooks({
+    String? channelId,
+  }) async {
     final server = _target.server;
     if (server == null) return (webhooks: <Webhook>[], error: 'No server');
 
@@ -104,6 +104,49 @@ class WebhooksApi {
     'too_many' => 'This channel already has the maximum number of webhooks',
     _ => 'Could not create that webhook',
   };
+
+  /// Give one another name. What it already posted keeps the old one.
+  Future<({bool success, String? error})> renameWebhook(
+    String id,
+    String name,
+  ) async {
+    final server = _target.server;
+    if (server == null) return (success: false, error: 'No server');
+
+    final response = await _session.callFor(
+      server,
+      (token) => _repository.renameWebhook(
+        server.supabaseUrl,
+        anonKey: server.supabaseKey ?? '',
+        bearerToken: token,
+        webhookId: id,
+        name: name,
+      ),
+    );
+    if (response.errorCode == 'PGRST202') {
+      return (
+        success: false,
+        error: 'This server needs an update before webhooks can be renamed.',
+      );
+    }
+    if (!response.success) {
+      return (
+        success: false,
+        error: response.error ?? 'Could not rename that webhook',
+      );
+    }
+    final reason = (response.data as Map?)?['reason'] as String?;
+    if (reason == 'ok') return (success: true, error: null);
+    return (
+      success: false,
+      error: switch (reason) {
+        'forbidden' => 'You cannot manage webhooks here',
+        'no_such_webhook' => 'That webhook is gone',
+        'bad_name' => 'Give it a name',
+        _ => 'Could not rename that webhook',
+      },
+    );
+  }
 
   /// Revoke one. Its messages stay in the channel.
   Future<({bool success, String? error})> deleteWebhook(String id) async {

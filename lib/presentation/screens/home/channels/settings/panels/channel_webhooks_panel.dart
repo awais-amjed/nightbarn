@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../../data/classes/channel.dart';
 import '../../../servers/manage/widgets/manage_panel.dart';
-import '../../webhooks/channel_webhooks_body.dart';
+import '../../webhooks/webhooks_body.dart';
 
-/// A text channel's webhooks — the same list the Webhooks page of Manage
-/// server shows under its channel picker.
+/// A text channel's webhooks — its share of the list on the Webhooks page of
+/// Manage server.
 class ChannelWebhooksPanel extends StatelessWidget {
   final Channel channel;
 
@@ -16,7 +16,7 @@ class ChannelWebhooksPanel extends StatelessWidget {
     return ManagePanel(
       title: 'Webhooks',
       subtitle: 'Let outside services post into this channel',
-      child: ChannelWebhooksBody(channel: channel),
+      child: WebhooksBody(channels: [channel], wholeServer: false),
     );
   }
 }
