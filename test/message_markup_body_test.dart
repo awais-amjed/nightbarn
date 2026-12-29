@@ -9,6 +9,7 @@ import 'package:rift/data/constants.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
 import 'package:rift/presentation/common/markup/markup_bars.dart';
 import 'package:rift/presentation/common/message_code_block.dart';
+import 'package:rift/presentation/common/message_list_mark.dart';
 import 'package:rift/presentation/common/message_markup_body.dart';
 import 'package:rift/presentation/common/message_markup_text.dart';
 import 'package:rift/presentation/theme/app_text.dart';
@@ -72,7 +73,7 @@ void main() {
   ) async {
     await host(tester, 'Bring:\n- cones and tape and **two** spare helmets');
     final item = tester.getRect(says('cones and tape and two spare helmets'));
-    final bullet = tester.getRect(says('•'));
+    final bullet = tester.getRect(find.byType(MessageListMark));
     expect(item.left, greaterThan(tester.getRect(says('Bring:')).left + 12));
     expect(bullet.right, lessThanOrEqualTo(item.left));
     expect(item.height, greaterThan(bullet.height * 1.5));
@@ -83,12 +84,31 @@ void main() {
     tester,
   ) async {
     await host(tester, '9. a\n10. b');
-    expect(says('9.'), findsOneWidget);
     expect(tester.getRect(says('a')).left, tester.getRect(says('b')).left);
-    expect(
-      tester.getRect(says('10.')).height,
-      tester.getRect(says('b')).height,
-    );
+    // On one line, level with the words.
+    for (final (number, words) in [('9', 'a'), ('10', 'b')]) {
+      expect(
+        tester.getRect(says(number)).center.dy,
+        closeTo(tester.getRect(says(words)).center.dy, 1),
+      );
+    }
+  });
+
+  testWidgets('a list keeps clear of the words round it', (tester) async {
+    await host(tester, 'a\n- b\n- c\nd');
+    double gap(String over, String under) =>
+        tester.getRect(says(under)).top - tester.getRect(says(over)).bottom;
+    for (final (over, under) in [('a', 'b'), ('b', 'c'), ('c', 'd')]) {
+      expect(gap(over, under), closeTo(4, 0.1), reason: under);
+    }
+    // The widest number there can be, at a phone's larger text.
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await host(tester, '999. b');
+    expect(tester.takeException(), isNull);
+    final number = tester.getRect(says('999'));
+    expect(number.right, lessThan(tester.getRect(says('b')).left));
+    expect(number.left, greaterThanOrEqualTo(0));
   });
 
   testWidgets('a quote is one block, with a line down its left', (

@@ -8,6 +8,7 @@ import '../../logic/services/message_markup.dart';
 import '../theme/theme_context.dart';
 import 'markup/markup_bars.dart';
 import 'message_code_block.dart';
+import 'message_list_mark.dart';
 import 'message_markup_text.dart';
 
 /// Over the widget budget and one job: laying a message's lines out, copying
@@ -66,6 +67,7 @@ class MessageMarkupBody extends StatefulWidget {
 class _MessageMarkupBodyState extends State<MessageMarkupBody> {
   static const double _quoteLineWidth = 3;
   static const double _quoteGap = 10;
+  static const double _itemGap = 4;
 
   final _ItemsSelection _selection = _ItemsSelection();
 
@@ -124,7 +126,12 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final run in runs) _run(run, last: run == runs.last),
+          for (final (i, run) in runs.indexed)
+            _run(
+              run,
+              first: i == 0,
+              next: i + 1 < runs.length ? runs[i + 1] : null,
+            ),
           // Nothing goes in a code block that is not its code.
           if (widget.trailing case final trailing?
               when runs.last.last.kind == BlockKind.code)
@@ -149,8 +156,13 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
     return runs;
   }
 
-  Widget _run(List<MarkupBlock> run, {required bool last}) {
+  Widget _run(
+    List<MarkupBlock> run, {
+    required bool first,
+    required List<MarkupBlock>? next,
+  }) {
     final theme = context.theme;
+    final last = next == null;
     return switch (run.first.kind) {
       BlockKind.plain => _text(run, last: last),
       BlockKind.code => MessageCodeBlock(run.single.text, base: widget.base),
@@ -178,31 +190,34 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
           ],
         ),
       ),
-      BlockKind.bullet || BlockKind.numbered => Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: _markWidth(),
-            padding: const EdgeInsets.only(right: 6),
-            alignment: AlignmentDirectional.topEnd,
-            child: SelectionContainer.disabled(
-              child: Text(
-                run.single.shownMark,
-                softWrap: false,
-                style: widget.base.copyWith(color: theme.textTertiary),
+      BlockKind.bullet || BlockKind.numbered => Padding(
+        // The same between two items as round the list.
+        padding: EdgeInsets.only(
+          top: first ? 0 : _itemGap,
+          bottom: next == null || _isItem(next.first) ? 0 : _itemGap,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: _markWidth(),
+              child: SelectionContainer.disabled(
+                child: MessageListMark(run.single, base: widget.base),
               ),
             ),
-          ),
-          Flexible(child: _text(run, last: last)),
-        ],
+            Flexible(child: _text(run, last: last)),
+          ],
+        ),
       ),
     };
   }
 
+  static bool _isItem(MarkupBlock block) =>
+      block.kind == BlockKind.bullet || block.kind == BlockKind.numbered;
+
   /// One width for every item in the message, so their words line up: enough
-  /// for its longest number, at the size the text is drawn.
+  /// for its longest number.
   double _markWidth() {
     final digits = markupBlocks(widget.text)
         .where((block) => block.kind == BlockKind.numbered)
@@ -210,7 +225,7 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
           1,
           (most, b) => b.mark.length > most + 1 ? b.mark.length - 1 : most,
         );
-    return 6 + MediaQuery.textScalerOf(context).scale(6 + 9.0 * digits);
+    return MessageListMark.widthFor(context, digits);
   }
 
   Widget _text(List<MarkupBlock> blocks, {required bool last}) {
