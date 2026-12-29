@@ -280,6 +280,11 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   whole is a `MessageMarkupBody`; one cut to a few lines, a `messageMarkupSpan`; a place that shows
   its words on one plain line (a quote, a notification, the DM list) takes them through
   `markupAsPlainText`.
+- **A spoiler (`||words||`) is covered everywhere until somebody presses it in the message.** The
+  two ways of showing a message above do it by themselves; a `messageMarkupSpan` goes in a
+  `SpoilerBars`, which draws the cover. Anything that shows a message's words another way covers
+  them itself (`SearchSpoilers` in a search result), and before it cuts the text: a cut can take
+  the bars off one end and leave the words. A link inside one gets no card (`LinkDetector`).
 - **Shared UI to reuse before hand-rolling:** `AppPanel` (a floating panel), `CanvasBackdrop`
   (the lit ground), `NavRow` (any navigable sidebar row), `NavButton` (a sidebar button to a
   place, with a line under its name), `SquircleAvatar` (the initial alone) / `UserAvatar` (a

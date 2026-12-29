@@ -9,7 +9,7 @@ import '../../theme/app_text.dart';
 import '../../theme/theme_context.dart';
 import '../app_button.dart';
 import '../app_modal.dart';
-import '../context_menu/text_field_context_menu.dart';
+import '../message_markup_body.dart';
 import '../status_chip.dart';
 
 /// Open a search result the server no longer has: the message on its own,
@@ -76,10 +76,11 @@ class _OnlyHereMessageViewState extends State<OnlyHereMessageView> {
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
-            child: SelectableText(
-              contextMenuBuilder: TextFieldContextMenu.builder,
-              widget.text,
-              style: AppText.body.copyWith(color: theme.textPrimary),
+            child: SelectionArea(
+              child: MessageMarkupBody(
+                widget.text,
+                base: AppText.body.copyWith(color: theme.textPrimary),
+              ),
             ),
           ),
         ],

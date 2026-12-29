@@ -251,7 +251,10 @@ class EmojiTextEditingController extends TextEditingController {
       marks.add(r.marker);
     }
     if (marks.isEmpty) return base;
-    final marked = markStyle(marks, base, theme);
+    final marked = markStyle(marks, base, theme).copyWith(
+      // Its words show to whoever is writing it; the tint says they will not.
+      backgroundColor: marks.contains(Marker.spoiler) ? theme.bgActive : null,
+    );
     // Recessed into the field, which is itself what a message's code sits on.
     return marks.contains(Marker.code)
         ? marked.copyWith(

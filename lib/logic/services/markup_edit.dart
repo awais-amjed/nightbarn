@@ -282,6 +282,7 @@ class MarkupEdit {
         Marker.bold => '**',
         Marker.strike => '~~',
         Marker.code => '`',
+        Marker.spoiler => '||',
         Marker.italic =>
           _isWordish(text, start - 1) || _isWordish(text, end) ? '*' : '_',
       };

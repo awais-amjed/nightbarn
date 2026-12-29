@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 /// A field written with its selection between `[` and `]`, or its caret at
 /// `|`: `say [this] now`.
 TextEditingValue field(String s) {
-  final caret = s.indexOf('|');
+  final caret = s.contains('[') ? -1 : s.indexOf('|');
   if (caret >= 0) {
     return TextEditingValue(
       text: s.replaceFirst('|', ''),

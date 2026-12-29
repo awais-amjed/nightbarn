@@ -35,16 +35,20 @@ class FormatButton extends StatelessWidget {
     required this.size,
     required this.onPressed,
   }) : icon = _icon(marker),
-       tooltip = HostPlatform.typesOnScreen
-           ? MarkupShortcuts.nameOf(marker)
-           : '${MarkupShortcuts.nameOf(marker)} '
-                 '(${MarkupShortcuts.keysOf(marker)})';
+       tooltip = _tooltip(marker);
+
+  static String _tooltip(Marker marker) {
+    final name = MarkupShortcuts.nameOf(marker);
+    final keys = MarkupShortcuts.keysOf(marker);
+    return keys == null || HostPlatform.typesOnScreen ? name : '$name ($keys)';
+  }
 
   static IconData _icon(Marker marker) => switch (marker) {
     Marker.bold => Icons.format_bold_rounded,
     Marker.italic => Icons.format_italic_rounded,
     Marker.strike => Icons.strikethrough_s_rounded,
     Marker.code => Icons.code_rounded,
+    Marker.spoiler => Icons.visibility_off_rounded,
   };
 
   @override

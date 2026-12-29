@@ -76,7 +76,7 @@ void main() {
     final height = tester.getSize(find.byType(ChatComposer)).height;
 
     await press(tester, aa);
-    expect(find.byType(FormatButton), findsNWidgets(8));
+    expect(find.byType(FormatButton), findsNWidgets(9));
     expect(field(tester).focusNode.hasFocus, isTrue);
     expect(
       tester.getRect(find.byType(FormatButton).first).bottom,

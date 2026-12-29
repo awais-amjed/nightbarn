@@ -7,6 +7,7 @@ import '../../../data/classes/message_cache_slot.dart';
 import '../../../data/classes/search_doc.dart';
 import '../../../data/classes/search_hit.dart';
 import 'search_query.dart';
+import 'search_spoilers.dart';
 import 'search_store_file.dart';
 
 export 'search_query.dart' show SearchBounds, SearchScope, SearchStats;
@@ -492,10 +493,12 @@ class SearchStore {
 
   /// A result's text, its matches marked: whole when it is short, else a
   /// window from a little before the first match. FTS5's own snippet counts
-  /// trigrams, not words, so it cut a four-word message short.
-  static String _window(String marked) {
+  /// trigrams, not words, so it cut a four-word message short. Spoilers are
+  /// covered first: a window can cut off the bars that make them one.
+  static String _window(String text) {
     const before = 40;
     const width = 160;
+    final marked = SearchSpoilers.cover(text);
     final s = SearchHit.markStart;
     final e = SearchHit.markEnd;
     if (marked.replaceAll(s, '').replaceAll(e, '').length <= width) {

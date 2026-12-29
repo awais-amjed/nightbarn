@@ -9,7 +9,7 @@ library;
 import 'package:equatable/equatable.dart';
 
 /// A formatting mark applied to a stretch of text.
-enum Marker { bold, italic, strike, code }
+enum Marker { bold, italic, strike, code, spoiler }
 
 /// Where one mark sits in the text as typed: `**bold**` from its first
 /// asterisk to its last, and the words between them.
@@ -82,6 +82,9 @@ class MarkupSpan {
   const MarkupSpan(this.text, {this.marks = const {}, this.mention, this.link});
 
   bool get isCode => marks.contains(Marker.code);
+
+  /// Hidden until somebody asks to see it, wherever it is shown.
+  bool get isSpoiler => marks.contains(Marker.spoiler);
 
   @override
   bool operator ==(Object other) =>

@@ -13,6 +13,7 @@ void main() {
       expect(press('say [this] now', Marker.italic), 'say _[this]_ now');
       expect(press('say [this] now', Marker.strike), 'say ~~[this]~~ now');
       expect(press('say [this] now', Marker.code), 'say `[this]` now');
+      expect(press('say [this] now', Marker.spoiler), 'say ||[this]|| now');
     });
 
     test('spaces caught in the selection stay outside', () {

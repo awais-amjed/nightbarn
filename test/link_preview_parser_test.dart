@@ -37,6 +37,18 @@ void main() {
     });
   });
 
+  test('a link inside a spoiler has no card, one beside it does', () {
+    expect(LinkDetector.firstUrl('||https://a.example/x||'), isNull);
+    expect(
+      LinkDetector.firstUrl(
+        '||https://a.example|| https://b.example',
+      ).toString(),
+      'https://b.example',
+    );
+    const card = LinkPreview(url: 'https://a.example/x', title: 'The end');
+    expect(LinkDetector.matching('||https://a.example/x||', card), isNull);
+  });
+
   group('reading the page', () {
     final page = Uri.parse('https://site.example/post/1');
 

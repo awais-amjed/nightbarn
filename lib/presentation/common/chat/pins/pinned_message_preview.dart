@@ -5,6 +5,7 @@ import '../../../../data/constants.dart';
 import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 import '../../message_markup_text.dart';
+import '../../spoiler/spoiler_bars.dart';
 import '../message_row/guarded_message_text.dart';
 import 'pinned_attachments_line.dart';
 import 'pinned_poll_summary.dart';
@@ -56,15 +57,17 @@ class PinnedMessagePreview extends StatelessWidget {
         GuardedMessageText(
           messageId: message.id,
           text: text,
-          child: Text.rich(
-            messageMarkupSpan(
-              text,
-              base: AppText.body.copyWith(color: themeState.textSecondary),
-              theme: themeState,
-              displayNames: displayNames,
+          child: SpoilerBars(
+            child: Text.rich(
+              messageMarkupSpan(
+                text,
+                base: AppText.body.copyWith(color: themeState.textSecondary),
+                theme: themeState,
+                displayNames: displayNames,
+              ),
+              maxLines: maxLines,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: maxLines,
-            overflow: TextOverflow.ellipsis,
           ),
         ),
       if (poll != null) PinnedPollSummary(poll: poll),

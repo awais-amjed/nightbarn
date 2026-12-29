@@ -107,6 +107,40 @@ void main() {
     });
   });
 
+  group('a spoiler', () {
+    test('is between two pairs of bars, with marks of its own inside', () {
+      expect(parse('it was ||the **cat**||'), [
+        const MarkupSpan('it was '),
+        const MarkupSpan('the ', marks: {Marker.spoiler}),
+        const MarkupSpan('cat', marks: {Marker.spoiler, Marker.bold}),
+      ]);
+    });
+
+    test('ordinary bars are not one', () {
+      for (final text in ['a | b', 'a || b || c', '||', '||||', '||open']) {
+        expect(parse(text), [MarkupSpan(text)], reason: text);
+      }
+      expect(parse('`a||b||`').single.marks, {Marker.code});
+      expect(parse(r'\||a||').single.text, '||a||');
+    });
+
+    test('an address before one does not run on into it', () {
+      final spans = parse('https://a.dev/x||the cat||');
+      expect(spans.first.link, 'https://a.dev/x');
+      expect(spans.last, const MarkupSpan('the cat', marks: {Marker.spoiler}));
+    });
+
+    test('is covered wherever a message is one plain line', () {
+      expect(
+        markupAsPlainText('it was ||the **cat**, see https://a.dev||!'),
+        'it was (spoiler)!',
+      );
+      expect(markupAsPlainText('||a|| and ||b||'), '(spoiler) and (spoiler)');
+      expect(markupAsPlainText('- ||a||\n- b'), '• (spoiler)\n• b');
+      expect(markupAsPlainText('||a\nb||'), '(spoiler)');
+    });
+  });
+
   test('as plain text, only the marks go', () {
     expect(markupAsPlainText('**hi** _you_ 2 * 3 `a*`'), 'hi you 2 * 3 a*');
     expect(markupAsPlainText('**unclosed'), '**unclosed');

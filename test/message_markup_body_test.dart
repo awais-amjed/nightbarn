@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,7 @@ import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
 import 'package:rift/presentation/common/message_markup_body.dart';
+import 'package:rift/presentation/common/spoiler/spoiler_bars.dart';
 import 'package:rift/presentation/theme/app_text.dart';
 import 'package:rift/presentation/theme/theme_context.dart';
 
@@ -22,6 +24,7 @@ void main() {
     String text, {
     InlineSpan? trailing,
     double width = 200,
+    GestureRecognizer Function(String url)? onLink,
   }) => tester.pumpWidget(
     BlocProvider<ThemeCubit>(
       create: (_) => ThemeCubit(),
@@ -39,6 +42,7 @@ void main() {
                       text,
                       base: AppText.body,
                       trailing: trailing,
+                      onLink: onLink,
                     );
                   },
                 ),
@@ -99,6 +103,121 @@ void main() {
     final line = tester.getRect(find.byKey(MessageMarkupBody.quoteLine));
     expect(line.height, tester.getRect(quote).height);
     expect(line.right, lessThan(tester.getRect(quote).left));
+  });
+
+  group('a spoiler', () {
+    List<TextSpan> pieces(WidgetTester tester) {
+      final out = <TextSpan>[];
+      for (final text in tester.widgetList<RichText>(find.byType(RichText))) {
+        text.text.visitChildren((span) {
+          if (span is TextSpan && span.text != null) out.add(span);
+          return true;
+        });
+      }
+      return out;
+    }
+
+    TextSpan piece(WidgetTester tester, String text) =>
+        pieces(tester).singleWhere((span) => span.text == text);
+
+    bool covered(TextSpan span) => span.style?.color?.a == 0;
+
+    // `tapOnText` counts through what is read aloud, not what is drawn.
+    Future<void> tapWords(WidgetTester tester, String words) async {
+      for (final p in tester.renderObjectList<RenderParagraph>(
+        find.byType(RichText),
+      )) {
+        final at = p.text
+            .toPlainText(includeSemanticsLabels: false)
+            .indexOf(words);
+        if (at < 0) continue;
+        final box = p.getBoxesForSelection(
+          TextSelection(baseOffset: at, extentOffset: at + words.length),
+        );
+        await tester.tapAt(p.localToGlobal(box.first.toRect().center));
+        return;
+      }
+      fail('no "$words"');
+    }
+
+    testWidgets('is covered until pressed, and by itself', (tester) async {
+      await host(tester, 'it ||was him|| or ||her||', width: 600);
+      expect(covered(piece(tester, 'was him')), isTrue);
+      expect(covered(piece(tester, 'it ')), isFalse);
+      final before = tester.getSize(find.byType(RichText));
+      // Nor read aloud.
+      expect(says('it Spoiler or Spoiler'), findsOneWidget);
+      expect(find.byType(SpoilerBars), findsOneWidget);
+
+      await tapWords(tester, 'was him');
+      await tester.pump();
+      expect(covered(piece(tester, 'was him')), isFalse);
+      expect(covered(piece(tester, 'her')), isTrue);
+      expect(says('it was him or Spoiler'), findsOneWidget);
+      expect(tester.getSize(find.byType(RichText)), before);
+    });
+
+    testWidgets('has one bar a line, over all of it and nothing beside it', (
+      tester,
+    ) async {
+      await host(tester, 'it ||so `x` **b** 🎉|| ok', width: 600);
+      final p = tester.renderObject<RenderParagraph>(find.byType(RichText));
+      final words = p.text.toPlainText(includeSemanticsLabels: false);
+      Rect at(String part) => p
+          .getBoxesForSelection(
+            TextSelection(
+              baseOffset: words.indexOf(part),
+              extentOffset: words.indexOf(part) + part.length,
+            ),
+          )
+          .first
+          .toRect();
+      expect(
+        find.byType(SpoilerBars),
+        paints..something((method, arguments) {
+          if (method != #drawRRect) return false;
+          final bar = (arguments.first as RRect).outerRect;
+          expect(bar.left, closeTo(at('so').left, 0.5));
+          expect(bar.right, closeTo(at('🎉').right, 0.5));
+          expect((arguments[1] as Paint).color.a, greaterThan(0));
+          return true;
+        }),
+      );
+      expect(find.byType(SpoilerBars), paintsExactlyCountTimes(#drawRRect, 1));
+    });
+
+    testWidgets('covers what is marked up in it, all of it at one press', (
+      tester,
+    ) async {
+      final opened = <String>[];
+      await host(
+        tester,
+        '- a\n- ||so `x` **b** 🎉 https://a.dev||',
+        width: 600,
+        onLink: (url) => TapGestureRecognizer()..onTap = () => opened.add(url),
+      );
+      final inside = ['so ', 'x', 'b', '🎉', 'https://a.dev'];
+      for (final text in inside) {
+        expect(covered(piece(tester, text)), isTrue, reason: text);
+      }
+      await tapWords(tester, 'https://a.dev');
+      await tester.pump();
+      expect(opened, isEmpty);
+      for (final text in inside) {
+        expect(covered(piece(tester, text)), isFalse, reason: text);
+      }
+      await tapWords(tester, 'https://a.dev');
+      expect(opened, ['https://a.dev']);
+    });
+
+    testWidgets('is covered again once the message is edited', (tester) async {
+      await host(tester, '||one||');
+      await tapWords(tester, 'one');
+      await tester.pump();
+      expect(covered(piece(tester, 'one')), isFalse);
+      await host(tester, '||two||');
+      expect(covered(piece(tester, 'two')), isTrue);
+    });
   });
 
   testWidgets('what follows the text follows the last item', (tester) async {

@@ -4,7 +4,7 @@ import '../../../logic/services/message_markup.dart';
 import '../popover_surface.dart';
 import 'format_button.dart';
 
-/// Bold, italic, strikethrough and code, floating over the words they would
+/// Bold, italic, strikethrough, code and spoiler, floating over the words they would
 /// change ([MarkupField]).
 class FormatBar extends StatelessWidget {
   static const double _button = 32;

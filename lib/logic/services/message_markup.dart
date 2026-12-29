@@ -4,8 +4,8 @@
 /// Turning a message body into the stretches it should be drawn as.
 ///
 /// Nightbarn's markup is the small Discord-flavoured set people actually type —
-/// `**bold**`, `*italic*`, `_italic_`, `~~strike~~`, `` `code` `` and fenced
-/// blocks — plus `@mentions`, parsed in the same pass because a mention can sit
+/// `**bold**`, `*italic*`, `_italic_`, `~~strike~~`, `` `code` ``, fenced
+/// blocks and `||spoiler||` — plus `@mentions`, parsed in the same pass because a mention can sit
 /// inside bold and two passes would have to agree about which one owned it.
 /// Lists and quotes are lines rather than stretches of one, so they are cut
 /// apart first (`markup_blocks.dart`) and each is read here by itself: a mark
@@ -35,13 +35,14 @@ export 'markup_blocks.dart' show markupBlocks;
 const List<(String, Marker)> _delimiters = [
   ('**', Marker.bold),
   ('~~', Marker.strike),
+  ('||', Marker.spoiler),
   ('*', Marker.italic),
   ('_', Marker.italic),
 ];
 
 /// The characters a backslash may escape: everything this parser treats as
 /// markup, and the backslash itself.
-const Set<String> _escapable = {'*', '_', '~', '`', '@', r'\'};
+const Set<String> _escapable = {'*', '_', '~', '`', '|', '@', r'\'};
 
 /// What an `@` has to be followed by to read as a name.
 ///
@@ -49,16 +50,17 @@ const Set<String> _escapable = {'*', '_', '~', '`', '@', r'\'};
 /// mean a name this parser had never heard of silently losing its highlight.
 final RegExp _mention = RegExp(r'^@([A-Za-z0-9_.-]{1,32})');
 
-/// An address with its scheme: `http(s)://` and whatever follows.
+/// An address with its scheme: `http(s)://` and whatever follows, short of a
+/// `||`, which no address holds and which hides what comes after it.
 final RegExp _schemed = RegExp(
-  r'''^https?://[^\s<>"']+''',
+  r'''^https?://(?:(?!\|\|)[^\s<>"'])+''',
   caseSensitive: false,
 );
 
 /// A bare address: `www.` or a dotted host, then an optional port and path.
 /// The last label is checked against [linkTopLevelDomains] afterwards.
 final RegExp _bare = RegExp(
-  r'''^(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d{2,5})?(?:/[^\s<>"']*)?''',
+  r'''^(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d{2,5})?(?:/(?:(?!\|\|)[^\s<>"'])*)?''',
   caseSensitive: false,
 );
 
@@ -136,14 +138,29 @@ List<MarkupRegion> markupRegions(String input) {
   return regions;
 }
 
-/// [input] as it reads, with the characters that only mark it up taken out:
-/// for a quote or a notification, which draw one plain line.
-String markupAsPlainText(String input) =>
-    input.contains(_anyDelimiter) || mayHaveItems(input)
-    ? parseMessageMarkup(input).map((span) => span.text).join()
-    : input;
+/// What a spoiler says where it cannot be pressed: one length for all of them,
+/// so it gives nothing away.
+const String coveredSpoiler = '(spoiler)';
 
-final RegExp _anyDelimiter = RegExp(r'[*_~`]');
+/// [input] as it reads, with the characters that only mark it up taken out:
+/// for a quote or a notification, which draw one plain line. A spoiler stays
+/// covered: nobody there has asked to see it.
+String markupAsPlainText(String input) {
+  if (!input.contains(_anyDelimiter) && !mayHaveItems(input)) return input;
+  final out = StringBuffer();
+  var covering = false;
+  for (final span in parseMessageMarkup(input)) {
+    if (!span.isSpoiler) {
+      out.write(span.text);
+    } else if (!covering) {
+      out.write(coveredSpoiler);
+    }
+    covering = span.isSpoiler;
+  }
+  return out.toString();
+}
+
+final RegExp _anyDelimiter = RegExp(r'[*_~`|]');
 
 /// [regions], where given, collects each mark with its place in the whole
 /// text; [base] is where [s] starts in it.

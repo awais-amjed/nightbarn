@@ -288,6 +288,44 @@ void main() {
     expect(plain.length, lessThan(200));
   });
 
+  group('a spoiler in a result', () {
+    const s = SearchHit.markStart, e = SearchHit.markEnd;
+    String snippet(String text, String query) {
+      store.put([_doc(_a, 1, text)], keep: null);
+      return store.search(query, const SearchScope.everything()).single.snippet;
+    }
+
+    test('stays covered, with the match beside it marked', () {
+      expect(
+        snippet('the killer is ||the butler||, obviously', 'killer'),
+        'the ${s}killer$e is (spoiler), obviously',
+      );
+    });
+
+    test('is marked itself when the match is inside', () {
+      expect(
+        snippet('it is ||the **butler**||!', 'butler'),
+        'it is $s(spoiler)$e!',
+      );
+      expect(snippet('it is ||ab||!', 'ab'), 'it is $s(spoiler)$e!');
+    });
+
+    test('is marked when the match runs out of it', () {
+      expect(snippet('||one two|| x', 'two||'), '$s(spoiler)$e x');
+      expect(snippet('||one||two', 'ne||tw'), '$s(spoiler)tw${e}o');
+    });
+
+    test('is covered when the window would cut its bars off', () {
+      final hidden = 'secret ' * 60;
+      final shown = snippet('||${hidden}end|| and the needle', 'needle');
+      expect(shown, '(spoiler) and the ${s}needle$e');
+      expect(
+        snippet('||$hidden needle ${hidden}end||', 'needle'),
+        '$s(spoiler)$e',
+      );
+    });
+  });
+
   test('meta is kept, and cleared with null', () {
     store.setMeta('since:x', '2026');
     expect(store.meta('since:x'), '2026');

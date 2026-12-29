@@ -6,6 +6,7 @@ import '../../logic/services/message_markup.dart';
 import '../theme/app_text.dart';
 import 'emoji_text.dart';
 import 'mention_style.dart';
+import 'spoiler/spoiler_span.dart';
 
 /// Draws a message's words: markup, mentions and emoji in one span tree. A
 /// message shown whole is a `MessageMarkupBody`, which also lays out its lists.
@@ -20,7 +21,9 @@ import 'mention_style.dart';
 ///
 /// [onLink] hands back the recognizer that answers a tap on an address; the
 /// caller owns and disposes it, because a span cannot. Without it, links are
-/// styled but inert — which is what a preview or a test wants.
+/// styled but inert — which is what a preview or a test wants. Spoilers here
+/// are covered for good: the message itself is where they open. The text goes
+/// in a `SpoilerBars`, which draws what covers them.
 TextSpan messageMarkupSpan(
   String text, {
   required TextStyle base,
@@ -39,6 +42,10 @@ TextSpan messageMarkupSpan(
 
 /// [messageMarkupSpan] for text already parsed: one item of a list, which
 /// `MessageMarkupBody` lays out by itself.
+///
+/// The [spans]' spoilers are counted from 0. [spoilerShown] says which have
+/// been pressed open, and [onSpoiler] hands back the recognizer that opens
+/// one, owned by the caller as [onLink]'s is.
 TextSpan markupTextSpan(
   List<MarkupSpan> spans, {
   required TextStyle base,
@@ -46,28 +53,49 @@ TextSpan markupTextSpan(
   Set<String> mentionable = const {},
   Map<String, String> displayNames = const {},
   GestureRecognizer Function(String url)? onLink,
+  bool Function(int spoiler)? spoilerShown,
+  GestureRecognizer Function(int spoiler)? onSpoiler,
 }) {
-  return TextSpan(
-    style: base,
-    children: [
-      for (final span in spans)
-        if (span.isCode)
-          // Code is one span with no emoji pass: inside code, a run of
-          // characters that happens to look like an emoji is characters.
-          TextSpan(text: span.text, style: _codeStyle(base, theme))
-        else if (span.link case final link?)
-          TextSpan(
-            text: span.text,
-            style: _linkStyle(base, theme),
-            recognizer: onLink?.call(link),
-          )
-        else
-          emojiTextSpan(
-            _display(span, displayNames),
-            style: _styleFor(span, base, theme, mentionable),
-          ),
-    ],
-  );
+  TextSpan draw(MarkupSpan span, {required bool covered}) {
+    if (span.isCode) {
+      // Code is one span with no emoji pass: inside code, a run of
+      // characters that happens to look like an emoji is characters.
+      return TextSpan(text: span.text, style: _codeStyle(base, theme));
+    }
+    if (span.link case final link?) {
+      return TextSpan(
+        text: span.text,
+        style: _linkStyle(base, theme),
+        recognizer: covered ? null : onLink?.call(link),
+      );
+    }
+    return emojiTextSpan(
+      _display(span, displayNames),
+      style: _styleFor(span, base, theme, mentionable),
+    );
+  }
+
+  final children = <TextSpan>[];
+  var spoiler = 0;
+  for (var i = 0; i < spans.length; i++) {
+    if (!spans[i].isSpoiler) {
+      children.add(draw(spans[i], covered: false));
+      continue;
+    }
+    final covered = !(spoilerShown?.call(spoiler) ?? false);
+    final pieces = [
+      for (; i < spans.length && spans[i].isSpoiler; i++)
+        draw(spans[i], covered: covered),
+    ];
+    i--;
+    children.add(
+      covered
+          ? SpoilerSpan.covered(pieces, recognizer: onSpoiler?.call(spoiler))
+          : SpoilerSpan.opened(pieces),
+    );
+    spoiler++;
+  }
+  return TextSpan(style: base, children: children);
 }
 
 TextStyle _linkStyle(TextStyle base, ThemeState theme) => base.copyWith(

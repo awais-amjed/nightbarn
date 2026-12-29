@@ -6,14 +6,18 @@ import '../../data/constants.dart';
 import '../../logic/services/message_markup.dart';
 import '../theme/theme_context.dart';
 import 'message_markup_text.dart';
+import 'spoiler/spoiler_bars.dart';
 
-/// Over the widget budget and one job: laying a message's lines out, and
-/// copying them back as lines.
+/// Over the widget budget and one job: laying a message's lines out, copying
+/// them back as lines, and opening the spoilers in them.
 ///
 /// A message body in full: its text, and its lists and quotes each laid out so
 /// that a long line wraps beside its bullet and a quote has its line down the
 /// side. A place with room for a few lines only draws [messageMarkupSpan]
 /// instead, where an item is a line like any other.
+///
+/// A spoiler is covered until pressed, and stays open while the message is on
+/// screen.
 class MessageMarkupBody extends StatefulWidget {
   final String text;
   final TextStyle base;
@@ -49,11 +53,32 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
 
   final _ItemsSelection _selection = _ItemsSelection();
 
+  /// The spoilers pressed open, each by where its text begins in the message
+  /// and which one it is there.
+  final Set<(int, int)> _opened = {};
+  final Map<(int, int), TapGestureRecognizer> _openers = {};
+
+  @override
+  void didUpdateWidget(MessageMarkupBody old) {
+    super.didUpdateWidget(old);
+    if (old.text != widget.text) _opened.clear();
+  }
+
   @override
   void dispose() {
+    for (final opener in _openers.values) {
+      opener.dispose();
+    }
     _selection.dispose();
     super.dispose();
   }
+
+  GestureRecognizer _opener((int, int) spoiler) => _openers.putIfAbsent(
+    spoiler,
+    () =>
+        TapGestureRecognizer()
+          ..onTap = () => setState(() => _opened.add(spoiler)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -166,6 +191,7 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
         ...parseBlockMarkup(block),
       ],
     ];
+    final start = blocks.first.start;
     final body = markupTextSpan(
       spans,
       base: style ?? widget.base,
@@ -173,12 +199,15 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
       mentionable: widget.mentionable,
       displayNames: widget.displayNames,
       onLink: widget.onLink,
+      spoilerShown: (n) => _opened.contains((start, n)),
+      onSpoiler: (n) => _opener((start, n)),
     );
-    return Text.rich(
+    final text = Text.rich(
       last && widget.trailing != null
           ? TextSpan(children: [body, widget.trailing!])
           : body,
     );
+    return spans.any((s) => s.isSpoiler) ? SpoilerBars(child: text) : text;
   }
 }
 

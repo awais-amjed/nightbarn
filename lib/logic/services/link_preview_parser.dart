@@ -91,11 +91,12 @@ class LinkDetector {
   const LinkDetector._();
 
   /// The first address in [text], read by the same parser that draws it, so
-  /// the card and the tappable stretch always agree on what the link was.
+  /// the card and the tappable stretch always agree on what the link was. Not
+  /// one inside a spoiler: its card would show what the words hide.
   static Uri? firstUrl(String text) {
     for (final span in parseMessageMarkup(text)) {
       final link = span.link;
-      if (link != null) return Uri.tryParse(link);
+      if (link != null && !span.isSpoiler) return Uri.tryParse(link);
     }
     return null;
   }
@@ -111,7 +112,9 @@ class LinkDetector {
     if (preview == null) return null;
     for (final span in parseMessageMarkup(text)) {
       final link = span.link;
-      if (link != null && Uri.tryParse(link)?.toString() == preview.url) {
+      if (link != null &&
+          !span.isSpoiler &&
+          Uri.tryParse(link)?.toString() == preview.url) {
         return preview;
       }
     }

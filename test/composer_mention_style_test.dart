@@ -48,7 +48,7 @@ void main() {
   testWidgets('a list is drawn with its marks faint, a quote a step quieter', (
     tester,
   ) async {
-    final controller = EmojiTextEditingController()..text = 'a\n- b **c**\n> d';
+    final controller = EmojiTextEditingController()..text = 'a\n- b **c** ||e||\n> d';
     addTearDown(controller.dispose);
     late TextSpan span;
     late ThemeState theme;
@@ -80,6 +80,9 @@ void main() {
     expect(colours['b '], theme.textPrimary);
     expect(colours['c'], theme.textPrimary);
     expect(colours['> '], theme.textQuaternary);
+    // A spoiler shows its words to whoever is writing it.
+    expect(colours['||'], theme.textQuaternary);
+    expect(colours['e'], theme.textPrimary);
     expect(colours['d'], theme.textSecondary);
   });
 }

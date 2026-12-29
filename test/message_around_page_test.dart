@@ -195,14 +195,15 @@ void main() {
       rowId: 4,
     );
 
-    Future<void> pump(WidgetTester tester) => tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData(extensions: [ThemeState()]),
-        home: Scaffold(
-          body: OnlyHereMessageView(hit: hit, text: 'the whole of it'),
-        ),
-      ),
-    );
+    Future<void> pump(WidgetTester tester, {String text = 'the whole of it'}) =>
+        tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(extensions: [ThemeState()]),
+            home: Scaffold(
+              body: OnlyHereMessageView(hit: hit, text: text),
+            ),
+          ),
+        );
 
     testWidgets('shows who, when, all of it, and why it is alone', (
       tester,
@@ -215,6 +216,11 @@ void main() {
       // Nobody else can see it: nothing to answer, react to or pin.
       expect(find.text('Reply'), findsNothing);
       expect(find.text('Pin'), findsNothing);
+    });
+
+    testWidgets('a spoiler in it is covered here as well', (tester) async {
+      await pump(tester, text: 'it was ||him||');
+      expect(find.text('it was Spoiler', findRichText: true), findsOneWidget);
     });
 
     testWidgets('Copy puts the text on the clipboard', (tester) async {

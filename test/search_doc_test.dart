@@ -46,7 +46,7 @@ void main() {
   test('the text is body, files, link title and address, poll, in order', () {
     final doc = SearchDoc.fromMessage(
       _msg(
-        text: 'look',
+        text: 'look https://x.test/p',
         attachments: [_file('a.pdf'), _file('b.png')],
         preview: const LinkPreview(url: 'https://x.test/p', title: 'X page'),
         poll: Poll(
@@ -60,7 +60,7 @@ void main() {
     )!;
     expect(
       doc.text,
-      'look\na.pdf\nb.png\nX page\nhttps://x.test/p\nLunch?\nYes\nNo',
+      'look https://x.test/p\na.pdf\nb.png\nX page\nhttps://x.test/p\nLunch?\nYes\nNo',
     );
     expect(doc.messageId, 42);
     expect(doc.senderId, 'u1');
@@ -68,6 +68,17 @@ void main() {
     expect(doc.createdAt, DateTime.utc(2026, 12, 1, 10));
     expect(doc.locked, isFalse);
     expect(doc.unencrypted, isFalse);
+  });
+
+  test('a card its words do not show is not kept either', () {
+    final doc = SearchDoc.fromMessage(
+      _msg(
+        text: '||https://x.test/p||',
+        preview: const LinkPreview(url: 'https://x.test/p', title: 'X dies'),
+      ),
+      _slot,
+    )!;
+    expect(doc.text, '||https://x.test/p||');
   });
 
   test('a locked message keeps its place with no text', () {

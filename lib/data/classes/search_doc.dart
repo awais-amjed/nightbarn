@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../logic/services/link_preview_parser.dart';
 import 'chat_message.dart';
 import 'message_cache_slot.dart';
 
@@ -52,6 +53,8 @@ class SearchDoc extends Equatable {
     if (m.isPending) return null;
     final id = int.tryParse(m.id);
     if (id == null) return null;
+    // The card as the chat shows it, so not one for a link in a spoiler.
+    final preview = LinkDetector.matching(m.text, m.preview);
     final lines = m.isLocked
         ? const <String>[]
         : <String?>[
@@ -59,8 +62,8 @@ class SearchDoc extends Equatable {
             m.forwarded?.text,
             for (final a in m.attachments) a.name,
             for (final a in m.forwarded?.attachments ?? const []) a.name,
-            m.preview?.title,
-            m.preview?.url,
+            preview?.title,
+            preview?.url,
             m.poll?.question,
             ...?m.poll?.options,
           ].whereType<String>().map((l) => l.trim()).where((l) => l.isNotEmpty);

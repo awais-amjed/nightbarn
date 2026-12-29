@@ -31,17 +31,20 @@ class MarkupShortcuts {
     Marker.italic => 'Italic',
     Marker.strike => 'Strikethrough',
     Marker.code => 'Code',
+    Marker.spoiler => 'Spoiler',
   };
 
-  /// "Ctrl+B", or "⌘B" on a Mac.
-  static String keysOf(Marker marker) {
+  /// "Ctrl+B", or "⌘B" on a Mac. Null for a mark that has no keys.
+  static String? keysOf(Marker marker) {
     final mac = defaultTargetPlatform == TargetPlatform.macOS;
     final letter = switch (marker) {
       Marker.bold => 'B',
       Marker.italic => 'I',
       Marker.strike => 'X',
       Marker.code => 'E',
+      Marker.spoiler => null,
     };
+    if (letter == null) return null;
     final shift = marker == Marker.strike;
     return mac
         ? '${shift ? '⇧' : ''}⌘$letter'
