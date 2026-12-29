@@ -51,8 +51,12 @@ void main() {
       serverName: 'n',
     );
 
-    test('shows the host alone', () {
-      expect(at('https://chat.example.org:8443/x').host, 'chat.example.org');
+    test('shows the host, and a port that is not the usual one', () {
+      expect(at('https://chat.example.org/x').host, 'chat.example.org');
+      expect(
+        at('https://chat.example.org:8443/x').host,
+        'chat.example.org:8443',
+      );
     });
 
     test('falls back to the raw address when it does not parse', () {

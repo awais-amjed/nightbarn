@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../server_address.dart';
 import 'public_server.dart';
 
 /// An invite the server has vouched for: its address and code, and the name
@@ -60,7 +61,7 @@ class ResolvedInvite extends Equatable {
   );
 
   /// The one line of provenance to show before asking for a username.
-  String get host => Uri.tryParse(serverUrl)?.host ?? serverUrl;
+  String get host => shownServerAddress(serverUrl);
 
   @override
   List<Object?> get props => [

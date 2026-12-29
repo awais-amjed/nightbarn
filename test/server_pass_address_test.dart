@@ -8,6 +8,7 @@ import 'package:rift/data/classes/resolved_invite.dart';
 import 'package:rift/data/repositories/secure_storage_repository.dart';
 import 'package:rift/data/repositories/server_pass_repository.dart';
 import 'package:rift/data/repositories/server_repository.dart';
+import 'package:rift/data/server_address.dart';
 import 'package:rift/logic/cubits/vault/vault_cubit.dart';
 import 'package:rift_crypto/rift_crypto.dart';
 
@@ -163,6 +164,19 @@ void main() {
       expect(result.serverUrl, 'http://192.168.1.6:8000');
     },
   );
+
+  test('an unprotected address is not asked, signed in to or joined', () async {
+    const link = 'http://rift.example';
+    servers.invite[link] = {'server_id': serverId};
+
+    final result = await join(link);
+
+    expect(result.success, isFalse);
+    expect(result.error, unprotectedAddressText);
+    expect(servers.resolves, isEmpty);
+    expect(vault.signedInAt, isEmpty);
+    expect(servers.registers, isEmpty);
+  });
 
   test('an invite the join form has read is not asked again, and its key '
       'signs in', () async {

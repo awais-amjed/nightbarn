@@ -1205,8 +1205,14 @@ it alone (review, Dec 5 2026).
 A link is something anybody can offer: any web page can open Nightbarn with a
 `nightbarn://` or `rift://` of its own making. All one can do is open the
 Join window filled in, which asks the server it names about the invite;
-joining is still the person's to press. It never signs anybody in to a
-central account (`centralAuthOptions`): an `access_token` in a link would be
+joining is still the person's to press. The keys a person has on a server come
+from its host alone (§1), so whoever answers at that name gets their sign-in: the
+app joins and creates servers at `https` addresses only, and at plain `http` only
+inside a private network, where nobody outside can answer
+(`isUnprotectedAddress`; checked in `ServerRepository.resolveInvite`, which every
+join asks first). The Join window names a port or an `http` that sets an address
+apart. A server already joined is not checked again. A link never signs anybody
+in to a central account (`centralAuthOptions`): an `access_token` in a link would be
 its author's, and the person's backups would go to that author's account
 without their noticing.
 

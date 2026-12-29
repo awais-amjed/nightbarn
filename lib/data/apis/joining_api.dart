@@ -2,6 +2,7 @@ import '../classes/resolved_invite.dart';
 import '../invite_link.dart';
 import '../repositories/server_repository.dart';
 import '../repositories/session_repository.dart';
+import '../server_address.dart';
 
 /// The calls made before there is a server to be signed in to: creating one,
 /// and reading an invite link before joining.
@@ -29,6 +30,10 @@ class JoiningApi {
     required String livekitApiKey,
     required String livekitSecretKey,
   }) async {
+    // Refused before there is a server whose maker could not join it.
+    if (isUnprotectedAddress(supabaseUrl)) {
+      return (success: false, inviteCode: null, error: unprotectedAddressText);
+    }
     final response = await _repository.createServer(
       supabaseUrl,
       serviceKey: serviceKey,

@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../logic/helper_methods.dart';
 import '../central_failure.dart';
 import '../classes/resolved_invite.dart';
+import '../server_address.dart';
 
 const _passFailedText =
     "Nightbarn couldn't vouch for your account. Try joining again.";
@@ -28,7 +29,8 @@ String joinAddress({
   if (own == null ||
       link == null ||
       !const {'http', 'https'}.contains(own.scheme) ||
-      own.host.isEmpty) {
+      own.host.isEmpty ||
+      isUnprotectedAddress(given)) {
     return linkUrl;
   }
   if (own.scheme == link.scheme &&
