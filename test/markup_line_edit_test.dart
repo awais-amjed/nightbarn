@@ -48,6 +48,12 @@ void main() {
       expect(bullet('a[\nb]'), 'a[\n- b]');
     });
 
+    test('do nothing to a line break alone', () {
+      expect(bullet('a[\n]b'), 'a[\n]b');
+      expect(number('a[\n]b'), 'a[\n]b');
+      expect(quote('a[\n]b'), 'a[\n]b');
+    });
+
     test('light up where the lines have it', () {
       expect(MarkupLineEdit.kindOf(field('- a|')), BlockKind.bullet);
       expect(MarkupLineEdit.kindOf(field('[- a\n- b]')), BlockKind.bullet);
@@ -94,6 +100,11 @@ void main() {
       expect(enter('999. a|'), '999. a\n|');
     });
 
+    test('is only a new line in a block not closed yet', () {
+      expect(enter('```\n- a|'), '```\n- a\n|');
+      expect(enter('```\nx\n```\n- a|'), '```\nx\n```\n- a\n- |');
+    });
+
     test('text pasted or typed is left alone', () {
       final after = field('- a\n|');
       expect(
@@ -119,6 +130,7 @@ void main() {
     });
     test('and nothing else', () {
       for (final text in [
+        '```\n- a\n- ',
         '- a',
         'a\n-',
         '- ',
@@ -144,6 +156,12 @@ void main() {
       expect(code('run [ls] now'), 'run \n```\n[ls]\n```\n now');
       expect(code('- [a\n- b]'), '```\n[- a\n- b]\n```');
     });
+    test('takes a block already in it along, as one', () {
+      expect(code('[a\n```\nb\n```\nc]'), '```\n[a\nb\nc]\n```');
+      expect(code('[a\n```\nb]\n```\nc'), '```\n[a\nb]\n```\nc');
+      expect(code('```\na\n[b\n```\nc]'), '```\n[a\nb\nc]\n```');
+      expect(code('a[\n]b'), 'a\n```\n[\n]\n```\nb');
+    });
     test('and takes the block off', () {
       expect(code('```\nl|s\n```'), 'l|s');
       expect(code('x\n```\n[a\nb]\n```\ny'), 'x\n[a\nb]\ny');
@@ -155,5 +173,17 @@ void main() {
       expect(MarkupLineEdit.inCodeBlock(field('`a|`')), isFalse);
       expect(MarkupLineEdit.inCodeBlock(field('a|')), isFalse);
     });
+  });
+
+  test('a paste from Windows has its line breaks made plain', () {
+    TextEditingValue paste(String s) => const PlainNewlines().formatEditUpdate(
+      TextEditingValue.empty,
+      TextEditingValue(
+        text: s,
+        selection: TextSelection.collapsed(offset: s.length),
+      ),
+    );
+    expect(show(paste('a\r\nb\r\n')), 'a\nb\n|');
+    expect(show(paste('a\nb')), 'a\nb|');
   });
 }

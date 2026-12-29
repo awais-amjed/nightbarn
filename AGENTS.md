@@ -271,7 +271,7 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   attach more than text and whose phone toolbar has the formatting
   (`test/text_field_menu_test.dart`).
 - **A field a message is written in is an `EmojiTextEditingController` inside a `MarkupField`**
-  (the composer, a message being edited), with `ListContinuation` among its `inputFormatters`: the
+  (the composer, a message being edited), with `messageFormatters` as its `inputFormatters`: the
   formatting keys, the bar over a selection, lists that go on with a new line, and marks drawn as
   they are typed. The composer's Aa button opens the same buttons and the list, quote and code
   block ones as a row that stays (`ComposerFormatRow`, `AppState.formatRowOpen`), and the bar keeps
@@ -281,6 +281,14 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   shown whole is a `MessageMarkupBody`, where a code block is a box with a Copy button; one cut to
   a few lines, a `messageMarkupSpan`; a place that shows its words on one plain line (a quote, a
   notification, the DM list) takes them through `markupAsPlainText`.
+- **Whatever reads or draws a message does it in time that grows with its length, no faster.** Its
+  words are somebody else's, and everybody in the channel reads them: one written for it once held
+  the parser for half a minute. A search to the end of the text is remembered (`_Closers`), and
+  what makes a widget for each piece has a most (`MessageMarkupBody._mostPieces`). The hostile
+  messages are in `test/message_markup_test.dart`; a new mark adds its own.
+- **What is remembered of a message outside its conversation is kept by `ChatMessage.revealId`**
+  (`wordsId` where an edit should forget it), never by its id: every server counts from one, and
+  its channels and its DMs each do.
 - **A spoiler (`||words||`) is covered everywhere until somebody presses it in the message.** It
   then stays open there until the app closes, as a sensitive message does (`spoilersOf`). The two
   ways of showing a message above do it by themselves; a `messageMarkupSpan` goes in a

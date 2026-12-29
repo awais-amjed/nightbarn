@@ -158,7 +158,7 @@ class ComposerTextField extends StatelessWidget {
                     focusNode: focusNode,
                     enabled: enabled,
                     onChanged: onChanged,
-                    inputFormatters: const [ListContinuation()],
+                    inputFormatters: messageFormatters,
                     minLines: 1,
                     maxLines: _maxLines,
                     style: AppText.input.copyWith(

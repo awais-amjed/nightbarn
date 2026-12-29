@@ -43,6 +43,17 @@ void main() {
       expect(press('[a`b]', Marker.code), '```[a`b]```');
     });
 
+    test('a spoiler covers all of what was selected', () {
+      expect(press('[a `x||y` b]', Marker.spoiler), '||[a `x||y` b]||');
+      expect(press(r'[a \|| b]', Marker.spoiler), r'||[a \|| b]||');
+      expect(press('[b||c]', Marker.spoiler), r'||[b\|\|c]||');
+      expect(press('[a** `**` b]', Marker.bold), r'**[a\*\* `**` b]**');
+      for (final s in ['[a `x||y` b]', '[b||c]', '[it`s] and `code`']) {
+        final done = MarkupEdit.toggle(field(s), Marker.spoiler);
+        expect(MarkupEdit.marksOf(done), contains(Marker.spoiler), reason: s);
+      }
+    });
+
     test('nothing is marked up inside code', () {
       expect(press('`a [b] c`', Marker.bold), '`a [b] c`');
     });

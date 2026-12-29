@@ -104,7 +104,7 @@ class _MessageEditFieldState extends State<MessageEditField> {
               ),
               controller: _controller,
               focusNode: _focusNode,
-              inputFormatters: const [ListContinuation()],
+              inputFormatters: messageFormatters,
               maxLines: null,
               style: AppText.body.copyWith(color: theme.textSecondary),
               decoration: InputDecoration(

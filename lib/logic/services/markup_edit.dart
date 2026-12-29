@@ -207,12 +207,55 @@ class MarkupEdit {
         token = '```';
       }
     }
-    final at = start + token.length;
-    return _value(
-      text.replaceRange(start, end, '$token$inner$token'),
-      at,
-      at + inner.length,
-    );
+    TextEditingValue wrap(String inner) {
+      final at = start + token.length;
+      return _value(
+        text.replaceRange(start, end, '$token$inner$token'),
+        at,
+        at + inner.length,
+      );
+    }
+
+    final done = wrap(inner);
+    if (marker == Marker.code || marksOf(done).contains(marker)) return done;
+    // The words hold the same characters, which would end the mark early: a
+    // spoiler over `b||c` covered the b alone.
+    final escaped = wrap(_escaped(inner, token));
+    return marksOf(escaped).contains(marker)
+        ? escaped
+        : _value(text, start, end);
+  }
+
+  /// [inner] with every [token] in it made plain characters. What is in code
+  /// is that already, and the ends of other marks stay as they are.
+  static String _escaped(String inner, String token) {
+    final kept = [
+      for (final r in markupRegions(inner))
+        if (r.marker == Marker.code)
+          (r.start, r.end)
+        else if (inner.substring(r.start, r.contentStart) != token) ...[
+          (r.start, r.contentStart),
+          (r.contentEnd, r.end),
+        ],
+    ];
+    final out = StringBuffer();
+    var i = 0;
+    while (i < inner.length) {
+      final keep = kept.where((k) => k.$1 <= i && i < k.$2).firstOrNull;
+      if (keep != null) {
+        out.write(inner.substring(i, keep.$2));
+        i = keep.$2;
+      } else if (inner[i] == r'\' && i + 1 < inner.length) {
+        out.write(inner.substring(i, i + 2));
+        i += 2;
+      } else if (inner.startsWith(token, i)) {
+        out.write(token.split('').map((c) => '\\$c').join());
+        i += token.length;
+      } else {
+        out.write(inner[i++]);
+      }
+    }
+    return out.toString();
   }
 
   /// Take [region]'s mark off what is between [start] and [end], leaving it on

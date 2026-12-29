@@ -32,6 +32,8 @@ class MarkupLineEdit {
     if (!value.selection.isValid || inCodeBlock(value)) return value;
     final all = markupLines(value.text);
     final lines = _touched(value);
+    // A line break by itself is selected, which is in no line.
+    if (lines.isEmpty) return value;
     final off = kindOf(value) == kind;
     final wanted = off || kind == BlockKind.quote ? lines : _filled(lines);
 
@@ -76,7 +78,8 @@ class MarkupLineEdit {
 
   /// [value] with its selected lines in a fenced block, or out of the one
   /// they are in. The fences stand on lines of their own; with nothing
-  /// selected the caret is left between them.
+  /// selected the caret is left between them. A block already among the lines
+  /// goes into the new one with them: a fence cannot hold another.
   static TextEditingValue toggleCodeBlock(TextEditingValue value) {
     if (!value.selection.isValid) return value;
     final text = value.text;
@@ -101,12 +104,19 @@ class MarkupLineEdit {
     if (start != end) {
       // An item's own mark goes into the code with it, not half of it.
       final lines = _touched(value);
-      if (lines.first.kind != BlockKind.plain) start = lines.first.start;
+      if (lines.isNotEmpty && lines.first.kind != BlockKind.plain) {
+        start = lines.first.start;
+      }
+      for (final r in markupRegions(text)) {
+        if (!_isFence(r) || r.end <= start || r.start >= end) continue;
+        start = math.min(start, r.start);
+        end = math.max(end, r.end);
+      }
     }
     final before = start == 0 || text[start - 1] == '\n' ? '' : '\n';
     final after = end == text.length || text[end] == '\n' ? '' : '\n';
     final open = '$before```\n';
-    final code = text.substring(start, end);
+    final code = text.substring(start, end).replaceAll(_fenceMarks, '');
     return TextEditingValue(
       text: text.replaceRange(start, end, '$open$code\n```$after'),
       selection: TextSelection(
@@ -120,6 +130,7 @@ class MarkupLineEdit {
   /// goes on with the list, and people send from there.
   static String withoutEmptyEnd(String text) {
     final trimmed = text.trimRight();
+    if (_opensFence(trimmed)) return text;
     final lines = markupLines(trimmed.isEmpty ? '' : '$trimmed ');
     if (lines.length < 2) return text;
     final last = lines.last;
@@ -156,12 +167,31 @@ class MarkupLineEdit {
     return filled.isEmpty ? lines : filled;
   }
 
+  static bool _isFence(MarkupRegion r) =>
+      r.marker == Marker.code && r.contentStart - r.start == 3;
+
+  /// The two fences of a block, with the line each has to itself.
+  static final RegExp _fenceMarks = RegExp(
+    r'^```\n|\n```$|```',
+    multiLine: true,
+  );
+
+  /// Whether what is typed after [before] is code: a block is open there,
+  /// closed further on or not yet.
+  static bool _opensFence(String before) => inCodeBlock(
+    TextEditingValue(
+      text: '$before```',
+      selection: TextSelection.collapsed(offset: before.length),
+    ),
+  );
+
   static MarkupRegion? _fenceAt(TextEditingValue value) {
     final TextSelection(:isValid, :start, :end) = value.selection;
     if (!isValid) return null;
     for (final r in markupRegions(value.text)) {
-      final fenced = r.marker == Marker.code && r.contentStart - r.start == 3;
-      if (fenced && start >= r.contentStart && end <= r.contentEnd) return r;
+      if (_isFence(r) && start >= r.contentStart && end <= r.contentEnd) {
+        return r;
+      }
     }
     return null;
   }
@@ -200,8 +230,38 @@ class MarkupLineEdit {
 /// What replaces the characters from one offset to another.
 typedef _Edit = (int from, int end, String mark);
 
+/// What every field a message is written in does to what is typed there.
+const List<TextInputFormatter> messageFormatters = [
+  PlainNewlines(),
+  ListContinuation(),
+];
+
+/// Text pasted on Windows ends its lines with `\r\n`; the field has `\n`.
+class PlainNewlines extends TextInputFormatter {
+  const PlainNewlines();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = plainNewlines(newValue.text);
+    if (identical(text, newValue.text)) return newValue;
+    int moved(int at) =>
+        at < 0 ? at : plainNewlines(newValue.text.substring(0, at)).length;
+    final TextSelection(:baseOffset, :extentOffset) = newValue.selection;
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection(
+        baseOffset: moved(baseOffset),
+        extentOffset: moved(extentOffset),
+      ),
+    );
+  }
+}
+
 /// A new line typed in a list goes on with it, and one typed on an item with
-/// nothing in it ends the list. For every field a message is written in.
+/// nothing in it ends the list.
 ///
 /// On the text rather than the key, because a phone's Enter is no key press.
 class ListContinuation extends TextInputFormatter {
@@ -235,7 +295,7 @@ class ListContinuation extends TextInputFormatter {
     }
     // A fenced block in the item: its lines are code.
     if (text.substring(line.contentStart, start).contains('\n') ||
-        MarkupLineEdit.inCodeBlock(oldValue)) {
+        MarkupLineEdit._opensFence(text.substring(0, start))) {
       return newValue;
     }
     final mark = number == null ? '- ' : '${number + 1}. ';
