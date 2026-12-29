@@ -106,6 +106,11 @@ class AppState extends Equatable {
   /// a choice about what this device reaches out to.
   final bool linkPreviewsEnabled;
 
+  /// Whether the composer's row of formatting buttons is open, which its Aa
+  /// button switches. Hidden until somebody opens it: most messages carry no
+  /// formatting, and the row costs the conversation a line.
+  final bool formatRowOpen;
+
   /// How much of each conversation message search keeps on this device.
   @JsonKey(fromJson: SearchLevel.fromJson)
   final SearchLevel searchLevel;
@@ -416,6 +421,7 @@ class AppState extends Equatable {
     this.callPipWidth = 320,
     this.sensitiveContentMode = SensitiveContentMode.blur,
     this.linkPreviewsEnabled = true,
+    this.formatRowOpen = false,
     this.searchLevel = SearchLevel.fifty,
     this.searchPausesInCalls = false,
     this.searchPausesInGames = true,
@@ -546,6 +552,7 @@ class AppState extends Equatable {
     double? callPipWidth,
     SensitiveContentMode? sensitiveContentMode,
     bool? linkPreviewsEnabled,
+    bool? formatRowOpen,
     SearchLevel? searchLevel,
     bool? searchPausesInCalls,
     bool? searchPausesInGames,
@@ -644,6 +651,7 @@ class AppState extends Equatable {
       callPipWidth: callPipWidth ?? this.callPipWidth,
       sensitiveContentMode: sensitiveContentMode ?? this.sensitiveContentMode,
       linkPreviewsEnabled: linkPreviewsEnabled ?? this.linkPreviewsEnabled,
+      formatRowOpen: formatRowOpen ?? this.formatRowOpen,
       searchLevel: searchLevel ?? this.searchLevel,
       searchPausesInCalls: searchPausesInCalls ?? this.searchPausesInCalls,
       searchPausesInGames: searchPausesInGames ?? this.searchPausesInGames,
@@ -778,6 +786,7 @@ class AppState extends Equatable {
     callPipWidth,
     sensitiveContentMode,
     linkPreviewsEnabled,
+    formatRowOpen,
     searchLevel,
     searchPausesInCalls,
     searchPausesInGames,

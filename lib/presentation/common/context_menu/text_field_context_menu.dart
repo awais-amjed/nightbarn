@@ -44,13 +44,14 @@ class TextFieldContextMenu extends StatelessWidget {
 
   /// [builder] for a field a message is written in: Paste can take more than
   /// text ([takeClipboard]), and a phone's selection toolbar offers the marks
-  /// ([onMark]), which a desktop has in its format bar (`MarkupField`).
+  /// ([onMark], null where they already stand over the field), which a
+  /// desktop has in its format bar (`MarkupField`).
   static EditableTextContextMenuBuilder message({
     Future<bool> Function()? takeClipboard,
-    required ValueChanged<Marker> onMark,
+    required ValueChanged<Marker>? onMark,
   }) => (context, field) {
     final selected = !field.textEditingValue.selection.isCollapsed;
-    if (!HostPlatform.typesOnScreen || !selected) {
+    if (!HostPlatform.typesOnScreen || !selected || onMark == null) {
       return HostPlatform.isDesktop
           ? TextFieldContextMenu(field: field, takeClipboard: takeClipboard)
           : AdaptiveTextSelectionToolbar.editableText(editableTextState: field);

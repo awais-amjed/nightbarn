@@ -17,11 +17,10 @@ import 'format_bar.dart';
 /// Round a field a message is written in ([child]): the keys that mark words
 /// up, and a [FormatBar] over whatever is selected.
 ///
-/// The bar comes with a selection rather than standing in the composer, which
-/// has no room to give away and would show four buttons that mostly have
-/// nothing to act on. Where typing is on screen there is no bar: the system's
-/// own selection toolbar is already there, and carries the same four
-/// (`TextFieldContextMenu`).
+/// The bar comes with a selection, unless [showsBar] says the same buttons
+/// already stand somewhere (the composer's row, `ComposerFormatRow`). Where
+/// typing is on screen there is no bar: the system's own selection toolbar is
+/// already there, and carries the same four (`TextFieldContextMenu`).
 class MarkupField extends StatefulWidget {
   final EmojiTextEditingController controller;
   final FocusNode focusNode;
@@ -29,6 +28,7 @@ class MarkupField extends StatefulWidget {
   /// The text after a mark went on or came off; a controller set from code
   /// does not call the field's own `onChanged`.
   final ValueChanged<String>? onChanged;
+  final bool showsBar;
   final Widget child;
 
   const MarkupField({
@@ -36,17 +36,22 @@ class MarkupField extends StatefulWidget {
     required this.controller,
     required this.focusNode,
     this.onChanged,
+    this.showsBar = true,
     required this.child,
   });
 
   /// Put [marker] on [controller]'s selection or take it off, telling
-  /// [onChanged] when that changed the text.
+  /// [onChanged] when that changed the text. In a field nobody has touched
+  /// yet, which has no caret, it goes at the end.
   static void toggle(
     EmojiTextEditingController controller,
     Marker marker,
     ValueChanged<String>? onChanged,
   ) {
     final before = controller.text;
+    if (!controller.selection.isValid) {
+      controller.selection = TextSelection.collapsed(offset: before.length);
+    }
     controller.toggleMark(marker);
     if (controller.text != before) onChanged?.call(controller.text);
   }
@@ -95,6 +100,7 @@ class _MarkupFieldState extends State<MarkupField> {
       old.focusNode.removeListener(_syncSoon);
       widget.focusNode.addListener(_syncSoon);
     }
+    if (old.showsBar != widget.showsBar) _syncSoon();
   }
 
   @override
@@ -128,7 +134,8 @@ class _MarkupFieldState extends State<MarkupField> {
   bool get _wanted {
     final value = widget.controller.value;
     final selection = value.selection;
-    return widget.focusNode.hasFocus &&
+    return widget.showsBar &&
+        widget.focusNode.hasFocus &&
         !_dragging &&
         !_menuOpened &&
         widget.controller.command == null &&

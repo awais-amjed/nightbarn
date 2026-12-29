@@ -239,6 +239,9 @@ class AppCubit extends HydratedCubit<AppState> {
   void setLinkPreviewsEnabled(bool value) =>
       emit(state.copyWith(linkPreviewsEnabled: value));
 
+  void toggleFormatRow() =>
+      emit(state.copyWith(formatRowOpen: !state.formatRowOpen));
+
   void setSearchLevel(SearchLevel level) =>
       emit(state.copyWith(searchLevel: level));
 

@@ -542,6 +542,10 @@ class K {
   static const double liveBarMaxShare = 0.5;
   static const double liveBarMaxSharePhone = 0.6;
   static const double composerIconSize = 19;
+
+  /// A button in the composer's formatting row, which stands closer than the
+  /// controls beside the text. On a phone they are [composerControlSizeTouch].
+  static const double composerFormatButton = 32;
   static const double composerLineHeight = 1.4;
 
   /// Room above/below the composer text, applied as a plain symmetric padding

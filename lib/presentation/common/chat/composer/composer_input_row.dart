@@ -1,5 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../logic/cubits/app/app_cubit.dart';
+import '../../../responsive/shell_scope.dart';
 import '../../emoji_text.dart';
 import 'composer_add_button.dart';
 import 'composer_command_backdrop.dart';
@@ -8,8 +11,8 @@ import 'composer_send_button.dart';
 import 'composer_text_field.dart';
 import 'emoji_picker_popup.dart';
 
-/// The row of controls inside the composer bar: attach, the text field, emoji,
-/// mic, send.
+/// The row of controls inside the composer bar: attach, the text field,
+/// formatting, emoji, mic, send.
 ///
 /// A widget rather than a method on the composer's State, because it reads
 /// nothing but what is passed to it — and because the bar it sits in has two
@@ -71,6 +74,12 @@ class ComposerInputRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final formatRowOpen = context.select(
+      (AppCubit app) => app.state.formatRowOpen,
+    );
+    // A phone has no room for the mic beside words: it is there while the
+    // field is empty, which is when somebody means to talk instead.
+    final showsMic = !context.layoutMode.isCompact || controller.text.isEmpty;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       // A hair apart, so the controls read as a row of separate targets
@@ -97,7 +106,14 @@ class ComposerInputRow extends StatelessWidget {
             onAcceptSuggestion: onAcceptSuggestion,
             onMoveSuggestion: onMoveSuggestion,
             onPasteFiles: onPasteFiles,
+            formatRowOpen: formatRowOpen,
           ),
+        ),
+        ComposerIconButton.letters(
+          'Aa',
+          tooltip: formatRowOpen ? 'Hide formatting' : 'Formatting',
+          active: formatRowOpen,
+          onPressed: enabled ? () => _toggleFormatRow(context) : null,
         ),
         // Builder so the popover can anchor to the button's own box.
         Builder(
@@ -108,20 +124,28 @@ class ComposerInputRow extends StatelessWidget {
             onPressed: enabled ? () => _openEmojiPicker(buttonContext) : null,
           ),
         ),
-        ComposerIconButton(
-          icon: Icons.mic_none_rounded,
-          // A voice note is an attachment, and is refused by the same policy.
-          tooltip: canAttach
-              ? 'Record a voice message'
-              : 'Your role cannot attach files here',
+        if (showsMic)
+          ComposerIconButton(
+            icon: Icons.mic_none_rounded,
+            // A voice note is an attachment, and is refused by the same policy.
+            tooltip: canAttach
+                ? 'Record a voice message'
+                : 'Your role cannot attach files here',
 
-          onPressed: (enabled && canAttach && !atAttachmentLimit)
-              ? onStartRecording
-              : null,
-        ),
+            onPressed: (enabled && canAttach && !atAttachmentLimit)
+                ? onStartRecording
+                : null,
+          ),
         ComposerSendButton(enabled: canSend, onPressed: onSubmit),
       ],
     );
+  }
+
+  void _toggleFormatRow(BuildContext context) {
+    context.read<AppCubit>().toggleFormatRow();
+    // Opening it is a request to write, and on a desktop the field had the
+    // caret already.
+    focusNode.requestFocus();
   }
 
   Future<void> _openEmojiPicker(BuildContext anchorContext) async {

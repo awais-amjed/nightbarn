@@ -2,13 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/constants.dart';
 import '../../../responsive/shell_scope.dart';
+import '../../../theme/app_text.dart';
 import '../../../theme/theme_context.dart';
 
 /// A uniform, square tap target for the composer's actions (attach, emoji,
 /// mic, discard, stop). Fixed size so every control lines up on the same
 /// centre line regardless of which icon it carries.
 class ComposerIconButton extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+
+  /// Letters in place of [icon]: the formatting button's "Aa".
+  final String? letters;
   final String tooltip;
   final VoidCallback? onPressed;
 
@@ -18,11 +22,19 @@ class ComposerIconButton extends StatelessWidget {
 
   const ComposerIconButton({
     super.key,
-    required this.icon,
+    required IconData this.icon,
     required this.tooltip,
     required this.onPressed,
     this.active = false,
-  });
+  }) : letters = null;
+
+  const ComposerIconButton.letters(
+    String this.letters, {
+    super.key,
+    required this.tooltip,
+    required this.onPressed,
+    this.active = false,
+  }) : icon = null;
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +64,27 @@ class ComposerIconButton extends StatelessWidget {
           // circles around one square reads as a mistake.
           borderRadius: BorderRadius.circular(K.radiusRow),
           hoverColor: themeState.bgHover,
-          child: SizedBox(
+          child: Ink(
             width: width,
             height: height,
+            // Letters say less about being on by their colour than an icon
+            // does, so they are lit like any selected control.
+            decoration: BoxDecoration(
+              color: active && letters != null
+                  ? themeState.channelActiveBg
+                  : null,
+              borderRadius: BorderRadius.circular(K.radiusRow),
+            ),
             child: Center(
-              child: Icon(icon, size: K.composerIconSize, color: color),
+              child: letters == null
+                  ? Icon(icon, size: K.composerIconSize, color: color)
+                  : Text(
+                      letters!,
+                      // The size of the icons beside it, which a phone's
+                      // text size does not change either.
+                      textScaler: TextScaler.noScaling,
+                      style: AppText.panelTitle.copyWith(color: color),
+                    ),
             ),
           ),
         ),

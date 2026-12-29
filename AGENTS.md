@@ -272,7 +272,8 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   (`test/text_field_menu_test.dart`).
 - **A field a message is written in is an `EmojiTextEditingController` inside a `MarkupField`**
   (the composer, a message being edited): the formatting keys, the bar over a selection, and marks
-  drawn as they are typed. What a mark is comes from `message_markup.dart` alone, for the field and
+  drawn as they are typed. The composer's Aa button opens the same buttons as a row that stays
+  (`ComposerFormatRow`, `AppState.formatRowOpen`), and the bar keeps away while it is there. What a mark is comes from `message_markup.dart` alone, for the field and
   the sent message both. A place that shows a message's words on one plain line (a quote, a
   notification, the DM list) takes them through `markupAsPlainText`.
 - **Shared UI to reuse before hand-rolling:** `AppPanel` (a floating panel), `CanvasBackdrop`

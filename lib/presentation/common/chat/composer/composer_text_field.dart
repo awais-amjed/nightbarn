@@ -9,6 +9,7 @@ import '../../context_menu/text_field_context_menu.dart';
 import '../../emoji_text.dart';
 import '../../markup/markup_field.dart';
 import 'composer_command_backdrop.dart';
+import 'composer_format_row.dart';
 import 'composer_paste_action.dart';
 
 /// The composer's text input, stripped of the global filled [InputDecoration]
@@ -50,6 +51,10 @@ class ComposerTextField extends StatelessWidget {
   /// [ComposerPasteAction]. False leaves the paste to the field, as text.
   final Future<bool> Function()? onPasteFiles;
 
+  /// The formatting buttons already stand above the field
+  /// ([ComposerFormatRow]), so a selection brings no second set.
+  final bool formatRowOpen;
+
   const ComposerTextField({
     super.key,
     required this.controller,
@@ -62,6 +67,7 @@ class ComposerTextField extends StatelessWidget {
     this.onAcceptSuggestion,
     this.onMoveSuggestion,
     this.onPasteFiles,
+    this.formatRowOpen = false,
   });
 
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
@@ -122,6 +128,7 @@ class ComposerTextField extends StatelessWidget {
             controller: controller,
             focusNode: focusNode,
             onChanged: onChanged,
+            showsBar: !formatRowOpen,
             child: Focus(
               onKeyEvent: _onKeyEvent,
               child: Actions(
@@ -138,8 +145,13 @@ class ComposerTextField extends StatelessWidget {
                   child: TextField(
                     contextMenuBuilder: TextFieldContextMenu.message(
                       takeClipboard: onPasteFiles,
-                      onMark: (marker) =>
-                          MarkupField.toggle(controller, marker, onChanged),
+                      onMark: formatRowOpen
+                          ? null
+                          : (marker) => MarkupField.toggle(
+                              controller,
+                              marker,
+                              onChanged,
+                            ),
                     ),
                     controller: controller,
                     focusNode: focusNode,

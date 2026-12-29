@@ -94,6 +94,7 @@ AppState _$AppStateFromJson(Map<String, dynamic> json) => AppState(
       ) ??
       SensitiveContentMode.blur,
   linkPreviewsEnabled: json['linkPreviewsEnabled'] as bool? ?? true,
+  formatRowOpen: json['formatRowOpen'] as bool? ?? false,
   searchLevel: json['searchLevel'] == null
       ? SearchLevel.fifty
       : SearchLevel.fromJson(json['searchLevel']),
@@ -194,6 +195,7 @@ Map<String, dynamic> _$AppStateToJson(AppState instance) => <String, dynamic>{
   'sensitiveContentMode':
       _$SensitiveContentModeEnumMap[instance.sensitiveContentMode]!,
   'linkPreviewsEnabled': instance.linkPreviewsEnabled,
+  'formatRowOpen': instance.formatRowOpen,
   'searchLevel': instance.searchLevel.toJson(),
   'searchPausesInCalls': instance.searchPausesInCalls,
   'searchPausesInGames': instance.searchPausesInGames,

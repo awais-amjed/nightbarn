@@ -35,6 +35,7 @@ import 'composer_bot_suggestions.dart';
 import 'composer_channel_plain_notice.dart';
 import 'composer_command_backdrop.dart';
 import 'composer_command_menu.dart';
+import 'composer_format_row.dart';
 import 'composer_input_row.dart';
 import 'composer_link_preview.dart';
 import 'composer_mention_menu.dart';
@@ -508,8 +509,8 @@ class _ChatComposerState extends State<ChatComposer>
     );
   }
 
-  /// The bar itself — one container whose height never changes between the
-  /// input row and the recording row.
+  /// The bar itself — one container, the same height for the input row and
+  /// the recording row; the formatting row stands above the first alone.
   ///
   /// The whole bar focuses the field, not only the line of text in the middle
   /// of it. The field is one line tall inside a 34px control row inside 6px of
@@ -545,28 +546,40 @@ class _ChatComposerState extends State<ChatComposer>
               onCancel: _cancelRecording,
               onStop: _stopRecording,
             )
-          : ComposerInputRow(
-              controller: _controller,
-              focusNode: _focusNode,
-              commandShape: _commandShape(),
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.enabled)
+                  ComposerFormatRow(
+                    controller: _controller,
+                    focusNode: _focusNode,
+                    onChanged: _onTextChanged,
+                  ),
+                ComposerInputRow(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  commandShape: _commandShape(),
 
-              enabled: widget.enabled,
-              canSend:
-                  widget.enabled &&
-                  widget.canSend &&
-                  (_controller.text.trim().isNotEmpty || _staged.isNotEmpty),
-              atAttachmentLimit: _atAttachmentLimit,
-              canAttach: widget.canAttach,
-              hintText: widget.hintText,
-              onChanged: _onTextChanged,
-              onSubmit: _send,
-              onAcceptSuggestion: _acceptSuggestion,
-              onMoveSuggestion: _moveHighlight,
-              onPickFiles: _pickFiles,
-              onPasteFiles: _pasteFiles,
-              onCreatePoll: widget.onCreatePoll,
-              onStartRecording: _startRecording,
-              onEmojiInserted: () => setState(() {}),
+                  enabled: widget.enabled,
+                  canSend:
+                      widget.enabled &&
+                      widget.canSend &&
+                      (_controller.text.trim().isNotEmpty ||
+                          _staged.isNotEmpty),
+                  atAttachmentLimit: _atAttachmentLimit,
+                  canAttach: widget.canAttach,
+                  hintText: widget.hintText,
+                  onChanged: _onTextChanged,
+                  onSubmit: _send,
+                  onAcceptSuggestion: _acceptSuggestion,
+                  onMoveSuggestion: _moveHighlight,
+                  onPickFiles: _pickFiles,
+                  onPasteFiles: _pasteFiles,
+                  onCreatePoll: widget.onCreatePoll,
+                  onStartRecording: _startRecording,
+                  onEmojiInserted: () => setState(() {}),
+                ),
+              ],
             ),
     );
   }
