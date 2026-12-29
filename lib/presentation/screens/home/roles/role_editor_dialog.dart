@@ -35,11 +35,17 @@ class RoleEditorDialog extends StatefulWidget {
   /// it had saved.
   final bool readOnly;
 
+  /// The owner role, opened by the owner: its colour is theirs to choose, and
+  /// its name, rank and permissions are nobody's (`set_owner_role_color`), so
+  /// the colour is all it shows.
+  final bool colourOnly;
+
   const RoleEditorDialog({
     super.key,
     this.role,
     required this.newPosition,
     this.readOnly = false,
+    this.colourOnly = false,
   });
 
   @override
@@ -95,7 +101,9 @@ class _RoleEditorDialogState extends State<RoleEditorDialog> {
     });
     final api = RolesApi(ServerScope.read(context));
 
-    final result = _isNew
+    final result = widget.colourOnly
+        ? await api.setOwnerRoleColor(_color)
+        : _isNew
         ? await api
               .createRole(
                 name: _name,
@@ -152,7 +160,7 @@ class _RoleEditorDialogState extends State<RoleEditorDialog> {
     return AppModal(
       title: _isNew
           ? 'New role'
-          : widget.readOnly
+          : widget.readOnly || widget.colourOnly
           ? widget.role!.name
           : 'Edit role',
       // One line: the modal's subtitle does not wrap.
@@ -160,6 +168,8 @@ class _RoleEditorDialogState extends State<RoleEditorDialog> {
           ? _viewerPermissions.has(ServerPermission.administrator)
                 ? 'At or above your own role, so you cannot change it'
                 : 'Changing roles is up to an administrator'
+          : widget.colourOnly
+          ? 'Only the color of this role can change'
           : _isEveryone
           ? 'What everybody can do, before any role is handed out'
           : null,
@@ -169,40 +179,42 @@ class _RoleEditorDialogState extends State<RoleEditorDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppTextField(
-            controller: _nameCtrl,
-            label: 'Name',
-            hint: 'Moderator',
-            // The baseline is not a role you hand out, so its name is not a
-            // label anybody chose — renaming it would only make it harder to
-            // recognise in the one place it appears.
-            enabled: _editable && !_isEveryone,
-            autofocus: _isNew,
-            maxLength: Role.maxNameLength,
-            onChanged: (_) => setState(() => _error = null),
-          ),
+          if (!widget.colourOnly)
+            AppTextField(
+              controller: _nameCtrl,
+              label: 'Name',
+              hint: 'Moderator',
+              // The baseline is not a role you hand out, so its name is not a
+              // label anybody chose — renaming it would only make it harder to
+              // recognise in the one place it appears.
+              enabled: _editable && !_isEveryone,
+              autofocus: _isNew,
+              maxLength: Role.maxNameLength,
+              onChanged: (_) => setState(() => _error = null),
+            ),
           if (!_isEveryone) ...[
-            const SizedBox(height: 16),
+            if (!widget.colourOnly) const SizedBox(height: 16),
             RoleColourPicker(
               value: _color,
               onChanged: _editable ? (c) => setState(() => _color = c) : null,
             ),
           ],
-          PermissionMatrix(
-            permissions: _permissions,
-            viewerPermissions: _viewerPermissions,
-            onChanged: _editable
-                ? (permission, value) => setState(() {
-                    _permissions = value
-                        ? _permissions.with_(permission)
-                        : _permissions.without(permission);
-                  })
-                : null,
-          ),
+          if (!widget.colourOnly)
+            PermissionMatrix(
+              permissions: _permissions,
+              viewerPermissions: _viewerPermissions,
+              onChanged: _editable
+                  ? (permission, value) => setState(() {
+                      _permissions = value
+                          ? _permissions.with_(permission)
+                          : _permissions.without(permission);
+                    })
+                  : null,
+            ),
         ],
       ),
       actions: [
-        if (!_isNew && !_isEveryone && !widget.readOnly)
+        if (!_isNew && !_isEveryone && !widget.readOnly && !widget.colourOnly)
           AppButton(
             label: 'Delete',
             variant: AppButtonVariant.danger,

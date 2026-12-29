@@ -2,8 +2,8 @@ part of 'server_repository.dart';
 
 /// Roles and who holds them.
 ///
-/// Direct table calls, but for the counts and the swap, which run as the
-/// caller too: the two delegation rules — you may only touch a role below
+/// Direct table calls, but for the owner role's colour, which is its holder's
+/// alone, and the counts and the swap, which run as the caller too: the two delegation rules — you may only touch a role below
 /// your own, and you may only grant permissions you hold — are
 /// `roles_insert`, `roles_update` and `member_roles_insert`, so a client that
 /// skipped this file entirely would be refused by the same rules.
@@ -182,6 +182,23 @@ mixin _RoleApiMixin {
     });
     if (response.errorCode == 'PGRST202') _noRoleSwap.add(supabaseUrl);
     return response;
+  }
+
+  /// Colour the owner role, or clear it with null (`set_owner_role_color`).
+  ///
+  /// Its own call because `roles_update` lets nobody write that row, its
+  /// holder included. A server from before it answers `PGRST202`.
+  Future<APIResponse> setOwnerRoleColor(
+    String supabaseUrl, {
+    required String anonKey,
+    String? bearerToken,
+    required String? color,
+  }) {
+    return ServerDb.run(() async {
+      final db = _db.client(supabaseUrl, anonKey, bearerToken);
+      await db.rpc('set_owner_role_color', params: {'p_color': color});
+      return const <String, dynamic>{};
+    });
   }
 
   /// As [updateRole]: `roles_delete` filters out what the caller may not

@@ -24,6 +24,19 @@ class _StubServers extends ServerRepository {
     bool clearColor = false,
   }) async => answer;
 
+  String? ownerColor = 'unset';
+
+  @override
+  Future<APIResponse> setOwnerRoleColor(
+    String supabaseUrl, {
+    required String anonKey,
+    String? bearerToken,
+    required String? color,
+  }) async {
+    ownerColor = color;
+    return answer;
+  }
+
   @override
   Future<APIResponse> deleteRole(
     String supabaseUrl,
@@ -195,6 +208,34 @@ void main() {
         ),
         contains('at or above your own'),
       );
+    });
+  });
+
+  group("the owner role's colour", () {
+    test('goes through a call of its own, and clears with null', () async {
+      servers.answer = APIResponse.success(const {});
+      expect((await api.setOwnerRoleColor('#FBBF24')).success, isTrue);
+      expect(servers.ownerColor, '#FBBF24');
+      expect((await api.setOwnerRoleColor(null)).success, isTrue);
+      expect(servers.ownerColor, isNull);
+      expect(servers.detailReads, 2);
+    });
+
+    test('says a server from before it needs an update', () async {
+      servers.answer = APIResponse(success: false, errorCode: 'PGRST202');
+      final result = await api.setOwnerRoleColor('#FBBF24');
+      expect(result.success, isFalse);
+      expect(result.error, contains('needs an update'));
+    });
+
+    test('is the owner\'s alone', () async {
+      servers.answer = APIResponse(
+        success: false,
+        error: 'not_owner',
+        errorCode: 'not_owner',
+      );
+      final result = await api.setOwnerRoleColor('#FBBF24');
+      expect(result.error, 'Only the owner can change the owner role.');
     });
   });
 

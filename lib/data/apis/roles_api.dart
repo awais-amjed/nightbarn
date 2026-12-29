@@ -244,6 +244,25 @@ class RolesApi {
         ),
       );
 
+  /// Colour the owner role, or clear it with null. For its holder alone, and
+  /// the one thing about that role anybody can change.
+  Future<({bool success, String? error})> setOwnerRoleColor(String? color) =>
+      _changeRole(
+        affectsCalls: false,
+        unsupported: () async => (
+          success: false,
+          error:
+              'This server needs an update before the owner role can have a '
+              'color.',
+        ),
+        (server, token) => _repository.setOwnerRoleColor(
+          server.supabaseUrl,
+          anonKey: server.supabaseKey ?? '',
+          bearerToken: token,
+          color: color,
+        ),
+      );
+
   Future<({bool success, String? error})> deleteRole(String roleId) =>
       _changeRole(
         refused: _outranked,
@@ -358,6 +377,7 @@ class RolesApi {
       'owner_is_permanent' => 'The owner role cannot be deleted.',
       'everyone_is_permanent' => 'The @everyone role cannot be deleted.',
       'owner_is_singular' => 'Only one person can hold the owner role.',
+      'not_owner' => 'Only the owner can change the owner role.',
       'bot_cannot_own' => 'A bot cannot hold the owner role.',
       'not_swapped' =>
         'Those roles could not be swapped. One may be at or above your own, '

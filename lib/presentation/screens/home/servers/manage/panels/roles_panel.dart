@@ -56,6 +56,14 @@ class _RolesPanelState extends State<RolesPanel> {
   /// anybody holding a bit could reshape was a ladder nobody had chosen.
   bool get _mayManage => _myPermissions.has(ServerPermission.administrator);
 
+  bool get _isOwner =>
+      context
+          .read<ServerCubit>()
+          .state
+          .permissionsOn(widget.serverId)
+          ?.isOwner ??
+      false;
+
   @override
   void initState() {
     super.initState();
@@ -107,6 +115,7 @@ class _RolesPanelState extends State<RolesPanel> {
           role: role,
           newPosition: _newPosition,
           readOnly: role != null && _locked(role),
+          colourOnly: role != null && role.isOwner && !_locked(role),
         ),
       ),
     );
@@ -148,19 +157,26 @@ class _RolesPanelState extends State<RolesPanel> {
   bool _mayMove(Role role) =>
       _movingId == null &&
       !role.isEveryone &&
+      !role.isOwner &&
       !_locked(role) &&
       _manageable.length > 1;
 
+  /// Out of the viewer's reach, except that the owner may open the owner role
+  /// to colour it, which is all of it anybody can change.
   bool _locked(Role role) =>
-      !_mayManage || (!role.isEveryone && role.position >= _myRank);
+      !_mayManage ||
+      (role.isOwner
+          ? !_isOwner
+          : !role.isEveryone && role.position >= _myRank);
 
   @override
   Widget build(BuildContext context) {
     // The getters above read the viewer's permissions; this makes the panel
     // rebuild when they move (a transfer, an edit to their own role).
-    context.select<ServerCubit, int>(
-      (c) => c.state.permissionsOn(widget.serverId)?.bits ?? 0,
-    );
+    context.select<ServerCubit, (int, bool)>((c) {
+      final mine = c.state.permissionsOn(widget.serverId);
+      return (mine?.bits ?? 0, mine?.isOwner ?? false);
+    });
     return BlocBuilder<ServerMembersCubit, ServerMembersState>(
       buildWhen: (a, b) => _frameOf(a) != _frameOf(b),
       builder: (context, roster) =>

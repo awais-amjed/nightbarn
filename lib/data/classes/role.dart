@@ -27,8 +27,9 @@ class Role extends Equatable {
 
   /// The one role that is held by exactly one person (`roles.is_owner`).
   ///
-  /// Nobody hands it out and nobody edits it: it goes to the first person who
-  /// registers, and moves only through `transfer_ownership`. It outranks every
+  /// Nobody hands it out, and nothing of it is edited but its colour, by its
+  /// holder: it goes to the first person who registers, and moves only through
+  /// `transfer_ownership`. It outranks every
   /// other role by position alone, which is why the ladder needs no special
   /// case for it — only the screens that would offer to assign it do.
   final bool isOwner;
