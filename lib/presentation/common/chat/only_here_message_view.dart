@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/classes/search_doc.dart';
 import '../../../data/classes/search_hit.dart';
 import '../../../logic/services/clock_time.dart';
 import '../../../logic/services/conversation_time.dart';
@@ -49,8 +50,10 @@ class OnlyHereMessageView extends StatefulWidget {
 class _OnlyHereMessageViewState extends State<OnlyHereMessageView> {
   bool _copied = false;
 
+  late final List<String> _texts = widget.text.split(SearchDoc.textEnd);
+
   Future<void> _copy() async {
-    await Clipboard.setData(ClipboardData(text: widget.text));
+    await Clipboard.setData(ClipboardData(text: _texts.join('\n')));
     if (mounted) setState(() => _copied = true);
   }
 
@@ -77,9 +80,15 @@ class _OnlyHereMessageViewState extends State<OnlyHereMessageView> {
           SizedBox(
             width: double.infinity,
             child: SelectionArea(
-              child: MessageMarkupBody(
-                widget.text,
-                base: AppText.body.copyWith(color: theme.textPrimary),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final text in _texts)
+                    MessageMarkupBody(
+                      text,
+                      base: AppText.body.copyWith(color: theme.textPrimary),
+                    ),
+                ],
               ),
             ),
           ),

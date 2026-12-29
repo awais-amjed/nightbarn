@@ -460,13 +460,13 @@ class _ChatMessageRowState extends State<ChatMessageRow>
           if (message.forwarded case final forwarded?)
             MessageForwardedCard(
               forwarded: forwarded,
-              messageId: message.id,
+              messageId: message.revealId,
               attachmentLoader: widget.attachmentLoader,
               inPlainChannel: message.inPlainChannel,
             ),
           if (message.text.isNotEmpty)
             GuardedMessageText(
-              messageId: message.id,
+              messageId: message.revealId,
               text: message.text,
               child: message.isCommand
                   ? Text.rich(

@@ -315,6 +315,13 @@ void main() {
       expect(snippet('||one||two', 'ne||tw'), '$s(spoiler)tw${e}o');
     });
 
+    test('is covered whatever the text before it leaves open', () {
+      expect(
+        snippet('||foo bar${SearchDoc.textEnd}a||secret||', 'foo'),
+        '||${s}foo$e bar\na(spoiler)',
+      );
+    });
+
     test('is covered when the window would cut its bars off', () {
       final hidden = 'secret ' * 60;
       final shown = snippet('||${hidden}end|| and the needle', 'needle');

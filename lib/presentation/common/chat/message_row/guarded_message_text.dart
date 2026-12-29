@@ -17,6 +17,8 @@ import '../../../theme/theme_context.dart';
 /// [child] and the message it was built from; everything about deciding
 /// lives here, so the row grows by a wrapper and nothing else.
 class GuardedMessageText extends StatefulWidget {
+  /// The message's `ChatMessage.revealId`: an id alone is another message's
+  /// too, in another conversation.
   final String messageId;
   final String text;
   final Widget child;

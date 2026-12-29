@@ -26,7 +26,7 @@ import 'guarded_message_text.dart';
 class MessageForwardedCard extends StatelessWidget {
   final ForwardedMessage forwarded;
 
-  /// The message carrying the card. Its words are covered like a message's
+  /// The message carrying the card, by its `ChatMessage.revealId`. Its words are covered like a message's
   /// own, under an id of their own: they are not the forwarder's line.
   final String messageId;
 

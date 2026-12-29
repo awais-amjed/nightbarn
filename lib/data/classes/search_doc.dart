@@ -19,7 +19,11 @@ class SearchDoc extends Equatable {
   final DateTime createdAt;
   final DateTime? editedAt;
 
-  /// The searchable lines, or empty while [locked].
+  /// What ends each of the message's texts in [text]. Not a line break, which
+  /// the texts have themselves: a mark opened in one never closes in the next.
+  static const String textEnd = '\u2029';
+
+  /// The searchable texts, [textEnd] between them, or empty while [locked].
   final String text;
 
   /// Sent in the clear (a webhook, a plain channel), so a result is badged as
@@ -48,7 +52,7 @@ class SearchDoc extends Equatable {
   ///
   /// The text is the body, a forwarded message's body, each attachment's file
   /// name, the link preview's title and address, and a poll's question and
-  /// options, one per line.
+  /// options.
   static SearchDoc? fromMessage(ChatMessage m, MessageCacheSlot slot) {
     if (m.isPending) return null;
     final id = int.tryParse(m.id);
@@ -58,15 +62,18 @@ class SearchDoc extends Equatable {
     final lines = m.isLocked
         ? const <String>[]
         : <String?>[
-            m.text,
-            m.forwarded?.text,
-            for (final a in m.attachments) a.name,
-            for (final a in m.forwarded?.attachments ?? const []) a.name,
-            preview?.title,
-            preview?.url,
-            m.poll?.question,
-            ...?m.poll?.options,
-          ].whereType<String>().map((l) => l.trim()).where((l) => l.isNotEmpty);
+                m.text,
+                m.forwarded?.text,
+                for (final a in m.attachments) a.name,
+                for (final a in m.forwarded?.attachments ?? const []) a.name,
+                preview?.title,
+                preview?.url,
+                m.poll?.question,
+                ...?m.poll?.options,
+              ]
+              .whereType<String>()
+              .map((l) => l.replaceAll(textEnd, '\n').trim())
+              .where((l) => l.isNotEmpty);
     return SearchDoc(
       slot: slot,
       messageId: id,
@@ -74,7 +81,7 @@ class SearchDoc extends Equatable {
       senderName: m.authorName,
       createdAt: m.sentAt,
       editedAt: m.editedAt,
-      text: lines.join('\n'),
+      text: lines.join(textEnd),
       unencrypted: !m.isEncrypted,
       locked: m.isLocked,
     );

@@ -60,7 +60,16 @@ void main() {
     )!;
     expect(
       doc.text,
-      'look https://x.test/p\na.pdf\nb.png\nX page\nhttps://x.test/p\nLunch?\nYes\nNo',
+      [
+        'look https://x.test/p',
+        'a.pdf',
+        'b.png',
+        'X page',
+        'https://x.test/p',
+        'Lunch?',
+        'Yes',
+        'No',
+      ].join(SearchDoc.textEnd),
     );
     expect(doc.messageId, 42);
     expect(doc.senderId, 'u1');

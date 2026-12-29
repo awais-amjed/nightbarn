@@ -55,7 +55,7 @@ class PinnedMessagePreview extends StatelessWidget {
         const _Note(icon: Icons.shortcut_rounded, text: 'Forwarded'),
       if (text.trim().isNotEmpty)
         GuardedMessageText(
-          messageId: message.id,
+          messageId: message.revealId,
           text: text,
           child: MarkupBars(
             child: Text.rich(

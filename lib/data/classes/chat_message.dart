@@ -140,10 +140,15 @@ class ChatMessage extends Equatable {
 
   bool get isEdited => editedAt != null;
 
-  /// [id] for the words as they stand: another one after each edit.
+  /// [id] told apart from the same number in another conversation, for what is
+  /// remembered of a message outside its own: every server counts from one,
+  /// and its channels and its DMs each do. The time is the server's own.
+  String get revealId => '$id@${sentAt.toUtc().microsecondsSinceEpoch}';
+
+  /// [revealId] for the words as they stand: another one after each edit.
   String get wordsId => switch (editedAt) {
-    null => id,
-    final at => '$id@${at.toUtc().millisecondsSinceEpoch}',
+    null => revealId,
+    final at => '$revealId@${at.toUtc().microsecondsSinceEpoch}',
   };
 
   /// Who put this in the channel. [MessageOrigin.member] for everything a

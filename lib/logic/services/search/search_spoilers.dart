@@ -13,7 +13,8 @@ class SearchSpoilers {
   );
 
   /// [marked], a text with its matches marked, with every spoiler in it
-  /// covered. A match that touches one marks the cover instead.
+  /// covered. A match that touches one marks the cover instead. One text at a
+  /// time (`SearchDoc.textEnd`): run together, one can open what another hides.
   static String cover(String marked) {
     final plain = marked.replaceAll(_marks, '');
     if (!plain.contains('||')) return marked;

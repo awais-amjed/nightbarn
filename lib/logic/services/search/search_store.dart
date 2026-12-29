@@ -498,7 +498,10 @@ class SearchStore {
   static String _window(String text) {
     const before = 40;
     const width = 160;
-    final marked = SearchSpoilers.cover(text);
+    final marked = text
+        .split(SearchDoc.textEnd)
+        .map(SearchSpoilers.cover)
+        .join('\n');
     final s = SearchHit.markStart;
     final e = SearchHit.markEnd;
     if (marked.replaceAll(s, '').replaceAll(e, '').length <= width) {

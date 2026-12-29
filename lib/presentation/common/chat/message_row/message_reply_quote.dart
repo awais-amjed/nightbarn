@@ -122,7 +122,7 @@ class MessageReplyQuote extends StatelessWidget {
               child: Text(
                 GuardedMessageText.covers(
                       context,
-                      messageId: message.id,
+                      messageId: message.revealId,
                       text: message.text,
                     )
                     ? 'Sensitive message'
