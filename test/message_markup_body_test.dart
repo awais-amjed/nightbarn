@@ -28,6 +28,7 @@ void main() {
     InlineSpan? trailing,
     double width = 200,
     GestureRecognizer Function(String url)? onLink,
+    String? spoilersOf,
   }) => tester.pumpWidget(
     BlocProvider<ThemeCubit>(
       create: (_) => ThemeCubit(),
@@ -46,6 +47,7 @@ void main() {
                       base: AppText.body,
                       trailing: trailing,
                       onLink: onLink,
+                      spoilersOf: spoilersOf,
                     );
                   },
                 ),
@@ -328,6 +330,30 @@ void main() {
       }
       await tapWords(tester, 'https://a.dev');
       expect(opened, ['https://a.dev']);
+    });
+
+    testWidgets('stays open once pressed, in its own message', (tester) async {
+      Future<void> show(String message) =>
+          host(tester, '- a\n- ||one|| ||two||', spoilersOf: message);
+      await show('m1');
+      await tapWords(tester, 'one');
+      await tester.pump();
+      expect(covered(piece(tester, 'one')), isFalse);
+
+      // Scrolled off, or the channel left and come back to.
+      await tester.pumpWidget(const SizedBox());
+      await show('m1');
+      expect(covered(piece(tester, 'one')), isFalse);
+      expect(covered(piece(tester, 'two')), isTrue);
+      await tester.pumpWidget(const SizedBox());
+      await show('m2');
+      expect(covered(piece(tester, 'one')), isTrue);
+
+      // Kept in memory alone, so a restart covers it again.
+      await tester.pumpWidget(const SizedBox());
+      MessageMarkupBody.resetSpoilers();
+      await show('m1');
+      expect(covered(piece(tester, 'one')), isTrue);
     });
 
     testWidgets('is covered again once the message is edited', (tester) async {

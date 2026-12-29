@@ -140,6 +140,12 @@ class ChatMessage extends Equatable {
 
   bool get isEdited => editedAt != null;
 
+  /// [id] for the words as they stand: another one after each edit.
+  String get wordsId => switch (editedAt) {
+    null => id,
+    final at => '$id@${at.toUtc().millisecondsSinceEpoch}',
+  };
+
   /// Who put this in the channel. [MessageOrigin.member] for everything a
   /// person sent.
   final MessageOrigin origin;

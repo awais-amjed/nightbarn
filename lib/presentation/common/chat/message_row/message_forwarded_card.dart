@@ -79,6 +79,7 @@ class MessageForwardedCard extends StatelessWidget {
                 child: MessageMarkupBody(
                   forwarded.text,
                   base: AppText.body.copyWith(color: theme.textSecondary),
+                  spoilersOf: '$messageId:forwarded',
                 ),
               ),
             ],

@@ -497,6 +497,7 @@ class _ChatMessageRowState extends State<ChatMessageRow>
                             }),
                       displayNames: widget.mentionNames,
                       onLink: _links.forUrl,
+                      spoilersOf: message.wordsId,
                       trailing: edited,
                     ),
             ),

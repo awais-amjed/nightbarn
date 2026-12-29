@@ -15,11 +15,10 @@ import 'message_markup_text.dart';
 ///
 /// A message body in full: its text, and its lists, quotes and code blocks each
 /// laid out so that a long line wraps beside its bullet, a quote has its line
-/// down the side and code its box. A place with room for a few lines only draws [messageMarkupSpan]
-/// instead, where an item is a line like any other.
+/// down the side and code its box. A place with room for a few lines only draws
+/// [messageMarkupSpan] instead, where an item is a line like any other.
 ///
-/// A spoiler is covered until pressed, and stays open while the message is on
-/// screen.
+/// A spoiler is covered until pressed, and stays open until the app closes.
 class MessageMarkupBody extends StatefulWidget {
   final String text;
   final TextStyle base;
@@ -28,6 +27,11 @@ class MessageMarkupBody extends StatefulWidget {
   final Set<String> mentionable;
   final Map<String, String> displayNames;
   final GestureRecognizer Function(String url)? onLink;
+
+  /// The message the words are from, as they stand: its id, and another one
+  /// after an edit, which can move or change what a spoiler hides. Null for
+  /// words that are no message, whose spoilers stay open while on screen.
+  final String? spoilersOf;
 
   /// Said after the last word, on its line: "(edited)".
   final InlineSpan? trailing;
@@ -39,8 +43,18 @@ class MessageMarkupBody extends StatefulWidget {
     this.mentionable = const {},
     this.displayNames = const {},
     this.onLink,
+    this.spoilersOf,
     this.trailing,
   });
+
+  /// The spoilers opened this session, each by its [spoilersOf], where its
+  /// text begins in the message and which one it is there. Static on purpose,
+  /// as `GuardedMessageText`'s reveals are: a row is thrown away as it scrolls
+  /// off, and what was opened in it stays open.
+  static final Set<(String, int, int)> _openedSpoilers = {};
+
+  @visibleForTesting
+  static void resetSpoilers() => _openedSpoilers.clear();
 
   @visibleForTesting
   static const Key quoteLine = ValueKey('quote-line');
@@ -55,8 +69,7 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
 
   final _ItemsSelection _selection = _ItemsSelection();
 
-  /// The spoilers pressed open, each by where its text begins in the message
-  /// and which one it is there.
+  /// Those opened where there is no [MessageMarkupBody.spoilersOf].
   final Set<(int, int)> _opened = {};
   final Map<(int, int), TapGestureRecognizer> _openers = {};
 
@@ -77,10 +90,25 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
 
   GestureRecognizer _opener((int, int) spoiler) => _openers.putIfAbsent(
     spoiler,
-    () =>
-        TapGestureRecognizer()
-          ..onTap = () => setState(() => _opened.add(spoiler)),
+    () => TapGestureRecognizer()..onTap = () => _open(spoiler),
   );
+
+  void _open((int, int) spoiler) => setState(() {
+    if (widget.spoilersOf case final message?) {
+      MessageMarkupBody._openedSpoilers.add((message, spoiler.$1, spoiler.$2));
+    } else {
+      _opened.add(spoiler);
+    }
+  });
+
+  bool _isOpen((int, int) spoiler) => switch (widget.spoilersOf) {
+    null => _opened.contains(spoiler),
+    final message => MessageMarkupBody._openedSpoilers.contains((
+      message,
+      spoiler.$1,
+      spoiler.$2,
+    )),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -200,7 +228,7 @@ class _MessageMarkupBodyState extends State<MessageMarkupBody> {
       mentionable: widget.mentionable,
       displayNames: widget.displayNames,
       onLink: widget.onLink,
-      spoilerShown: (n) => _opened.contains((start, n)),
+      spoilerShown: (n) => _isOpen((start, n)),
       onSpoiler: (n) => _opener((start, n)),
     );
     final text = Text.rich(
