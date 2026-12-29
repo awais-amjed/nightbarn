@@ -32,6 +32,7 @@ import '../../../theme/theme_context.dart';
 import '../../emoji_text.dart';
 import '../../tap_to_focus.dart';
 import '../drop/chat_drop_relay.dart';
+import '../message_edit_scope.dart';
 import 'composer_bot_suggestions.dart';
 import 'composer_channel_plain_notice.dart';
 import 'composer_command_backdrop.dart';
@@ -291,17 +292,32 @@ class _ChatComposerState extends State<ChatComposer>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _claimDropRelay();
+    final edits = MessageEditScope.maybeOf(context);
+    if (edits == _edits) return;
+    _edits?.removeListener(_onEditsChanged);
+    _edits = edits?..addListener(_onEditsChanged);
   }
 
   void _onFocusChanged() {
     if (mounted) setState(() {});
   }
 
+  /// The older messages being edited in this conversation.
+  MessageEdits? _edits;
+
+  void _onEditsChanged() => setState(() {});
+
+  /// Whether the formatting row is out of the way: its buttons write in this
+  /// field, and an older message is what is being written. Until the caret
+  /// comes here.
+  bool get _formatRowAway => (_edits?.any ?? false) && !_focusNode.hasFocus;
+
   @override
   void dispose() {
     // Staged files die with the composer; any that were copies go too.
     unawaited(AttachmentStaging.discard(_staged));
     _releaseDropRelay();
+    _edits?.removeListener(_onEditsChanged);
     _disposeRecording();
     _disposeMenus();
     _disposeBotSuggest();
@@ -555,6 +571,7 @@ class _ChatComposerState extends State<ChatComposer>
               children: [
                 if (widget.enabled)
                   ComposerFormatRow(
+                    away: _formatRowAway,
                     controller: _controller,
                     focusNode: _focusNode,
                     onChanged: _onTextChanged,
@@ -573,6 +590,7 @@ class _ChatComposerState extends State<ChatComposer>
                   atAttachmentLimit: _atAttachmentLimit,
                   canAttach: widget.canAttach,
                   hintText: widget.hintText,
+                  formatRowAway: _formatRowAway,
                   onChanged: _onTextChanged,
                   onSubmit: _send,
                   onAcceptSuggestion: _acceptSuggestion,

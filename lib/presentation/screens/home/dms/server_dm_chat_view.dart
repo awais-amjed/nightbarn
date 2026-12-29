@@ -25,6 +25,7 @@ import '../../../common/chat/drop/chat_drop_zone.dart';
 import '../../../common/chat/fetching_latest_overlay.dart';
 import '../../../common/chat/forward/show_forward_dialog.dart';
 import '../../../common/chat/key_change_row.dart';
+import '../../../common/chat/message_edit_scope.dart';
 import '../../../common/chat/pins/show_pinned_messages.dart';
 import '../../../common/chat/saved_copy_notice.dart';
 import '../../../common/chat/time_out_builder.dart';
@@ -250,7 +251,7 @@ class _ServerDmChatViewState extends State<ServerDmChatView>
     return KeyWatch(
       person: _person(state),
       chatKey: _peerKey(state),
-      child: ChatDropZone(child: conversation),
+      child: MessageEditScope(child: ChatDropZone(child: conversation)),
     );
   }
 

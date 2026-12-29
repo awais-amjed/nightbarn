@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rift/logic/cubits/app/app_cubit.dart';
 import 'package:rift/logic/cubits/theme/theme_cubit.dart';
 import 'package:rift/presentation/common/chat/composer/chat_composer.dart';
+import 'package:rift/presentation/common/chat/message_edit_scope.dart';
+import 'package:rift/presentation/common/chat/message_row/message_edit_field.dart';
 import 'package:rift/presentation/common/markup/format_bar.dart';
 import 'package:rift/presentation/common/markup/format_button.dart';
 
@@ -27,7 +29,11 @@ void main() {
 
   String? sent;
 
-  Future<void> host(WidgetTester tester, {double width = 900}) async {
+  Future<void> host(
+    WidgetTester tester, {
+    double width = 900,
+    ValueNotifier<bool>? editing,
+  }) async {
     tester.view.physicalSize = Size(width, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -41,13 +47,28 @@ void main() {
           child: MaterialApp(
             theme: ThemeData(extensions: [ThemeState()]),
             home: Scaffold(
-              body: Align(
-                alignment: Alignment.bottomCenter,
-                child: ChatComposer(
-                  onSend: (text, _, _, _) async {
-                    sent = text;
-                    return false;
-                  },
+              body: MessageEditScope(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (editing != null)
+                      ValueListenableBuilder(
+                        valueListenable: editing,
+                        builder: (context, open, _) => open
+                            ? MessageEditField(
+                                initialText: 'an older one',
+                                onSave: (_) {},
+                                onCancel: () {},
+                              )
+                            : const Text('an older one'),
+                      ),
+                    ChatComposer(
+                      onSend: (text, _, _, _) async {
+                        sent = text;
+                        return false;
+                      },
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -200,6 +221,70 @@ void main() {
     await tester.pumpAndSettle();
     expect(field(tester).controller.text, '```\n\n```');
   }, variant: _android);
+
+  group('while an older message is edited', () {
+    late ValueNotifier<bool> editing;
+    setUp(() => editing = ValueNotifier(false));
+
+    final edited = find.descendant(
+      of: find.byType(MessageEditField),
+      matching: find.byType(EditableText),
+    );
+    final composed = find.descendant(
+      of: find.byType(ChatComposer),
+      matching: find.byType(EditableText),
+    );
+    final row = find.byType(FormatButton);
+
+    Future<void> edit(WidgetTester tester, {double width = 900}) async {
+      app.toggleFormatRow();
+      await host(tester, width: width, editing: editing);
+      expect(row, findsNWidgets(9));
+      editing.value = true;
+      await tester.pumpAndSettle();
+      expect(tester.widget<EditableText>(edited).focusNode.hasFocus, isTrue);
+    }
+
+    // Its buttons write in the composer, which is not where the caret is.
+    testWidgets('the row is away, and back when that is over', (tester) async {
+      await edit(tester);
+      expect(row, findsNothing);
+      // Still the person's choice, only not shown.
+      expect(app.state.formatRowOpen, isTrue);
+
+      editing.value = false;
+      await tester.pumpAndSettle();
+      expect(row, findsNWidgets(9));
+    }, variant: _linux);
+
+    testWidgets('it stays away when the caret goes nowhere', (tester) async {
+      await edit(tester);
+      tester.widget<EditableText>(edited).focusNode.unfocus();
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+    }, variant: _linux);
+
+    testWidgets('it comes back with the caret in the composer', (tester) async {
+      await edit(tester, width: 390);
+      await tester.tap(composed);
+      await tester.pumpAndSettle();
+      expect(row, findsNWidgets(9));
+
+      await tester.tap(edited);
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+    }, variant: _android);
+
+    testWidgets('Aa brings it back rather than closing it unseen', (
+      tester,
+    ) async {
+      await edit(tester);
+      await press(tester, aa);
+      expect(row, findsNWidgets(9));
+      expect(app.state.formatRowOpen, isTrue);
+      expect(tester.widget<EditableText>(composed).focusNode.hasFocus, isTrue);
+    }, variant: _linux);
+  });
 
   testWidgets('a phone puts the mic away while there is text', (tester) async {
     final mic = find.byIcon(Icons.mic_none_rounded);

@@ -31,6 +31,7 @@ import '../../../common/chat/drop/chat_drop_zone.dart';
 import '../../../common/chat/fetching_latest_overlay.dart';
 import '../../../common/chat/forward/show_forward_dialog.dart';
 import '../../../common/chat/live_bar/live_bar_escape.dart';
+import '../../../common/chat/message_edit_scope.dart';
 import '../../../common/chat/pins/show_pinned_messages.dart';
 import '../../../common/chat/polls/create_poll_dialog.dart';
 import '../../../common/chat/saved_copy_notice.dart';
@@ -217,28 +218,30 @@ class _ChannelChatViewState extends State<ChannelChatView>
         return DefaultTextStyle.merge(
           style: TextStyle(color: themeState.textSecondary),
           child: LiveBarEscape(
-            child: ChatDropZone(
-              child: LayoutBuilder(
-                builder: (context, box) => Column(
-                  children: [
-                    header,
-                    body,
-                    // A phone's way back into the call, just above whatever
-                    // holds the composer's slot. Nothing on a desktop.
-                    if (!composing) ...[
-                      const MiniCallBar(),
-                      // Open polls stay one glance away, over the banner too:
-                      // they are read whether or not they can be voted in.
-                      ChannelLiveBar(chatHeight: box.maxHeight),
+            child: MessageEditScope(
+              child: ChatDropZone(
+                child: LayoutBuilder(
+                  builder: (context, box) => Column(
+                    children: [
+                      header,
+                      body,
+                      // A phone's way back into the call, just above whatever
+                      // holds the composer's slot. Nothing on a desktop.
+                      if (!composing) ...[
+                        const MiniCallBar(),
+                        // Open polls stay one glance away, over the banner too:
+                        // they are read whether or not they can be voted in.
+                        ChannelLiveBar(chatHeight: box.maxHeight),
+                      ],
+                      ?notice,
+                      if (composing) ...[
+                        typing,
+                        const MiniCallBar(),
+                        ChannelLiveBar(chatHeight: box.maxHeight),
+                        gate,
+                      ],
                     ],
-                    ?notice,
-                    if (composing) ...[
-                      typing,
-                      const MiniCallBar(),
-                      ChannelLiveBar(chatHeight: box.maxHeight),
-                      gate,
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ),

@@ -24,11 +24,16 @@ class ComposerFormatRow extends StatelessWidget {
   final FocusNode focusNode;
   final ValueChanged<String> onChanged;
 
+  /// Not shown though it is open: an older message is being edited, and these
+  /// would write in the composer.
+  final bool away;
+
   const ComposerFormatRow({
     super.key,
     required this.controller,
     required this.focusNode,
     required this.onChanged,
+    this.away = false,
   });
 
   static const Map<BlockKind, (IconData, String)> _items = {
@@ -44,7 +49,8 @@ class ComposerFormatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final open = context.select((AppCubit app) => app.state.formatRowOpen);
+    final open =
+        context.select((AppCubit app) => app.state.formatRowOpen) && !away;
     return AnimatedSize(
       duration: AppMotion.state,
       curve: AppMotion.settle,

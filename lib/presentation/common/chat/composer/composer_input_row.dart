@@ -33,6 +33,9 @@ class ComposerInputRow extends StatelessWidget {
   /// in their tooltip; an absent control explains nothing.
   final bool canAttach;
   final String hintText;
+
+  /// See [ComposerFormatRow.away].
+  final bool formatRowAway;
   final ValueChanged<String> onChanged;
   final VoidCallback onSubmit;
 
@@ -62,6 +65,7 @@ class ComposerInputRow extends StatelessWidget {
     required this.atAttachmentLimit,
     this.canAttach = true,
     required this.hintText,
+    this.formatRowAway = false,
     required this.onChanged,
     required this.onSubmit,
     this.onAcceptSuggestion,
@@ -75,9 +79,9 @@ class ComposerInputRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formatRowOpen = context.select(
-      (AppCubit app) => app.state.formatRowOpen,
-    );
+    final formatRowOpen =
+        context.select((AppCubit app) => app.state.formatRowOpen) &&
+        !formatRowAway;
     // A phone has no room for the mic beside words: it is there while the
     // field is empty, which is when somebody means to talk instead.
     final showsMic = !context.layoutMode.isCompact || controller.text.isEmpty;
@@ -145,7 +149,9 @@ class ComposerInputRow extends StatelessWidget {
   }
 
   void _toggleFormatRow(BuildContext context) {
-    context.read<AppCubit>().toggleFormatRow();
+    final app = context.read<AppCubit>();
+    // Away, it is open still, and the caret coming here brings it back.
+    if (!(formatRowAway && app.state.formatRowOpen)) app.toggleFormatRow();
     // Opening it is a request to write, and on a desktop the field had the
     // caret already.
     focusNode.requestFocus();

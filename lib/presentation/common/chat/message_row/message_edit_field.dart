@@ -9,6 +9,7 @@ import '../../../theme/theme_context.dart';
 import '../../context_menu/text_field_context_menu.dart';
 import '../../emoji_text.dart';
 import '../../markup/markup_field.dart';
+import '../message_edit_scope.dart';
 
 /// Inline editor that replaces a message's text while it is being edited —
 /// Discord-style, rather than lifting the message into a dialog.
@@ -41,6 +42,7 @@ class _MessageEditFieldState extends State<MessageEditField> {
           selection: TextSelection.collapsed(offset: widget.initialText.length),
         );
   final FocusNode _focusNode = FocusNode();
+  MessageEdits? _edits;
 
   @override
   void initState() {
@@ -49,7 +51,17 @@ class _MessageEditFieldState extends State<MessageEditField> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final edits = MessageEditScope.maybeOf(context);
+    if (edits == _edits) return;
+    _edits?.closed(this);
+    _edits = edits?..opened(this);
+  }
+
+  @override
   void dispose() {
+    _edits?.closed(this);
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();

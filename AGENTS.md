@@ -275,7 +275,8 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
   formatting keys, the bar over a selection, lists that go on with a new line, and marks drawn as
   they are typed. The composer's Aa button opens the same buttons and the list, quote and code
   block ones as a row that stays (`ComposerFormatRow`, `AppState.formatRowOpen`), and the bar keeps
-  away while it is there. What a mark is comes from `message_markup.dart` alone, and what makes a
+  away while it is there. The row writes in the composer alone, so it is out of the way while an
+  older message is edited (`MessageEditScope`), until the caret is in the composer. What a mark is comes from `message_markup.dart` alone, and what makes a
   line an item from `markup_blocks.dart`, for the field and the sent message both. A colour behind
   words that can be selected is a tint, never solid: the selection is painted under it. A message
   shown whole is a `MessageMarkupBody`, where a code block is a box with a Copy button; one cut to
