@@ -349,8 +349,9 @@ monitor, the admin page and the bot packages. `@joinrift/rtc-ffi-bindings`, its
 platform packages and `joinrift-livekit` keep their names: the new packages
 depend on them.
 
-Left: the forwards from joinrift.app. Never one for web.joinrift.app: the keys of
-whoever uses it are in the browser under that address, and the app served there
+joinrift.app, its docs and nightbarn.com forward to nightbarn.app since the same
+day (`rift-website`'s README has the rules, and what never forwards). Never one for
+web.joinrift.app: the keys of whoever uses it are in the browser under that address, and the app served there
 says how to take them along (`webAppMovedTo`).
 
 ## The web app
