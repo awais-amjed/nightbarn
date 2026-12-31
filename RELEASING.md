@@ -342,31 +342,16 @@ refused prompt is remembered and not asked again. Settings and servers live in
 
 ## With 2.6.0: the rest of the new name
 
-The app is Nightbarn from 2.6.0-beta.1. Everything people on an older Rift see
-changes with the first full release instead, in this order:
+The app is Nightbarn from 2.6.0-beta.1. What people on an older Rift see changed
+with 2.6.0 on Dec 31 2026: the site, the emails, the console (1.9.9, whose image
+stays `rift-console`: a console up to 1.9.8 updates by that name alone), the
+monitor, the admin page and the bot packages. `@joinrift/rtc-ffi-bindings`, its
+platform packages and `joinrift-livekit` keep their names: the new packages
+depend on them.
 
-1. Before the tag: `rift-website`'s `production` finds files named
-   `nightbarn-…` (`functions/download`), or every download from joinrift.app
-   is a missing page the moment the release is out.
-2. The release, signed as usual.
-3. `rift-website`: `nightbarn` into `production`, and nightbarn.app's own
-   projects moved to that branch (its README, *Deploying*).
-4. `rift-self-host`: its `nightbarn` branch as a console release, and with it
-   `rift-website`'s `console-name`, which quotes the console's new texts. The
-   image stays `rift-console`: a console up to 1.9.7 updates by that name alone.
-5. `rift-central`: the emails, with the new sender address once it is verified,
-   and the monitor. Then `rift-admin`.
-6. The bot SDKs, from their `nightbarn` branches. npm: `@nightbarn/rtc-node` first
-   (`node-sdks`, its `RIFT.md`), then `npm install` in `rift-bot-sdk-node`, whose
-   lock file cannot name a package before it exists, then `@nightbarn/bot-sdk`.
-   crates.io: `nightbarn-bot`. After that `npm deprecate` on `@joinrift/bot-sdk`
-   and `@joinrift/rtc-node`, and a last `rift-bot` whose README names the new
-   crate, since crates.io has no such mark. `@joinrift/rtc-ffi-bindings`, its
-   platform packages and `joinrift-livekit` stay: the new ones depend on them.
-   `BOTS.md` §10 names the new packages once they can be installed, not before.
-7. The forwards from joinrift.app, last. Never one for web.joinrift.app: the keys
-   of whoever uses it are in the browser under that address, and the app served
-   there says how to take them along (`webAppMovedTo`).
+Left: the forwards from joinrift.app. Never one for web.joinrift.app: the keys of
+whoever uses it are in the browser under that address, and the app served there
+says how to take them along (`webAppMovedTo`).
 
 ## The web app
 

@@ -845,7 +845,7 @@ grants.
 
 ---
 
-## 10. The SDKs — [Implemented: `rift-bot-sdk-node`, on npm as `@joinrift/bot-sdk` since Oct 12 2026; `rift-bot-sdk-rust`, started Oct 13 2026]
+## 10. The SDKs — [Implemented: `rift-bot-sdk-node`, on npm as `@nightbarn/bot-sdk` (`@joinrift/bot-sdk` from Oct 12 2026 until the rename); `rift-bot-sdk-rust`, on crates.io as `nightbarn-bot` (`rift-bot` from Oct 13 2026 until the rename)]
 
 Everything in this document that a bot has to *do* is in each of them: identity
 from a seed, SIWS login, joining from an invite link, commands, replies, panels,
@@ -893,7 +893,7 @@ bot on any of them is mono (livekit/rust-sdks #1018). Nightbarn's app and `rift-
 both build on a public fork of that SDK with it fixed (`awais-amjed/livekit-rust-sdks`, branch
 `rift`) — measured Oct 13 2026: a tone in one ear arrives in that ear alone, and without the
 change in both. Since 0.2.0 the TypeScript SDK plays in stereo too, through
-`@joinrift/rtc-node`: LiveKit's Node SDK unchanged, on native bindings built from the same fork
+`@nightbarn/rtc-node`: LiveKit's Node SDK unchanged, on native bindings built from the same fork
 (`awais-amjed/node-sdks`, branch `rift`). Measured the same way the same day, through the
 SDK's own `joinVoice` and `play`. Go was the other
 candidate, since its LiveKit client is not built on Rust: it has call encryption, but its PCM
