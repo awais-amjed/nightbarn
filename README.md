@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/awais-amjed/nightbarn/releases/latest"><img src="https://img.shields.io/github/v/release/awais-amjed/nightbarn?include_prereleases&style=flat-square&label=release&labelColor=14141A&color=9BA3FF" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/licence-GPL--3.0-9BA3FF?style=flat-square&labelColor=14141A" alt="GPL-3.0">
-  <img src="https://img.shields.io/badge/download-Windows%20·%20Linux-9BA3FF?style=flat-square&labelColor=14141A" alt="Windows and Linux">
+  <img src="https://img.shields.io/badge/download-Windows%20·%20macOS%20·%20Linux%20·%20Android-9BA3FF?style=flat-square&labelColor=14141A" alt="Windows, macOS, Linux and Android">
 </p>
 
 <p align="center">
@@ -142,7 +142,7 @@ How Nightbarn compares:
 | **Free screen share** | **4K 60 fps, or 1440p 120 fps** | 720p 30 fps; 4K 60 with Nitro¹ | 720p 30 fps; 4K 120 with Plutonium² | 720p 30 fps³ | Yes; no published limit | Up to 4K 60 fps (claimed) | Up to 4K and 120 fps in settings⁴ |
 | **Open source** | **Yes (GPL / AGPL)** | No | Yes (AGPL) | Yes (AGPL) | Yes (AGPL) | No | Yes (MIT) |
 | **Price** | **Free** | Free; Nitro $9.99/mo | Free; Plutonium $4.99/mo | Free | Free; paid plans for organisations | Free to self-host; hosted from $4.99/mo | Free |
-| **Apps** | **Windows, Linux, Android, web** (macOS, iOS coming) | Windows, macOS, Linux, Android, iOS, web | Windows, macOS, Linux, Android, iOS, web | Windows, macOS, Linux, Android (beta), web | Windows, macOS, Linux, Android, iOS, web | Windows, macOS, Linux (beta); no TS6 mobile app | Windows, macOS, Linux, web; no mobile app |
+| **Apps** | **Windows, macOS, Linux, Android, web** (iOS coming) | Windows, macOS, Linux, Android, iOS, web | Windows, macOS, Linux, Android, iOS, web | Windows, macOS, Linux, Android (beta), web | Windows, macOS, Linux, Android, iOS, web | Windows, macOS, Linux (beta); no TS6 mobile app | Windows, macOS, Linux, web; no mobile app |
 
 <sub>Checked Dec 2 2026 against each project's own site, docs, blog or code. ¹ Server boosts raise streams to 1080p 60 fps on that server. ² Free for everyone on a self-hosted Fluxer server. ³ A self-hosted Stoat server can allow 1080p 30 fps. ⁴ The default is 720p 30 fps.</sub>
 
@@ -174,7 +174,7 @@ privacy mode keeps your identity on your device alone.
 | **Linux** · x86-64 | [`nightbarn-<version>-linux-x64.AppImage`](https://github.com/awais-amjed/nightbarn/releases/latest) |
 | **Android** · 7 or newer | [Google Play](https://play.google.com/store/apps/details?id=com.codingfries.rift), or [`nightbarn-<version>-android.apk`](https://github.com/awais-amjed/nightbarn/releases/latest) |
 | **Browser** | [web.nightbarn.app](https://web.nightbarn.app) |
-| **macOS** · 14 or newer, Apple Silicon | [`nightbarn-<version>-macos-arm64.zip`](https://github.com/awais-amjed/nightbarn/releases/latest), from the first release that has it |
+| **macOS** · 15 or newer, Apple Silicon | [`nightbarn-<version>-macos-arm64.zip`](https://github.com/awais-amjed/nightbarn/releases/latest) |
 | **iOS** | On the way |
 
 **Windows** — run the installer. It isn't signed yet, so Windows may say
@@ -364,58 +364,57 @@ chats. Nothing here sits behind a subscription.
 
 ## Feature support by platform
 
-What each version of Nightbarn can do today. macOS is built and being tested, not
-released yet; there is no iPhone app yet.
+What each version of Nightbarn can do today. There is no iPhone app yet.
 
 **Chat and calls**
 
 | | Windows | Linux | Android | Web | macOS |
 |:--|:--|:--|:--|:--|:--|
-| Text, DMs, files, voice messages | Yes | Yes | Yes | Yes | Coming |
-| End-to-end encryption | Yes | Yes | Yes | Yes | Coming |
-| Voice calls and camera | Yes | Yes | Yes | Yes | Coming |
-| Hide your voice from someone | Yes | Yes | Yes | Yes | Coming |
-| Soundboard | Yes | Yes | Yes | Yes | Coming |
-| Notifications | Yes | Yes | Yes, also when Nightbarn is closed | While the tab is open | Coming |
+| Text, DMs, files, voice messages | Yes | Yes | Yes | Yes | Yes |
+| End-to-end encryption | Yes | Yes | Yes | Yes | Yes |
+| Voice calls and camera | Yes | Yes | Yes | Yes | Yes |
+| Hide your voice from someone | Yes | Yes | Yes | Yes | Yes |
+| Soundboard | Yes | Yes | Yes | Yes | Yes |
+| Notifications | Yes | Yes | Yes, also when Nightbarn is closed | While the tab is open | Yes |
 
 **Screen sharing**
 
 | | Windows | Linux | Android | Web | macOS |
 |:--|:--|:--|:--|:--|:--|
-| What you can share | A window or a screen | A window or a screen | The whole screen | A tab, window or screen | Coming: a window or a screen |
-| Encoded on | The GPU: NVENC, AMF or Quick Sync | The GPU: NVENC or VAAPI | The phone's hardware encoder | The browser | Coming: VideoToolbox |
-| Codecs sent | GPU: H264, H265. CPU: VP9, VP8 | GPU: H264, H265 (no H265 under X11). CPU: VP9, VP8 | Hardware: H264. Also VP9, VP8 | VP9, VP8, and H264 where the browser has a hardware encoder | Coming: GPU: H264, H265. CPU: VP9, VP8 |
-| With no GPU encoder | VP9, VP8 | VP9, VP8 | VP8, VP9 | VP9, VP8 | Coming: VP9, VP8 |
-| Highest quality¹ | 4K at 60 fps, or 1440p at 120 fps | 4K at 60 fps, or 1440p at 120 fps | The screen's resolution, up to 60 fps (120 on a 120 Hz screen) | 4K at 60 fps | Coming: as on Windows, up to the display's refresh rate |
-| Watching decodes on² | GPU (D3D11): H264, H265, VP9. CPU: VP8 | Wayland, GPU (VAAPI or NVDEC): H264, H265, VP9, and VP8 except on AMD. X11, CPU: VP9, VP8 | Hardware: H264, and H265 where the phone has a decoder. Also VP9, VP8 | The browser: H264, VP9, VP8 | Coming: GPU (VideoToolbox): H264, H265. CPU: VP9, VP8 |
-| The share's sound | The window's app, or everything but Nightbarn | The window's app (Nightbarn matches it, you confirm), or everything but Nightbarn | None yet | Chrome: a tab's sound (mono) | Coming: the window's app, or everything but Nightbarn |
+| What you can share | A window or a screen | A window or a screen | The whole screen | A tab, window or screen | A window or a screen |
+| Encoded on | The GPU: NVENC, AMF or Quick Sync | The GPU: NVENC or VAAPI | The phone's hardware encoder | The browser | VideoToolbox |
+| Codecs sent | GPU: H264, H265. CPU: VP9, VP8 | GPU: H264, H265 (no H265 under X11). CPU: VP9, VP8 | Hardware: H264. Also VP9, VP8 | VP9, VP8, and H264 where the browser has a hardware encoder | GPU: H264, H265. CPU: VP9, VP8 |
+| With no GPU encoder | VP9, VP8 | VP9, VP8 | VP8, VP9 | VP9, VP8 | VP9, VP8 |
+| Highest quality¹ | 4K at 60 fps, or 1440p at 120 fps | 4K at 60 fps, or 1440p at 120 fps | The screen's resolution, up to 60 fps (120 on a 120 Hz screen) | 4K at 60 fps | As on Windows, up to the display's refresh rate |
+| Watching decodes on² | GPU (D3D11): H264, H265, VP9. CPU: VP8 | Wayland, GPU (VAAPI or NVDEC): H264, H265, VP9, and VP8 except on AMD. X11, CPU: VP9, VP8 | Hardware: H264, and H265 where the phone has a decoder. Also VP9, VP8 | The browser: H264, VP9, VP8 | GPU (VideoToolbox): H264, H265. CPU: VP9, VP8 |
+| The share's sound | The window's app, or everything but Nightbarn | The window's app (Nightbarn matches it, you confirm), or everything but Nightbarn | None yet | Chrome: a tab's sound (mono) | The window's app, or everything but Nightbarn |
 | Share an app's sound with no picture | Yes | Yes | No | No | No |
-| Switch what you're sharing without stopping | Yes | Yes | No | No | Coming |
+| Switch what you're sharing without stopping | Yes | Yes | No | No | Yes |
 
 **Voice tools**
 
 | | Windows | Linux | Android | Web | macOS |
 |:--|:--|:--|:--|:--|:--|
-| Noise suppression | Standard, RNNoise, DPDFNet | Standard, RNNoise, DPDFNet | Standard | Standard (the browser's) | Coming: Standard, RNNoise, DPDFNet |
-| Push-to-talk in any app | Yes: keys and mouse buttons | Yes, through the desktop's shortcut portal (GNOME 48+, KDE Plasma, Hyprland)³ | No | No | Coming (needs Input Monitoring) |
-| Mute, deafen, leave and clip keys in any app | Yes | Yes, as push-to-talk³ | No | No | Coming |
-| Call clips (save the last minutes of a call) | Yes | Yes | No | No | Coming |
-| Calls, streams and Nightbarn's sounds on separate outputs | Yes | Yes | No | No | Coming |
+| Noise suppression | Standard, RNNoise, DPDFNet | Standard, RNNoise, DPDFNet | Standard | Standard (the browser's) | Standard, RNNoise, DPDFNet |
+| Push-to-talk in any app | Yes: keys and mouse buttons | Yes, through the desktop's shortcut portal (GNOME 48+, KDE Plasma, Hyprland)³ | No | No | Yes: keys and mouse buttons (needs Input Monitoring) |
+| Mute, deafen, leave and clip keys in any app | Yes | Yes, as push-to-talk³ | No | No | Yes (needs Input Monitoring) |
+| Call clips (save the last minutes of a call) | Yes | Yes | No | No | Yes |
+| Calls, streams and Nightbarn's sounds on separate outputs | Yes | Yes | No | No | Calls and sounds; streams not yet verified |
 
 **The app**
 
 | | Windows | Linux | Android | Web | macOS |
 |:--|:--|:--|:--|:--|:--|
-| Install | Installer (`.exe`) | AppImage, or `.tar.gz` | Google Play, or APK | [web.nightbarn.app](https://web.nightbarn.app) | Coming: Apple Silicon, macOS 15+ |
-| Updates itself | Yes | The AppImage does | Through Google Play | Always current | Coming |
-| Tray, start minimized, start at login | Yes | Yes (GNOME needs the AppIndicator extension for the tray) | — | — | Coming |
-| Blurs sensitive pictures and videos on your device | Yes | Yes | Yes | Pictures; videos not yet verified | Coming |
+| Install | Installer (`.exe`) | AppImage, or `.tar.gz` | Google Play, or APK | [web.nightbarn.app](https://web.nightbarn.app) | Apple Silicon, macOS 15+ |
+| Updates itself | Yes | The AppImage does | Through Google Play | Always current | Yes |
+| Tray, start minimized, start at login | Yes | Yes (GNOME needs the AppIndicator extension for the tray) | — | — | Yes |
+| Blurs sensitive pictures and videos on your device | Yes | Yes | Yes | Pictures; videos not yet verified | Not yet verified |
 
 <sub>
 ¹ The highest the share dialog offers. The largest shares measured so far are 3840×1080 at 120 fps and 4096×1152 at 60.<br>
 ² A share goes out once, in the best codec everyone watching can play (H265, then H264, VP9, VP8). It steps down while someone who can't play it watches, and climbs back 30 seconds after they stop. Linux under X11, and Windows without a GPU decoder, decode on the CPU and play VP9 and VP8 only, so H264 and H265 shares step down to VP9 for them, and they share in H264 at most. On a laptop with two GPUs, watching decodes on the one drawing the screen.<br>
 ³ Without a portal (XFCE, for example), the keys work only while Nightbarn is focused. A mouse button works only over Nightbarn's window.<br>
-Checked against <a href="TESTING.md">TESTING.md</a> and <a href="CALLS.md">CALLS.md</a>, Dec 2 2026. Not yet tested: Safari, and Quick Sync's H265 on Windows.
+Checked against <a href="TESTING.md">TESTING.md</a> and <a href="CALLS.md">CALLS.md</a>, Dec 2 2026 (macOS, Dec 31). Not yet tested: Safari, and Quick Sync's H265 on Windows.
 </sub>
 
 ## How it fits together
