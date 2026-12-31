@@ -29,7 +29,7 @@ channel=${1:?usage: scripts/vpk_pack.sh win|linux|osx <built app folder>}
 from=${2:?usage: scripts/vpk_pack.sh win|linux|osx <built app folder>}
 version=${VERSION:-$(sed -n 's/^version: //p' pubspec.yaml)}
 version=${version%%+*}
-repo_url=${REPO_URL:-https://github.com/awais-amjed/rift}
+repo_url=${REPO_URL:-https://github.com/awais-amjed/nightbarn}
 export PATH="$PATH:$HOME/.dotnet/tools"
 # A .NET installed into the home folder (dotnet-install) is found through this.
 [[ -z ${DOTNET_ROOT:-} && -d $HOME/.dotnet ]] && export DOTNET_ROOT=$HOME/.dotnet

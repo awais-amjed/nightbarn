@@ -138,7 +138,7 @@ mixin _IdentityCryptoMixin {
   /// whatever server it is for.
   ///
   /// `Chain ID: solana:mainnet` and the base64 signature encoding are required
-  /// by GoTrue's web3 grant. `API.md` in `rift-self-host` explains which of its
+  /// by GoTrue's web3 grant. `API.md` in `nightbarn-self-host` explains which of its
   /// four gates each field is there to clear.
   ///
   /// [issuedAt] defaults to now. GoTrue refuses a message dated more than ten

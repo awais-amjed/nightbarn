@@ -7,8 +7,8 @@ into a deep dive on everything at once. The detail has better homes now:
 | For | Read |
 |---|---|
 | The exact formats a second implementation must match | `WIRE.md`, frozen by `test/wire_vectors.json` |
-| What a server stores, and who may read it | the migrations in `rift-self-host` and `rift-central`, split by kind — tables, helpers, RPCs, triggers, realtime, storage, jobs, security |
-| What a client may call, and over which transport | `API.md` in `rift-self-host` |
+| What a server stores, and who may read it | the migrations in `nightbarn-self-host` and `nightbarn-central`, split by kind — tables, helpers, RPCs, triggers, realtime, storage, jobs, security |
+| What a client may call, and over which transport | `API.md` in `nightbarn-self-host` |
 | What a bot may see, hear and say | `BOTS.md` |
 | How calls and shares work underneath, and the measurements behind them | `CALLS.md` |
 
@@ -20,11 +20,11 @@ built.
 
 | Component | Role | Repository |
 |---|---|---|
-| Flutter app | UI on all platforms; all cryptography runs client-side (`CryptoRepository`) | `rift` |
-| Rust core (`rust/`) | Screen capture + audio pipeline, publishes to LiveKit via flutter_rust_bridge | `rift` |
-| Self-hosted server | One Supabase project (Postgres + Edge Functions) + one or more LiveKit servers. Anyone can run one; holds users, channels, messages, and E2E keyring material | `rift-self-host` |
-| Central Supabase | Optional convenience service run by the project: account (email+password) + encrypted vault backups. Never required — privacy mode works without it | `rift-central` |
-| Bot SDKs | TypeScript and Rust. Each a second implementation of the wire format, not a binding | `rift-bot-sdk-node`, `rift-bot-sdk-rust` |
+| Flutter app | UI on all platforms; all cryptography runs client-side (`CryptoRepository`) | `nightbarn` |
+| Rust core (`rust/`) | Screen capture + audio pipeline, publishes to LiveKit via flutter_rust_bridge | `nightbarn` |
+| Self-hosted server | One Supabase project (Postgres + Edge Functions) + one or more LiveKit servers. Anyone can run one; holds users, channels, messages, and E2E keyring material | `nightbarn-self-host` |
+| Central Supabase | Optional convenience service run by the project: account (email+password) + encrypted vault backups. Never required — privacy mode works without it | `nightbarn-central` |
+| Bot SDKs | TypeScript and Rust. Each a second implementation of the wire format, not a binding | `nightbarn-bot-sdk-node`, `nightbarn-bot-sdk-rust` |
 | Directory moderation | A separate site with its own accounts for reviewing reports against central's public directory. Never part of the app | `rift-admin` |
 | On-device models | The image classifier each device runs on pictures it has decrypted, to decide whether to show them plainly — the server never sees a picture, so this is the only place one can be judged. A chat video is judged by its poster before it is drawn and by a picture every second (two on a phone) while it plays (`ClipSafety`) | `rift-models` |
 
@@ -83,7 +83,7 @@ These properties are load-bearing:
 - **A server's address is therefore permanent.** Everything above is keyed on
   the host, so moving a server to a new address makes every member a stranger
   and their history unreadable. A DNS name is the indirection that makes this a
-  non-issue: repoint the record and the host never changed. `rift-self-host`
+  non-issue: repoint the record and the host never changed. `nightbarn-self-host`
   states it as a rule.
 - **A client stores that address once and never asks again.** `supabaseUrl` is
   captured when the invite is resolved, and every HTTP address — the API,
@@ -239,7 +239,7 @@ vault with no account opens with. The person's DM partners lose those
 conversations too, because each one is a single shared record. An account
 banned from publishing in the directory leaves a hash of its address and the
 servers it listed, so deleting it does not lift the ban (`directory_ban_marks`,
-described in `rift-central`'s `docs/DIRECTORY.md`).
+described in `nightbarn-central`'s `docs/DIRECTORY.md`).
 
 Central also runs the **public server directory** (opt-in, each listing proved by
 a token the server's admin mints, so the listing follows the server's admins: one
@@ -308,7 +308,7 @@ link and a row is only dropped once its link is checked against it
 
 The work itself — who lacks what — is found in the database, 500 entries to a
 batch, and a channel's work goes to one online member at a time
-(`channel_key_work`, `API.md` in `rift-self-host`). A rotation in a channel of
+(`channel_key_work`, `API.md` in `nightbarn-self-host`). A rotation in a channel of
 50,000 is still 50,000 seals, about a minute for one member's desktop client;
 the chain is what keeps that from piling up.
 
@@ -573,7 +573,7 @@ is staged, and is read, sealed and sent a chunk at a time:
   in ranged spans, which Storage's file backend can be slow to start: left at
   its default `STORAGE_FILE_ETAG_ALGORITHM`, md5, it hashes the whole file
   before answering any request, ranged or not (about 1.7 s for 650 MB,
-  measured Oct 7). `rift-self-host`'s compose file sets it to `mtime` (Nov 11
+  measured Oct 7). `nightbarn-self-host`'s compose file sets it to `mtime` (Nov 11
   2026: a one-byte range of a 300 MB file in 5 ms rather than 460 ms), but a
   server on an older compose file still pays it. A
   dropped connection resumes with a range from the
@@ -923,7 +923,7 @@ the call sees it, and the app folds it into its owner rather than drawing them t
 mints one only while the same device's voice connection is in the room, removes one whose
 voice connection has gone as soon as LiveKit reports it (`livekit_webhook`), and again on
 any roster read or watch mint, and moderation sets each kind's permissions as it was
-minted (`rift-self-host` `API.md`, `get_channel_token`, `livekit_webhook` and
+minted (`nightbarn-self-host` `API.md`, `get_channel_token`, `livekit_webhook` and
 *Moderation has to reach the live room*). Verified Nov 2 2026 on the local stack: the
 watcher was visible to the others, and gone 69 ms after its voice connection left.
 
@@ -1678,6 +1678,6 @@ page; central deletes a report after 90 days, or sooner when a moderator deletes
 it there (`moderation_delete_bug_report`, or several at once with
 `moderation_delete_bug_reports`), and the nightly sweep its files. A
 report's words, without its logs or who sent it, can also post to the moderators'
-private channel (`report_webhook_config`, in `rift-central`'s HOSTING.md).
+private channel (`report_webhook_config`, in `nightbarn-central`'s HOSTING.md).
 The dialog says what goes with it before anything is sent. On a desktop,
 Help also opens the logs folder, for someone sending them by hand.

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// A newer release of a server's console, as the server tells its admins
-/// (`console_update` in `get_server_details`, rift-self-host 029).
+/// (`console_update` in `get_server_details`, nightbarn-self-host 029).
 ///
 /// The console asks GitHub on its own and keeps the answer; the app only
 /// says so. Updating stays in the console, so this carries what an admin

@@ -25,7 +25,7 @@ class VoiceSignal {
   VoiceSignal._();
 
   /// Keep in sync with `move_user/index.ts` and `move_call/index.ts` in the
-  /// `rift-self-host` repository, which is where the server's endpoints live.
+  /// `nightbarn-self-host` repository, which is where the server's endpoints live.
   static const String moveTopic = 'rift.move';
   static const int version = 1;
 

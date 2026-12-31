@@ -5,7 +5,7 @@ welcome.
 
 ## Reporting a bug
 
-Open an [issue](https://github.com/awais-amjed/rift/issues) with your Nightbarn
+Open an [issue](https://github.com/awais-amjed/nightbarn/issues) with your Nightbarn
 version, your system, and what happened. The easiest way is from the app:
 **Settings → Help → Report a bug** attaches Nightbarn's log for you.
 

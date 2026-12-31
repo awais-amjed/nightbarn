@@ -13,13 +13,13 @@
 <p align="center"><sub>Called Rift until December 2026.</sub></p>
 
 <p align="center">
-  <a href="https://github.com/awais-amjed/rift/releases/latest"><img src="https://img.shields.io/github/v/release/awais-amjed/rift?include_prereleases&style=flat-square&label=release&labelColor=14141A&color=9BA3FF" alt="Latest release"></a>
+  <a href="https://github.com/awais-amjed/nightbarn/releases/latest"><img src="https://img.shields.io/github/v/release/awais-amjed/nightbarn?include_prereleases&style=flat-square&label=release&labelColor=14141A&color=9BA3FF" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/licence-GPL--3.0-9BA3FF?style=flat-square&labelColor=14141A" alt="GPL-3.0">
   <img src="https://img.shields.io/badge/download-Windows%20·%20Linux-9BA3FF?style=flat-square&labelColor=14141A" alt="Windows and Linux">
 </p>
 
 <p align="center">
-  <a href="https://github.com/awais-amjed/rift/releases/latest"><b>Download</b></a>
+  <a href="https://github.com/awais-amjed/nightbarn/releases/latest"><b>Download</b></a>
   &nbsp;·&nbsp;
   <a href="https://nightbarn.app">Website</a>
   &nbsp;·&nbsp;
@@ -27,7 +27,7 @@
   &nbsp;·&nbsp;
   <a href="ARCHITECTURE.md">How it works</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/awais-amjed/rift-bot-sdk-node">Build a bot</a>
+  <a href="https://github.com/awais-amjed/nightbarn-bot-sdk-node">Build a bot</a>
 </p>
 
 <br>
@@ -170,11 +170,11 @@ privacy mode keeps your identity on your device alone.
 
 | Platform | Download |
 |:--|:--|
-| **Windows** · 64-bit | [`Nightbarn-<version>-windows-x64-setup.exe`](https://github.com/awais-amjed/rift/releases/latest) |
-| **Linux** · x86-64 | [`nightbarn-<version>-linux-x64.AppImage`](https://github.com/awais-amjed/rift/releases/latest) |
-| **Android** · 7 or newer | [Google Play](https://play.google.com/store/apps/details?id=com.codingfries.rift), or [`nightbarn-<version>-android.apk`](https://github.com/awais-amjed/rift/releases/latest) |
+| **Windows** · 64-bit | [`Nightbarn-<version>-windows-x64-setup.exe`](https://github.com/awais-amjed/nightbarn/releases/latest) |
+| **Linux** · x86-64 | [`nightbarn-<version>-linux-x64.AppImage`](https://github.com/awais-amjed/nightbarn/releases/latest) |
+| **Android** · 7 or newer | [Google Play](https://play.google.com/store/apps/details?id=com.codingfries.rift), or [`nightbarn-<version>-android.apk`](https://github.com/awais-amjed/nightbarn/releases/latest) |
 | **Browser** | [web.nightbarn.app](https://web.nightbarn.app) |
-| **macOS** · 14 or newer, Apple Silicon | [`nightbarn-<version>-macos-arm64.zip`](https://github.com/awais-amjed/rift/releases/latest), from the first release that has it |
+| **macOS** · 14 or newer, Apple Silicon | [`nightbarn-<version>-macos-arm64.zip`](https://github.com/awais-amjed/nightbarn/releases/latest), from the first release that has it |
 | **iOS** | On the way |
 
 **Windows** — run the installer. It isn't signed yet, so Windows may say
@@ -295,8 +295,8 @@ chats. Nothing here sits behind a subscription.
     </td>
     <td valign="top">
       <b>Bots and webhooks</b><br>
-      Build a bot in <a href="https://github.com/awais-amjed/rift-bot-sdk-node">TypeScript</a>
-      or <a href="https://github.com/awais-amjed/rift-bot-sdk-rust">Rust</a>, with commands,
+      Build a bot in <a href="https://github.com/awais-amjed/nightbarn-bot-sdk-node">TypeScript</a>
+      or <a href="https://github.com/awais-amjed/nightbarn-bot-sdk-rust">Rust</a>, with commands,
       panels, DMs and a voice of its own, in stereo for music. Webhooks post from
       anywhere. What a bot writes is marked, because the server can read it.
     </td>
@@ -437,8 +437,8 @@ flowchart LR
 | Piece | Where | What it does |
 |:--|:--|:--|
 | **The app** | this repository | Holds your identity: one seed on your device, backed up only if you choose, and encrypted before it leaves. |
-| **A server** | [`rift-self-host`](https://github.com/awais-amjed/rift-self-host) | Yours, or a friend's. Stores ciphertext it cannot open and enforces who may do what. |
-| **Central** | [`rift-central`](https://github.com/awais-amjed/rift-central) | The one shared piece: accounts and encrypted backups, the server and bot directories, and the relay that wakes phones. It never sees a server's messages. |
+| **A server** | [`nightbarn-self-host`](https://github.com/awais-amjed/nightbarn-self-host) | Yours, or a friend's. Stores ciphertext it cannot open and enforces who may do what. |
+| **Central** | [`nightbarn-central`](https://github.com/awais-amjed/nightbarn-central) | The one shared piece: accounts and encrypted backups, the server and bot directories, and the relay that wakes phones. It never sees a server's messages. |
 
 ## Building it
 
@@ -508,7 +508,7 @@ checked and how to drive each client.
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | reporting a bug, and sending a change |
 
 What a client may call on a server, and over which transport, is `API.md` in
-`rift-self-host`. Running a server is covered by the
+`nightbarn-self-host`. Running a server is covered by the
 [self-hosting guide](https://docs.nightbarn.app/).
 
 ## Related repositories
@@ -518,11 +518,11 @@ copy of the wire contract, and the docs refer to the others by name.
 
 | Repository | What it is | Who runs it | Licence |
 |:--|:--|:--|:--|
-| **`rift`** | this: the app | — | GPL-3.0 |
-| [`rift-self-host`](https://github.com/awais-amjed/rift-self-host) | a server's schema, endpoints and console | anyone | AGPL-3.0 |
-| [`rift-central`](https://github.com/awais-amjed/rift-central) | accounts, the server and bot directories, the push relay | the project | AGPL-3.0 |
-| [`rift-bot-sdk-node`](https://github.com/awais-amjed/rift-bot-sdk-node) | the TypeScript bot SDK | bot authors | Apache-2.0 |
-| [`rift-bot-sdk-rust`](https://github.com/awais-amjed/rift-bot-sdk-rust) | the Rust bot SDK | bot authors | Apache-2.0 |
+| **`nightbarn`** | this: the app | — | GPL-3.0 |
+| [`nightbarn-self-host`](https://github.com/awais-amjed/nightbarn-self-host) | a server's schema, endpoints and console | anyone | AGPL-3.0 |
+| [`nightbarn-central`](https://github.com/awais-amjed/nightbarn-central) | accounts, the server and bot directories, the push relay | the project | AGPL-3.0 |
+| [`nightbarn-bot-sdk-node`](https://github.com/awais-amjed/nightbarn-bot-sdk-node) | the TypeScript bot SDK | bot authors | Apache-2.0 |
+| [`nightbarn-bot-sdk-rust`](https://github.com/awais-amjed/nightbarn-bot-sdk-rust) | the Rust bot SDK | bot authors | Apache-2.0 |
 
 ## Licence
 
@@ -532,5 +532,5 @@ copy of the wire contract, and the docs refer to the others by name.
 <br>
 
 <p align="center">
-  <sub><a href="https://nightbarn.app">nightbarn.app</a> · <a href="https://docs.nightbarn.app">docs</a> · <a href="https://github.com/awais-amjed/rift/issues">report a bug</a></sub>
+  <sub><a href="https://nightbarn.app">nightbarn.app</a> · <a href="https://docs.nightbarn.app">docs</a> · <a href="https://github.com/awais-amjed/nightbarn/issues">report a bug</a></sub>
 </p>

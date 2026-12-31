@@ -16,7 +16,7 @@ const _update = {
 };
 
 /// A server tells its admins when its console has a newer release
-/// (`console_update`, rift-self-host 029). An older server says nothing,
+/// (`console_update`, nightbarn-self-host 029). An older server says nothing,
 /// which must not take away what a newer reply said; a reply that says null
 /// has nothing to tell, and must.
 void main() {

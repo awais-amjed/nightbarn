@@ -13,7 +13,7 @@ class ModelFile extends Equatable {
   /// that only ever gains files. An older app keeps finding the version it
   /// pinned there after a newer one is added beside it.
   static const String releaseBase =
-      'https://github.com/awais-amjed/rift/releases/download/models/';
+      'https://github.com/awais-amjed/nightbarn/releases/download/models/';
 
   /// What the model is, for logs.
   final String id;

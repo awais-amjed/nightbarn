@@ -10,7 +10,7 @@ patterns. The rules here say what to do; the reasons and the incidents behind th
 docs they point to. For the shape of the system, see `ARCHITECTURE.md` — read it before
 touching vault, auth, backup or messaging code, and follow it to `WIRE.md` for a format, to
 `CALLS.md` for how a call or share works underneath, to a migration for what the server stores,
-or to `API.md` in `rift-self-host` for an endpoint.
+or to `API.md` in `nightbarn-self-host` for an endpoint.
 **`CODE_STYLE.md` covers file size budgets, one-widget-per-file, extracting shared logic, and
 central constants — read it before adding to an existing file or copying a block of code.**
 **`BEST_PRACTICES.md` covers where state lives and how it moves — one source of truth, app vs
@@ -35,6 +35,17 @@ update. **Never rename:**
 
 Package, crate and class names (`package:rift`, `rift_crypto`, `RiftLinks`) are nobody's to see and
 stay as well.
+
+The public repositories were renamed on GitHub on Dec 31 2026 (`rift` → `nightbarn`,
+`rift-self-host` → `nightbarn-self-host`, and so on), and the docs name them that way. Two things
+follow from it:
+
+- **Never create a repository under an old name there.** GitHub forwards the old addresses only
+  while nothing sits at them, and every copy installed before looks for its updates at `rift`.
+- What a machine reads keeps the old name: the Docker project `rift-central` (it names the volumes
+  the database is in), its backup service and bucket, the image `rift-console`, the forks' branch
+  `rift`. So do the private repositories, the ones on Forgejo, and the sibling folders a checkout
+  sits in (`tool/gen_wire_vectors.dart` writes to `../rift-bot-sdk-node`).
 
 ## Layout
 
@@ -432,8 +443,8 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
 
 ## Backend
 
-- **The schema is not in this repository.** A server's lives in `rift-self-host/migrations`
-  and the shared tier's in `rift-central/migrations`, split by *kind* (tables, helpers, RPCs,
+- **The schema is not in this repository.** A server's lives in `nightbarn-self-host/migrations`
+  and the shared tier's in `nightbarn-central/migrations`, split by *kind* (tables, helpers, RPCs,
   triggers, realtime, storage, jobs, security). Those baseline files are **locked**: **a schema
   change is a new numbered file, never an edit to one that exists** — a database runs each
   file once and records its checksum, so an edit reaches nothing and stops the next deploy.
@@ -456,7 +467,7 @@ native/call_clip/     # C++ beside it: what the call plays and the mic, kept in 
 - Edge Function changes: keep the `{success, data, error}` 200-always envelope, enforce
   permissions server-side (`is_server_admin` / `is_channel_manager` / `can_create_tokens`,
   delegation rule: you can only grant what you hold), and update `API.md` in
-  `rift-self-host`.
+  `nightbarn-self-host`.
 
 ## Git
 
@@ -476,13 +487,13 @@ Nightbarn repository — the siblings have no AGENTS.md of their own, so this is
 | When you change… | …update |
 |---|---|
 | the shape of the system, a trust boundary, or who can see what | `ARCHITECTURE.md` (and its threat table) |
-| an endpoint, an RPC's inputs or a refusal code | `API.md` in `rift-self-host` |
+| an endpoint, an RPC's inputs or a refusal code | `API.md` in `nightbarn-self-host` |
 | a byte format another implementation must match | `WIRE.md`, then regenerate with `tool/gen_wire_vectors.dart`, which writes each bot SDK's copy too |
 | what a bot may see, hear or say | `BOTS.md` |
 | how calls or shares behave underneath, or a measurement behind it | `CALLS.md` (and a line in `ARCHITECTURE.md` §5 if it changes what a call is) |
 | a convention this code follows | this file, or `CODE_STYLE.md` |
 | something you verified by driving the real app | its row in `TESTING.md` (and the local `MANUAL_TESTING.md` log) — what was checked, and what was not |
-| what a server operator runs or can rely on | `rift-self-host/README.md`, and the docs in `rift-website` |
+| what a server operator runs or can rely on | `nightbarn-self-host/README.md`, and the docs in `rift-website` |
 | the set of repositories | the *Related repositories* table in each README |
 
 Write docs so they do not go stale by themselves:
@@ -532,7 +543,7 @@ against the local stack (`LOCAL_DEV.md`). When you fix a logic bug in a pure are
 that would have caught it.
 
 **The databases have their own suites, in their own repositories:** `./scripts/db_test.sh` in
-`rift-self-host` and in `rift-central`. Each test impersonates a user (`request.jwt.claims` and
+`nightbarn-self-host` and in `nightbarn-central`. Each test impersonates a user (`request.jwt.claims` and
 `SET LOCAL ROLE authenticated`, the path PostgREST takes) in one transaction ending in
 `ROLLBACK`. Run the relevant one after touching a migration, and add a case whenever you add a
 policy, a grant or a `SECURITY DEFINER` function.

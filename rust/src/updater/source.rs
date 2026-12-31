@@ -31,7 +31,7 @@ use super::transfer::Transfer;
 /// most GitHub lists at once), so that a run of betas does not hide the last
 /// stable from someone without them; only those newer than the installed
 /// version are read further.
-const RELEASES_API: &str = "https://api.github.com/repos/awais-amjed/rift/releases?per_page=100";
+const RELEASES_API: &str = "https://api.github.com/repos/awais-amjed/nightbarn/releases?per_page=100";
 
 /// A folder of releases to read instead of GitHub, for trying an update out
 /// before publishing it. Its feeds must be signed all the same.

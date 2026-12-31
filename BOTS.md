@@ -7,7 +7,7 @@ invite link. A bot reads over realtime — it
 is told what it may hear on its own topic, and polls slowly behind that as a backstop.
 Sections are marked as they land, the same way `ARCHITECTURE.md` marks its own.
 
-The schema lives in `rift-self-host/migrations`, split by kind — tables, helpers, RPCs, triggers,
+The schema lives in `nightbarn-self-host/migrations`, split by kind — tables, helpers, RPCs, triggers,
 realtime, security — so a rule here is named by the table, policy or function that holds it rather
 than by a file.
 
@@ -845,7 +845,7 @@ grants.
 
 ---
 
-## 10. The SDKs — [Implemented: `rift-bot-sdk-node`, on npm as `@nightbarn/bot-sdk` (`@joinrift/bot-sdk` from Oct 12 2026 until the rename); `rift-bot-sdk-rust`, on crates.io as `nightbarn-bot` (`rift-bot` from Oct 13 2026 until the rename)]
+## 10. The SDKs — [Implemented: `nightbarn-bot-sdk-node`, on npm as `@nightbarn/bot-sdk` (`@joinrift/bot-sdk` from Oct 12 2026 until the rename); `nightbarn-bot-sdk-rust`, on crates.io as `nightbarn-bot` (`rift-bot` from Oct 13 2026 until the rename)]
 
 Everything in this document that a bot has to *do* is in each of them: identity
 from a seed, SIWS login, joining from an invite link, commands, replies, panels,
@@ -889,7 +889,7 @@ and the edge functions are already TypeScript.
 
 **Rust** was the first whose bots played in stereo. LiveKit's Node, Python and .NET SDKs are all
 bindings to its Rust SDK, and that SDK never tells the server a two-channel track is stereo, so a
-bot on any of them is mono (livekit/rust-sdks #1018). Nightbarn's app and `rift-bot-sdk-rust`
+bot on any of them is mono (livekit/rust-sdks #1018). Nightbarn's app and `nightbarn-bot-sdk-rust`
 both build on a public fork of that SDK with it fixed (`awais-amjed/livekit-rust-sdks`, branch
 `rift`) — measured Oct 13 2026: a tone in one ear arrives in that ear alone, and without the
 change in both. Since 0.2.0 the TypeScript SDK plays in stereo too, through

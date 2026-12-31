@@ -38,7 +38,7 @@ jobs:
 
       - name: Precompile (Windows)
         if: matrix.os == 'windows-latest'
-        run: dart run build_tool precompile-binaries -v --manifest-dir=../../../rust --repository=awais-amjed/rift
+        run: dart run build_tool precompile-binaries -v --manifest-dir=../../../rust --repository=awais-amjed/nightbarn
         working-directory: rust_builder/cargokit/build_tool
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
@@ -50,7 +50,7 @@ jobs:
       # the crate carries no LiveKit off the desktop (see rust/Cargo.toml).
       - name: Precompile (macOS/iOS)
         if: matrix.os == 'macos-latest'
-        run: dart run build_tool precompile-binaries -v --manifest-dir=../../../rust --repository=awais-amjed/rift
+        run: dart run build_tool precompile-binaries -v --manifest-dir=../../../rust --repository=awais-amjed/nightbarn
         working-directory: rust_builder/cargokit/build_tool
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
@@ -58,7 +58,7 @@ jobs:
 
       - name: Precompile (Linux/Android)
         if: matrix.os == 'ubuntu-latest'
-        run: dart run build_tool precompile-binaries -v --manifest-dir=../../../rust --repository=awais-amjed/rift
+        run: dart run build_tool precompile-binaries -v --manifest-dir=../../../rust --repository=awais-amjed/nightbarn
         working-directory: rust_builder/cargokit/build_tool
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}

@@ -16,7 +16,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-repo=${REPO:-awais-amjed/rift}
+repo=${REPO:-awais-amjed/nightbarn}
 tag=models
 
 # ONNX Runtime, Microsoft's own CPU build, for DPDFNet where Ceva's runtime

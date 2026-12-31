@@ -38,7 +38,7 @@ env:
   RUST_VERSION: 1.99.0
   # vpk must match the velopack crate in rust/Cargo.toml.
   VPK_VERSION: 1.2.161
-  REPO_URL: https://github.com/awais-amjed/rift
+  REPO_URL: https://github.com/awais-amjed/nightbarn
   # The Mac's Xcode, on the macos-15 image: 26.2 at least, which Firebase's
   # Swift package (13.2, Package.resolved) needs.
   MACOS_XCODE: '26.3'

@@ -48,7 +48,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-repo=awais-amjed/rift
+repo=awais-amjed/nightbarn
 # The feeds the workflow publishes; the Mac's (osx) is made here.
 channels=(win linux)
 
