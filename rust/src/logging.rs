@@ -321,13 +321,15 @@ pub(crate) fn civil(secs: u64) -> (i64, u32, u32, u32, u32, u32) {
 
 /// Parameter names whose value is never written: a LiveKit URL carries its
 /// access token, a Realtime URL its key, and an error can quote either.
-const SECRET_NAMES: [&str; 8] = [
+const SECRET_NAMES: [&str; 9] = [
     "access_token",
     "refresh_token",
     "apikey",
     "api_key",
     "token",
     "password",
+    // A TURN server's, in a signal message the SDK prints when one is slow.
+    "credential",
     "secret",
     "signature",
 ];
@@ -564,6 +566,10 @@ mod tests {
             "ws://h/realtime/v1/websocket?apikey=[redacted]&vsn=1.0.0"
         );
         assert_eq!(redact("password: hunter2"), "password: [redacted]");
+        assert_eq!(
+            redact(r#"IceServer { urls: ["turn:t"], username: "u", credential: "abc" }"#),
+            r#"IceServer { urls: ["turn:t"], username: "u", credential: "[redacted]" }"#
+        );
     }
 
     #[test]
