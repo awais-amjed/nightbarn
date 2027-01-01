@@ -171,8 +171,11 @@ fixed on Linux on Nov 24 2026 (`TESTING.md`).
   Everything in this file was measured on two. Stereo also depends on it: the
   patch that asks for a stereo share in stereo changes the answer to the
   server's offer, and over one connection the client makes the offer.
-- **FlexFEC**, repair packets sent beside video (`RoomOptions.enableFlexFec`).
-  It spends upload on every stream to survive lost packets.
+  This is the app's own connection: a share's, and the one a share is watched
+  on, are the Rust SDK's, and have been one connection all along.
+- **FlexFEC**, repair packets sent beside video (`RoomOptions.enableFlexFec`,
+  and `room_options` in `rust/src/sharing/room.rs`, where the Rust SDK turned
+  it on in 0.15). It spends upload on every stream to survive lost packets.
 
 Two more come only through `LiveKitClient.initialize`, which the app never
 calls: WARP, and no delay before playing. What it does take: ICE candidates are

@@ -117,10 +117,25 @@ fn take_runner_early_lines() {
 /// `info` and up, as `RUST_LOG` can change.
 #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 fn stderr_logger() -> env_logger::Logger {
-    env_logger::Builder::new()
-        .filter_level(log::LevelFilter::Info)
+    default_filters()
         .parse_env(env_logger::Env::default())
         .build()
+}
+
+/// WebRTC's own lines stay out. Since `livekit` 0.11 its warnings come as
+/// warnings, where they used to come as `debug`, and there are dozens to a
+/// share: candidates and ports, which a log sent with a bug report has no
+/// business holding, and a payload type collision on every share that means
+/// nothing (livekit/rust-sdks#1775). `RUST_LOG=libwebrtc=debug` shows them.
+/// The Rust crate of the same name keeps its own lines.
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+fn default_filters() -> env_logger::Builder {
+    let mut builder = env_logger::Builder::new();
+    builder
+        .filter_level(log::LevelFilter::Info)
+        .filter_module("libwebrtc", log::LevelFilter::Off)
+        .filter_module("libwebrtc::", log::LevelFilter::Info);
+    builder
 }
 
 /// Sends each record to stderr as before, and the same records to the file.
@@ -499,6 +514,21 @@ mod tests {
             "FFmpeg's library did not load from librift_ffenc.so: \
              librift_ffenc.so: cannot open shared object file"
         );
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+    #[test]
+    fn webrtcs_own_lines_stay_out_and_the_rest_is_kept() {
+        let logger = default_filters().build();
+        let kept = |target: &str, level: log::Level| {
+            let metadata = log::Metadata::builder().target(target).level(level).build();
+            log::Log::enabled(&logger, &metadata)
+        };
+        assert!(!kept("libwebrtc", log::Level::Error));
+        assert!(kept("libwebrtc::native::video_source", log::Level::Warn));
+        assert!(kept("livekit::rtc_engine", log::Level::Warn));
+        assert!(kept("rust_lib_rift::screenshare", log::Level::Info));
+        assert!(!kept("rust_lib_rift::screenshare", log::Level::Debug));
     }
 
     #[test]

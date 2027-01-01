@@ -785,7 +785,7 @@ dependencies = [
 [[package]]
 name = "device-info"
 version = "0.1.1"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "core-foundation",
  "jni",
@@ -2008,8 +2008,8 @@ dependencies = [
 
 [[package]]
 name = "libwebrtc"
-version = "0.4.0"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.5.2"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "cxx",
  "jni",
@@ -2052,8 +2052,8 @@ checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
 
 [[package]]
 name = "livekit"
-version = "0.10.1"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.15.0"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "bmrng",
  "bytes",
@@ -2080,8 +2080,8 @@ dependencies = [
 
 [[package]]
 name = "livekit-api"
-version = "0.10.1"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.12.3"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "http",
  "livekit-protocol",
@@ -2098,16 +2098,16 @@ dependencies = [
 
 [[package]]
 name = "livekit-common"
-version = "0.1.6"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.2.4"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "livekit-protocol",
 ]
 
 [[package]]
 name = "livekit-data-stream"
-version = "0.2.0"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.3.4"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "async-compression",
  "bmrng",
@@ -2129,8 +2129,8 @@ dependencies = [
 
 [[package]]
 name = "livekit-datatrack"
-version = "0.2.4"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.5.0"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "anyhow",
  "bytes",
@@ -2147,12 +2147,13 @@ dependencies = [
 
 [[package]]
 name = "livekit-net"
-version = "0.1.4"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.2.1"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "async-trait",
  "base64 0.21.7",
  "bytes",
+ "flate2",
  "futures-util",
  "http",
  "log",
@@ -2166,8 +2167,8 @@ dependencies = [
 
 [[package]]
 name = "livekit-protocol"
-version = "0.8.2"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.13.0"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "pbjson",
  "pbjson-types",
@@ -2177,16 +2178,16 @@ dependencies = [
 
 [[package]]
 name = "livekit-region"
-version = "0.1.1"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.1.2"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "livekit-rpc"
-version = "0.2.0"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.4.4"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "livekit-common",
  "livekit-data-stream",
@@ -2201,8 +2202,8 @@ dependencies = [
 
 [[package]]
 name = "livekit-signaling"
-version = "0.1.9"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.4.3"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "base64 0.21.7",
  "device-info",
@@ -2225,13 +2226,14 @@ dependencies = [
 
 [[package]]
 name = "livekit-token"
-version = "0.4.0"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.6.3"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "hmac",
  "jsonwebtoken",
  "livekit-protocol",
  "serde",
+ "serde_json",
  "sha2 0.10.9",
  "signature 2.2.0",
  "thiserror 2.0.21",
@@ -4019,6 +4021,7 @@ dependencies = [
  "bytes",
  "futures-core",
  "futures-sink",
+ "futures-util",
  "pin-project-lite",
  "tokio",
 ]
@@ -4519,8 +4522,8 @@ dependencies = [
 
 [[package]]
 name = "webrtc-sys"
-version = "0.3.53"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.4.2"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "cc",
  "cxx",
@@ -4533,8 +4536,8 @@ dependencies = [
 
 [[package]]
 name = "webrtc-sys-build"
-version = "0.3.21"
-source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a#1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a"
+version = "0.3.22"
+source = "git+https://github.com/awais-amjed/livekit-rust-sdks?rev=a50f83187bd051cd87afe612ca09fd997537bca5#a50f83187bd051cd87afe612ca09fd997537bca5"
 dependencies = [
  "anyhow",
  "fs2",

@@ -49,7 +49,7 @@ ed25519-dalek = "3"
 # running processes' executables and command lines on every desktop.
 steamlocate = "2.1"
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
-livekit = { version = "0.10.1", features = ["rustls-tls-native-roots"] }
+livekit = { version = "0.15.0", features = ["rustls-tls-native-roots"] }
 # Reading a stream: the portal session's Closed signal (src/screenshare/
 # portal.rs) and a watched share's pictures (src/watching). livekit and ashpd
 # build on it already, so nothing new ships.
@@ -143,7 +143,7 @@ windows-core = "0.62.2"
 # For the live test in src/screenshare/live_test.rs: minting tokens and
 # reading the viewer's frames. Desktop only for the same reason livekit is.
 [target.'cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))'.dev-dependencies]
-livekit-api = { version = "0.10.1", default-features = false, features = ["access-token"] }
+livekit-api = { version = "0.12.3", default-features = false, features = ["access-token"] }
 futures-util = "0.3"
 
 [lints.rust]
@@ -159,15 +159,11 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
 # received video can be read still encoded, for Nightbarn to decode on the GPU
 # (src/watching/decode); a room can ask its publishing connection to probe
 # its path (src/screenshare/first_probe.rs); an offer cut off by a room's
-# close is not logged as an error; a published video track offers RTX, so
-# padding goes on the resend stream (late padding froze H265 at viewers);
-# on the Mac, a decoded picture's Objective-C wrappers are drained, so its
-# IOSurface goes with it; and a closed room lets go of its remote participants,
-# so the runtime's threads end with the call (taken from livekit 0.11.0, test:
-# live_watch_leaves_nothing_running_after_the_call). RIFT.md on that branch
-# says why, and when each change can go. Every crate of LiveKit's this
+# close is not logged as an error; and on the Mac, the Objective-C wrappers
+# made for a picture are drained. RIFT.md on that branch says why, and when
+# each change can go. Every crate of LiveKit's this
 # library builds comes from the one commit, so they always match.
 [patch.crates-io]
-livekit = { git = "https://github.com/awais-amjed/livekit-rust-sdks", rev = "1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a" }
-livekit-api = { git = "https://github.com/awais-amjed/livekit-rust-sdks", rev = "1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a" }
-webrtc-sys = { git = "https://github.com/awais-amjed/livekit-rust-sdks", rev = "1e4bb0663f27f90378dc1aa6e1a16dbce2814c6a" }
+livekit = { git = "https://github.com/awais-amjed/livekit-rust-sdks", rev = "a50f83187bd051cd87afe612ca09fd997537bca5" }
+livekit-api = { git = "https://github.com/awais-amjed/livekit-rust-sdks", rev = "a50f83187bd051cd87afe612ca09fd997537bca5" }
+webrtc-sys = { git = "https://github.com/awais-amjed/livekit-rust-sdks", rev = "a50f83187bd051cd87afe612ca09fd997537bca5" }

@@ -143,7 +143,7 @@ fn wrong_key() -> Vec<u8> {
 }
 
 fn options(key: Option<Vec<u8>>) -> RoomOptions {
-    let mut options = RoomOptions::default();
+    let mut options = crate::sharing::room::room_options();
     if let Some(key) = key {
         let key_provider = KeyProvider::with_shared_key(KeyProviderOptions::default(), key.clone());
         key_provider.set_shared_key(key, KEY_INDEX);

@@ -47,6 +47,20 @@ pub(crate) async fn connect(
     Ok(room)
 }
 
+/// LiveKit's room options with what Nightbarn leaves off, for every room this
+/// library joins.
+///
+/// FlexFEC is on by default since `livekit` 0.15, and sends repair packets
+/// beside a share's own. The app's connection has it off as well (`CALLS.md`
+/// *What the SDK turns on and Nightbarn does not*).
+pub(crate) fn room_options() -> RoomOptions {
+    // `RoomOptions` is non-exhaustive upstream, so it is built and then set
+    // rather than written as a literal.
+    let mut room_options = RoomOptions::default();
+    room_options.flex_fec = false;
+    room_options
+}
+
 /// Room options that encrypt and decrypt with the call's key, in its slot.
 ///
 /// A watch connection (`crate::watching`) receives with these too: in shared
@@ -57,9 +71,7 @@ pub(crate) fn encrypted_options(e2ee_key: &[u8], e2ee_key_index: i32) -> RoomOpt
         KeyProvider::with_shared_key(KeyProviderOptions::default(), e2ee_key.to_vec());
     key_provider.set_shared_key(e2ee_key.to_vec(), e2ee_key_index);
 
-    // `RoomOptions` is non-exhaustive upstream, so it is built and then set
-    // rather than written as a literal.
-    let mut room_options = RoomOptions::default();
+    let mut room_options = room_options();
     room_options.encryption = Some(E2eeOptions {
         encryption_type: EncryptionType::Gcm,
         key_provider,

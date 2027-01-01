@@ -417,7 +417,7 @@ async fn start_watching(server: &Server, room_name: &str, key: Vec<u8>, index: i
     let (voice, _) = Room::connect(
         &server.url,
         &server.token(room_name, "watcher~laptop", false),
-        RoomOptions::default(),
+        crate::sharing::room::room_options(),
     )
     .await
     .expect("the voice connection joins");

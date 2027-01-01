@@ -115,7 +115,7 @@ pub(crate) async fn viewer_as(
 ) -> (Room, tokio::sync::mpsc::UnboundedReceiver<RoomEvent>) {
     let key_provider = KeyProvider::with_shared_key(KeyProviderOptions::default(), shared_key());
     key_provider.set_shared_key(shared_key(), KEY_INDEX);
-    let mut options = RoomOptions::default();
+    let mut options = crate::sharing::room::room_options();
     options.encryption = Some(E2eeOptions {
         encryption_type: EncryptionType::Gcm,
         key_provider,
