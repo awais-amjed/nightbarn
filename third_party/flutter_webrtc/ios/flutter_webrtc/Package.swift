@@ -18,8 +18,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "WebRTC",
-            url: "https://github.com/webrtc-sdk/Specs/releases/download/150.7871.04/WebRTC.xcframework.zip",
-            checksum: "9532fe3ce47507c304f37a4355b907be1e89967971d614a04603005a546249be"
+            url: "https://github.com/webrtc-sdk/Specs/releases/download/150.7871.10/WebRTC.xcframework.zip",
+            checksum: "932388d130d5ff97adcee4a03f217a66f5ed24826d498e41bf4f45875e3bd572"
         ),
         .target(
             name: "flutter_webrtc",

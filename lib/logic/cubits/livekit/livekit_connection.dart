@@ -371,6 +371,9 @@ mixin _LiveKitConnectionMixin on Cubit<LiveKitState>, _E2EEMixin {
         dynacast: true,
         defaultAudioCaptureOptions: _buildAudioCaptureOptions(),
         e2eeOptions: e2ee,
+        // Repair packets for video: on by default in the SDK, not tried here
+        // yet (CALLS.md, *What the SDK turns on and Nightbarn does not*).
+        enableFlexFec: false,
       ),
     );
     // Off from the start: the event comes too late to keep a held share's
@@ -401,6 +404,9 @@ mixin _LiveKitConnectionMixin on Cubit<LiveKitState>, _E2EEMixin {
       await room.connect(
         livekitUrl,
         livekitToken,
+        // One connection for both ways is the SDK's default since 2.16. Two
+        // is what everything here was measured on, and what stereo needs.
+        connectOptions: const ConnectOptions(singlePeerConnection: false),
         fastConnectOptions: FastConnectOptions(
           microphone: TrackOption(enabled: joinMicEnabled),
           camera: TrackOption(enabled: useCameraEnabled),

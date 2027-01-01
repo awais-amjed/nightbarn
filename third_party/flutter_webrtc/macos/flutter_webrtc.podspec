@@ -3,7 +3,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'flutter_webrtc'
-  s.version          = '1.6.3'
+  s.version          = '1.8.0'
   s.summary          = 'Flutter WebRTC plugin for macOS.'
   s.description      = <<-DESC
 A new flutter plugin project.
@@ -21,7 +21,10 @@ A new flutter plugin project.
   # links it. RIFT PATCH 7's own WebRTC.framework is Package.swift's only:
   # Rift builds with Swift Package Manager, so CocoaPods keeps webrtc-sdk's.
   s.frameworks = 'CoreAudio'
-  s.dependency 'WebRTC-SDK', '150.7871.04'
+  # CocoaPods trunk has been read-only since 2026-12-02, so 150.7871.09 is the
+  # last WebRTC-SDK release on it. Newer releases ship through Swift Package
+  # Manager only (see Package.swift).
+  s.dependency 'WebRTC-SDK', '150.7871.09'
   s.osx.deployment_target = '10.15'
   s.pod_target_xcconfig = {
     'USER_HEADER_SEARCH_PATHS' => '"${PODS_TARGET_SRCROOT}/flutter_webrtc/Sources/flutter_webrtc/include/flutter_webrtc"'

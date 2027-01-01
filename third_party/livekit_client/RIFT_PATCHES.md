@@ -1,6 +1,6 @@
 # livekit_client, kept here and patched
 
-LiveKit's Flutter SDK, `livekit_client` 2.13.2 as published on pub.dev (from
+LiveKit's Flutter SDK, `livekit_client` 2.16.0 as published on pub.dev (from
 [livekit/client-sdk-flutter](https://github.com/livekit/client-sdk-flutter),
 Apache-2.0 — see `LICENSE` and `NOTICE`). Kept is what an app builds with:
 `lib/`, the platform folders and `pubspec.yaml`; the example, tests and docs
@@ -18,7 +18,7 @@ its Opus decoder from the listener's own answer, though, and this SDK answers
 the server's offer unchanged, without `stereo=1`, so the track was decoded
 into one channel. LiveKit's JS SDK writes `stereo=1` into its answer for every
 section the offer marks (`ensureAudioNackAndStereo`); this SDK has no
-equivalent, up to 2.13.2.
+equivalent, up to 2.16.0.
 
 Measured Oct 12 2026 on the local stack, Linux: a sound share of a test signal
 with a tone in one ear, then the other. Before, the listener's answer had no
@@ -29,9 +29,12 @@ uncorrelated.
 ## The patch
 
 1. **The subscriber's answer gets `stereo=1` on Opus wherever the offer has
-   `sprop-stereo=1`** (`lib/src/support/stereo_answer.dart`, called from the
-   `SignalOfferEvent` handler in `lib/src/core/engine.dart`). A mono track's
-   section is left alone.
+   `sprop-stereo=1`** (`lib/src/support/stereo_answer.dart`, passed by the
+   `SignalOfferEvent` handler in `lib/src/core/engine.dart` to the transport's
+   `createAndSetAnswer`, after the SDK's own change for lost Opus packets). A
+   mono track's section is left alone. It answers a server's offer, so it does
+   nothing over a single peer connection, where the client offers: the app asks
+   for two (`ConnectOptions.singlePeerConnection`, `CALLS.md`).
 
 2. **A peer connection is disposed before it is closed** (`onDispose` in
    `lib/src/core/transport.dart`). The SDK closed, then disposed. On Windows
@@ -161,7 +164,7 @@ uncorrelated.
    That probe passed, but the real app still leaked: see patch 10.
 
 10. **Remote audio is off until it starts, and may start held**
-   (`pc.onTrack` in `lib/src/core/engine.dart`, `Room.audioHeldOnArrival` in
+   (`_handleOnTrack` in `lib/src/core/engine.dart`, `Room.audioHeldOnArrival` in
    `lib/src/core/room.dart`, `RemoteTrack.holdOnStart` in
    `lib/src/track/remote/remote.dart`, `addSubscribedMediaTrack` in
    `lib/src/participant/remote.dart`). WebRTC plays a remote track from the
@@ -342,7 +345,20 @@ uncorrelated.
    of it a moment later. And the SDK forgot every track before publishing the
    first, so a connection dropped again meanwhile lost them for good; what was
    not published is kept for the next restart, or stopped once the engine has
-   closed. `test/republish_after_restart_test.dart` covers it.
+   closed. Since 2.15 the SDK goes on past a track that fails and reports it
+   unpublished, which this does too, but only for one the server refused while
+   connected. A kept one also asks for the next reconnect to be a full one, as a
+   resume publishes nothing. `test/republish_after_restart_test.dart` covers it.
+
+21. **The Rust core is left out** (`livekit_ffi`, in `pubspec.yaml`;
+   `lib/src/data_stream/data_streams.dart`, `lib/src/ffi/ffi.dart`,
+   `ClientProtocolVersion.current`, `ClientCapability.advertised`). Since 2.14
+   the SDK brings a second native library on every platform but the web, for
+   data streams alone, and every `Room` starts it. Nightbarn sends no data
+   streams: a soundboard press and CS2's dead players are `publishData`, which
+   does not go through it. Every platform now takes the SDK's own Dart version,
+   as the web does, and says so to the others in the call, so a data stream sent
+   to it would come in the form it reads.
 
 ## When to remove it
 
@@ -353,6 +369,6 @@ unsubscribe without holding the track, patch 4 when a release can go back
 to letting visibility decide, patch 5 when a release keeps a disable
 through the server's bind, patch 6 when a release's web worker leaves no
 VP9 bytes in the clear, patch 7 when it passes H264 through the RBSP functions, patch 8 when a release subscribes
-whatever it holds, patch 9 when a release starts a track before announcing it, patch 10 when a release lets an app keep a remote track off from its arrival, patch 11 when Chrome stops playing a track that is off or a release handles it, patch 12 when a release stops a section as it unpublishes, patch 13 when a release goes on joining past a track it could not publish, patch 14 when a release stops capture groups without iterating the live map, patch 15 when a release keeps the processing beside a named web device, patch 16 when a release checks the publication before asking for a sender's frame cryptor, patch 17 when a release bounds the validate request, patch 18 when a release passes on a closed engine's disconnect, patch 19 when a release can be asked whether its signal connection still answers, patch 20 when a release leaves a stopped mic unpublished and keeps what a failed republish did not send. With all twenty gone, bump, delete this
+whatever it holds, patch 9 when a release starts a track before announcing it, patch 10 when a release lets an app keep a remote track off from its arrival, patch 11 when Chrome stops playing a track that is off or a release handles it, patch 12 when a release stops a section as it unpublishes, patch 13 when a release goes on joining past a track it could not publish, patch 14 when a release stops capture groups without iterating the live map, patch 15 when a release keeps the processing beside a named web device, patch 16 when a release checks the publication before asking for a sender's frame cryptor, patch 17 when a release bounds the validate request, patch 18 when a release passes on a closed engine's disconnect, patch 19 when a release can be asked whether its signal connection still answers, patch 20 when a release leaves a stopped mic unpublished and keeps what a failed republish did not send. patch 21 when the app needs data streams' second version. With all of them gone, bump, delete this
 folder and its `dependency_overrides` entry. Until then, a `livekit_client` upgrade needs this copy replaced with the
 new version and the changes put back.

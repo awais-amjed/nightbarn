@@ -387,10 +387,10 @@ packages:
     dependency: "direct main"
     description:
       name: dart_webrtc
-      sha256: "078e3c431500147e5cc52b3c6ea41ed538f30c7720cc2467d2186c9251e62716"
+      sha256: "834142def86af91976666e674705a655f5bbabe185a80bfd0446e65cc905096a"
       url: "https://pub.dev"
     source: hosted
-    version: "1.8.2"
+    version: "1.9.1"
   dbus:
     dependency: "direct main"
     description:
@@ -809,7 +809,7 @@ packages:
       path: "third_party/flutter_webrtc"
       relative: true
     source: path
-    version: "1.6.3"
+    version: "1.8.0"
   functions_client:
     dependency: transitive
     description:
@@ -1032,7 +1032,7 @@ packages:
       path: "third_party/livekit_client"
       relative: true
     source: path
-    version: "2.13.2"
+    version: "2.16.0"
   loading_animation_widget:
     dependency: "direct main"
     description:
@@ -1498,10 +1498,10 @@ packages:
     dependency: transitive
     description:
       name: sdp_transform
-      sha256: "73e412a5279a5c2de74001535208e20fff88f225c9a4571af0f7146202755e45"
+      sha256: "8bf8144bb612ff308896eb665a5045e2551038ebfbd3bc067969653dce7f1c90"
       url: "https://pub.dev"
     source: hosted
-    version: "0.3.2"
+    version: "0.4.0"
   shared_preferences:
     dependency: "direct main"
     description:
@@ -1871,10 +1871,10 @@ packages:
     dependency: transitive
     description:
       name: webrtc_interface
-      sha256: c6f100eac5057d9a817a60473126f9828c796d42884d498af4f339c97b21014f
+      sha256: f2ccdcb0a6f6cce9f202836dd5ddef3fc22b5e8506b25f92bb13c0a72bd16cc7
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.1"
+    version: "1.6.0"
   win32:
     dependency: "direct main"
     description:

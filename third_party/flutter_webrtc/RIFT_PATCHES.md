@@ -1,6 +1,6 @@
 # flutter_webrtc, kept here and patched
 
-The Flutter WebRTC plugin, `flutter_webrtc` 1.6.3, as published on pub.dev
+The Flutter WebRTC plugin, `flutter_webrtc` 1.8.0, as published on pub.dev
 (MIT — see `LICENSE`). The example, tests and upstream's docs are left out. The app uses this copy through `dependency_overrides` in its own
 `pubspec.yaml`, so `livekit_client` and `dart_webrtc` stay as they are.
 
@@ -161,6 +161,12 @@ processors, a missing include), and drops a compromised eMudhra root from the
 TURN/TLS roots, so the pin went (Nov 13 2026). It also moves Android to
 `io.github.webrtc-sdk:android` `150.7871.04`, whose `.01` had printed the keys
 to logcat; a phone's call the same day printed none.
+
+1.8.0 takes `m150.7871.10` on Linux, Windows and Android. **The Mac's framework
+(patch 7) is still built from 150.7871.04 and has to be built again from .10
+before the Mac app builds on this copy**: the plugin calls FlexFEC functions .04
+does not have. `.10` also turns on a post-quantum key exchange for a call's
+transport (X25519MLKEM768 in DTLS), which LiveKit's server takes from 1.14.
 
 ## Thread priorities
 

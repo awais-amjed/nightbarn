@@ -28,6 +28,38 @@ const SignalTarget$json = {
 final $typed_data.Uint8List signalTargetDescriptor =
     $convert.base64Decode('CgxTaWduYWxUYXJnZXQSDQoJUFVCTElTSEVSEAASDgoKU1VCU0NSSUJFUhAB');
 
+@$core.Deprecated('Use fECProtectionModeDescriptor instead')
+const FECProtectionMode$json = {
+  '1': 'FECProtectionMode',
+  '2': [
+    {'1': 'FEC_MODE_DISABLED', '2': 0},
+    {'1': 'FEC_MODE_ADAPTIVE', '2': 1},
+    {'1': 'FEC_MODE_FIXED', '2': 2},
+    {'1': 'FEC_MODE_MINIMUM', '2': 3},
+  ],
+};
+
+/// Descriptor for `FECProtectionMode`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List fECProtectionModeDescriptor =
+    $convert.base64Decode('ChFGRUNQcm90ZWN0aW9uTW9kZRIVChFGRUNfTU9ERV9ESVNBQkxFRBAAEhUKEUZFQ19NT0RFX0'
+        'FEQVBUSVZFEAESEgoORkVDX01PREVfRklYRUQQAhIUChBGRUNfTU9ERV9NSU5JTVVNEAM=');
+
+@$core.Deprecated('Use fECProtectionLevelDescriptor instead')
+const FECProtectionLevel$json = {
+  '1': 'FECProtectionLevel',
+  '2': [
+    {'1': 'FEC_LEVEL_UNSPECIFIED', '2': 0},
+    {'1': 'FEC_LEVEL_LOW', '2': 1},
+    {'1': 'FEC_LEVEL_MEDIUM', '2': 2},
+    {'1': 'FEC_LEVEL_HIGH', '2': 3},
+  ],
+};
+
+/// Descriptor for `FECProtectionLevel`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List fECProtectionLevelDescriptor =
+    $convert.base64Decode('ChJGRUNQcm90ZWN0aW9uTGV2ZWwSGQoVRkVDX0xFVkVMX1VOU1BFQ0lGSUVEEAASEQoNRkVDX0'
+        'xFVkVMX0xPVxABEhQKEEZFQ19MRVZFTF9NRURJVU0QAhISCg5GRUNfTEVWRUxfSElHSBAD');
+
 @$core.Deprecated('Use streamStateDescriptor instead')
 const StreamState$json = {
   '1': 'StreamState',
@@ -40,6 +72,22 @@ const StreamState$json = {
 /// Descriptor for `StreamState`. Decode as a `google.protobuf.EnumDescriptorProto`.
 final $typed_data.Uint8List streamStateDescriptor =
     $convert.base64Decode('CgtTdHJlYW1TdGF0ZRIKCgZBQ1RJVkUQABIKCgZQQVVTRUQQAQ==');
+
+@$core.Deprecated('Use negotiatedDataChannelIDDescriptor instead')
+const NegotiatedDataChannelID$json = {
+  '1': 'NegotiatedDataChannelID',
+  '2': [
+    {'1': 'NDCI_INVALID', '2': 0},
+    {'1': 'NDCI_RELIABLE', '2': 100},
+    {'1': 'NDCI_LOSSY', '2': 101},
+    {'1': 'NDCI_DATA_TRACK', '2': 102},
+  ],
+};
+
+/// Descriptor for `NegotiatedDataChannelID`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List negotiatedDataChannelIDDescriptor =
+    $convert.base64Decode('ChdOZWdvdGlhdGVkRGF0YUNoYW5uZWxJRBIQCgxORENJX0lOVkFMSUQQABIRCg1ORENJX1JFTE'
+        'lBQkxFEGQSDgoKTkRDSV9MT1NTWRBlEhMKD05EQ0lfREFUQV9UUkFDSxBm');
 
 @$core.Deprecated('Use candidateProtocolDescriptor instead')
 const CandidateProtocol$json = {
@@ -265,7 +313,7 @@ const SignalResponse$json = {
       '9': 0,
       '10': 'subscriptionPermissionUpdate'
     },
-    {'1': 'refresh_token', '3': 16, '4': 1, '5': 9, '9': 0, '10': 'refreshToken'},
+    {'1': 'refresh_token', '3': 16, '4': 1, '5': 9, '8': {}, '9': 0, '10': 'refreshToken'},
     {
       '1': 'track_unpublished',
       '3': 17,
@@ -352,6 +400,15 @@ const SignalResponse$json = {
       '10': 'dataTrackSubscriberHandles'
     },
     {
+      '1': 'data_track_demand_update',
+      '3': 32,
+      '4': 1,
+      '5': 11,
+      '6': '.livekit.DataTrackDemandUpdate',
+      '9': 0,
+      '10': 'dataTrackDemandUpdate'
+    },
+    {
       '1': 'store_data_blob_response',
       '3': 30,
       '4': 1,
@@ -394,29 +451,31 @@ final $typed_data.Uint8List signalResponseDescriptor =
         'ZWtpdC5TdWJzY3JpYmVkUXVhbGl0eVVwZGF0ZUgAUhdzdWJzY3JpYmVkUXVhbGl0eVVwZGF0ZR'
         'JtCh5zdWJzY3JpcHRpb25fcGVybWlzc2lvbl91cGRhdGUYDyABKAsyJS5saXZla2l0LlN1YnNj'
         'cmlwdGlvblBlcm1pc3Npb25VcGRhdGVIAFIcc3Vic2NyaXB0aW9uUGVybWlzc2lvblVwZGF0ZR'
-        'IlCg1yZWZyZXNoX3Rva2VuGBAgASgJSABSDHJlZnJlc2hUb2tlbhJQChF0cmFja191bnB1Ymxp'
-        'c2hlZBgRIAEoCzIhLmxpdmVraXQuVHJhY2tVbnB1Ymxpc2hlZFJlc3BvbnNlSABSEHRyYWNrVW'
-        '5wdWJsaXNoZWQSFAoEcG9uZxgSIAEoA0gAUgRwb25nEjoKCXJlY29ubmVjdBgTIAEoCzIaLmxp'
-        'dmVraXQuUmVjb25uZWN0UmVzcG9uc2VIAFIJcmVjb25uZWN0EiwKCXBvbmdfcmVzcBgUIAEoCz'
-        'INLmxpdmVraXQuUG9uZ0gAUghwb25nUmVzcBJUChVzdWJzY3JpcHRpb25fcmVzcG9uc2UYFSAB'
-        'KAsyHS5saXZla2l0LlN1YnNjcmlwdGlvblJlc3BvbnNlSABSFHN1YnNjcmlwdGlvblJlc3Bvbn'
-        'NlEkUKEHJlcXVlc3RfcmVzcG9uc2UYFiABKAsyGC5saXZla2l0LlJlcXVlc3RSZXNwb25zZUgA'
-        'Ug9yZXF1ZXN0UmVzcG9uc2USRQoQdHJhY2tfc3Vic2NyaWJlZBgXIAEoCzIYLmxpdmVraXQuVH'
-        'JhY2tTdWJzY3JpYmVkSABSD3RyYWNrU3Vic2NyaWJlZBI7Cgpyb29tX21vdmVkGBggASgLMhou'
-        'bGl2ZWtpdC5Sb29tTW92ZWRSZXNwb25zZUgAUglyb29tTW92ZWQSYQoabWVkaWFfc2VjdGlvbn'
-        'NfcmVxdWlyZW1lbnQYGSABKAsyIS5saXZla2l0Lk1lZGlhU2VjdGlvbnNSZXF1aXJlbWVudEgA'
-        'UhhtZWRpYVNlY3Rpb25zUmVxdWlyZW1lbnQSaAodc3Vic2NyaWJlZF9hdWRpb19jb2RlY191cG'
-        'RhdGUYGiABKAsyIy5saXZla2l0LlN1YnNjcmliZWRBdWRpb0NvZGVjVXBkYXRlSABSGnN1YnNj'
-        'cmliZWRBdWRpb0NvZGVjVXBkYXRlEmIKG3B1Ymxpc2hfZGF0YV90cmFja19yZXNwb25zZRgbIA'
-        'EoCzIhLmxpdmVraXQuUHVibGlzaERhdGFUcmFja1Jlc3BvbnNlSABSGHB1Ymxpc2hEYXRhVHJh'
-        'Y2tSZXNwb25zZRJoCh11bnB1Ymxpc2hfZGF0YV90cmFja19yZXNwb25zZRgcIAEoCzIjLmxpdm'
-        'VraXQuVW5wdWJsaXNoRGF0YVRyYWNrUmVzcG9uc2VIAFIadW5wdWJsaXNoRGF0YVRyYWNrUmVz'
-        'cG9uc2USaAodZGF0YV90cmFja19zdWJzY3JpYmVyX2hhbmRsZXMYHSABKAsyIy5saXZla2l0Lk'
-        'RhdGFUcmFja1N1YnNjcmliZXJIYW5kbGVzSABSGmRhdGFUcmFja1N1YnNjcmliZXJIYW5kbGVz'
-        'ElkKGHN0b3JlX2RhdGFfYmxvYl9yZXNwb25zZRgeIAEoCzIeLmxpdmVraXQuU3RvcmVEYXRhQm'
-        'xvYlJlc3BvbnNlSABSFXN0b3JlRGF0YUJsb2JSZXNwb25zZRJTChZnZXRfZGF0YV9ibG9iX3Jl'
-        'c3BvbnNlGB8gASgLMhwubGl2ZWtpdC5HZXREYXRhQmxvYlJlc3BvbnNlSABSE2dldERhdGFCbG'
-        '9iUmVzcG9uc2VCCQoHbWVzc2FnZQ==');
+        'IqCg1yZWZyZXNoX3Rva2VuGBAgASgJQgPAUAJIAFIMcmVmcmVzaFRva2VuElAKEXRyYWNrX3Vu'
+        'cHVibGlzaGVkGBEgASgLMiEubGl2ZWtpdC5UcmFja1VucHVibGlzaGVkUmVzcG9uc2VIAFIQdH'
+        'JhY2tVbnB1Ymxpc2hlZBIUCgRwb25nGBIgASgDSABSBHBvbmcSOgoJcmVjb25uZWN0GBMgASgL'
+        'MhoubGl2ZWtpdC5SZWNvbm5lY3RSZXNwb25zZUgAUglyZWNvbm5lY3QSLAoJcG9uZ19yZXNwGB'
+        'QgASgLMg0ubGl2ZWtpdC5Qb25nSABSCHBvbmdSZXNwElQKFXN1YnNjcmlwdGlvbl9yZXNwb25z'
+        'ZRgVIAEoCzIdLmxpdmVraXQuU3Vic2NyaXB0aW9uUmVzcG9uc2VIAFIUc3Vic2NyaXB0aW9uUm'
+        'VzcG9uc2USRQoQcmVxdWVzdF9yZXNwb25zZRgWIAEoCzIYLmxpdmVraXQuUmVxdWVzdFJlc3Bv'
+        'bnNlSABSD3JlcXVlc3RSZXNwb25zZRJFChB0cmFja19zdWJzY3JpYmVkGBcgASgLMhgubGl2ZW'
+        'tpdC5UcmFja1N1YnNjcmliZWRIAFIPdHJhY2tTdWJzY3JpYmVkEjsKCnJvb21fbW92ZWQYGCAB'
+        'KAsyGi5saXZla2l0LlJvb21Nb3ZlZFJlc3BvbnNlSABSCXJvb21Nb3ZlZBJhChptZWRpYV9zZW'
+        'N0aW9uc19yZXF1aXJlbWVudBgZIAEoCzIhLmxpdmVraXQuTWVkaWFTZWN0aW9uc1JlcXVpcmVt'
+        'ZW50SABSGG1lZGlhU2VjdGlvbnNSZXF1aXJlbWVudBJoCh1zdWJzY3JpYmVkX2F1ZGlvX2NvZG'
+        'VjX3VwZGF0ZRgaIAEoCzIjLmxpdmVraXQuU3Vic2NyaWJlZEF1ZGlvQ29kZWNVcGRhdGVIAFIa'
+        'c3Vic2NyaWJlZEF1ZGlvQ29kZWNVcGRhdGUSYgobcHVibGlzaF9kYXRhX3RyYWNrX3Jlc3Bvbn'
+        'NlGBsgASgLMiEubGl2ZWtpdC5QdWJsaXNoRGF0YVRyYWNrUmVzcG9uc2VIAFIYcHVibGlzaERh'
+        'dGFUcmFja1Jlc3BvbnNlEmgKHXVucHVibGlzaF9kYXRhX3RyYWNrX3Jlc3BvbnNlGBwgASgLMi'
+        'MubGl2ZWtpdC5VbnB1Ymxpc2hEYXRhVHJhY2tSZXNwb25zZUgAUhp1bnB1Ymxpc2hEYXRhVHJh'
+        'Y2tSZXNwb25zZRJoCh1kYXRhX3RyYWNrX3N1YnNjcmliZXJfaGFuZGxlcxgdIAEoCzIjLmxpdm'
+        'VraXQuRGF0YVRyYWNrU3Vic2NyaWJlckhhbmRsZXNIAFIaZGF0YVRyYWNrU3Vic2NyaWJlckhh'
+        'bmRsZXMSWQoYZGF0YV90cmFja19kZW1hbmRfdXBkYXRlGCAgASgLMh4ubGl2ZWtpdC5EYXRhVH'
+        'JhY2tEZW1hbmRVcGRhdGVIAFIVZGF0YVRyYWNrRGVtYW5kVXBkYXRlElkKGHN0b3JlX2RhdGFf'
+        'YmxvYl9yZXNwb25zZRgeIAEoCzIeLmxpdmVraXQuU3RvcmVEYXRhQmxvYlJlc3BvbnNlSABSFX'
+        'N0b3JlRGF0YUJsb2JSZXNwb25zZRJTChZnZXRfZGF0YV9ibG9iX3Jlc3BvbnNlGB8gASgLMhwu'
+        'bGl2ZWtpdC5HZXREYXRhQmxvYlJlc3BvbnNlSABSE2dldERhdGFCbG9iUmVzcG9uc2VCCQoHbW'
+        'Vzc2FnZQ==');
 
 @$core.Deprecated('Use simulcastCodecDescriptor instead')
 const SimulcastCodec$json = {
@@ -631,6 +690,20 @@ final $typed_data.Uint8List dataTrackSubscriberHandlesDescriptor =
         'GwoJdHJhY2tfc2lkGAMgASgJUgh0cmFja1NpZBp1Cg9TdWJIYW5kbGVzRW50cnkSEAoDa2V5GA'
         'EgASgNUgNrZXkSTAoFdmFsdWUYAiABKAsyNi5saXZla2l0LkRhdGFUcmFja1N1YnNjcmliZXJI'
         'YW5kbGVzLlB1Ymxpc2hlZERhdGFUcmFja1IFdmFsdWU6AjgB');
+
+@$core.Deprecated('Use dataTrackDemandUpdateDescriptor instead')
+const DataTrackDemandUpdate$json = {
+  '1': 'DataTrackDemandUpdate',
+  '2': [
+    {'1': 'pub_handle', '3': 1, '4': 1, '5': 13, '10': 'pubHandle'},
+    {'1': 'has_subscribers', '3': 2, '4': 1, '5': 8, '10': 'hasSubscribers'},
+  ],
+};
+
+/// Descriptor for `DataTrackDemandUpdate`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List dataTrackDemandUpdateDescriptor =
+    $convert.base64Decode('ChVEYXRhVHJhY2tEZW1hbmRVcGRhdGUSHQoKcHViX2hhbmRsZRgBIAEoDVIJcHViSGFuZGxlEi'
+        'cKD2hhc19zdWJzY3JpYmVycxgCIAEoCFIOaGFzU3Vic2NyaWJlcnM=');
 
 @$core.Deprecated('Use trickleRequestDescriptor instead')
 const TrickleRequest$json = {
@@ -913,6 +986,21 @@ final $typed_data.Uint8List getDataBlobResponseDescriptor =
     $convert.base64Decode('ChNHZXREYXRhQmxvYlJlc3BvbnNlEisKCnJlcXVlc3RfaWQYASABKA1CDLpQCXJlcXVlc3RJRF'
         'IJcmVxdWVzdElkEiUKBGJsb2IYAiABKAsyES5saXZla2l0LkRhdGFCbG9iUgRibG9i');
 
+@$core.Deprecated('Use fECProtectionDescriptor instead')
+const FECProtection$json = {
+  '1': 'FECProtection',
+  '2': [
+    {'1': 'mode', '3': 1, '4': 1, '5': 14, '6': '.livekit.FECProtectionMode', '10': 'mode'},
+    {'1': 'level', '3': 2, '4': 1, '5': 14, '6': '.livekit.FECProtectionLevel', '10': 'level'},
+  ],
+};
+
+/// Descriptor for `FECProtection`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List fECProtectionDescriptor =
+    $convert.base64Decode('Cg1GRUNQcm90ZWN0aW9uEi4KBG1vZGUYASABKA4yGi5saXZla2l0LkZFQ1Byb3RlY3Rpb25Nb2'
+        'RlUgRtb2RlEjEKBWxldmVsGAIgASgOMhsubGl2ZWtpdC5GRUNQcm90ZWN0aW9uTGV2ZWxSBWxl'
+        'dmVs');
+
 @$core.Deprecated('Use updateTrackSettingsDescriptor instead')
 const UpdateTrackSettings$json = {
   '1': 'UpdateTrackSettings',
@@ -924,6 +1012,10 @@ const UpdateTrackSettings$json = {
     {'1': 'height', '3': 6, '4': 1, '5': 13, '10': 'height'},
     {'1': 'fps', '3': 7, '4': 1, '5': 13, '10': 'fps'},
     {'1': 'priority', '3': 8, '4': 1, '5': 13, '10': 'priority'},
+    {'1': 'fec', '3': 9, '4': 1, '5': 11, '6': '.livekit.FECProtection', '9': 0, '10': 'fec', '17': true},
+  ],
+  '8': [
+    {'1': '_fec'},
   ],
 };
 
@@ -932,7 +1024,8 @@ final $typed_data.Uint8List updateTrackSettingsDescriptor =
     $convert.base64Decode('ChNVcGRhdGVUcmFja1NldHRpbmdzEh0KCnRyYWNrX3NpZHMYASADKAlSCXRyYWNrU2lkcxIaCg'
         'hkaXNhYmxlZBgDIAEoCFIIZGlzYWJsZWQSLwoHcXVhbGl0eRgEIAEoDjIVLmxpdmVraXQuVmlk'
         'ZW9RdWFsaXR5UgdxdWFsaXR5EhQKBXdpZHRoGAUgASgNUgV3aWR0aBIWCgZoZWlnaHQYBiABKA'
-        '1SBmhlaWdodBIQCgNmcHMYByABKA1SA2ZwcxIaCghwcmlvcml0eRgIIAEoDVIIcHJpb3JpdHk=');
+        '1SBmhlaWdodBIQCgNmcHMYByABKA1SA2ZwcxIaCghwcmlvcml0eRgIIAEoDVIIcHJpb3JpdHkS'
+        'LQoDZmVjGAkgASgLMhYubGl2ZWtpdC5GRUNQcm90ZWN0aW9uSABSA2ZlY4gBAUIGCgRfZmVj');
 
 @$core.Deprecated('Use updateLocalAudioTrackDescriptor instead')
 const UpdateLocalAudioTrack$json = {
@@ -1275,7 +1368,7 @@ const RoomMovedResponse$json = {
   '1': 'RoomMovedResponse',
   '2': [
     {'1': 'room', '3': 1, '4': 1, '5': 11, '6': '.livekit.Room', '10': 'room'},
-    {'1': 'token', '3': 2, '4': 1, '5': 9, '10': 'token'},
+    {'1': 'token', '3': 2, '4': 1, '5': 9, '8': {}, '10': 'token'},
     {'1': 'participant', '3': 3, '4': 1, '5': 11, '6': '.livekit.ParticipantInfo', '10': 'participant'},
     {'1': 'other_participants', '3': 4, '4': 3, '5': 11, '6': '.livekit.ParticipantInfo', '10': 'otherParticipants'},
   ],
@@ -1284,9 +1377,9 @@ const RoomMovedResponse$json = {
 /// Descriptor for `RoomMovedResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List roomMovedResponseDescriptor =
     $convert.base64Decode('ChFSb29tTW92ZWRSZXNwb25zZRIhCgRyb29tGAEgASgLMg0ubGl2ZWtpdC5Sb29tUgRyb29tEh'
-        'QKBXRva2VuGAIgASgJUgV0b2tlbhI6CgtwYXJ0aWNpcGFudBgDIAEoCzIYLmxpdmVraXQuUGFy'
-        'dGljaXBhbnRJbmZvUgtwYXJ0aWNpcGFudBJHChJvdGhlcl9wYXJ0aWNpcGFudHMYBCADKAsyGC'
-        '5saXZla2l0LlBhcnRpY2lwYW50SW5mb1IRb3RoZXJQYXJ0aWNpcGFudHM=');
+        'kKBXRva2VuGAIgASgJQgPAUAJSBXRva2VuEjoKC3BhcnRpY2lwYW50GAMgASgLMhgubGl2ZWtp'
+        'dC5QYXJ0aWNpcGFudEluZm9SC3BhcnRpY2lwYW50EkcKEm90aGVyX3BhcnRpY2lwYW50cxgEIA'
+        'MoCzIYLmxpdmVraXQuUGFydGljaXBhbnRJbmZvUhFvdGhlclBhcnRpY2lwYW50cw==');
 
 @$core.Deprecated('Use syncStateDescriptor instead')
 const SyncState$json = {
@@ -1608,6 +1701,7 @@ const ConnectionSettings$json = {
     {'1': 'subscriber_allow_pause', '3': 3, '4': 1, '5': 8, '9': 0, '10': 'subscriberAllowPause', '17': true},
     {'1': 'disable_ice_lite', '3': 4, '4': 1, '5': 8, '10': 'disableIceLite'},
     {'1': 'auto_subscribe_data_track', '3': 5, '4': 1, '5': 8, '9': 1, '10': 'autoSubscribeDataTrack', '17': true},
+    {'1': 'candidate_protocol', '3': 6, '4': 1, '5': 14, '6': '.livekit.CandidateProtocol', '10': 'candidateProtocol'},
   ],
   '8': [
     {'1': '_subscriber_allow_pause'},
@@ -1621,8 +1715,10 @@ final $typed_data.Uint8List connectionSettingsDescriptor =
         'JpYmUSJwoPYWRhcHRpdmVfc3RyZWFtGAIgASgIUg5hZGFwdGl2ZVN0cmVhbRI5ChZzdWJzY3Jp'
         'YmVyX2FsbG93X3BhdXNlGAMgASgISABSFHN1YnNjcmliZXJBbGxvd1BhdXNliAEBEigKEGRpc2'
         'FibGVfaWNlX2xpdGUYBCABKAhSDmRpc2FibGVJY2VMaXRlEj4KGWF1dG9fc3Vic2NyaWJlX2Rh'
-        'dGFfdHJhY2sYBSABKAhIAVIWYXV0b1N1YnNjcmliZURhdGFUcmFja4gBAUIZChdfc3Vic2NyaW'
-        'Jlcl9hbGxvd19wYXVzZUIcChpfYXV0b19zdWJzY3JpYmVfZGF0YV90cmFjaw==');
+        'dGFfdHJhY2sYBSABKAhIAVIWYXV0b1N1YnNjcmliZURhdGFUcmFja4gBARJJChJjYW5kaWRhdG'
+        'VfcHJvdG9jb2wYBiABKA4yGi5saXZla2l0LkNhbmRpZGF0ZVByb3RvY29sUhFjYW5kaWRhdGVQ'
+        'cm90b2NvbEIZChdfc3Vic2NyaWJlcl9hbGxvd19wYXVzZUIcChpfYXV0b19zdWJzY3JpYmVfZG'
+        'F0YV90cmFjaw==');
 
 @$core.Deprecated('Use joinRequestDescriptor instead')
 const JoinRequest$json = {
@@ -1653,6 +1749,7 @@ const JoinRequest$json = {
     {'1': 'reconnect_reason', '3': 8, '4': 1, '5': 14, '6': '.livekit.ReconnectReason', '10': 'reconnectReason'},
     {'1': 'participant_sid', '3': 9, '4': 1, '5': 9, '10': 'participantSid'},
     {'1': 'sync_state', '3': 10, '4': 1, '5': 11, '6': '.livekit.SyncState', '10': 'syncState'},
+    {'1': 'last_pong_timestamp', '3': 11, '4': 1, '5': 3, '10': 'lastPongTimestamp'},
   ],
   '3': [JoinRequest_ParticipantAttributesEntry$json],
 };
@@ -1681,8 +1778,9 @@ final $typed_data.Uint8List joinRequestDescriptor =
         'lyZWNvbm5lY3QYByABKAhSCXJlY29ubmVjdBJDChByZWNvbm5lY3RfcmVhc29uGAggASgOMhgu'
         'bGl2ZWtpdC5SZWNvbm5lY3RSZWFzb25SD3JlY29ubmVjdFJlYXNvbhInCg9wYXJ0aWNpcGFudF'
         '9zaWQYCSABKAlSDnBhcnRpY2lwYW50U2lkEjEKCnN5bmNfc3RhdGUYCiABKAsyEi5saXZla2l0'
-        'LlN5bmNTdGF0ZVIJc3luY1N0YXRlGkgKGlBhcnRpY2lwYW50QXR0cmlidXRlc0VudHJ5EhAKA2'
-        'tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGAIgASgJUgV2YWx1ZToCOAE=');
+        'LlN5bmNTdGF0ZVIJc3luY1N0YXRlEi4KE2xhc3RfcG9uZ190aW1lc3RhbXAYCyABKANSEWxhc3'
+        'RQb25nVGltZXN0YW1wGkgKGlBhcnRpY2lwYW50QXR0cmlidXRlc0VudHJ5EhAKA2tleRgBIAEo'
+        'CVIDa2V5EhQKBXZhbHVlGAIgASgJUgV2YWx1ZToCOAE=');
 
 @$core.Deprecated('Use wrappedJoinRequestDescriptor instead')
 const WrappedJoinRequest$json = {

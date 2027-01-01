@@ -57,10 +57,16 @@ class _Engine extends Engine {
 
   final published = <({String cid, bool muted})>[];
   bool drops = false;
+  final refused = <String>{};
+
+  @override
+  ConnectionState get connectionState =>
+      drops ? ConnectionState.reconnecting : ConnectionState.connected;
 
   @override
   Future<models.TrackInfo> addTrack(rtc.AddTrackRequest req) async {
     if (drops) throw StateError('dropped');
+    if (refused.contains(req.cid)) throw StateError('refused');
     published.add((cid: req.cid, muted: req.muted));
     return models.TrackInfo(
       sid: 'TR_${req.cid}_${published.length}',
@@ -147,7 +153,9 @@ void main() {
     test('the next restart publishes it', () async {
       final track = await publish();
       engine.drops = true;
-      await expectLater(me.rePublishAllTracks(), throwsStateError);
+      await me.rePublishAllTracks();
+      // A resume publishes nothing, so the next reconnect has to be a full one.
+      expect(engine.fullReconnectOnNext, isTrue);
       engine.drops = false;
       await me.rePublishAllTracks();
       expect(engine.published, [(cid: 'mic', muted: false)]);
@@ -158,7 +166,7 @@ void main() {
     test('a mute in between still closes the mic', () async {
       final track = await publish();
       engine.drops = true;
-      await expectLater(me.rePublishAllTracks(), throwsStateError);
+      await me.rePublishAllTracks();
       await me.setMicrophoneEnabled(false);
       expect(track.isActive, isFalse);
     });
@@ -167,8 +175,24 @@ void main() {
       final track = await publish();
       engine.drops = true;
       await engine.dispose();
-      await expectLater(me.rePublishAllTracks(), throwsStateError);
+      await me.rePublishAllTracks();
       expect(track.isActive, isFalse);
     });
+  });
+
+  test('one the server refuses is said to be gone, and the next published', () async {
+    await publish();
+    await me.publishAudioTrack(_Mic('second'));
+    engine.published.clear();
+    engine.refused.add('mic');
+    final gone = <String>[];
+    me.createListener().on<LocalTrackUnpublishedEvent>(
+      (e) => gone.add('${e.publication.track?.mediaStreamTrack.id}'),
+    );
+    await me.rePublishAllTracks();
+    await pumpEventQueue();
+    expect(engine.published, [(cid: 'second', muted: false)]);
+    expect(gone, ['mic']);
+    expect(engine.fullReconnectOnNext, isFalse);
   });
 }

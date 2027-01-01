@@ -162,6 +162,24 @@ is no longer listed, and flutter_webrtc refuses a frame cryptor for a sender
 or receiver with no track (each copy's `RIFT_PATCHES.md`). Reproduced and
 fixed on Linux on Nov 24 2026 (`TESTING.md`).
 
+## What the SDK turns on and Nightbarn does not — [January 2027]
+
+`livekit_client` 2.16 changed two defaults that the app sets back
+(`_joinRoom`), until each has been tried by itself:
+
+- **One peer connection for both ways** (`ConnectOptions.singlePeerConnection`).
+  Everything in this file was measured on two. Stereo also depends on it: the
+  patch that asks for a stereo share in stereo changes the answer to the
+  server's offer, and over one connection the client makes the offer.
+- **FlexFEC**, repair packets sent beside video (`RoomOptions.enableFlexFec`).
+  It spends upload on every stream to survive lost packets.
+
+Two more come only through `LiveKitClient.initialize`, which the app never
+calls: WARP, and no delay before playing. What it does take: ICE candidates are
+gathered for as long as the call lasts, so a move from Wi-Fi to mobile data
+finds its new path without a restart, and lost Opus packets are sent again in
+encrypted calls too.
+
 ## A call that loses its connection — [Implemented December 2026]
 
 LiveKit reconnects a call by itself, first by resuming the session and then
