@@ -55,6 +55,26 @@ void _muteWhileOff(String id, web.HTMLAudioElement audio, web.MediaStreamTrack t
   });
 }
 
+// RIFT PATCH: see [setVolume] and third_party/livekit_client/RIFT_PATCHES.md.
+const _volumeKey = 'riftVolume';
+
+/// A browser plays a call through an audio element, so that is where its volume
+/// is. `Helper.setVolume` asks the track for a `volume` constraint instead,
+/// which browsers accept and ignore. Kept on the track as well: an element is
+/// made each time the track starts, and a track goes on to the next person
+/// whose voice uses its receiver, as a native one's volume does.
+Future<void> setVolume(String id, rtc.MediaStreamTrack track, double volume) async {
+  if (track is! MediaStreamTrackWeb) return;
+  track.jsTrack.setProperty(_volumeKey.toJS, volume.clamp(0.0, 1.0).toJS);
+  final el = web.document.getElementById(audioPrefix + id);
+  if (el != null && el.instanceOfString('HTMLAudioElement')) {
+    (el as web.HTMLAudioElement).volume = _volumeOf(track.jsTrack);
+  }
+}
+
+double _volumeOf(web.MediaStreamTrack track) =>
+    track.getProperty<JSNumber?>(_volumeKey.toJS)?.toDartDouble ?? 1.0;
+
 Future<dynamic> startAudio(String id, rtc.MediaStreamTrack track) async {
   if (track is! MediaStreamTrackWeb) {
     return;
@@ -74,6 +94,7 @@ Future<dynamic> startAudio(String id, rtc.MediaStreamTrack track) async {
   }
   final audio = audioElement as web.HTMLAudioElement;
   _muteWhileOff(id, audio, track.jsTrack);
+  audio.volume = _volumeOf(track.jsTrack);
   final audioStream = web.MediaStream();
   audioStream.addTrack(track.jsTrack);
   audioElement.srcObject = audioStream;

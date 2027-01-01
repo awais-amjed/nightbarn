@@ -71,6 +71,11 @@ class RemoteAudioTrack extends RemoteTrack with AudioTrack, RemoteAudioManagemen
     return didStop;
   }
 
+  // RIFT PATCH: see third_party/livekit_client/RIFT_PATCHES.md.
+  /// How loud this plays here: 1 as it was sent, and no more than that in a
+  /// browser.
+  Future<void> setVolume(double volume) => audio.setVolume(getCid(), mediaStreamTrack, volume);
+
   void setSinkId(String deviceId) {
     audio.setSinkId(getCid(), deviceId);
     _deviceId = deviceId;

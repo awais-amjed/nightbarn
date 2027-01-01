@@ -1019,7 +1019,7 @@ class LiveKitCubit extends Cubit<LiveKitState>
         );
         _applyAudioSetting(
           room,
-          track.mediaStreamTrack,
+          track,
           setting,
           app.outputVolume,
           dead: _deadFactor(participant, pub),

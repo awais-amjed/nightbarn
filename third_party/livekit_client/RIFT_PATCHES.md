@@ -413,6 +413,17 @@ uncorrelated.
    `test/livekit_local_encryption_test.dart` covers it. The Rust side's is item
    22 in the fork's `RIFT.md`.
 
+25. **A remote voice has a volume in the browser**
+   (`RemoteAudioTrack.setVolume`, and `setVolume` in
+   `lib/src/track/web/_audio_html.dart`). `Helper.setVolume` asks a web track
+   for a `volume` constraint, which browsers accept and ignore, so turning a
+   person or the whole call down did nothing there and only a mute worked. The
+   volume goes on the audio element that plays the track, and is kept on the
+   track too, as the SDK makes a new element each time one starts. Elsewhere
+   the method is `Helper.setVolume`. An element stops at 1. Safari on an iPhone
+   or iPad keeps an element's volume at 1 whatever it is given, so there it
+   still does nothing. Driven in Chrome, Jan 2 2027 (`TESTING.md`).
+
 ## When to remove it
 
 Patch 1 goes when a `livekit_client` release answers a stereo track with
@@ -422,6 +433,6 @@ unsubscribe without holding the track, patch 4 when a release can go back
 to letting visibility decide, patch 5 when a release keeps a disable
 through the server's bind, patch 6 when a release's web worker leaves no
 VP9 bytes in the clear, patch 7 when it passes H264 through the RBSP functions, patch 8 when a release subscribes
-whatever it holds, patch 9 when a release starts a track before announcing it, patch 10 when a release lets an app keep a remote track off from its arrival, patch 11 when Chrome stops playing a track that is off or a release handles it, patch 12 when a release stops a section as it unpublishes, patch 13 when a release goes on joining past a track it could not publish, patch 14 when a release stops capture groups without iterating the live map, patch 15 when a release keeps the processing beside a named web device, patch 16 when a release checks the publication before asking for a sender's frame cryptor, patch 17 when a release bounds the validate request, patch 18 when a release passes on a closed engine's disconnect, patch 19 when a release can be asked whether its signal connection still answers, patch 20 when a release leaves a stopped mic unpublished and keeps what a failed republish did not send. Patch 21 goes when the app needs data streams' second version, and patches 22 and 23 with the next release, which has both. With all of them gone, bump, delete this
+whatever it holds, patch 9 when a release starts a track before announcing it, patch 10 when a release lets an app keep a remote track off from its arrival, patch 11 when Chrome stops playing a track that is off or a release handles it, patch 12 when a release stops a section as it unpublishes, patch 13 when a release goes on joining past a track it could not publish, patch 14 when a release stops capture groups without iterating the live map, patch 15 when a release keeps the processing beside a named web device, patch 16 when a release checks the publication before asking for a sender's frame cryptor, patch 17 when a release bounds the validate request, patch 18 when a release passes on a closed engine's disconnect, patch 19 when a release can be asked whether its signal connection still answers, patch 20 when a release leaves a stopped mic unpublished and keeps what a failed republish did not send. Patch 21 goes when the app needs data streams' second version, and patches 22 and 23 with the next release, which has both, and patch 25 when a release can set a remote track's volume in a browser. With all of them gone, bump, delete this
 folder and its `dependency_overrides` entry. Until then, a `livekit_client` upgrade needs this copy replaced with the
 new version and the changes put back.

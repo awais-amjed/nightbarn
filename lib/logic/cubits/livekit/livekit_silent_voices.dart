@@ -165,8 +165,8 @@ mixin _SilentVoicesMixin on Cubit<LiveKitState> {
     final track = pub.track;
     final receiver = track?.receiver;
     if (track == null || receiver == null) return null;
-    if (_silenceForTest) {
-      await rtc.Helper.setVolume(0, track.mediaStreamTrack);
+    if (_silenceForTest && track is RemoteAudioTrack) {
+      await track.setVolume(0);
     }
     final List<rtc.StatsReport> reports;
     try {

@@ -52,7 +52,7 @@ mixin _ParticipantMixin on Cubit<LiveKitState> {
   /// Only those heard: a setting would turn a held one on, an unwatched
   /// stream or one whose owner has left. It is put on when it comes back
   /// ([_syncAudioReception]).
-  Iterable<({rtc.MediaStreamTrack track, double dead})> _audioTracksFor(
+  Iterable<({RemoteAudioTrack track, double dead})> _audioTracksFor(
     String key,
   ) sync* {
     final room = state.room;
@@ -68,10 +68,7 @@ mixin _ParticipantMixin on Cubit<LiveKitState> {
           localIdentity: room.localParticipant?.identity,
         );
         if (trackKey == key) {
-          yield (
-            track: track.mediaStreamTrack,
-            dead: _deadFactor(participant, pub),
-          );
+          yield (track: track, dead: _deadFactor(participant, pub));
         }
       }
     }

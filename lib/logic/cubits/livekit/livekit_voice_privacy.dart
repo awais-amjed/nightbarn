@@ -161,16 +161,17 @@ mixin _VoicePrivacyMixin on Cubit<LiveKitState> {
 /// like a mute of yours, and anything else scales your own volume.
 void _applyAudioSetting(
   Room room,
-  rtc.MediaStreamTrack track,
+  RemoteAudioTrack track,
   ParticipantSetting setting,
   double output, {
   double dead = 1.0,
 }) {
-  track.enabled = !setting.muted && dead > 0;
+  final media = track.mediaStreamTrack;
+  media.enabled = !setting.muted && dead > 0;
   final volume = CallVolume.of(setting, output) * dead;
-  if (!_volumes.change(room, track, track.id, volume)) return;
-  rtc.Helper.setVolume(volume, track).catchError((Object e) {
-    _volumes.failed(track);
+  if (!_volumes.change(room, media, media.id, volume)) return;
+  track.setVolume(volume).catchError((Object e) {
+    _volumes.failed(media);
     HelperMethods.printDebug('setVolume error: $e');
   });
 }

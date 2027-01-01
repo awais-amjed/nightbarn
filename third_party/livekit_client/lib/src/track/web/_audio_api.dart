@@ -26,6 +26,10 @@ Future<bool> startAllAudioElement() async {
   return true;
 }
 
+// RIFT PATCH: see the web's, and third_party/livekit_client/RIFT_PATCHES.md.
+Future<void> setVolume(String id, rtc.MediaStreamTrack track, double volume) =>
+    rtc.Helper.setVolume(volume, track);
+
 void setSinkId(String id, String deviceId) {
   // do nothing
 }
