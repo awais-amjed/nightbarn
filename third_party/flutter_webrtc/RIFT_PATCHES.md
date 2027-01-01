@@ -79,7 +79,7 @@ The Flutter WebRTC plugin, `flutter_webrtc` 1.8.0, as published on pub.dev
    runs every stream of its device, so a mute left the mic running and
    macOS's mic indicator on, and an output with a mic of its own did the same
    beside another mic. That is in WebRTC's C++, so the Mac's `WebRTC.framework`
-   is Rift's build of the very one webrtc-sdk publishes (150.7871.04: the same
+   is Rift's build of the very one webrtc-sdk publishes (150.7871.10: the same
    webrtc-sdk/webrtc commit and GN arguments, macOS arm64 only) with one
    patch to the module: each side has its own IOProc, even on one device, and
    each IOProc runs only its own side's streams
@@ -137,6 +137,13 @@ from `common/cpp`. Android and iOS take theirs from their own package managers,
 and the web uses the browser's, so patches 1, 4, 5 and 6 change Linux and Windows
 only, 2 and 3 Android only, and 7 and 8 the Mac only.
 
+9. **A transceiver's direction can be read on Windows and Linux**
+   (`rtpTransceiverGetDirection` in `common/cpp`; upstream
+   [#2321](https://github.com/flutter-webrtc/flutter-webrtc/pull/2321), merged
+   after 1.8.0). The desktop plugin had no such call. `livekit_client` 2.16 asks
+   it when it keeps FlexFEC out of what a call receives, so that did nothing on a
+   desktop and logged a failure on every negotiation (found Jan 1 2027).
+
 ## libwebrtc and call keys
 
 From m150, WebRTC prints its INFO lines to stderr in every build type unless
@@ -162,10 +169,10 @@ TURN/TLS roots, so the pin went (Nov 13 2026). It also moves Android to
 `io.github.webrtc-sdk:android` `150.7871.04`, whose `.01` had printed the keys
 to logcat; a phone's call the same day printed none.
 
-1.8.0 takes `m150.7871.10` on Linux, Windows and Android. **The Mac's framework
-(patch 7) is still built from 150.7871.04 and has to be built again from .10
-before the Mac app builds on this copy**: the plugin calls FlexFEC functions .04
-does not have. `.10` also turns on a post-quantum key exchange for a call's
+1.8.0 takes `m150.7871.10` on Linux, Windows and Android, and the Mac's framework
+(patch 7) was built again from it: the plugin calls FlexFEC functions `.04` does
+not have, so the two move together. A Linux release build's calls printed no key
+lines on `.10` (Jan 1 2027). `.10` also turns on a post-quantum key exchange for a call's
 transport (X25519MLKEM768 in DTLS), which LiveKit's server takes from 1.14.
 
 ## Thread priorities
@@ -194,6 +201,6 @@ before it builds a frame cryptor; patch 7 when webrtc-sdk's own build gives
 each side of the CoreAudio module its own IOProc (then the module choice
 stays, on webrtc-sdk's binary), or if Rift ever chooses Apple's voice
 processing on the Mac; patch 8 with the CoreAudio module, or when the module
-names devices by UID. With all eight gone, drop the
+names devices by UID; patch 9 with the next release. With all nine gone, drop the
 override and this folder. Whatever libwebrtc a new release brings, check a
 call's stderr for `raw_key` once more.

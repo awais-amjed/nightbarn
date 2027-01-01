@@ -360,6 +360,23 @@ uncorrelated.
    as the web does, and says so to the others in the call, so a data stream sent
    to it would come in the form it reads.
 
+22. **A resume no longer holds back the server's candidates** (`resumeConnection`
+   in `lib/src/core/engine.dart`; upstream
+   [#1384](https://github.com/livekit/client-sdk-flutter/pull/1384), merged after
+   2.16.0). With two peer connections, as Nightbarn has, a resume marked the
+   receiving one as restarting after it had waited for the sending one's offer.
+   When the server's own offer had come in during that wait, nothing was left to
+   clear the mark, so every later candidate was kept and never used: the resume
+   ran out of its 10 s and a full reconnect took over. 2.13.2 did the same.
+
+23. **The dependency descriptor keeps to a one-byte header id**
+   (`_unusedExtensionId` in `lib/src/core/transport.dart`; upstream
+   [#1386](https://github.com/livekit/client-sdk-flutter/pull/1386), merged after
+   2.16.0). 2.16 takes the id after the highest in use, and with a mic published
+   before a camera or a share that is 16, which needs the two-byte form; a viewer
+   then decoded keyframes only (their #1385). A free id from 1 to 14 is used
+   first. `test/livekit_dependency_descriptor_test.dart` covers it.
+
 ## When to remove it
 
 Patch 1 goes when a `livekit_client` release answers a stereo track with
@@ -369,6 +386,6 @@ unsubscribe without holding the track, patch 4 when a release can go back
 to letting visibility decide, patch 5 when a release keeps a disable
 through the server's bind, patch 6 when a release's web worker leaves no
 VP9 bytes in the clear, patch 7 when it passes H264 through the RBSP functions, patch 8 when a release subscribes
-whatever it holds, patch 9 when a release starts a track before announcing it, patch 10 when a release lets an app keep a remote track off from its arrival, patch 11 when Chrome stops playing a track that is off or a release handles it, patch 12 when a release stops a section as it unpublishes, patch 13 when a release goes on joining past a track it could not publish, patch 14 when a release stops capture groups without iterating the live map, patch 15 when a release keeps the processing beside a named web device, patch 16 when a release checks the publication before asking for a sender's frame cryptor, patch 17 when a release bounds the validate request, patch 18 when a release passes on a closed engine's disconnect, patch 19 when a release can be asked whether its signal connection still answers, patch 20 when a release leaves a stopped mic unpublished and keeps what a failed republish did not send. patch 21 when the app needs data streams' second version. With all of them gone, bump, delete this
+whatever it holds, patch 9 when a release starts a track before announcing it, patch 10 when a release lets an app keep a remote track off from its arrival, patch 11 when Chrome stops playing a track that is off or a release handles it, patch 12 when a release stops a section as it unpublishes, patch 13 when a release goes on joining past a track it could not publish, patch 14 when a release stops capture groups without iterating the live map, patch 15 when a release keeps the processing beside a named web device, patch 16 when a release checks the publication before asking for a sender's frame cryptor, patch 17 when a release bounds the validate request, patch 18 when a release passes on a closed engine's disconnect, patch 19 when a release can be asked whether its signal connection still answers, patch 20 when a release leaves a stopped mic unpublished and keeps what a failed republish did not send. Patch 21 goes when the app needs data streams' second version, and patches 22 and 23 with the next release, which has both. With all of them gone, bump, delete this
 folder and its `dependency_overrides` entry. Until then, a `livekit_client` upgrade needs this copy replaced with the
 new version and the changes put back.
