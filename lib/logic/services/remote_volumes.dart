@@ -11,11 +11,11 @@
 /// was silent, with every packet of theirs arriving, until this listener
 /// joined again (report 99cbd137, Jan 1 2027).
 ///
-/// So a track is taken to play at 100% only when it is the first its call has
-/// had in that slot. Calls and tracks are held weakly, by identity.
+/// So a new track is taken to play at 100% only while its call has never set a
+/// volume in that slot. Calls and tracks are held weakly, by identity.
 class RemoteVolumes {
   final Expando<double> _set = Expando('volume set');
-  final Expando<Set<String>> _slots = Expando('slots used');
+  final Expando<Set<String>> _slots = Expando('slots set');
 
   /// What [track] was last set to; 100% where it was never set.
   double of(Object track) => _set[track] ?? 1.0;
@@ -26,16 +26,18 @@ class RemoteVolumes {
   bool change(Object call, Object track, String? slot, double volume) {
     final before = _set[track] ?? _startsAt(call, slot);
     _set[track] = volume;
-    return before != volume;
+    if (before == volume) return false;
+    if (slot != null) (_slots[call] ??= {}).add(slot);
+    return true;
   }
 
   /// Setting [track]'s volume failed: what it plays at is not known, so the
   /// next [change] sets it whatever it is.
   void failed(Object track) => _set[track] = null;
 
-  /// 100% in a slot not used before in this call, else unknown.
+  /// 100% in a slot this call never set a volume in, else unknown.
   double? _startsAt(Object call, String? slot) {
     if (slot == null) return null;
-    return (_slots[call] ??= {}).add(slot) ? 1.0 : null;
+    return (_slots[call]?.contains(slot) ?? false) ? null : 1.0;
   }
 }

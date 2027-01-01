@@ -154,8 +154,8 @@ mixin _VoicePrivacyMixin on Cubit<LiveKitState> {
 /// call runs on the main thread and waits on libwebrtc's audio thread, which
 /// on joining is opening the phone's call output (~300 ms on a Samsung); a
 /// new receiver already plays at 100%, and setting it again froze the
-/// Connecting screen for a third of a second. One used before in this [room]
-/// plays at whatever its last owner was given.
+/// Connecting screen for a third of a second. One whose volume was set before
+/// in this [room] plays at whatever its last owner was given.
 ///
 /// [dead] is CS2's part, a factor from `deadVolume` (#27): 0 holds the track
 /// like a mute of yours, and anything else scales your own volume.

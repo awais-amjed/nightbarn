@@ -44,4 +44,28 @@ void main() {
   test('a track without an id is always set the first time', () {
     expect(volumes.change(Object(), Object(), null, 1.0), isTrue);
   });
+
+  test('people who leave and come back at 100% cost a phone nothing', () {
+    final call = Object();
+    for (var visit = 0; visit < 6; visit++) {
+      expect(volumes.change(call, Object(), 'TR_a', 1.0), isFalse);
+    }
+  });
+
+  test('a full reconnect, with nobody turned down, sets no volume again', () {
+    final call = Object();
+    for (var connection = 0; connection < 2; connection++) {
+      for (var voice = 0; voice < 7; voice++) {
+        expect(volumes.change(call, Object(), 'TR_$voice', 1.0), isFalse);
+      }
+    }
+  });
+
+  test('a slot stays in doubt after the one put back to 100% leaves', () {
+    final call = Object(), muted = Object();
+    expect(volumes.change(call, muted, 'TR_a', 0), isTrue);
+    volumes.failed(muted);
+    expect(volumes.change(call, Object(), 'TR_a', 1.0), isTrue);
+    expect(volumes.change(call, Object(), 'TR_a', 1.0), isTrue);
+  });
 }

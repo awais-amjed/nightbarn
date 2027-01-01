@@ -734,8 +734,8 @@ So Nightbarn keeps its own calls out of that moment:
 
 - A remote track's volume is set only when it changes (`RemoteVolumes`).
   A new receiver already plays at 100%, and setting it again waited 361 ms.
-  One used before in the call does not: *One voice silent to one listener*,
-  below.
+  One whose volume was set before in the call may not: *One voice silent to
+  one listener*, below.
 - Cues play through Android's SoundPool (`PlayerMode.lowLatency`), which opens
   its output on its own thread. A MediaPlayer opened on the main thread waited
   350 ms. The pool itself is opened at startup (`openCuePoolOnAndroid`),
@@ -2613,9 +2613,10 @@ only joining again gave them new ones. Somebody turned down left their volume
 behind the same way, too quietly to notice as a fault. In the app since 2.2.0,
 before the December reports, which it fits but whose logs cannot show it.
 
-`RemoteVolumes` now takes a track to play at 100% only when it is the first
-its call has had in that slot. Reproduced and measured Jan 2 2027 on the local
-stack with three Linux clients (`TESTING.md`).
+`RemoteVolumes` now takes a new track to play at 100% only while its call has
+never set a volume in that slot, so a call where nobody is turned down still
+sets none, however often people come and go. Reproduced and measured Jan 2 2027
+on the local stack with three Linux clients (`TESTING.md`).
 
 The second mic track came from a full reconnect while muted. On Windows the mic
 is published afresh after the last remote voice leaves (`_CaptureReviveMixin`),
