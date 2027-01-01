@@ -25,12 +25,18 @@ The Flutter WebRTC plugin, `flutter_webrtc` 1.8.0, as published on pub.dev
    `SurfaceTextureHelper.forceFrame`, once a second, and gives the repeat a new
    time (`CALLS.md`, *A phone's share*).
 
-4. **`getStats` refuses a disposed connection** (`common/cpp/src/flutter_webrtc.cc`,
-   marked `RIFT PATCH`). Disposing closes the connection and leaves it in the
+4. **A disposed connection is answered as a missing one**
+   (`PeerConnectionForId` in `common/cpp/src/flutter_webrtc_base.cc`, and
+   `peerConnectionClose` in `flutter_webrtc.cc`, marked `RIFT PATCH`). Disposing closes the connection and leaves it in the
    map for a later close, and a track's stats read its receivers through a
    pointer the close emptied. So a stats poll landing as a call ended took the
    whole app down with a segfault (seen Nov 6, Linux, leaving a call). It now
    answers with the error a missing connection gets, which the pollers ignore.
+   It was `getStats` alone until Jan 1 2027. `livekit_client` 2.16 asks for
+   the transceivers, their directions and their codecs at every offer from the
+   server, so leaving a call in the middle of one could do the same. Every
+   call is refused now but the close itself (from reading; that crash was not
+   seen).
 
 5. **A new libwebrtc in `libwebrtc_version.ini` is downloaded**
    (`third_party/CMakeLists.txt`, marked `RIFT PATCH`). Upstream caches the zip

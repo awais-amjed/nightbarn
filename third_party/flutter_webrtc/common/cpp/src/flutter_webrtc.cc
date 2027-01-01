@@ -327,15 +327,6 @@ void FlutterWebRTC::HandleMethodCall(
       result->Error("getStatsFailed", "getStats() peerConnection is null");
       return;
     }
-    // RIFT PATCH: disposing closes the connection but leaves it in the map, and
-    // asking a closed one for its receivers reads through a null pointer. A
-    // poll landing as a call ends took the whole app down. Only dispose removes
-    // the observer, so its absence says the connection is gone.
-    if (peerconnection_observers_.find(peerConnectionId) ==
-        peerconnection_observers_.end()) {
-      result->Error("getStatsFailed", "getStats() peerConnection is closed");
-      return;
-    }
     GetStats(track_id, pc, std::move(result));
   } else if (method_call.method_name().compare("createDataChannel") == 0) {
     if (!method_call.arguments()) {
@@ -486,13 +477,16 @@ void FlutterWebRTC::HandleMethodCall(
     const EncodableMap params =
         GetValue<EncodableMap>(*method_call.arguments());
     const std::string peerConnectionId = findString(params, "peerConnectionId");
-    RTCPeerConnection* pc = PeerConnectionForId(peerConnectionId);
-    if (pc == nullptr) {
+    // RIFT PATCH: looked up here, as PeerConnectionForId answers null for a
+    // disposed one, and a close is what takes that out of the map.
+    auto it = peerconnections_.find(peerConnectionId);
+    if (it == peerconnections_.end()) {
       result->Error("peerConnectionCloseFailed",
                     "peerConnectionClose() peerConnection is null");
       return;
     }
-    RTCPeerConnectionClose(pc, peerConnectionId, std::move(result));
+    RTCPeerConnectionClose(it->second.get(), peerConnectionId,
+                           std::move(result));
   } else if (method_call.method_name().compare("peerConnectionDispose") == 0) {
     if (!method_call.arguments()) {
       result->Error("Bad Arguments", "Null constraints arguments received");

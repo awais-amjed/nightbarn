@@ -120,6 +120,14 @@ std::string FlutterWebRTCBase::GenerateUUID() {
 
 RTCPeerConnection* FlutterWebRTCBase::PeerConnectionForId(
     const std::string& id) {
+  // RIFT PATCH: disposing closes the connection but leaves it in the map for a
+  // later close, and a closed one asked for its senders, receivers or
+  // transceivers reads through a null pointer: a call landing as another call
+  // ended took the whole app down. Only dispose removes the observer, so its
+  // absence says the connection is gone.
+  if (peerconnection_observers_.find(id) == peerconnection_observers_.end())
+    return nullptr;
+
   auto it = peerconnections_.find(id);
 
   if (it != peerconnections_.end())
