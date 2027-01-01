@@ -154,7 +154,8 @@ class PhoneShare {
   ///
   /// One picture, as a desktop's share sends: the SDK's half-size second one
   /// is a second encoder on a phone, for a viewer the first would be too much
-  /// for. A backup in another codec, should a viewer need one, sends one too.
+  /// for. No backup in another codec either: the SDK encrypts a track's first
+  /// codec alone, so the call server could watch the backup.
   static VideoPublishOptions publishOptions(
     ScreenShareSettings settings, {
     required VideoCodec codec,
@@ -165,7 +166,7 @@ class PhoneShare {
     return VideoPublishOptions(
       videoCodec: codec.name,
       simulcast: false,
-      backupVideoCodec: const BackupVideoCodec(simulcast: false),
+      backupVideoCodec: const BackupVideoCodec(enabled: false),
       screenShareEncoding: VideoEncoding(
         maxBitrate: bps,
         maxFramerate: settings.fps,

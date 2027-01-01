@@ -50,12 +50,9 @@ class E2EEManager {
       _listener = _room!.createListener();
       _listener!
         ..on<LocalTrackPublishedEvent>((event) async {
-          if (event.publication.encryptionType == EncryptionType.kNone ||
-              isAV1Codec(event.publication.track?.codec ?? '')) {
-            // no need to setup frame cryptor
-            return;
-          }
-          // RIFT PATCH: see RIFT_PATCHES.md. The event comes a moment after
+          // RIFT PATCH: see RIFT_PATCHES.md. What the server answered about the
+          // track is not asked: it could say "not encrypted", or name a codec the
+          // SDK does not encrypt, and have the track in the clear. The event comes a moment after
           // the publish, and a track unpublished in between leaves a sender
           // with no track, which libwebrtc read without checking: a segfault.
           // Unpublishing drops the publication before it removes the track,
@@ -67,6 +64,7 @@ class E2EEManager {
             return;
           }
           final FrameCryptor frameCryptor;
+          final restart = room.engine.fullRestarts;
           try {
             frameCryptor = await _addRtpSender(
               sender: sender,
@@ -75,6 +73,14 @@ class E2EEManager {
             );
           } catch (e) {
             logger.warning('E2EE: no frame cryptor for ${event.publication.sid}: $e');
+            // It would go on in the clear. Not one whose connection was given up
+            // meanwhile: that sends nothing, and the restart publishes it again.
+            final participant = event.participant;
+            if (room.engine.fullRestarts == restart &&
+                room.engine.lastRestart == restart &&
+                participant.trackPublications[event.publication.sid] == event.publication) {
+              await participant.removePublishedTrack(event.publication.sid);
+            }
             return;
           }
           if (kIsWeb && event.publication.track!.codec != null) {

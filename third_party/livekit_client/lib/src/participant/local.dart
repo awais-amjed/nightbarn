@@ -1006,6 +1006,12 @@ class LocalParticipant extends Participant<LocalTrackPublication> {
     if (publication.track is! LocalVideoTrack) {
       throw Exception('multi-codec simulcast is supported only for video');
     }
+    // RIFT PATCH: see RIFT_PATCHES.md. Only a track's first sender is encrypted,
+    // and this comes from the server, whatever the options offered.
+    if (room.engine.e2eeManager != null) {
+      logger.fine('no $backupCodec beside ${publication.sid}: it would not be encrypted');
+      return;
+    }
     final track = publication.track as LocalVideoTrack;
 
     final backupVideoCodec = publication.backupVideoCodec;

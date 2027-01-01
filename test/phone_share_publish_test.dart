@@ -209,13 +209,15 @@ void main() {
       }
     });
 
-    test('a backup codec would send one picture as well', () {
+    // Its second sender has no encryption: the SDK turns backups off in an
+    // encrypted room itself, but not for a track that comes with options.
+    test('no backup codec is offered', () {
       final publish = PhoneShare.request(
         opened(),
         codecs: all,
         limits: unlimited,
       ).publish;
-      expect(publish.backupVideoCodec.simulcast, isFalse);
+      expect(publish.backupVideoCodec.enabled, isFalse);
     });
 
     test('a server limit is the whole of what is sent', () {

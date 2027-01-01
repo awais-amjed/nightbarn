@@ -943,7 +943,9 @@ with no sound and no streams.
 
 **Media is end-to-end encrypted** with the channel's own key — the same key the
 text keyring seals per member — so the SFU forwards frames it cannot open. DTLS
-protects the hop; this protects the room.
+protects the hop; this protects the room. Whoever sends decides that, never the
+server's answer to them: a track whose encryption cannot be set up is taken down
+(patches 16 and 24 in `third_party/livekit_client/RIFT_PATCHES.md`).
 
 A **bot is audible and deaf at the same time**, which one shared room key cannot
 express. Its key is `HMAC-SHA256(channelKey, "voicebot:v1:<botId>")`: every

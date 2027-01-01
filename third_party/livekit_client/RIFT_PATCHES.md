@@ -274,7 +274,9 @@ uncorrelated.
    while the publication is still listed: unpublishing drops it from the list
    before it removes the track, so one still listed has its track when the
    request goes out. A failed request is logged rather than thrown out of the
-   handler.
+   handler, and the track is unpublished, or it would go on in the clear (Jan 1
+   2027). Not when a restart had given its connection up: that sends nothing,
+   and the restart publishes it again.
 
    Found from a bug report, Nov 23 2026 (Linux, mid-call, a segfault in
    `frameCryptorFromRtpSender`). Reproduced Nov 24 on Linux with an unpublish
@@ -389,6 +391,27 @@ uncorrelated.
    before a camera or a share that is 16, which needs the two-byte form; a viewer
    then decoded keyframes only (their #1385). A free id from 1 to 14 is used
    first. `test/livekit_dependency_descriptor_test.dart` covers it.
+
+24. **A track sent in an encrypted room is always encrypted**
+   (the `LocalTrackPublishedEvent` handler in `lib/src/e2ee/e2ee_manager.dart`,
+   and `publishAdditionalCodecForPublication` in `lib/src/participant/local.dart`).
+   Two ways it was not, both the call server's to use:
+
+   - The handler left out the frame cryptor when the publication's encryption
+     type was none, or its codec AV1, and both are the server's answer to the
+     publish. They are not asked any more. AV1 cannot be sealed this way, so it
+     would not be seen; nothing here sends it.
+   - A server can ask for a track in a second codec (a *backup*, for a viewer
+     who cannot play the first), and that second sender got no frame cryptor at
+     all. The SDK turns backups off in an encrypted room, but only in the room's
+     default options, and a phone's or browser's share brings its own. Now none
+     is sent in an encrypted room, offered or not. Viewers lose nothing: they
+     tried to open it with the key, and saw black.
+
+   Found in review, Jan 1 2027, and in every release before. What is *received*
+   is still opened by the type the server gives.
+   `test/livekit_local_encryption_test.dart` covers it. The Rust side's is item
+   22 in the fork's `RIFT.md`.
 
 ## When to remove it
 

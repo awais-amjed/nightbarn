@@ -486,15 +486,16 @@ A share sends one picture, as a desktop's does (`simulcast: false`), since Nov 6
 2026, the owner's call: the SDK's half-size second picture was a second encoder on
 weaker hardware than a desktop's. The figure in the dialog is what is sent, and a server's share limit
 holds it. While nobody watches, the encoder stops, and the next Watch starts a new
-one (7 Watches, 7 encoders, on the SM-A566B that day). The SDK also names VP8 as a
-backup, for the server to ask for if a viewer cannot play H264, with one picture
-too. That has not been tried.
+one (7 Watches, 7 encoders, on the SM-A566B that day). There is no VP8 backup for a
+viewer who cannot play H264: the SDK does not encrypt a second codec, so the call
+server could have watched it, and it was turned off on Jan 1 2027 (patch 24 in
+`third_party/livekit_client/RIFT_PATCHES.md`). Such a viewer sees black, as before,
+since they tried to decrypt it.
 
 A stopped share gives its encoders back at once: removing the track alone held
 them until the phone left the call, and on a phone that allows 16 the 9th share
 could not open one and its viewers saw black. The SDK stops the section on Android (patch 12 in `third_party/livekit_client/RIFT_PATCHES.md`,
-measured Nov 6 2026), except for a share that grew a backup sender, which keeps its
-encoders until the phone leaves the call.
+measured Nov 6 2026).
 
 When a phone cannot open the encoder for its share's codec, libwebrtc moves the
 sender to VP8 by itself (`NO_MEMORY`, then `libvpx` in the stats) and frames go on
@@ -551,7 +552,7 @@ the options on the track.
   The SDK's constraints asked for a 16:9 size, which an ultrawide screen is not.
 - **Frame rate:** 15, 30 or 60, asked of the capture as well as the encoder.
 - **Prioritise, Bitrate:** the phone's (*A phone's share*), held to the server's
-  share limit, one picture with a VP8 backup.
+  share limit, one picture and no backup codec.
 - **Codec:** whichever of VP8, H264 and VP9 the browser lists, with H264 only where
   the browser encodes it in hardware, as on a desktop (`WebShare.codecsOffered`); a
   saved H264 without it goes out as Auto. Auto
