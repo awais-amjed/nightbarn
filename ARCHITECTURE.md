@@ -1666,7 +1666,8 @@ Android printed them to logcat on its separate build
 (`io.github.webrtc-sdk:android` `150.7871.01`) with the same default and no way
 to change it from outside. `150.7871.04` (flutter_webrtc 1.6.3) printed none
 (verified Nov 13 2026 on a phone in an encrypted call: libwebrtc still logs
-there, but no key lines). iOS and macOS are not checked.
+there, but no key lines), and neither does `.10` there or on a Mac (Jan 1 2027).
+iOS is not checked.
 
 **Report a bug** (Settings → Help) sends it. The person writes what
 happened; `BugReportRepository` files it on central (`submit_bug_report`, ten
