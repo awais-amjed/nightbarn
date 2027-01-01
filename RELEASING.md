@@ -285,9 +285,9 @@ updated in place, full then delta, with no password asked (Dec 5 2026,
   WebRTC with its Objective-C classes prefixed `LK` (`scripts/macos/README.md`).
   `MACOS_WEBRTC_URL` and `MACOS_WEBRTC_SHA256` at the top of `release.yml`
   name the zip on the LiveKit fork's release
-  `rift-libwebrtc-lk-mac-arm64-a545de45`, which the fork's `WebRTC builds`
-  workflow made on its branch `rift-webrtc-mac-lk` (published Dec 6 2026: the
-  same zip the Mac builds had been tested on since Dec 1). Only a new WebRTC
+  `rift-libwebrtc-lk-mac-arm64-a6e44487`, which the fork's `WebRTC builds`
+  workflow made on its branch `rift-webrtc-mac-lk` (published Jan 1 2027, for
+  `livekit` 0.15.0). Only a new WebRTC
   needs another: run that workflow (a push to the branch, or a `webrtc-*` tag
   there, which drafts a release with the zip), publish its zip as a release,
   and set both again. A workflow artifact would expire; a release's file does
