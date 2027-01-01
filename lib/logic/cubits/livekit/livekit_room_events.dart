@@ -339,12 +339,12 @@ mixin _RoomEventsMixin
       // none, a soundboard press has its presser.
       ..on<DataReceivedEvent>((e) {
         // Staff pulling us into another channel, sent by the `move_user` edge
-        // function. A packet from the LiveKit API has no sender; a member
-        // can't fake that, and a member can't move anyone.
+        // function. A packet from the LiveKit API has no sender
+        // ([DataSender]); a member can't fake that, and can't move anyone.
         final destination = VoiceSignal.moveDestination(
           data: e.data,
           topic: e.topic,
-          fromServer: e.participant == null,
+          fromServer: e.fromServer,
         );
         if (destination != null) {
           _onMovedTo(destination);
@@ -357,7 +357,7 @@ mixin _RoomEventsMixin
         if (VoiceSignal.isRejoin(
           data: e.data,
           topic: e.topic,
-          fromServer: e.participant == null,
+          fromServer: e.fromServer,
         )) {
           final here = state.currentChannelId;
           final serverId = state.currentServerId;
@@ -402,7 +402,7 @@ mixin _RoomEventsMixin
         final clipped = ClipSignal.read(
           data: e.data,
           topic: e.topic,
-          fromServer: e.participant == null,
+          fromServer: e.fromServer,
         );
         if (clipped != null) _hearClip(clipped.identity, clipped.seconds);
       })

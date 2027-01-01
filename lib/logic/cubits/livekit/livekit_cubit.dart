@@ -45,6 +45,7 @@ import '../../services/connection_failure.dart';
 import '../../services/cs2/dead_report_pacer.dart';
 import '../../services/cs2/dead_signal.dart';
 import '../../services/cs2/dead_volume.dart';
+import '../../services/data_sender.dart';
 import '../../services/host_platform.dart';
 import '../../services/key_sweep_doorbell.dart';
 import '../../services/keyring_outcome.dart';
