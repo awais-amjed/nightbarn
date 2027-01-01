@@ -185,6 +185,11 @@ class Engine extends Disposable with EventsEmittable<EngineEvent> {
 
   bool _fullReconnectOnNext = false;
 
+  /// RIFT PATCH: how many full reconnects have begun, and the next one's start.
+  int get fullRestarts => _fullRestarts;
+  int _fullRestarts = 0;
+  Completer<void> _fullRestarting = Completer();
+
   bool _attemptIsFullReconnect = false;
 
   /// Whether the reconnect attempt currently running is a full reconnect
@@ -477,15 +482,23 @@ class Engine extends Disposable with EventsEmittable<EngineEvent> {
 
   @internal
   Future<lk_models.TrackInfo> addTrack(lk_rtc.AddTrackRequest req) async {
+    // RIFT PATCH: a full reconnect cancels the listener below, and the new
+    // session was never asked, so the answer cannot come. See RIFT_PATCHES.md.
+    final restarting = _fullRestarting.future;
     // send request to add track
     signalClient.sendAddTrack(req);
 
     // wait for response, or timeout
-    final event = await _signalListener.waitFor<SignalLocalTrackPublishedEvent>(
-      filter: (event) => event.cid == req.cid,
-      duration: connectOptions.timeouts.publish,
-      onTimeout: () => throw TrackPublishException(),
-    );
+    final event = await Future.any([
+      _signalListener.waitFor<SignalLocalTrackPublishedEvent>(
+        filter: (event) => event.cid == req.cid,
+        duration: connectOptions.timeouts.publish,
+        onTimeout: () => throw TrackPublishException(),
+      ),
+      restarting.then<SignalLocalTrackPublishedEvent>(
+        (_) => throw TrackPublishException('The connection was lost while publishing'),
+      ),
+    ]);
 
     return event.track;
   }
@@ -1725,6 +1738,10 @@ class Engine extends Disposable with EventsEmittable<EngineEvent> {
     }
 
     try {
+      // RIFT PATCH: see [fullRestarts].
+      _fullRestarts++;
+      _fullRestarting.complete();
+      _fullRestarting = Completer();
       events.emit(const EngineFullRestartingEvent());
 
       if (signalClient.connectionState == ConnectionState.connected) {

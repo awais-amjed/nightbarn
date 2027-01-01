@@ -632,6 +632,7 @@ class LocalParticipant extends Participant<LocalTrackPublication> {
   Future<void> rePublishAllTracks() => _publishRunner.run(() async {
     final tracks = trackPublications.values.toList();
     trackPublications.clear();
+    final restarts = room.engine.fullRestarts;
     var dropped = false;
     for (final (index, publication) in tracks.indexed) {
       // one track failing to republish must not leave the others unpublished
@@ -654,6 +655,12 @@ class LocalParticipant extends Participant<LocalTrackPublication> {
         // The publish failed after registering the replacement (a processor's onPublish threw, for example), so the
         // track is still published.
         if (trackPublications.values.any((pub) => identical(pub.track, publication.track))) continue;
+        // A restart that began meanwhile publishes what is kept here, in a pass
+        // waiting behind this one. It may be connected by now already.
+        if (room.engine.fullRestarts != restarts) {
+          trackPublications[publication.sid] = publication;
+          continue;
+        }
         // Dropped again meanwhile: kept for the restart that follows.
         if (room.engine.connectionState != ConnectionState.connected || room.engine.isPendingReconnect) {
           trackPublications[publication.sid] = publication;

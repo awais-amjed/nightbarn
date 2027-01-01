@@ -348,7 +348,14 @@ uncorrelated.
    closed. Since 2.15 the SDK goes on past a track that fails and reports it
    unpublished, which this does too, but only for one the server refused while
    connected. A kept one also asks for the next reconnect to be a full one, as a
-   resume publishes nothing. `test/republish_after_restart_test.dart` covers it.
+   resume publishes nothing.
+
+   A publish also ends with the connection it was asked on
+   (`Engine.addTrack`), and is kept when that was made anew meanwhile
+   (`Engine.fullRestarts`). Its answer could not come any more, so it ran out
+   10 s later, by when the next connection was up, and that looked like a
+   refusal: a phone's share ended when the server went away twice in four
+   seconds (Jan 1 2027). `test/republish_after_restart_test.dart` covers it.
 
 21. **The Rust core is left out** (`livekit_ffi`, in `pubspec.yaml`;
    `lib/src/data_stream/data_streams.dart`, `lib/src/ffi/ffi.dart`,

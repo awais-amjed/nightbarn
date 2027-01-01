@@ -58,6 +58,11 @@ class _Engine extends Engine {
   final published = <({String cid, bool muted})>[];
   bool drops = false;
   final refused = <String>{};
+  final cutShort = <String>{};
+  int restarts = 0;
+
+  @override
+  int get fullRestarts => restarts;
 
   @override
   ConnectionState get connectionState =>
@@ -67,6 +72,11 @@ class _Engine extends Engine {
   Future<models.TrackInfo> addTrack(rtc.AddTrackRequest req) async {
     if (drops) throw StateError('dropped');
     if (refused.contains(req.cid)) throw StateError('refused');
+    // The connection was made anew under it, and is up again.
+    if (cutShort.remove(req.cid)) {
+      restarts++;
+      throw StateError('cut short');
+    }
     published.add((cid: req.cid, muted: req.muted));
     return models.TrackInfo(
       sid: 'TR_${req.cid}_${published.length}',
@@ -163,6 +173,24 @@ void main() {
       expect(me.audioTrackPublications, hasLength(1));
     });
 
+    // Seen Jan 1 2027: a phone's share ended when the server went away twice in
+    // four seconds. Its publish was still waiting on the first connection when
+    // the second was up, which looked like a server refusing it.
+    test('with the next connection up already, it is kept for that', () async {
+      final track = await publish();
+      engine.cutShort.add('mic');
+      final gone = <LocalTrackUnpublishedEvent>[];
+      me.createListener().on<LocalTrackUnpublishedEvent>(gone.add);
+      await me.rePublishAllTracks();
+      await pumpEventQueue();
+      expect(gone, isEmpty);
+      // That restart publishes again by itself: one more is not asked for.
+      expect(engine.fullReconnectOnNext, isFalse);
+      await me.rePublishAllTracks();
+      expect(engine.published, [(cid: 'mic', muted: false)]);
+      expect(mic()?.track, same(track));
+    });
+
     test('a mute in between still closes the mic', () async {
       final track = await publish();
       engine.drops = true;
@@ -194,5 +222,20 @@ void main() {
     expect(engine.published, [(cid: 'second', muted: false)]);
     expect(gone, ['mic']);
     expect(engine.fullReconnectOnNext, isFalse);
+  });
+
+  test('a publish waiting for its answer ends when the connection restarts', () async {
+    final engine = Engine(
+      connectOptions: const ConnectOptions(),
+      roomOptions: const RoomOptions(),
+    );
+    final publishing = expectLater(
+      engine.addTrack(rtc.AddTrackRequest(cid: 'mic')),
+      throwsA(isA<TrackPublishException>()),
+    );
+    // Never connected, so there is nowhere to connect to again.
+    await engine.restartConnection().catchError((_) {});
+    await publishing.timeout(const Duration(seconds: 1));
+    expect(engine.fullRestarts, 1);
   });
 }
