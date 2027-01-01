@@ -185,10 +185,17 @@ class Engine extends Disposable with EventsEmittable<EngineEvent> {
 
   bool _fullReconnectOnNext = false;
 
-  /// RIFT PATCH: how many full reconnects have begun, and the next one's start.
+  /// RIFT PATCH: how many full reconnects have begun, which of them was the last
+  /// to connect, and how often the signal connection has dropped.
   int get fullRestarts => _fullRestarts;
   int _fullRestarts = 0;
-  Completer<void> _fullRestarting = Completer();
+  int get lastRestart => _lastRestart;
+  int _lastRestart = 0;
+  int get signalDrops => _signalDrops;
+  int _signalDrops = 0;
+
+  /// RIFT PATCH: completes as this session is given up, for a new one or for good.
+  Completer<void> _sessionOver = Completer();
 
   bool _attemptIsFullReconnect = false;
 
@@ -483,8 +490,9 @@ class Engine extends Disposable with EventsEmittable<EngineEvent> {
   @internal
   Future<lk_models.TrackInfo> addTrack(lk_rtc.AddTrackRequest req) async {
     // RIFT PATCH: a full reconnect cancels the listener below, and the new
-    // session was never asked, so the answer cannot come. See RIFT_PATCHES.md.
-    final restarting = _fullRestarting.future;
+    // session was never asked, so the answer cannot come. Nor can it once the
+    // call is left. See RIFT_PATCHES.md.
+    final sessionOver = _sessionOver.future;
     // send request to add track
     signalClient.sendAddTrack(req);
 
@@ -495,7 +503,7 @@ class Engine extends Disposable with EventsEmittable<EngineEvent> {
         duration: connectOptions.timeouts.publish,
         onTimeout: () => throw TrackPublishException(),
       ),
-      restarting.then<SignalLocalTrackPublishedEvent>(
+      sessionOver.then<SignalLocalTrackPublishedEvent>(
         (_) => throw TrackPublishException('The connection was lost while publishing'),
       ),
     ]);
@@ -1740,8 +1748,8 @@ class Engine extends Disposable with EventsEmittable<EngineEvent> {
     try {
       // RIFT PATCH: see [fullRestarts].
       _fullRestarts++;
-      _fullRestarting.complete();
-      _fullRestarting = Completer();
+      _sessionOver.complete();
+      _sessionOver = Completer();
       events.emit(const EngineFullRestartingEvent());
 
       if (signalClient.connectionState == ConnectionState.connected) {
@@ -1796,6 +1804,7 @@ class Engine extends Disposable with EventsEmittable<EngineEvent> {
       // new request (e.g. a RECONNECT leave from the node we just joined) that
       // the finally block in attemptReconnect dispatches once we return.
       _regionUrlProvider?.resetAttempts();
+      _lastRestart = _fullRestarts;
       events.emit(const EngineRestartedEvent());
     } catch (error) {
       // Certificate pinning failures skip region failover. The pin set is
@@ -1982,6 +1991,7 @@ class Engine extends Disposable with EventsEmittable<EngineEvent> {
     })
     ..on<SignalDisconnectedEvent>((event) async {
       logger.fine('Signal disconnected ${event.reason}');
+      _signalDrops++;
       // disconnect() marks the engine closed before it tears anything down,
       // so a close that arrives during that teardown starts no reconnect.
       // A close that waited here while a newer socket took over, such as
@@ -2181,6 +2191,7 @@ class Engine extends Disposable with EventsEmittable<EngineEvent> {
   void markClosed() {
     if (_isClosed) return;
     _isClosed = true;
+    _sessionOver.complete();
     _attemptAbort?.abort(
       ConnectException('resumeConnection: engine closed', reason: ConnectionErrorReason.InternalError),
     );

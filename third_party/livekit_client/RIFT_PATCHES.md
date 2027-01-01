@@ -347,12 +347,18 @@ uncorrelated.
    not published is kept for the next restart, or stopped once the engine has
    closed. Since 2.15 the SDK goes on past a track that fails and reports it
    unpublished, which this does too, but only for one the server refused while
-   connected. A kept one also asks for the next reconnect to be a full one, as a
-   resume publishes nothing.
+   connected, and it stops that track first: off the list, nothing else could, and
+   a mic or a phone's screen capture ran on after the call was left. A kept one
+   also asks for the next reconnect to be a full one, as a resume publishes
+   nothing, and for one now if a resume has finished already
+   (`Engine.signalDrops`).
 
-   A publish also ends with the connection it was asked on
+   A publish also ends with the connection it was asked on, or the call
    (`Engine.addTrack`), and is kept when that was made anew meanwhile
-   (`Engine.fullRestarts`). Its answer could not come any more, so it ran out
+   (`Engine.fullRestarts`). The tracks after it are kept without being asked for,
+   and a pass whose restart was overtaken (`Engine.lastRestart`) does nothing:
+   each would have waited 10 s with nobody to answer, and the next pass, with the
+   mic, behind it. Its answer could not come any more, so it ran out
    10 s later, by when the next connection was up, and that looked like a
    refusal: a phone's share ended when the server went away twice in four
    seconds (Jan 1 2027). `test/republish_after_restart_test.dart` covers it.

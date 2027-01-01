@@ -9,6 +9,7 @@ import 'package:livekit_client/livekit_client.dart';
 import 'package:livekit_client/src/core/engine.dart';
 import 'package:livekit_client/src/proto/livekit_models.pb.dart' as models;
 import 'package:livekit_client/src/proto/livekit_rtc.pb.dart' as rtc;
+import 'package:livekit_client/src/types/internal.dart';
 
 class _MediaTrack extends Fake implements webrtc.MediaStreamTrack {
   _MediaTrack(this.id);
@@ -60,9 +61,28 @@ class _Engine extends Engine {
   final refused = <String>{};
   final cutShort = <String>{};
   int restarts = 0;
+  int finished = 0;
+  int signals = 0;
+  final asked = <String>[];
+  final reconnects = <ClientDisconnectReason>[];
+
+  /// What happens to the connection while a track is being published.
+  void Function()? meanwhile;
 
   @override
   int get fullRestarts => restarts;
+
+  @override
+  int get lastRestart => finished;
+
+  @override
+  int get signalDrops => signals;
+
+  @override
+  Future<void> handleReconnect(
+    ClientDisconnectReason reason, {
+    models.ReconnectReason? reconnectReason,
+  }) async => reconnects.add(reason);
 
   @override
   ConnectionState get connectionState =>
@@ -70,6 +90,12 @@ class _Engine extends Engine {
 
   @override
   Future<models.TrackInfo> addTrack(rtc.AddTrackRequest req) async {
+    asked.add(req.cid);
+    if (meanwhile case final happens?) {
+      meanwhile = null;
+      happens();
+      throw StateError('no answer');
+    }
     if (drops) throw StateError('dropped');
     if (refused.contains(req.cid)) throw StateError('refused');
     // The connection was made anew under it, and is up again.
@@ -186,9 +212,52 @@ void main() {
       expect(gone, isEmpty);
       // That restart publishes again by itself: one more is not asked for.
       expect(engine.fullReconnectOnNext, isFalse);
+      engine.finished = engine.restarts;
       await me.rePublishAllTracks();
       expect(engine.published, [(cid: 'mic', muted: false)]);
       expect(mic()?.track, same(track));
+    });
+
+    // Each would have waited 10 s for an answer nobody was there to give, with
+    // the next restart's pass, and the mic in it, waiting behind.
+    test('the tracks after it are not asked for', () async {
+      await publish();
+      await me.publishAudioTrack(_Mic('second'));
+      engine.asked.clear();
+      engine.published.clear();
+      engine.meanwhile = () => engine.restarts++;
+      await me.rePublishAllTracks();
+      expect(engine.asked, ['mic']);
+      expect(me.audioTrackPublications, hasLength(2));
+      engine.finished = engine.restarts;
+      await me.rePublishAllTracks();
+      expect(engine.published.map((p) => p.cid), ['mic', 'second']);
+    });
+
+    test('a pass whose restart was overtaken leaves it all to the next', () async {
+      await publish();
+      engine.asked.clear();
+      engine.restarts = 2;
+      engine.finished = 1;
+      await me.rePublishAllTracks();
+      expect(engine.asked, isEmpty);
+      expect(me.audioTrackPublications, hasLength(1));
+      expect(engine.reconnects, isEmpty);
+    });
+
+    // The answer went with the old signal connection, and a resume brings back
+    // neither it nor the track.
+    test('and resumed by then, it is kept and a full one asked for', () async {
+      final track = await publish();
+      engine.meanwhile = () => engine.signals++;
+      final gone = <LocalTrackUnpublishedEvent>[];
+      me.createListener().on<LocalTrackUnpublishedEvent>(gone.add);
+      await me.rePublishAllTracks();
+      await pumpEventQueue();
+      expect(gone, isEmpty);
+      expect(mic()?.track, same(track));
+      expect(engine.fullReconnectOnNext, isTrue);
+      expect(engine.reconnects, hasLength(1));
     });
 
     test('a mute in between still closes the mic', () async {
@@ -209,7 +278,7 @@ void main() {
   });
 
   test('one the server refuses is said to be gone, and the next published', () async {
-    await publish();
+    final refused = await publish();
     await me.publishAudioTrack(_Mic('second'));
     engine.published.clear();
     engine.refused.add('mic');
@@ -221,6 +290,8 @@ void main() {
     await pumpEventQueue();
     expect(engine.published, [(cid: 'second', muted: false)]);
     expect(gone, ['mic']);
+    // Off the list, nothing else could close it.
+    expect(refused.isActive, isFalse);
     expect(engine.fullReconnectOnNext, isFalse);
   });
 
@@ -237,5 +308,18 @@ void main() {
     await engine.restartConnection().catchError((_) {});
     await publishing.timeout(const Duration(seconds: 1));
     expect(engine.fullRestarts, 1);
+  });
+
+  test('and when the call is left', () async {
+    final engine = Engine(
+      connectOptions: const ConnectOptions(),
+      roomOptions: const RoomOptions(),
+    );
+    final publishing = expectLater(
+      engine.addTrack(rtc.AddTrackRequest(cid: 'mic')),
+      throwsA(isA<TrackPublishException>()),
+    );
+    engine.markClosed();
+    await publishing.timeout(const Duration(seconds: 1));
   });
 }

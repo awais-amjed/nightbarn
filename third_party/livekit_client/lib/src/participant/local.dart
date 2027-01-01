@@ -46,6 +46,7 @@ import '../track/options.dart';
 import '../types/audio_encoding.dart';
 import '../types/data_stream.dart';
 import '../types/fec_protection.dart';
+import '../types/internal.dart';
 import '../types/other.dart';
 import 'participant.dart';
 
@@ -629,12 +630,32 @@ class LocalParticipant extends Participant<LocalTrackPublication> {
   /// meanwhile finds the tracks as they were or as they are again, and a pass
   /// cut short by another drop leaves the next one what it did not publish.
   /// See RIFT_PATCHES.md.
-  Future<void> rePublishAllTracks() => _publishRunner.run(() async {
+  Future<void> rePublishAllTracks() {
+    // Read before the turn comes: this pass is for the restart just finished.
+    final restart = room.engine.lastRestart;
+    return _publishRunner.run(() async {
+      await _rePublishAllTracks(restart);
+      return null;
+    });
+  }
+
+  Future<void> _rePublishAllTracks(int restart) async {
+    final engine = room.engine;
+    // A later restart has a pass of its own, which publishes all of this.
+    bool replaced() => engine.fullRestarts != restart;
+    if (replaced() && !engine.isClosed) return;
     final tracks = trackPublications.values.toList();
     trackPublications.clear();
-    final restarts = room.engine.fullRestarts;
     var dropped = false;
     for (final (index, publication) in tracks.indexed) {
+      // Nobody to ask: each would wait its 10 s out, with the next pass, and
+      // so the mic, waiting behind it.
+      if (!engine.isClosed && (replaced() || engine.connectionState != ConnectionState.connected)) {
+        trackPublications[publication.sid] = publication;
+        dropped = true;
+        continue;
+      }
+      final drops = engine.signalDrops;
       // one track failing to republish must not leave the others unpublished
       try {
         await _rePublish(publication);
@@ -646,35 +667,38 @@ class LocalParticipant extends Participant<LocalTrackPublication> {
         );
         // The room closed while the track was republished: no restart follows,
         // and nothing else would stop this track or the ones after it.
-        if (room.engine.isClosed) {
+        if (engine.isClosed) {
           for (final left in tracks.sublist(index)) {
             await left.track?.stop();
           }
-          return null;
+          return;
         }
         // The publish failed after registering the replacement (a processor's onPublish threw, for example), so the
         // track is still published.
         if (trackPublications.values.any((pub) => identical(pub.track, publication.track))) continue;
-        // A restart that began meanwhile publishes what is kept here, in a pass
-        // waiting behind this one. It may be connected by now already.
-        if (room.engine.fullRestarts != restarts) {
-          trackPublications[publication.sid] = publication;
-          continue;
-        }
-        // Dropped again meanwhile: kept for the restart that follows.
-        if (room.engine.connectionState != ConnectionState.connected || room.engine.isPendingReconnect) {
+        // Dropped again meanwhile, and maybe back by now: the answer went with
+        // the old connection, so this was no refusal.
+        if (replaced() ||
+            engine.signalDrops != drops ||
+            engine.connectionState != ConnectionState.connected ||
+            engine.isPendingReconnect) {
           trackPublications[publication.sid] = publication;
           dropped = true;
           continue;
         }
+        // Nothing else can stop it once it is off the list: its mic or screen
+        // capture would run on, past leaving the call.
+        await publication.track?.stop();
         // the publication is gone, so tell apps that track their tracks through events
         [events, room.events].emit(LocalTrackUnpublishedEvent(participant: this, publication: publication));
       }
     }
     // Only a full reconnect publishes again; a resume would leave them unsent.
-    if (dropped) room.engine.setFullReconnectOnNext(true);
-    return null;
-  });
+    if (!dropped || replaced() || engine.isClosed) return;
+    engine.setFullReconnectOnNext(true);
+    // A resume may have finished already, and then none is coming.
+    if (!engine.isPendingReconnect) await engine.handleReconnect(ClientDisconnectReason.reconnectRetry);
+  }
 
   Future<void> _rePublish(LocalTrackPublication publication) async {
     final track = publication.track;
