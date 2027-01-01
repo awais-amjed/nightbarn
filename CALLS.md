@@ -732,8 +732,10 @@ for about 0.75 s, and leaving stuttered halfway through the page's slide.
 
 So Nightbarn keeps its own calls out of that moment:
 
-- A remote track's volume is set only when it changes (`_applyAudioSetting`).
-  A new track already plays at 100%, and setting it again waited 361 ms.
+- A remote track's volume is set only when it changes (`RemoteVolumes`).
+  A new receiver already plays at 100%, and setting it again waited 361 ms.
+  One used before in the call does not: *One voice silent to one listener*,
+  below.
 - Cues play through Android's SoundPool (`PlayerMode.lowLatency`), which opens
   its output on its own thread. A MediaPlayer opened on the main thread waited
   350 ms. The pool itself is opened at startup (`openCuePoolOnAndroid`),
@@ -2531,7 +2533,7 @@ fifteen seconds before the static, so the rejoin usually beats it. Pictures
 sharing an id are only logged: they are held now too, so this client does not
 cause it, and it costs one picture.
 
-**One voice silent to one listener, not yet explained.** Reported Dec 6 2026
+**One voice silent to one listener — [Found and fixed January 2027].** Reported Dec 6 2026
 from Linux on 2.2.1, and by a tester before: one member nobody else had
 trouble with went silent for one listener until that listener rejoined. Their
 mic was still subscribed when the call was left, and the log said nothing of
@@ -2596,7 +2598,24 @@ alarms, and are why it reads every mic track and asks the server first. In one
 ever arrived on and one playing here at a speaking level; it read the first. In
 the other (Dec 20) everybody was at the packet rate of silence and the
 listener's signal connection timed out 2.5 s later, so "speaking" was most
-likely old. Neither was the fault above, which has not been caught since.
+likely old. Neither was the fault above.
+
+**What it was.** The detector caught it on Jan 1 2027 (report 99cbd137, Linux,
+2.6.1-beta.1): 51 packets in a second, none lost, decrypting, playing at 100%
+by the app's own account, at a level of nothing. The server hands a leaver's
+slot on the subscriber connection to the next track to arrive, and libwebrtc
+keeps a receiver's volume with the slot. The app took every new track to
+play at 100% and so never told one that should, and a mute is also a volume of
+nothing. Several people had left and come back in another order, and somebody
+at 100% landed in the slot of a person this listener had muted. Only those
+already in the call have slots to reuse, so only they were affected, and
+only joining again gave them new ones. Somebody turned down left their volume
+behind the same way, too quietly to notice as a fault. In the app since 2.2.0,
+before the December reports, which it fits but whose logs cannot show it.
+
+`RemoteVolumes` now takes a track to play at 100% only when it is the first
+its call has had in that slot. Reproduced and measured Jan 2 2027 on the local
+stack with three Linux clients (`TESTING.md`).
 
 The second mic track came from a full reconnect while muted. On Windows the mic
 is published afresh after the last remote voice leaves (`_CaptureReviveMixin`),

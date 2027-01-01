@@ -150,15 +150,17 @@ mixin _VoicePrivacyMixin on Cubit<LiveKitState> {
 /// `enabled` alone was undone the moment it was applied: a stored mute did not
 /// hold, and your own stream's sound came back on and echoed.
 ///
-/// The volume is set only when it changes ([_volumeSet]). On a phone the call
-/// runs on the main thread and waits on libwebrtc's audio thread, which on
-/// joining is opening the phone's call output (~300 ms on a Samsung); a new
-/// track already plays at 100%, and setting it again froze the Connecting
-/// screen for a third of a second.
+/// The volume is set only when it changes ([RemoteVolumes]). On a phone the
+/// call runs on the main thread and waits on libwebrtc's audio thread, which
+/// on joining is opening the phone's call output (~300 ms on a Samsung); a
+/// new receiver already plays at 100%, and setting it again froze the
+/// Connecting screen for a third of a second. One used before in this [room]
+/// plays at whatever its last owner was given.
 ///
 /// [dead] is CS2's part, a factor from `deadVolume` (#27): 0 holds the track
 /// like a mute of yours, and anything else scales your own volume.
 void _applyAudioSetting(
+  Room room,
   rtc.MediaStreamTrack track,
   ParticipantSetting setting,
   double output, {
@@ -166,10 +168,9 @@ void _applyAudioSetting(
 }) {
   track.enabled = !setting.muted && dead > 0;
   final volume = CallVolume.of(setting, output) * dead;
-  if ((_volumeSet[track] ?? 1.0) == volume) return;
-  _volumeSet[track] = volume;
+  if (!_volumes.change(room, track, track.id, volume)) return;
   rtc.Helper.setVolume(volume, track).catchError((Object e) {
-    _volumeSet[track] = null;
+    _volumes.failed(track);
     HelperMethods.printDebug('setVolume error: $e');
   });
 }

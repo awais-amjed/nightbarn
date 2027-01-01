@@ -179,7 +179,7 @@ mixin _SilentVoicesMixin on Cubit<LiveKitState> {
     return (
       sid: pub.sid,
       energy: inbound?.energy,
-      gain: _volumeSet[track.mediaStreamTrack] ?? 1.0,
+      gain: _volumes.of(track.mediaStreamTrack),
     );
   }
 
@@ -190,7 +190,7 @@ mixin _SilentVoicesMixin on Cubit<LiveKitState> {
     }
     if (track.receiver == null) return false;
     if (!track.mediaStreamTrack.enabled) return false;
-    return (_volumeSet[track.mediaStreamTrack] ?? 1.0) >= _quietestRead;
+    return _volumes.of(track.mediaStreamTrack) >= _quietestRead;
   }
 
   /// Whether the subscriber connection took anything in since the last

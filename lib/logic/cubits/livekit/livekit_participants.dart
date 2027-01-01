@@ -106,10 +106,12 @@ mixin _ParticipantMixin on Cubit<LiveKitState> {
     _syncRustSound();
     // Stored for when the deafen lifts; nothing is playing to change now.
     if (state.isDeafenedEffective) return;
+    final room = state.room;
+    if (room == null) return;
     final app = _appCubit.state;
     final setting = app.settingFor(key);
     for (final (:track, :dead) in _audioTracksFor(key)) {
-      _applyAudioSetting(track, setting, app.outputVolume, dead: dead);
+      _applyAudioSetting(room, track, setting, app.outputVolume, dead: dead);
     }
   }
 
@@ -174,7 +176,5 @@ mixin _ParticipantMixin on Cubit<LiveKitState> {
   }
 }
 
-/// The volume last given to each remote track; none yet is libwebrtc's own,
-/// 100%. Kept on the track object, so a track subscribed again starts over,
-/// as its new receiver does.
-final _volumeSet = Expando<double>('volume set');
+/// What each remote track plays at here ([_applyAudioSetting]).
+final _volumes = RemoteVolumes();

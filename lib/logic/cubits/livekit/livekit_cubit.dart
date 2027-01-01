@@ -63,6 +63,7 @@ import '../../services/phone_share_publish.dart';
 import '../../services/pip_focus.dart';
 import '../../services/pip_service.dart';
 import '../../services/playout_warmup.dart';
+import '../../services/remote_volumes.dart';
 import '../../services/room_tiles.dart';
 import '../../services/rust_watch.dart';
 import '../../services/serial_queue.dart';
@@ -1017,6 +1018,7 @@ class LiveKitCubit extends Cubit<LiveKitState>
           ),
         );
         _applyAudioSetting(
+          room,
           track.mediaStreamTrack,
           setting,
           app.outputVolume,
